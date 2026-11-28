@@ -117,9 +117,9 @@ const kindLabel = { official: 'Official', press: 'Press', community: 'Community'
               <p class="gd-p" set:html={withBase(p)} />
               {i === 0 && s.images && (
                 <div class:list={['gd-figs', { 'gd-figs-2': s.images.length > 1 }]}>
-                  {s.images.map((im) => (
+                  {s.images.map((im, k) => (
                     <figure class="gd-fig">
-                      <img src={src(im)} srcset={srcset(im)} sizes={s.images!.length > 1 ? '(max-width: 760px) 100vw, 390px' : '(max-width: 860px) 100vw, 780px'} width={im.w} height={im.h} alt={im.alt} loading="lazy" decoding="async" />
+                      <img src={src(im)} srcset={srcset(im)} sizes={s.images!.length > 1 && !(k === 2 && s.images!.length === 3) ? '(max-width: 760px) 100vw, 390px' : '(max-width: 860px) 100vw, 780px'} width={im.w} height={im.h} alt={im.alt} loading="lazy" decoding="async" />
                       <figcaption>{im.caption}{im.src && <> <a href={im.src.url} target="_blank" rel="noopener">{im.src.label}</a></>}</figcaption>
                     </figure>
                   ))}
@@ -266,6 +266,8 @@ const kindLabel = { official: 'Official', press: 'Press', community: 'Community'
   /* figures in card style */
   .gd-figs { margin: 4px 0 20px; }
   .gd-figs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  /* Third image of three spans the full width (Gellhorn track map, 28.11.2026) */
+  .gd-figs-2 > :nth-child(3):last-child { grid-column: 1 / -1; }
   .gd-fig { margin: 0; overflow: hidden; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
   .gd-fig img { display: block; width: 100%; height: auto; background: var(--lr-raised); }
   .gd-figs-2 img { aspect-ratio: 16 / 9; object-fit: cover; }
