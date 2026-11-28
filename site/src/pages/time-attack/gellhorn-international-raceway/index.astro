@@ -28,6 +28,9 @@ const MOTOR1 = 'https://www.motor1.com/news/806207/grand-theft-auto-6-race-track
 // Rental depends on race and car; we show the cheapest (Keep It PG: Cypher on the Basic Loop; Supercars: Comet S2 on the Basic Loop).
 // Per-race payouts held back: 19.11. screenshot $2,500 vs 28.11. $5,000 for Basic/Short Loop, unresolved.
 const car = (id: string, name: string) => `<a href="${base}cars/vehicles/${id}/">${name}</a>`;
+// Time Trial: Fausto 27./28.11.2026 (solo, Full Loop, any car, no entry fee, start by crossing the start-finish line);
+// gold 3:15 from games.gg, xboxachievements and gta6bugs (see outputs/GUIDE-VIDEO-Gellhorn-Vorstellung-Skript-2026-11-28.md).
+const trial = { img: 'gellhorn-start-finish-aerial', alt: 'Aerial view of the Gellhorn start-finish straight with the pit building, a bridge over the track, and the paddock, in GTA VI.' };
 const series = [
   { name: 'Keep It PG', tag: 'Open to amateurs', img: 'gellhorn-keep-it-pg-rentals', alt: 'Three race-prepared rental cars in racing liveries parked under tents in the Gellhorn paddock, with traffic cones in front, in GTA VI.', buyIn: '$500', rentFrom: '$300', rating: '500–780', payout: '$7,500',
     races: [['Basic Loop', 5, 16], ['Short Loop', 3, 16], ['Intermediate Loop CCW', 3, 16], ['Long Loop', 2, 16], ['Rallycross Loop', 3, 10]],
@@ -136,7 +139,7 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
   <section class="wrap ta-sec" id="races">
     <p class="eyebrow">Races</p>
     <h2 class="lr-h2 display">Races at Gellhorn</h2>
-    <p class="ta-intro">Gellhorn has three race series in story mode: Keep It PG, Supercars, and Superbikes. Each series has a buy-in and accepts cars within a rating range. Bring your own car if its rating fits, or rent one in the paddock. Rental prices depend on the race and the car, so we list the cheapest.</p>
+    <p class="ta-intro">Gellhorn has three race series in story mode: Keep It PG, Supercars, and Superbikes. Each series has a buy-in and accepts cars within a rating range. There’s also a free Time Trial, the event our Time Attack uses. Bring your own car if its rating fits, or rent one in the paddock. Rental prices depend on the race and the car, so we list the cheapest.</p>
     <div class="races">
       {series.map((sr) => (
         <div class="card race">
@@ -156,6 +159,18 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
           <p class="rent"><b>Rentals:</b> <Fragment set:html={sr.rentals} /></p>
         </div>
       ))}
+      <div class="card race">
+        <img class="race-img" src={`${base}images/${trial.img}-640.webp`} srcset={`${base}images/${trial.img}-640.webp 640w, ${base}images/${trial.img}-1280.webp 1280w`} sizes="(max-width: 860px) 100vw, 560px" alt={trial.alt} width="1280" height="720" loading="lazy" decoding="async" />
+        <span class="pill"><i class="lime"></i>Race Challenge</span>
+        <h3>Gellhorn Raceway Time Trial</h3>
+        <dl class="facts">
+          <div><dt>Entry</dt><dd>Free</dd></div>
+          <div><dt>Layout</dt><dd>Full Loop</dd></div>
+          <div><dt>Cars</dt><dd>Any car</dd></div>
+          <div><dt>Gold</dt><dd>3:15</dd></div>
+        </dl>
+        <p class="rent">A solo lap against the clock on the Full Loop. Drive across the start-finish line to begin, and earn a medal for your time. This is the event our Time Attack uses, so a clean lap here can go straight onto the <a href="#leaderboard">leaderboard</a>.</p>
+      </div>
     </div>
     <p class="ta-note">There’s also a Superbikes series; we only cover cars. Only the top three get paid. Prices and payouts as of November 28, 2026, checked in the game (PS5). Patches can change them.</p>
   </section>
@@ -245,11 +260,11 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 
   /* ---- races (Fausto 28.11.2026) ---- */
   .ta-intro { margin: 14px 0 0; max-width: 760px; font-size: 16px; line-height: 1.65; color: var(--lr-text); }
-  .races { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; margin-top: 20px; align-items: start; }
+  .races { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; margin-top: 20px; align-items: start; }
   .race { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
   .race-img { display: block; width: calc(100% + 40px); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -20px -20px 0; border-radius: 8px 8px 0 0; }
   .race h3 { margin: 0; font-size: var(--lr-h3); font-weight: 700; }
-  .race .facts { grid-template-columns: repeat(4, minmax(0,1fr)); margin: 0; }
+  .race .facts { grid-template-columns: repeat(2, minmax(0,1fr)); margin: 0; }
   .rtab { width: 100%; border-collapse: collapse; font-size: 15px; }
   .rtab th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-muted); font-weight: 600; padding: 0 0 8px; }
   .rtab td { padding: 9px 0; border-top: 1px solid var(--lr-line); font-variant-numeric: tabular-nums; }
@@ -260,6 +275,9 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
   .ta-note { margin: 14px 0 0; font-size: 13px; line-height: 1.6; color: var(--lr-muted); }
 
   @media (max-width: 1100px) {
+    .races { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .race:nth-child(3) { grid-column: 1 / -1; }
+    .race:nth-child(3) .race-img { aspect-ratio: 21 / 9; }
     .ta-hero { grid-template-columns: minmax(0,1fr) 340px; gap: 28px; }
     .ta-hero h1 { font-size: 52px; }
   }
@@ -272,7 +290,6 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
     .track .img { min-height: 0; aspect-ratio: 16 / 9; }
     .ta-3 { grid-template-columns: 1fr; gap: 14px; }
     .races { grid-template-columns: 1fr; gap: 14px; }
-    .race .facts { grid-template-columns: repeat(2, minmax(0,1fr)); }
   }
   @media (max-width: 420px) {
     .ta-hero h1 { font-size: 34px; }
