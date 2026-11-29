@@ -13,47 +13,33 @@ const base = import.meta.env.BASE_URL;
 // SEO (Fausto 27.11.2026): real leaderboard rows from the build -> record, facts and snippet in the HTML.
 const st = trackStats(buildBoard.all, buildBoard.verified);
 // Title/description: placeholders until the Codex review (Claude 27.11.2026).
-const pageTitle = 'Gellhorn International Raceway: Fastest Laps in GTA 6';
-const descTail = 'See the fastest GTA 6 laps at Gellhorn International Raceway and submit your own.';
+// One purpose per page (Fausto 29.11.2026): this page = our Time Attack on the Gellhorn Raceway Time Trial;
+// everything about the venue (races, rentals, corners) lives in guide/gellhorn-motorsports-park/.
+const pageTitle = 'Gellhorn Time Trial in GTA 6: Fastest Laps & Leaderboard';
+const descTail = 'See the fastest GTA 6 laps in the Gellhorn Raceway Time Trial and submit your own.';
 const recLead = st.rec ? `Track record: ${lapTime(st.rec.lap_time_ms)} by ${st.rec.driver}` : '';
 const recCar = st.rec ? ` in the ${st.rec.make} ${st.rec.model}` : '';
 const pageDesc = !st.rec
-  ? 'Track the fastest GTA 6 laps at Gellhorn International Raceway. Compare drivers and cars on the Time Attack leaderboard and submit your own lap.'
+  ? 'Track the fastest GTA 6 laps in the Gellhorn Raceway Time Trial. Compare drivers and cars on the Time Attack leaderboard and submit your own lap.'
   : [`${recLead}${recCar}. ${descTail}`, `${recLead}. ${descTail}`].find((d) => d.length <= 160) ?? `${recLead}. Fastest GTA 6 laps at Gellhorn.`;
 const fmt = (n: number) => n.toLocaleString('en-US');
 const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>';
-// Real-track inspirations: Fausto's aerial check 27.11.2026 (confirmed: Sebring, Suzuka 130R, Karussell, Corkscrew, Knockhill, Istanbul T8, Parabolica; likely: Porsche Curves); draft-claude 27.11.2026 (research outputs/RECHERCHE-Gellhorn-Vorbilder-2026-11-27.md), Codex review pending.
-const MOTOR1 = 'https://www.motor1.com/news/806207/grand-theft-auto-6-race-track-leaked/';
-// Race series: Fausto's in-game check in the paddock, 28.11.2026 (outputs/Gellhorn-Rennserien-2026-11-28.md).
-// Rental depends on race and car; we show the cheapest (Keep It PG: Cypher on the Basic Loop; Supercars: Comet S2 on the Basic Loop).
-// Per-race payouts held back: 19.11. screenshot $2,500 vs 28.11. $5,000 for Basic/Short Loop, unresolved.
-const car = (id: string, name: string) => `<a href="${base}cars/vehicles/${id}/">${name}</a>`;
 // Time Trial: Fausto 27./28.11.2026 (solo, Full Loop, any car, no entry fee, start by crossing the start-finish line);
 // gold 3:15 from games.gg, xboxachievements and gta6bugs (see outputs/GUIDE-VIDEO-Gellhorn-Vorstellung-Skript-2026-11-28.md).
 const trial = { img: 'gellhorn-start-finish-aerial', alt: 'Aerial view of the Gellhorn start-finish straight with the pit building, a bridge over the track, and the paddock, in GTA VI.' };
-const series = [
-  { name: 'Keep It PG', tag: 'Open to amateurs', img: 'gellhorn-keep-it-pg-rentals', alt: 'Three race-prepared rental cars in racing liveries parked under tents in the Gellhorn paddock, with traffic cones in front, in GTA VI.', buyIn: '$500', rentFrom: '$300', rating: '500–780', payout: '$7,500',
-    races: [['Basic Loop', 5, 16], ['Short Loop', 3, 16], ['Intermediate Loop CCW', 3, 16], ['Long Loop', 2, 16], ['Rallycross Loop', 3, 10]],
-    rentals: `Circuit races: ${car('ubermacht-cypher', 'Übermacht Cypher')}, ${car('bravado-buffalo-stx', 'Bravado Buffalo ’19')}, ${car('dinka-chavos-xs', 'Dinka Chavos XS')}. Rallycross Loop: ${car('dinka-sugoi', 'Dinka Sugoi')}, ${car('obey-tailgater-s', 'Obey Tailgater S')}, ${car('emperor-sultan', 'Emperor Sultan')}.` },
-  { name: 'Supercars', tag: 'Supercar series', img: 'gellhorn-supercars-paddock', alt: 'Race-prepared supercars in racing liveries lined up in the Gellhorn paddock in front of the pit garages, in GTA VI.', buyIn: '$800', rentFrom: '$600', rating: '700–999', payout: '$12,000',
-    races: [['Basic Loop CCW', 5, 16], ['Intermediate Loop', 3, 16], ['Full Loop', 2, 16]],
-    rentals: `${car('progen-emerus', 'Progen Emerus')}, ${car('pfister-comet-s2-cabrio', 'Pfister Comet S2')}, ${car('piccia-furia', 'Piccia Furia')}.` },
-];
 // FAQ copy: Codex 25.10.2026 (Gellhorn-Seitentexte). "Where" and "How long" held back until measured (DEC-0181).
+const GUIDE_GP = `${base}guide/gellhorn-motorsports-park/`;
+// FAQ: Time Trial + Time Attack only (Fausto 29.11.2026); track and race FAQs moved to the Gellhorn guide page.
 const faq = [
-  { q: 'Is there a race track in GTA 6?', a: 'Yes. Gellhorn International Raceway, just south of Port Gellhorn, is a dedicated road course you can race in story mode. GTA VI also has other race venues, including Boone Speedway and Ambrosia Raceway.' },
-  { q: 'Is Gellhorn International Raceway the official name?', a: 'Yes. That’s the venue’s name in the game. Race menus shorten it to Gellhorn Raceway.' },
-  { q: 'How do you unlock races at Gellhorn?', a: 'Play the introduction event at the track. It unlocks the Keep It PG series, and placing in those races opens up more events.' },
-  { q: 'Can you race your own car at Gellhorn?', a: 'Yes, if its road rating fits the event. You can also rent one of the tuned race cars on offer.' },
-  { q: 'Do AI racers rubber-band at Gellhorn?', a: 'Yes, and it’s very noticeable. Rivals slow sharply when you fall behind and catch up quickly when you pull away.' },
-  { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The final corner and the start-finish area are modeled on Sebring, but the full track is not a copy. From the air, we also matched corners from Suzuka, the Nürburgring, Laguna Seca, Knockhill, Istanbul Park, and Monza, and one fast sequence looks like the Porsche Curves at Le Mans. Rockstar has not confirmed any of these inspirations.',
-    aHtml: `Partly. The final corner and the start-finish area are modeled on Sebring, but the full track is <a href="${MOTOR1}" rel="noopener">not a copy</a>. From the air, we also <a href="${base}guide/#gellhorn">matched corners</a> from Suzuka, the Nürburgring, Laguna Seca, Knockhill, Istanbul Park, and Monza, and one fast sequence looks like the Porsche Curves at Le Mans. Rockstar has not confirmed any of these inspirations.` },
-  { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and a Superbikes series. Bring your own car if its rating fits, or rent one at the track, from $800 in Keep It PG and $1,400 in Supercars, buy-in included.' },
-
+  { q: 'What is the Gellhorn Raceway Time Trial?', a: 'A free solo lap against the clock on the Full Loop of Gellhorn International Raceway, in any car. Drive across the start-finish line to begin, and earn a medal for your time. Our Time Attack leaderboard uses this event.' },
+  { q: 'What is the fastest lap at Gellhorn in GTA 6?', a: 'The current record is shown at the top of this page and on the leaderboard. Only laps with a full, uncut video that a moderator has verified can set an official record.' },
+  { q: 'What time do you need for gold in the Gellhorn Time Trial?', a: 'Gold needs a lap of 3:15 or faster. The fastest laps on our leaderboard are well under three minutes.' },
   { q: 'What cars are best for Gellhorn?', a: 'Check the Gellhorn lap rankings to compare cars, and the Time Attack leaderboard to see driver results. Compare the same tuning category and read the test notes before treating two times as equivalent. A Gellhorn lap is not a guarantee of your own result.',
     aHtml: `Check the <a href="${base}cars/rankings/gellhorn-lap/">Gellhorn lap rankings</a> to compare cars, and the <a href="#leaderboard">Time Attack leaderboard</a> to see driver results. Compare the same tuning category and read the test notes before treating two times as equivalent. A Gellhorn lap is not a guarantee of your own result.` },
   { q: 'How do I submit a Gellhorn lap?', a: 'Use Submit a lap and follow the Time Attack rules for your entry and evidence. Video verification is shown separately from acceptance onto the leaderboard.',
     aHtml: `Use <a href="${base}time-attack/submit/">Submit a lap</a> and follow the <a href="${base}time-attack/how-it-works/#rules">Time Attack rules</a> for your entry and evidence. Video verification is shown separately from acceptance onto the leaderboard.` },
+  { q: 'Where can I find all races at Gellhorn?', a: 'Our Gellhorn Motorsports Park guide lists every race series with buy-ins, rentals, ratings, and prizes, plus the layouts and the real corners behind the track.',
+    aHtml: `Our <a href="${GUIDE_GP}">Gellhorn Motorsports Park guide</a> lists every race series with buy-ins, rentals, ratings, and prizes, plus the layouts and the real corners behind the track.` },
   { q: 'Is Leonida Racing’s leaderboard an official Rockstar ranking?', a: 'No. It is a community leaderboard run by Leonida Racing. Our submission rules and verification labels describe our own competition.' },
 ];
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
@@ -64,15 +50,15 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
   description={pageDesc}
   jsonLd={jsonLd}
   section="time-attack"
-  breadcrumbs={[{ name: 'Gellhorn International Raceway', path: 'time-attack/gellhorn-international-raceway/' }]}
+  breadcrumbs={[{ name: 'Gellhorn Time Trial', path: 'time-attack/gellhorn-international-raceway/' }]}
 >
   <section class="ta-band">
     <img class="ta-bg" src={`${base}images/gellhorn-raceway-1080.webp`} srcset={`${base}images/gellhorn-raceway-640.webp 640w, ${base}images/gellhorn-raceway-1080.webp 1080w, ${base}images/gellhorn-raceway-1672.webp 1672w`} sizes="100vw" alt="" width="1672" height="941" fetchpriority="high" />
     <span class="ta-o ta-o1" aria-hidden="true"></span><span class="ta-o ta-o2" aria-hidden="true"></span><span class="ta-o ta-o3" aria-hidden="true"></span>
     <div class="wrap ta-hero">
       <div>
-        <p class="eyebrow">GTA VI Time Attack</p>
-        <h1 class="display">Gellhorn International<br />Raceway</h1>
+        <p class="eyebrow">GTA VI Time Attack · Gellhorn International Raceway</p>
+        <h1 class="display">Gellhorn Time Trial<br />Leaderboard</h1>
         <p class="lede">Set your fastest lap, submit your proof, and see where you rank. Outpace your next rival, move up the leaderboard, or put your favorite car on the board.</p>
         <div class="ta-cta">
           <a href={`${base}time-attack/submit/`} class="btn btn-p"><Fragment set:html={stopwatch} />Submit a lap</a>
@@ -94,24 +80,21 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 
   <Leaderboard />
 
-  <section class="wrap ta-sec" id="track">
-    <p class="eyebrow">The track</p>
-    <h2 class="lr-h2 display">About Gellhorn</h2>
-    <div class="track">
-      <div class="img">
-        <img src={`${base}images/gellhorn-raceway-1080.webp`} srcset={`${base}images/gellhorn-raceway-640.webp 640w, ${base}images/gellhorn-raceway-1080.webp 1080w, ${base}images/gellhorn-raceway-1672.webp 1672w`} sizes="(max-width: 760px) 100vw, 55vw" alt="Palm-lined race track straight with blue and red curbs in GTA VI" width="1080" height="608" loading="lazy" />
-      </div>
-      <div class="card txt">
-        <p>Gellhorn International Raceway is the circuit at the center of Leonida Racing’s GTA VI Time Attack. Bring your favorite car, put a clean lap together, and give the next driver something to chase. Accepted laps follow our submission rules, with video verification shown separately.</p>
-        <p>Gellhorn International Raceway is a dedicated road course just south of Port Gellhorn, and you can race it in story mode. The races use different layouts: the Basic, Short, Intermediate, and Long Loop, the Full Loop as the longest route, counterclockwise versions of some of them, and a Rallycross Loop that mixes tarmac and dirt. Most races have 16-car grids.</p>
-        <p>The introduction event unlocks Keep It PG, and placing in those races opens up more. You can enter your own car if its rating fits the race, or rent a race-prepared car in the paddock. <a href="#races">All races, entry fees, and rentals</a> are listed below. The AI uses heavy rubber-banding: rivals slow sharply when you fall behind and catch up quickly when you pull away.</p>
-        <p>Gellhorn mixes famous corners from real circuits. We flew over the track and drove it: the start-finish area, pit building, and paddock resemble Sebring in Florida, and the lap echoes Suzuka’s 130R, the Nürburgring’s Karussell, the Corkscrew at Laguna Seca, Knockhill, Turn 8 at Istanbul Park, Monza’s Parabolica, the Porsche Curves at Le Mans, and Sebring’s Sunset Bend. Rockstar hasn’t confirmed any of these. Our <a href={`${base}guide/#gellhorn`}>guide</a> shows each corner on a map.</p>
-        <p>Use the leaderboard to compare driver laps, then check the <a href={`${base}cars/rankings/gellhorn-lap/`}>car rankings</a> for Gellhorn laps. Your favorite build still has to earn its time on the board.</p>
+  <section class="wrap ta-sec" id="event">
+    <p class="eyebrow">The event</p>
+    <h2 class="lr-h2 display">Gellhorn Raceway Time Trial</h2>
+    <div class="tt card">
+      <div class="tt-img"><img src={`${base}images/${trial.img}-640.webp`} srcset={`${base}images/${trial.img}-640.webp 640w, ${base}images/${trial.img}-1280.webp 1280w`} sizes="(max-width: 860px) 100vw, 600px" alt={trial.alt} width="1280" height="720" loading="lazy" decoding="async" /></div>
+      <div class="tt-body">
+        <p>A free solo lap against the clock on the Full Loop of Gellhorn International Raceway, in any car. Drive across the start-finish line to begin, and earn a medal for your time. Every lap on our leaderboard comes from this event.</p>
         <dl class="facts">
-          <div><dt>Layout</dt><dd>Time Trial</dd></div>
-          <div><dt>Grid</dt><dd>16 cars</dd></div>
+          <div><dt>Entry</dt><dd>Free</dd></div>
+          <div><dt>Layout</dt><dd>Full Loop</dd></div>
+          <div><dt>Cars</dt><dd>Any car</dd></div>
+          <div><dt>Gold</dt><dd>3:15</dd></div>
           <div><dt>Track record</dt><dd id="ta-fact-rec">{st.rec ? lapTime(st.rec.lap_time_ms) : 'No record yet'}</dd></div>
         </dl>
+        <div class="tt-cta"><a href={`${base}time-attack/submit/`} class="btn btn-p btn-md"><Fragment set:html={stopwatch} />Submit a lap</a><a href={`${base}time-attack/how-it-works/#rules`} class="arrow">Read the rules →</a></div>
       </div>
     </div>
     <div class="ta-3">
@@ -122,10 +105,10 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
         <a href={`${base}time-attack/how-it-works/#rules`} class="arrow lk">Read the rules →</a>
       </div>
       <div class="card">
-        <span class="pill"><i></i>{launched ? 'Coming soon' : 'After launch'}</span>
-        <h3>Track guide</h3>
-        <p>Braking points, racing lines and common mistakes, section by section.</p>
-        {!launched && <span class="arrow lk off">Coming after launch</span>}
+        <span class="pill"><i></i>The track</span>
+        <h3>New to the race track?</h3>
+        <p>Races, rentals, prizes, and the eight corners Gellhorn borrows from real race tracks, all in our guide to the Gellhorn Motorsports Park.</p>
+        <a href={GUIDE_GP} class="arrow lk">Gellhorn guide →</a>
       </div>
       <div class="card">
         <span class="pill"><i class="pink"></i>Cars</span>
@@ -136,48 +119,9 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
     </div>
   </section>
 
-  <section class="wrap ta-sec" id="races">
-    <p class="eyebrow">Races</p>
-    <h2 class="lr-h2 display">Races at Gellhorn</h2>
-    <p class="ta-intro">Gellhorn has three race series in story mode: Keep It PG, Supercars, and Superbikes. Each series has a buy-in and accepts cars within a rating range. There’s also a free Time Trial, the event our Time Attack uses. Bring your own car if its rating fits, or rent one in the paddock. Rental prices depend on the race and the car, so we list the cheapest.</p>
-    <div class="races">
-      {series.map((sr) => (
-        <div class="card race">
-          <img class="race-img" src={`${base}images/${sr.img}-640.webp`} srcset={`${base}images/${sr.img}-640.webp 640w, ${base}images/${sr.img}-1280.webp 1280w`} sizes="(max-width: 860px) 100vw, 560px" alt={sr.alt} width="1280" height="720" loading="lazy" decoding="async" />
-          <span class="pill"><i></i>{sr.tag}</span>
-          <h3>{sr.name}</h3>
-          <dl class="facts">
-            <div><dt>Buy-in</dt><dd>{sr.buyIn}</dd></div>
-            <div><dt>Rental from</dt><dd>{sr.rentFrom}</dd></div>
-            <div><dt>Rating</dt><dd>{sr.rating}</dd></div>
-            <div><dt>Win up to</dt><dd>{sr.payout}</dd></div>
-          </dl>
-          <table class="rtab">
-            <thead><tr><th scope="col">Race</th><th scope="col">Laps</th><th scope="col">Racers</th></tr></thead>
-            <tbody>{sr.races.map((r) => <tr><td>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody>
-          </table>
-          <p class="rent"><b>Rentals:</b> <Fragment set:html={sr.rentals} /></p>
-        </div>
-      ))}
-      <div class="card race">
-        <img class="race-img" src={`${base}images/${trial.img}-640.webp`} srcset={`${base}images/${trial.img}-640.webp 640w, ${base}images/${trial.img}-1280.webp 1280w`} sizes="(max-width: 860px) 100vw, 560px" alt={trial.alt} width="1280" height="720" loading="lazy" decoding="async" />
-        <span class="pill"><i class="lime"></i>Race Challenge</span>
-        <h3>Gellhorn Raceway Time Trial</h3>
-        <dl class="facts">
-          <div><dt>Entry</dt><dd>Free</dd></div>
-          <div><dt>Layout</dt><dd>Full Loop</dd></div>
-          <div><dt>Cars</dt><dd>Any car</dd></div>
-          <div><dt>Gold</dt><dd>3:15</dd></div>
-        </dl>
-        <p class="rent">A solo lap against the clock on the Full Loop. Drive across the start-finish line to begin, and earn a medal for your time. This is the event our Time Attack uses, so a clean lap here can go straight onto the <a href="#leaderboard">leaderboard</a>.</p>
-      </div>
-    </div>
-    <p class="ta-note">There’s also a Superbikes series; we only cover cars. Only the top three get paid. Prices and payouts as of November 28, 2026, checked in the game (PS5). Patches can change them.</p>
-  </section>
-
   <section class="wrap ta-sec" id="faq" aria-labelledby="faq-h">
     <p class="eyebrow">FAQ</p>
-    <h2 class="lr-h2 display" id="faq-h">GTA VI race track FAQ</h2>
+    <h2 class="lr-h2 display" id="faq-h">Gellhorn Time Trial FAQ</h2>
     <div class="gf-faq card">
       {faq.map((f) => (
         <details>
@@ -220,6 +164,15 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
   .ta-tile :global(.tgt svg) { flex: none; margin-top: 3px; color: var(--lr-pink); }
   .ta-tile :global(.tgt b) { color: var(--lr-pink); }
 
+  /* ---- the event (Fausto 29.11.2026) ---- */
+  .tt { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 0; margin-top: 20px; padding: 0; overflow: hidden; border-color: var(--lr-orange-border); }
+  .tt-img { position: relative; min-height: 280px; }
+  .tt-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tt-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .tt-body > p { margin: 0; font-size: 16px; line-height: 1.65; }
+  .tt .facts { grid-template-columns: repeat(3, minmax(0,1fr)); margin: 0; }
+  .tt-cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: auto; }
+  @media (max-width: 860px) { .tt { grid-template-columns: 1fr; } .tt-img { min-height: 200px; } }
   /* ---- track ---- */
   .ta-sec { padding-top: var(--lr-gap-sec); }
   .ta-sec > .eyebrow { display: flex; width: fit-content; margin: 0; }

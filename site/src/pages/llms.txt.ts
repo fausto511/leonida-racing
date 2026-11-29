@@ -30,7 +30,7 @@ ${STATUS}
 
 ## Time Attack
 
-- [Gellhorn International Raceway](${u('time-attack/gellhorn-international-raceway/')}): track page with the leaderboard, filterable by vehicle, driver or crew, and by verification level
+- [Gellhorn Time Trial leaderboard](${u('time-attack/gellhorn-international-raceway/')}): Time Attack on the Gellhorn Raceway Time Trial, with the track record and the leaderboard, filterable by vehicle, driver or crew, and by verification level
 - [How It Works](${u('time-attack/how-it-works/')}): how to submit a lap (screenshot or full lap video), review, video verification and the rules
 
 ## Community
@@ -48,6 +48,7 @@ ${STATUS}
 ## The Guide
 
 - [The Guide](${u('guide/')}): sourced overview of GTA VI cars, driving physics, car theft, customization and mod shops, garages, racing, and car culture, with confirmed facts kept separate from open questions
+- [Gellhorn Motorsports Park guide](${u('guide/gellhorn-motorsports-park/')}): GTA VI’s race track and the park around it: every race series with buy-ins, rentals, ratings and prizes, the layouts, the Time Trial, Whisler Motorsport, and the eight corners modeled on real race tracks
 
 ## Data
 

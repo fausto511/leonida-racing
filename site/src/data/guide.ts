@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-11-28';
+export const GUIDE_UPDATED = '2026-11-29';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -370,32 +370,16 @@ export const guideSections: GuideSection[] = [
   {
     id: 'gellhorn',
     images: [IMG.gellhornFinish, IMG.gellhornSign, IMG.gellhornMap],
-    title: 'Gellhorn and the Circuit',
+    title: 'Gellhorn Motorsports Park',
     status: 'Tested in the game',
     paragraphs: [
       `Gellhorn International Raceway is a playable race venue south of Port Gellhorn. Earlier GTA games had stadium events, small ovals, and improvised routes, but never a permanent road course built into the map. Trailer 2 separately shows Lucia wearing clothing marked <strong>Gellhorn International</strong> with a race-car graphic.`,
-      `Your first event at Gellhorn, the introduction race, unlocks <strong>Keep It PG</strong>, an amateur series of five races. Placing there opens up more, for 11 races at the track in total. The races use different layouts: the <strong>Basic</strong>, <strong>Short</strong>, <strong>Intermediate</strong>, and <strong>Long Loop</strong>, the <strong>Full Loop</strong> as the longest route, counterclockwise versions of some of them, and a <strong>Rallycross Loop</strong> that mixes tarmac and dirt. In our races, the field had 16 cars; the Short Loop ran three laps and the Basic Loop five. You can enter your own car if its road rating fits, or rent a race-prepared Übermacht Cypher, Bravado Buffalo ’19, or Dinka Chavos XS in the paddock. <strong>Whisler Motorsport</strong>, a mod shop for track builds at the entrance to the Gellhorn Motorsports Park, sells track tires. Leonida Racing uses the circuit for its <a href="{base}time-attack/gellhorn-international-raceway/">Time Attack competition</a>.`,
-      `Gellhorn has three race series. <strong>Keep It PG</strong> is open to amateurs, with five races for cars rated 500–780. <strong>Supercars</strong> has three races for cars rated 700–999, and there’s also a <strong>Superbikes</strong> series. What you pay depends on the race and the car: with a rental, Keep It PG starts at $800 and Supercars at $1,400. Our <a href="{base}time-attack/gellhorn-international-raceway/#races">Gellhorn page</a> lists every race with laps and field size.`,
-      // Real-track inspirations: Fausto approved 28.11.2026 (own aerial check and lap)
-      `Gellhorn mixes famous corners from real circuits. We flew over the track and drove it, and matched the sections below. The start-finish area, pit building, and paddock resemble Sebring in Florida. A few corners we couldn’t match to any track. Rockstar hasn’t confirmed any of these.`,
+      // Short summary since 29.11.2026 (Fausto): details live on guide/gellhorn-motorsports-park/. Claude placeholder, Codex review pending.
+      `The <strong>Gellhorn Motorsports Park</strong> around the circuit has three race series: <strong>Keep It PG</strong> for amateurs (cars rated 500–780), <strong>Supercars</strong> (700–999), and <strong>Superbikes</strong>. The introduction race unlocks Keep It PG, and placing there opens up more, for 11 races on eight layouts. Race your own car if its rating fits, or rent a race-prepared car in the paddock. The park also has the <strong>Gellhorn Dragway</strong> and <strong>Whisler Motorsport</strong>, a mod shop for track builds. Leonida Racing runs its <a href="{base}time-attack/gellhorn-international-raceway/">Time Attack</a> on the Gellhorn Raceway Time Trial.`,
+      `The track borrows eight corners from real circuits, from Suzuka’s 130R to the Nürburgring’s Karussell and the Corkscrew at Laguna Seca. Our <a href="{base}guide/gellhorn-motorsports-park/">Gellhorn Motorsports Park guide</a> lists every race with buy-ins, rentals, and prizes, and shows each corner from the air.`,
       `Rockstar’s research for GTA VI also included a Florida racetrack. In a November 2026 interview with The Guardian, Rockstar North co-studio head Rob Nelson recalled visiting a racetrack a few hours after a night in a Miami club. The coverage does not name the track or say whether the visit was tied to Gellhorn.`,
-      `Rockstar has its own link to racing: Rockstar Racing, a team of Rockstar North developers, won its class at the 2022 Nürburgring 24 Hours. Knockhill is less than an hour from Rockstar North’s studio in Edinburgh.`,
     ],
-    table: {
-      caption: 'Gellhorn corners and the real tracks they resemble (our matching, not confirmed by Rockstar)',
-      head: ['Corner', 'At Gellhorn', 'Real-world model'],
-      rows: [
-        ['1', 'Fast right-hander before the highway tunnel', 'Suzuka, 130R'],
-        ['2', 'Banked concrete hairpin', 'Nürburgring Nordschleife, Karussell'],
-        ['3', 'Blind crest into a downhill left-right', 'Laguna Seca, Corkscrew'],
-        ['4', 'Hilly section in the south', 'Knockhill'],
-        ['5', 'Long corner with several apexes', 'Istanbul Park, Turn 8'],
-        ['6', 'Corner around a small pond', 'Monza, Parabolica'],
-        ['7', 'Fast esses along the beach', 'Le Mans, Porsche Curves'],
-        ['8', 'Final corner onto the start-finish straight', 'Sebring, Sunset Bend'],
-      ],
-    },
-    cta: { label: 'Visit Gellhorn Time Attack', href: 'time-attack/gellhorn-international-raceway/' },
+    cta: { label: 'Open the Gellhorn guide', href: 'guide/gellhorn-motorsports-park/' },
     sources: [
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Gellhorn International Raceway in story mode, south of Port Gellhorn. Keep It PG checked with Basic Loop, Short Loop, Intermediate Loop CCW, and Long Loop; our races had 16 cars, with three laps on the Short Loop and five on the Basic Loop. Own-car entry and the Cypher, Buffalo ’19, and Chavos XS rentals checked. Rallycross Loop and Intermediate Loop CCW seen in the layout menu. November 27, 2026: aerial check of the track; the final corner matches Sebring’s Turn 17, and corners match Suzuka’s 130R, the Karussell, the Corkscrew, Knockhill, Istanbul Park Turn 8, and Monza’s Parabolica. One sequence likely follows the Porsche Curves. November 28, 2026: helicopter flight and lap; all eight corners matched, Sebring start-finish area, pit building, and paddock; rentals in the paddock; Whisler Motorsport at the park entrance, with track tires and no track suspension; layout names Basic, Short, Intermediate, and Long Loop. Race series read in the paddock: Keep It PG (five races, buy-in $500, rentals from $300, rating 500–780), Supercars (three races, buy-in $800, rentals from $600, rating 700–999), Superbikes; layouts Basic Loop, Basic Loop CCW, Short Loop, Intermediate Loop, Intermediate Loop CCW, Long Loop, Full Loop, and Rallycross Loop.' },
       { label: 'Sportskeeda — Rockstar congratulates its racing team on winning 24 Hours of Nürburgring', url: 'https://sportskeeda.com/gta/news-rockstar-congratulates-racing-team-winning-24-hours-nurburgring-shares-connection-gta-5', note: 'December 2022: Rockstar Newswire post on Rockstar Racing, a team of Rockstar North developers, winning the V4 division of the Nürburgring 24 Hours. Checked November 28, 2026.' },
@@ -683,8 +667,6 @@ export const guideCoverage: { name: string; text: string }[] = [
 
 /** FAQ: the same text is used for the visible answers and FAQPage JSON-LD. */
 export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
-  { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The final corner and the start-finish area are modeled on Sebring, but the full track is not a copy. From the air, we also matched corners from Suzuka, the Nürburgring, Laguna Seca, Knockhill, Istanbul Park, and Monza, and one fast sequence looks like the Porsche Curves at Le Mans. Rockstar has not confirmed any of these inspirations.' },
-  { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and a Superbikes series. Bring your own car if its rating fits, or rent one at the track, from $800 in Keep It PG and $1,400 in Supercars, buy-in included.' },
   { q: 'Do cars need fuel or charging in GTA VI?', a: 'Yes. Cars need fuel, and you refuel at gas stations. PC Gamer reports that electric vehicles charge at charging points and that fuel lasts long enough that stops are infrequent.' },
   { q: 'How long does a tank of fuel last in GTA VI?', a: 'In published tests, a full tank lasted roughly 18 to 30 minutes of driving, depending on the car.' },
   { q: 'Can you repair cars at gas stations in GTA VI?', a: 'Yes. Gas stations offer repairs as well as fuel.' },
@@ -728,7 +710,7 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Does condition change a car’s sell value in GTA VI?', a: 'It appears to. The scan shows each car’s body condition, and worn cars sold for less in our tests. Damage also lowers what a fence pays.' },
   { q: 'What kinds of racing are in GTA VI?', a: 'Story mode includes circuit, street, off-road, elimination, and demolition races, plus separate Race Challenges with medal targets. Gellhorn events have car-rating requirements and offer rentals.' },
   { q: 'How many races are in GTA VI?', a: 'Story mode has 40 unique races and 13 separate Race Challenges. For 100% completion, win 30 different races and earn gold in 10 Race Challenges.' },
-  { q: 'Is Gellhorn International Raceway confirmed?', a: 'Yes. Gellhorn International Raceway is a playable race venue south of Port Gellhorn, with several layouts.', aHtml: 'Yes. <a href="{base}time-attack/gellhorn-international-raceway/">Gellhorn International Raceway</a> is a playable race venue south of Port Gellhorn, with several layouts.' },
+  { q: 'Is Gellhorn International Raceway confirmed?', a: 'Yes. Gellhorn International Raceway is a playable race venue south of Port Gellhorn, with several layouts.', aHtml: 'Yes. <a href="{base}guide/gellhorn-motorsports-park/">Gellhorn International Raceway</a> is a playable race venue south of Port Gellhorn, with several layouts.' },
   { q: 'Are car meets confirmed in GTA VI?', a: 'Rockstar has shown car-meet and street-takeover scenes. Those scenes confirm the culture and setting, but Rockstar has not yet announced a player-hosted car-meet system.' },
   { q: 'Will GTA VI have a Race Creator?', a: 'Rockstar has not confirmed a Race Creator or player-built race jobs for GTA VI.' },
   { q: 'Is GTA VI coming to PC?', a: 'Rockstar hasn’t announced a PC version. GamesBeat reports an early-2027 target, citing four unnamed industry sources, but Rockstar hasn’t confirmed it.' },
