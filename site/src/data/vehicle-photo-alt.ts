@@ -34,4 +34,11 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'albany-manana': "Black Albany Manana '77 with the top up, parked in a parking lot, front three-quarter view",
   'imponte-phoenix': "Black Imponte Phoenix '77 parked in front of a shop, front three-quarter view",
   'ubermacht-sentinel-classic': "Cream Übermacht Sentinel '85 convertible with the top up, parked in a parking lot, front three-quarter view",
+  // Added 2026-11-29 (Claude, from Fausto's in-game photos):
+  'emperor-sultan': 'White Emperor Sultan sedan parked in front of a brick building, front three-quarter view',
+  'albany-buccaneer': "White Albany Buccaneer '65 parked at a curb next to a bike lane, front three-quarter view",
+  'karin-intruder': 'Dark gray Karin Intruder sedan parked in front of a sandwich shop, front three-quarter view',
+  'dundreary-arcturus-93': "Dark red Dundreary Arcturus '93 parked in a parking lot, front three-quarter view",
+  'declasse-walton-l35-stock': "Dark red Declasse Walton '81 pickup parked by the road, front three-quarter view",
+  'vapid-montagne-pickup': 'White Vapid Montagne Pickup parked in a parking lot, front three-quarter view',
 };
