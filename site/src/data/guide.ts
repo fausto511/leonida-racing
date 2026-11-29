@@ -111,6 +111,10 @@ const IMG = {
   // Visual/locations/Gellhorn International Raceway/hidden annis drifter elegy location.png, Fausto 20.11.2026 (own PS5 screenshot).
   drifterGarage: img('drifter-elegy-garage', W3, 1920, 1080, 'A corrugated workshop with two yellow roll-up doors, tire racks, and racing banners behind the Gellhorn drag strip, with tire marks across the lot in front, in GTA VI.', 'The workshop behind the Gellhorn drag strip where the Annis Drifter Elegy waits. Leonida Racing in-game screenshot (PS5).'),
   // Visual/locations/Gellhorn International Raceway/gellhorn rent cars.jpg, Fausto 22.11.2026 (own PS5 screenshot).
+  // Fausto 29.11.2026: Tires/Suspension/Money images (Visual/Tuning, Visual/locations/Leonida Auto World). Alt/captions: Claude placeholders -> Codex.
+  tireStyle: img('tire-style-menu', W3, 1920, 1080, 'The Tire Style menu in a GTA VI mod shop, with a wheel close-up on a yellow Progen Emerus, Terada Sport Tires selected at $805, and the stat preview on the right.', 'Choosing tires in a mod shop: the stat preview shows what each type changes. Leonida Racing in-game screenshot (PS5).'),
+  wheelKits: img('wheel-kits-menu', W3, 1920, 1080, 'The Wheel Kits menu under Pro Builds in a GTA VI mod shop, with the Track Racing Setup applied to a yellow Progen Emerus and its stat bars on the right.', 'Wheel kits under Pro Builds, here the Track Racing Setup. Leonida Racing in-game screenshot (PS5).'),
+  randyBoard: img('randy-wanted-board', W3, 1920, 1080, 'Randy points at a whiteboard headed “Wanted” with a handwritten list of cars, some crossed out in red, at Leonida Auto World in GTA VI.', 'Randy’s “Wanted” board at Leonida Auto World. Leonida Racing in-game screenshot (PS5).'),
   rentalLineup: img('gellhorn-rental-lineup', W3, 1920, 1080, 'Three race-prepared rental cars under tents in the Gellhorn paddock, with traffic cones and stacked tires around them, in GTA VI.', 'Race-prepared rental cars in the Gellhorn paddock. Leonida Racing in-game screenshot (PS5).'),
   circuitEmpty: img('circuit-empty', [640, 1280, 1672], 1672, 941, 'An empty race circuit lined with palms, fencing, and blue and red painted trackside areas in GTA VI.', 'The circuit from official GTA VI footage, with the race cars digitally removed for a clearer view of the track.'),
   carMeet: img('car-meet', [640, 1280, 1919], 1919, 1079, 'People gather beside customized cars at an outdoor parking-lot meet in GTA VI.', 'A car meet in GTA VI — Rockstar Games.'),
@@ -267,7 +271,7 @@ export const guideSections: GuideSection[] = [
   },
   {
     id: 'tires',
-    images: [IMG.rentalLineup],
+    images: [IMG.tireStyle],
     title: 'Tires: What Each Type Does',
     status: 'Reported by Players',
     paragraphs: [
@@ -302,6 +306,7 @@ export const guideSections: GuideSection[] = [
   {
     id: 'suspension',
     title: 'Suspension: Wheel Kits',
+    images: [IMG.wheelKits],
     status: 'Reported by Players',
     paragraphs: [
       `Suspension comes as <strong>wheel kits</strong>, found under Pro Builds in the mod shop. There are 17 in total, but each car and shop offers only some of them. Jason’s ’70 Ganado at Coastal Auto Care, for example, has three: stock, raised, and lowered.`,
@@ -434,6 +439,7 @@ export const guideSections: GuideSection[] = [
     // Fausto 23.11.2026 (DEC-0247/0248). COPY: Claude draft -> Codex review (DEC-0088).
     id: 'money',
     title: 'Making Money with Stolen Cars',
+    images: [IMG.randyBoard],
     status: 'Tested in the game',
     paragraphs: [
       `You can’t buy a car in GTA VI, but you can make money with one. Every scan in the <strong>WAiNK</strong> app shows two numbers that matter: <strong>Sell Value</strong>, what a buyer pays you for that car, and <strong>Cost to Register</strong>, what it costs to keep it.`,
@@ -601,6 +607,7 @@ export const guideSections: GuideSection[] = [
       `The Windsor Drop made the same move. At around <a href="https://www.youtube.com/watch?v=rz1B4B2yBZY&amp;t=48s" rel="noopener">0:48</a> in the Launch Trailer, the Rolls-Royce Dawn-inspired <a href="{base}cars/vehicles/buckingham-windsor-drop/">Windsor Drop</a> carries a tall, rectangular badge on the front fender. That shape points to Buckingham rather than the oval Enus badge, although the emblem itself cannot be read clearly.`,
       `A familiar exotic with unfamiliar lettering tells another part of the story. The <a href="{base}cars/vehicles/granforma-zorrusso/">Zorrusso</a>-associated car in the Rockstar images published with Bloomberg’s October 14 feature carries <strong>GranForma</strong> lettering on the rear, replacing the familiar Pegassi branding. Its real-world inspiration is the Italdesign Zerouno. In the game, the Zorrusso is a GranForma.`,
       `It is not the only one. The <a href="{base}cars/vehicles/emperor-sultan/">Sultan</a> is listed under Emperor in GTA VI, and the <a href="{base}cars/vehicles/piccia-furia/">Furia</a> under Piccia.`,
+      `Some cars keep their badge and change their name instead. The <a href="{base}cars/vehicles/ubermacht-zion/">Übermacht Apoc</a> is the car known as the Zion in GTA V and GTA Online.`, // Claude placeholder (Fausto 29.11.2026) -> Codex
       `The pattern suggests that Rockstar may be bringing some fictional marques into closer alignment with their real-world inspirations. It is a change worth following if you know the older cars—or organize your garage by manufacturer. Rockstar has not announced a rule for the full lineup, and a changed badge on one car does not mean every model under its old marque is moving with it.`,
     ],
     sources: [
