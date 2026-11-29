@@ -6,7 +6,8 @@
 // outputs/RECHERCHE-Gellhorn-Vorbilder-2026-11-27.md). Race descriptions = game texts; Basic Loop and Full Loop
 // were smoothed from dictation, check against a screenshot. Per-race payouts held back (Basic/Short Loop: $2,500
 // on 19.11. vs $5,000 on 28.11.), only "win up to" per series. Gold 3:15 = third-party sources, not our own check.
-// Superbikes, Dragway time trial, medal times and rental price per car: waiting for Fausto's data.
+// Dragway gold 0:11: Fausto 29.11.2026 (in-game). Bronze/silver not shown in the game, so only gold.
+// Superbikes, Dragway rewards and rental price per car: waiting for Fausto's data.
 // COPY STATUS: Claude placeholders 29.11.2026, Codex review pending (DEC-0088).
 import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
@@ -34,7 +35,7 @@ const facts: [string, string][] = [
 const places = [
   { t: 'Gellhorn International Raceway', s: 'The circuit', p: 'A permanent road course with eight layouts, from the short Basic Loop to the Full Loop, plus a Rallycross Loop. Home of the race series and the Time Trial.', img: 'gellhorn-park-aerial' },
   { t: 'Paddock', s: 'Sign-up and rentals', p: 'Sign up for races at the tents in the paddock. Race-prepared rental cars wait next to them if your own car doesn’t fit the rating.', img: 'gellhorn-rental-lineup' },
-  { t: 'Gellhorn Dragway', s: 'Drag strip', p: 'A straight drag strip with grandstands on the northwest side of the park, with its own time trial.', img: 'gellhorn-dragway' },
+  { t: 'Gellhorn Dragway', s: 'Drag strip', p: 'A straight drag strip with grandstands on the northwest side of the park. Its time trial needs 11 seconds or less for gold.', img: 'gellhorn-dragway' },
   { t: 'Whisler Motorsport', s: 'Mod shop', p: 'A mod shop for track builds at the park entrance. It sells Track, Drag, Performance, Sport, Vintage, and Rally tires, but no track suspension.', img: 'whisler-motorsport' },
 ];
 
@@ -93,6 +94,7 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and a Superbikes series. There is also a free Time Trial on the Full Loop.' },
   { q: 'Do AI racers rubber-band at Gellhorn?', a: 'Yes, and it’s very noticeable. Rivals slow sharply when you fall behind and catch up quickly when you pull away. In corners, stay on the inside: on the outside, AI drivers tend to push you wide.' },
   { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The start-finish area, pit building, paddock, and final corner resemble Sebring, but the full track is not a copy. From the air, we matched eight corners to real tracks, including Suzuka’s 130R, the Nürburgring’s Karussell, and the Corkscrew at Laguna Seca. Rockstar has not confirmed any of these.' },
+  { q: 'What time do you need for gold at the Gellhorn Dragway?', a: 'Reach the finish of the drag strip in 11 seconds or less. The Gellhorn Raceway Time Trial on the circuit needs 3:15 for gold.' },
   { q: 'Where can you tune a car for Gellhorn?', a: 'Whisler Motorsport, at the entrance to the Gellhorn Motorsports Park, is a mod shop for track builds. It sells track tires, but no track suspension.' },
 ];
 
@@ -236,7 +238,8 @@ const jsonLd = [
         <div class="bd">
           <p class="kind">On the drag strip</p>
           <h3>Gellhorn Dragway</h3>
-          <p>The drag strip on the northwest side of the park has its own time trial. We’re still checking its medal times and rewards.</p>
+          <p>A drag race against the clock on the strip on the northwest side of the park. Reach the finish in 11 seconds or less for gold.</p>
+          <dl class="gp-stats"><div><dt>Location</dt><dd>Northwest side</dd></div><div><dt>Type</dt><dd>Drag strip</dd></div><div><dt>Gold</dt><dd>0:11</dd></div></dl>
         </div>
       </article>
     </div>
