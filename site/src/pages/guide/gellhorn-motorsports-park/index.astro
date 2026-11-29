@@ -7,7 +7,10 @@
 // were smoothed from dictation, check against a screenshot. Per-race payouts held back (Basic/Short Loop: $2,500
 // on 19.11. vs $5,000 on 28.11.), only "win up to" per series. Gold 3:15 = third-party sources, not our own check.
 // Dragway gold 0:11: Fausto 29.11.2026 (in-game). Bronze/silver not shown in the game, so only gold.
-// Superbikes, Dragway rewards and rental price per car: waiting for Fausto's data.
+// Superbikes: Fausto 29.11.2026 (in-game, dictated): buy-in, cheapest rental, rating, three CCW races with laps,
+// 16 riders, max payouts $8,000/$10,000/$12,000, game descriptions. Full Loop (cars) description aligned to the
+// Full Loop CCW game text ('The raceway's longest, most demanding ... route'), check on a screenshot.
+// Dragway rewards and rental price per car: waiting for Fausto's data.
 // COPY STATUS: Claude placeholders 29.11.2026, Codex review pending (DEC-0088).
 import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
@@ -18,7 +21,7 @@ const updatedLabel = 'November 29, 2026';
 const path = 'guide/gellhorn-motorsports-park/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'Gellhorn Raceway in GTA 6 — All Races, Rentals & Prizes';
-const description = 'Every race at the Gellhorn Motorsports Park in GTA 6: Keep It PG and Supercars with buy-ins, rentals, ratings and prizes, the Time Trial, and the real corners.';
+const description = 'Every race at the Gellhorn Motorsports Park in GTA 6: Keep It PG, Supercars and Superbikes with buy-ins, rentals, ratings, prizes, and the real corners.';
 const img = (key: string, w = 1280) => `${base}images/guide/${key}-${w}.webp`;
 const car = (id: string, name: string) => ({ id, name });
 const ta = `${base}time-attack/gellhorn-international-raceway/`;
@@ -27,13 +30,13 @@ const facts: [string, string][] = [
   ['Location', 'South of Port Gellhorn, Kelly County'],
   ['Race series', 'Keep It PG, Supercars, Superbikes'],
   ['Races', '11 at the track'],
-  ['Layouts', '8, incl. Rallycross'],
+  ['Layouts', '11, incl. Rallycross'],
   ['Grid', '16 cars (Rallycross: 10)'],
   ['Mod shop', 'Whisler Motorsport'],
 ];
 
 const places = [
-  { t: 'Gellhorn International Raceway', s: 'The circuit', p: 'A permanent road course with eight layouts, from the short Basic Loop to the Full Loop, plus a Rallycross Loop. Home of the race series and the Time Trial.', img: 'gellhorn-park-aerial' },
+  { t: 'Gellhorn International Raceway', s: 'The circuit', p: 'A permanent road course with five loops, from the short Basic Loop to the Full Loop, most of them in both directions, plus a Rallycross Loop. Home of the race series and the Time Trial.', img: 'gellhorn-park-aerial' },
   { t: 'Paddock', s: 'Sign-up and rentals', p: 'Sign up for races at the tents in the paddock. Race-prepared rental cars wait next to them if your own car doesn’t fit the rating.', img: 'gellhorn-rental-lineup' },
   { t: 'Gellhorn Dragway', s: 'Drag strip', p: 'A straight drag strip with grandstands on the northwest side of the park. Its time trial needs 11 seconds or less for gold.', img: 'gellhorn-dragway' },
   { t: 'Whisler Motorsport', s: 'Mod shop', p: 'A mod shop for track builds at the park entrance. It sells Track, Drag, Performance, Sport, Vintage, and Rally tires, but no track suspension.', img: 'whisler-motorsport' },
@@ -43,10 +46,13 @@ const layouts: [string, string, string][] = [
   ['Basic Loop', 'Clockwise', 'Keep It PG (5 laps)'],
   ['Basic Loop CCW', 'Counterclockwise', 'Supercars (5 laps)'],
   ['Short Loop', 'Clockwise', 'Keep It PG (3 laps)'],
+  ['Short Loop CCW', 'Counterclockwise', 'Superbikes (3 laps)'],
   ['Intermediate Loop', 'Clockwise', 'Supercars (3 laps)'],
   ['Intermediate Loop CCW', 'Counterclockwise', 'Keep It PG (3 laps)'],
   ['Long Loop', 'Clockwise', 'Keep It PG (2 laps)'],
+  ['Long Loop CCW', 'Counterclockwise', 'Superbikes (2 laps)'],
   ['Full Loop', 'Clockwise, the longest route', 'Supercars (2 laps), Time Trial'],
+  ['Full Loop CCW', 'Counterclockwise', 'Superbikes (2 laps)'],
   ['Rallycross Loop', 'Tarmac and dirt', 'Keep It PG (3 laps)'],
 ];
 
@@ -80,9 +86,18 @@ const series = [
     races: [
       ['Basic Loop CCW', 5, 16, 'A quick counterclockwise race with sharp corners and fast straights.'],
       ['Intermediate Loop', 3, 16, 'A high-speed mid-length race with challenging corners.'],
-      ['Full Loop', 2, 16, 'The longest, most demanding route.'],
+      ['Full Loop', 2, 16, 'The raceway’s longest, most demanding route.'],
     ] as [string, number, number, string][],
     rent: [['Rentals', [car('progen-emerus', 'Progen Emerus'), car('pfister-comet-s2-cabrio', 'Pfister Comet S2'), car('piccia-furia', 'Piccia Furia')]]] as [string, { id: string; name: string }[]][] },
+  { name: 'Superbikes', tag: 'Superbike series', img: '', alt: '',
+    stats: [['Buy-in', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
+    note: 'Motorcycles only. With a rental bike, a race starts at $1,400, buy-in included.',
+    races: [
+      ['Short Loop CCW', 3, 16, 'A short counterclockwise race with a long sweeping turn and fast straights.'],
+      ['Long Loop CCW', 2, 16, 'A lengthy counterclockwise race with sweeping turns and fast straights.'],
+      ['Full Loop CCW', 2, 16, 'The raceway’s longest, most demanding counterclockwise route.'],
+    ] as [string, number, number, string][],
+    rent: [] as [string, { id: string; name: string }[]][] },
 ];
 
 const faq: { q: string; a: string; aHtml?: string }[] = [
@@ -90,8 +105,8 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'What is the difference between Gellhorn International Raceway and the Gellhorn Motorsports Park?', a: 'Gellhorn International Raceway is the circuit. The Gellhorn Motorsports Park is the whole venue around it, with the paddock, the Gellhorn Dragway, and Whisler Motorsport. Race menus shorten the circuit’s name to Gellhorn Raceway.' },
   { q: 'How do you unlock races at Gellhorn?', a: 'Play the introduction event at the track. It unlocks the Keep It PG series, and placing in those races opens up more events, for 11 races at the track in total.' },
   { q: 'Can you race your own car at Gellhorn?', a: 'Yes, if its rating fits the race: 500–780 in Keep It PG and 700–999 in Supercars. If it doesn’t, rent a race-prepared car in the paddock.' },
-  { q: 'How much does a race at Gellhorn cost?', a: 'Keep It PG has a $500 buy-in and Supercars an $800 buy-in. A rental adds at least $300 or $600, depending on the race and the car. Only the top three get paid, up to $7,500 in Keep It PG and $12,000 in Supercars.' },
-  { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and a Superbikes series. There is also a free Time Trial on the Full Loop.' },
+  { q: 'How much does a race at Gellhorn cost?', a: 'Keep It PG has a $500 buy-in, Supercars and Superbikes an $800 buy-in. A rental adds at least $300 in Keep It PG and $600 in the other two series, depending on the race and the vehicle. Only the top three get paid, up to $7,500 in Keep It PG and $12,000 in Supercars and Superbikes.' },
+  { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and Superbikes (three counterclockwise races, bikes rated 700–999). There is also a free Time Trial on the Full Loop and a drag time trial at the Gellhorn Dragway.' },
   { q: 'Do AI racers rubber-band at Gellhorn?', a: 'Yes, and it’s very noticeable. Rivals slow sharply when you fall behind and catch up quickly when you pull away. In corners, stay on the inside: on the outside, AI drivers tend to push you wide.' },
   { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The start-finish area, pit building, paddock, and final corner resemble Sebring, but the full track is not a copy. From the air, we matched eight corners to real tracks, including Suzuka’s 130R, the Nürburgring’s Karussell, and the Corkscrew at Laguna Seca. Rockstar has not confirmed any of these.' },
   { q: 'What time do you need for gold at the Gellhorn Dragway?', a: 'Reach the finish of the drag strip in 11 seconds or less. The Gellhorn Raceway Time Trial on the circuit needs 3:15 for gold.' },
@@ -164,7 +179,7 @@ const jsonLd = [
   <section class="wrap gp-sec" id="track">
     <p class="eyebrow">The track</p>
     <h2 class="lr-h2 display">Layouts and real corners</h2>
-    <p class="gp-intro">The races use eight layouts. Some run counterclockwise, and the Rallycross Loop mixes tarmac and dirt. The Full Loop is the longest route and the one the Time Trial uses.</p>
+    <p class="gp-intro">The races use eleven layouts: five loops, most of them in both directions, plus a Rallycross Loop that mixes tarmac and dirt. The Full Loop is the longest route and the one the Time Trial uses.</p>
     <div class="gp-two">
       <table class="gp-table">
         <caption>Gellhorn layouts and the races that use them</caption>
@@ -197,7 +212,7 @@ const jsonLd = [
     <div class="gp-series">
       {series.map((s) => (
         <article class="gp-card">
-          <div class="ph"><img src={`${base}images/${s.img}-640.webp`} srcset={`${base}images/${s.img}-640.webp 640w, ${base}images/${s.img}-1280.webp 1280w`} sizes="(max-width: 1000px) 100vw, 560px" alt={s.alt} width="1280" height="720" loading="lazy" decoding="async" /></div>
+          {s.img && <div class="ph"><img src={`${base}images/${s.img}-640.webp`} srcset={`${base}images/${s.img}-640.webp 640w, ${base}images/${s.img}-1280.webp 1280w`} sizes="(max-width: 1000px) 100vw, 560px" alt={s.alt} width="1280" height="720" loading="lazy" decoding="async" /></div>}
           <div class="bd">
             <p class="kind">{s.tag}</p>
             <h3>{s.name}</h3>
@@ -215,7 +230,7 @@ const jsonLd = [
         </article>
       ))}
     </div>
-    <p class="gp-small gp-foot">There’s also a Superbikes series; we only cover cars. Rental prices depend on the race and the car, so we list the cheapest. Prices and payouts as of November 28, 2026, checked in the game (PS5). Patches can change them.</p>
+    <p class="gp-small gp-foot">Rental prices depend on the race and the car, so we list the cheapest. Prices and payouts as of November 28, 2026, checked in the game (PS5). Patches can change them.</p>
   </section>
 
   <!-- ===== Time trials ===== -->
@@ -320,7 +335,10 @@ const jsonLd = [
   .gp-corner b { font-size: 16px; }
   .gp-corner small { font-size: 12px; color: var(--lr-orange); font-weight: 600; }
   .gp-corner span { margin-top: 4px; font-size: 13px; color: var(--lr-muted); line-height: 1.4; }
-  .gp-series, .gp-tts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
+  .gp-series { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 22px; align-items: start; }
+  .gp-tts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
+  .gp-series .gp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 1240px) { .gp-series { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .gp-card .ph { aspect-ratio: 16 / 7; }
   .gp-card .bd, .gp-tt .bd { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
   .gp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--lr-line); border: 1px solid var(--lr-line); border-radius: 8px; overflow: hidden; }
