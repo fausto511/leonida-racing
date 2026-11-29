@@ -4,8 +4,8 @@
 // One purpose per page: the Time Attack page keeps the leaderboard and the Time Trial; the main guide keeps a summary.
 // DATA: Fausto's in-game checks (PS5) 19., 27. and 28.11.2026 (outputs/Gellhorn-Rennserien-2026-11-28.md,
 // outputs/RECHERCHE-Gellhorn-Vorbilder-2026-11-27.md). Race descriptions = game texts; Basic Loop and Full Loop
-// were smoothed from dictation, check against a screenshot. Per-race payouts held back (Basic/Short Loop: $2,500
-// on 19.11. vs $5,000 on 28.11.), only "win up to" per series. Gold 3:15 = third-party sources, not our own check.
+// were smoothed from dictation, check against a screenshot. Max payout per race (1st place): Fausto re-checked
+// Keep It PG on 29.11.2026 ($5,000 / $5,000 / $6,300 / $7,500 / $7,500); Supercars + Superbikes $8,000 / $10,000 / $12,000. Gold 3:15 = third-party sources, not our own check.
 // Dragway gold 0:11: Fausto 29.11.2026 (in-game). Bronze/silver not shown in the game, so only gold.
 // Superbikes: Fausto 29.11.2026 (in-game, dictated): buy-in, cheapest rental, rating, three CCW races with laps,
 // 16 riders, max payouts $8,000/$10,000/$12,000, game descriptions. Full Loop (cars) description aligned to the
@@ -72,32 +72,33 @@ const series = [
     stats: [['Buy-in', '$500'], ['Rental from', '$300'], ['Rating', '500–780'], ['Win up to', '$7,500']] as [string, string][],
     note: 'With a rental, a race starts at $800, buy-in included.',
     races: [
-      ['Basic Loop', 5, 16, 'A quick race with sharp corners and fast straights.'],
-      ['Short Loop', 3, 16, 'A short race with a long sweeping turn and fast straights.'],
-      ['Intermediate Loop CCW', 3, 16, 'A high-speed mid-length counterclockwise race with challenging corners.'],
-      ['Long Loop', 2, 16, 'A lengthy race with sweeping turns and fast straights.'],
-      ['Rallycross Loop', 3, 10, 'An intense rally race on a custom track combining tarmac and dirt.'],
-    ] as [string, number, number, string][],
+      ['Basic Loop', 5, 16, '$5,000', 'A quick race with sharp corners and fast straights.'],
+      ['Short Loop', 3, 16, '$5,000', 'A short race with a long sweeping turn and fast straights.'],
+      ['Intermediate Loop CCW', 3, 16, '$6,300', 'A high-speed mid-length counterclockwise race with challenging corners.'],
+      ['Long Loop', 2, 16, '$7,500', 'A lengthy race with sweeping turns and fast straights.'],
+      ['Rallycross Loop', 3, 10, '$7,500', 'An intense rally race on a custom track combining tarmac and dirt.'],
+    ] as [string, number, number, string, string][],
     rent: [['Circuit races', [car('ubermacht-cypher', 'Übermacht Cypher'), car('bravado-buffalo-stx', 'Bravado Buffalo ’19'), car('dinka-chavos-xs', 'Dinka Chavos XS')]],
            ['Rallycross Loop', [car('dinka-sugoi', 'Dinka Sugoi'), car('obey-tailgater-s', 'Obey Tailgater S'), car('emperor-sultan', 'Emperor Sultan')]]] as [string, { id: string; name: string }[]][] },
   { name: 'Supercars', tag: 'Supercar series', img: 'gellhorn-supercars-paddock', alt: 'Race-prepared supercars in racing liveries lined up in the Gellhorn paddock in front of the pit garages, in GTA VI.',
     stats: [['Buy-in', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
     note: 'With a rental, a race starts at $1,400, buy-in included.',
     races: [
-      ['Basic Loop CCW', 5, 16, 'A quick counterclockwise race with sharp corners and fast straights.'],
-      ['Intermediate Loop', 3, 16, 'A high-speed mid-length race with challenging corners.'],
-      ['Full Loop', 2, 16, 'The raceway’s longest, most demanding route.'],
-    ] as [string, number, number, string][],
+      ['Basic Loop CCW', 5, 16, '$8,000', 'A quick counterclockwise race with sharp corners and fast straights.'],
+      ['Intermediate Loop', 3, 16, '$10,000', 'A high-speed mid-length race with challenging corners.'],
+      ['Full Loop', 2, 16, '$12,000', 'The raceway’s longest, most demanding route.'],
+    ] as [string, number, number, string, string][],
     rent: [['Rentals', [car('progen-emerus', 'Progen Emerus'), car('pfister-comet-s2-cabrio', 'Pfister Comet S2'), car('piccia-furia', 'Piccia Furia')]]] as [string, { id: string; name: string }[]][] },
   { name: 'Superbikes', tag: 'Superbike series', img: '', alt: '',
     stats: [['Buy-in', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
-    note: 'Motorcycles only. With a rental bike, a race starts at $1,400, buy-in included.',
+    note: 'Motorcycles only. With the Nagasaki Carbon RS as a rental ($600), a race costs $1,400, buy-in included.',
     races: [
-      ['Short Loop CCW', 3, 16, 'A short counterclockwise race with a long sweeping turn and fast straights.'],
-      ['Long Loop CCW', 2, 16, 'A lengthy counterclockwise race with sweeping turns and fast straights.'],
-      ['Full Loop CCW', 2, 16, 'The raceway’s longest, most demanding counterclockwise route.'],
-    ] as [string, number, number, string][],
-    rent: [] as [string, { id: string; name: string }[]][] },
+      ['Short Loop CCW', 3, 16, '$8,000', 'A short counterclockwise race with a long sweeping turn and fast straights.'],
+      ['Long Loop CCW', 2, 16, '$10,000', 'A lengthy counterclockwise race with sweeping turns and fast straights.'],
+      ['Full Loop CCW', 2, 16, '$12,000', 'The raceway’s longest, most demanding counterclockwise route.'],
+    ] as [string, number, number, string, string][],
+    // Rental bikes: Fausto 29.11.2026; not in our database (cars only), so no links.
+    rent: [['Rental bikes', [car('', 'Nagasaki Carbon RS'), car('', 'Principe Alvino V1'), car('', 'Principe Lectro')]]] as [string, { id: string; name: string }[]][] },
 ];
 
 const faq: { q: string; a: string; aHtml?: string }[] = [
@@ -208,7 +209,7 @@ const jsonLd = [
   <section class="wrap gp-sec" id="races">
     <p class="eyebrow">Races</p>
     <h2 class="lr-h2 display">Races at Gellhorn</h2>
-    <p class="gp-intro">Your first event, the introduction race, unlocks Keep It PG. Placing there opens up more, for 11 races at the track. Each series has a buy-in and a rating range: bring your own car if it fits, or rent one in the paddock. Only the top three get paid, so a rental that finishes fourth or lower loses money. The AI uses heavy rubber-banding, and drivers on the outside line get pushed wide.</p>
+    <p class="gp-intro">Your first event, the introduction race, unlocks Keep It PG. Placing there opens up more, for 11 races at the track. Each series has a buy-in and a rating range: bring your own car if it fits, or rent one in the paddock. Only the top three get paid; the table shows the maximum payout for a win. A rental that finishes fourth or lower loses money. The AI uses heavy rubber-banding, and drivers on the outside line get pushed wide.</p>
     <div class="gp-series">
       {series.map((s) => (
         <article class="gp-card">
@@ -220,11 +221,11 @@ const jsonLd = [
             <p class="gp-small">{s.note}</p>
             <table class="gp-table gp-races">
               <caption class="sr-only">{s.name} races at Gellhorn</caption>
-              <thead><tr><th scope="col">Race</th><th scope="col">Laps</th><th scope="col">Racers</th></tr></thead>
-              <tbody>{s.races.map(([r, l, n, d]) => <tr><th scope="row">{r}<small>{d}</small></th><td>{l}</td><td>{n}</td></tr>)}</tbody>
+              <thead><tr><th scope="col">Race</th><th scope="col">Laps</th><th scope="col">Racers</th><th scope="col">1st</th></tr></thead>
+              <tbody>{s.races.map(([r, l, n, w, d]) => <tr><th scope="row">{r}<small>{d}</small></th><td>{l}</td><td>{n}</td><td class="pay">{w}</td></tr>)}</tbody>
             </table>
             {s.rent.map(([lbl, cars]) => (
-              <div class="gp-rent"><p class="lbl">{lbl}</p><div class="chips">{cars.map((c) => <a class="chip" href={`${base}cars/vehicles/${c.id}/`}>{c.name}</a>)}</div></div>
+              <div class="gp-rent"><p class="lbl">{lbl}</p><div class="chips">{cars.map((c) => c.id ? <a class="chip" href={`${base}cars/vehicles/${c.id}/`}>{c.name}</a> : <span class="chip">{c.name}</span>)}</div></div>
             ))}
           </div>
         </article>
@@ -345,7 +346,8 @@ const jsonLd = [
   .gp-stats div { background: var(--lr-raised); padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .gp-stats dd { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .gp-races th small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 400; color: var(--lr-muted); line-height: 1.4; }
-  .gp-races td { width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+  .gp-races td { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  .gp-races td.pay { width: 72px; color: var(--lr-text); font-weight: 600; }
   .gp-races thead th:not(:first-child) { text-align: right; }
   .gp-rent .lbl { margin: 0 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
