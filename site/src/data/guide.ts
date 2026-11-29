@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-11-29';
+export const GUIDE_UPDATED = '2026-11-30';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -212,14 +212,16 @@ export const guideSections: GuideSection[] = [
       `Speed is a 0–10 stat, not a top speed in mph or km/h. How the two relate isn’t clear yet.`,
       `A small mark on each bar shows the car’s stock value, so you can see what upgrades have changed. You can also open the panel from the vehicle menu while driving, or pop the hood of a car you own or have stolen. When you change parts, compare the road and off-road ratings directly.`,
       `The <a href="{base}cars/vehicles/dinka-chavos-xs/">Dinka Chavos XS</a> shows how much a race build can change a car. Stock, it has 5.2 Speed, 5.7 Acceleration, 3.9 Asphalt Handling, and a road rating of 497. The race-prepared rental at Gellhorn has 7.7 Speed, 7.9 Acceleration, 6.7 Asphalt Handling, and a road rating of 743. Its Off-Road Handling drops from 4.2 to 1.6.`,
-      `The road rating comes from three stats: Speed, Acceleration, and Asphalt Handling. Off-road handling and Strength don’t count. Acceleration and Asphalt Handling weigh about twice as much as Speed, so an engine or handling upgrade moves the rating more than you might expect.`,
+      `The road rating comes mainly from three stats: Speed, Acceleration, and Asphalt Handling. Off-Road Handling doesn’t count. Acceleration and Asphalt Handling weigh about twice as much as Speed, so an engine or handling upgrade moves the rating more than you might expect.`,
       `Every stock car we checked shows 3.0 Strength, from small hatchbacks to big trucks. Only upgrades such as roll cages, bumpers, and truck-bed cages raise it, so the stat won’t tell you which car is tougher. In crashes, size and weight matter most.`,
       `At Gellhorn’s <strong>Keep It PG</strong> event, your car needs a road rating between 500 and 780. If yours falls outside that range, you can rent a race-prepared car at the track. Our <a href="{base}cars/">car pages</a> show the stats and ratings of the stock car as we read them in the game.`,
       `The info panel’s <strong>Specialist</strong> field names the type of mod shop with the most options for that car.`,
+      `The info panel also shows trunk space. In the cars we’ve recorded, supercars have 2 slots, sedans 4, and SUVs and pickups 6. Large delivery vans have 10.`,
       `Pickups can show two different seat counts. When the bed is empty, two more people can ride in the back, so the info panel shows two extra seats. With a loaded bed, it only counts the cab. Our car pages show both, for example “6 (4 + 2 in the bed)”.`,
     ],
     sources: [
-      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: vehicle stat panels checked on Jason’s ’70 Ganado, the Cypher, the Buffalo ’19, and the Chavos XS. Stock-value marks confirmed on stock cars. Stock Chavos XS compared with the race-prepared Gellhorn rental; Keep It PG entry range checked in the event menu. November 23, 2026: stat panel opened from the hood of an owned car. November 26, 2026: the same pickup showed 4 seats with a loaded bed and 6 with an empty bed. November 27, 2026: road ratings of 106 stock cars compared with their Speed, Acceleration, and Asphalt Handling; all fit one weighting within ±5 points. Strength read as 3.0 on all 113 stock cars in our database.' },
+      { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Trunk space by vehicle type; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: vehicle stat panels checked on Jason’s ’70 Ganado, the Cypher, the Buffalo ’19, and the Chavos XS. Stock-value marks confirmed on stock cars. Stock Chavos XS compared with the race-prepared Gellhorn rental; Keep It PG entry range checked in the event menu. November 23, 2026: stat panel opened from the hood of an owned car. November 26, 2026: the same pickup showed 4 seats with a loaded bed and 6 with an empty bed. November 30, 2026: a large delivery van showed 10 storage slots. November 27, 2026: road ratings of 106 stock cars compared with their Speed, Acceleration, and Asphalt Handling; all fit one weighting within ±5 points. Strength read as 3.0 on all 113 stock cars in our database.' },
       { label: 'EenGamer — I Tested the Top Speed of EVERY Supercar in GTA 6', url: 'https://www.youtube.com/watch?v=utIBay_8BBY', note: 'Top speeds of all nine supercars, with upgrades fitted; source transcript supplied to Leonida Racing. Transcript checked November 27, 2026.' },
       { label: 'EenGamer — Nobody knows how Strength works in GTA 6', url: 'https://www.youtube.com/watch?v=5DjY0Q6L7DE', note: 'Strength upgrades, their stat changes, and crash tests; source transcript supplied to Leonida Racing. Transcript checked November 28, 2026.' },
       { label: 'EenGamer — The BEST Cars in GTA 6 if You never Want to Repair your Car', url: 'https://www.youtube.com/watch?v=jVHYBmt8fQ4', note: 'Tough pickups and SUVs compared; source transcript supplied to Leonida Racing. Transcript checked November 28, 2026.' },
@@ -241,6 +243,7 @@ export const guideSections: GuideSection[] = [
       `Some supercars, such as the <a href="{base}cars/vehicles/progen-emerus/">Emerus</a> and the <a href="{base}cars/vehicles/truffade-thrax/">Thrax</a>, have an active spoiler that tilts up when you brake, and you can’t fit another one. On the <a href="{base}cars/vehicles/pfister-comet-s2-cabrio/">Comet S2</a>, any spoiler you fit replaces the active one. Braking distances didn’t change noticeably either way.`,
       `For track builds, <strong>Whisler Motorsport</strong>, at the entrance to the Gellhorn Motorsports Park, offers track tires. <strong>Vice Auto Customs</strong> offers underglow and drift suspension for cars that support it. Our <a href="{base}cars/">car pages</a> show the car’s <strong>Specialist</strong> where it has been recorded.`,
       `Strength upgrades protect the part they reinforce: a front bumper helps in head-on hits, a truck-bed cage in side impacts and rollovers. A snorkel lets a car drive through deeper water. It keeps running as long as the snorkel stays above the surface. Without one, the engine dies once it goes under, however high the exhaust sits.`,
+      `Some cars on the street carry parts no mod shop sells, such as liveries, stickers, or a different truck bed. Register one to keep its parts. Pickups and some SUVs can get a towing upgrade. It’s meant for ATM jobs, but it can tow any car.`,
     ],
     table: {
       caption: 'GTA VI car mod shops and their specialties',
@@ -260,6 +263,7 @@ export const guideSections: GuideSection[] = [
       ],
     },
     sources: [
+      { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Street-only parts and the towing upgrade; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
       { label: 'EenGamer — Nobody knows how Spoilers work in GTA 6', url: 'https://www.youtube.com/watch?v=MLcnlSde_Og', note: 'Spoiler stat changes and handling on several cars, active spoilers, and braking tests; source transcript supplied to Leonida Racing. Transcript checked November 29, 2026.' },
       { label: 'EenGamer — Nobody knows how Strength works in GTA 6', url: 'https://www.youtube.com/watch?v=5DjY0Q6L7DE', note: 'Strength upgrades, their stat changes, and crash tests; source transcript supplied to Leonida Racing. Transcript checked November 28, 2026.' },
       { label: 'EenGamer — Nobody knows how Snorkels work in GTA 6', url: 'https://www.youtube.com/watch?v=edqbcy1XVmQ', note: 'Wading depth with and without a snorkel; source transcript supplied to Leonida Racing. Transcript checked November 28, 2026.' },
@@ -279,6 +283,7 @@ export const guideSections: GuideSection[] = [
       `Tires can change how a car handles on asphalt and dirt. Check the mod-shop stat preview before buying: not every tire is a performance upgrade. <strong>Whisler Motorsport</strong> stocks Track, Drag, Performance, Sport, Vintage, and Rally tires; <strong>Wasteland Off-Road</strong> offers Rally, All-terrain, Extreme, Sand, and Paddle tires.`,
       `Tires won’t turn a car into something it isn’t. Rally tires did little for sporty cars on dirt in these tests, so start with a car whose base handling suits the job. <strong>Vice Auto Customs</strong> also offers Drift tires.`,
       `On grass or gravel, track tires can leave you stuck. Even one wheel off the track costs a lot of time. If you get stuck, hold the touchpad on PS5 to respawn on the track.`,
+      `Burnouts wear down the tread, and a long one pops the tires.`,
     ],
     table: {
       caption: 'Reported effects of car tires in GTA VI',
@@ -297,6 +302,7 @@ export const guideSections: GuideSection[] = [
       ],
     },
     sources: [
+      { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Burnouts wearing down the tread; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
       { label: 'Sambo iRacing — GTA 6 Racetrack Guide | Location, Races & A Full Lap', url: 'https://www.youtube.com/watch?v=1jToICSmPes', note: 'Respawning after getting stuck off the track at Gellhorn; source transcript supplied to Leonida Racing. Transcript checked November 26, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 24, 2026: track tires at Gellhorn; leaving the track onto grass or gravel left the car stuck. November 26, 2026: tire previews checked at a mod shop.' },
       { label: 'EenGamer — What do the Race Tyres do in GTA 6?', url: 'https://www.youtube.com/watch?v=RDuzqlbhKgM', note: 'Tire comparisons; source transcript supplied to Leonida Racing. Transcript checked November 24, 2026.' },
@@ -410,6 +416,7 @@ export const guideSections: GuideSection[] = [
       `Stealing a parked car in GTA VI is no longer described as the same one-button job for every vehicle. Nelson says some cars remain inaccessible early in the story until Jason or Lucia obtains the right tools. Drivers can still be carjacked, but unattended vehicles may demand a quieter or more technical approach.`,
       `Check the car before you commit. Nelson describes a <strong>phone scanner</strong> that shows whether a vehicle is locked, has an alarm, or carries a tracker. It also shows what the car is worth at a Pay ’n’ Spray or specialty car fence and how much it would cost to register it for yourself. A Slim Jim works for one car; another needs a key cloner.`,
       `Moses gives you the <strong>Slim Jim</strong> during the Chapter 2 mission <strong>Moses</strong>. It opens a locked car without breaking the window or setting off the alarm. Cars with keyless ignition still need the key cloner.`,
+      `With the roof down, you can jump straight into a convertible without a Slim Jim. You still have to hotwire it or clone the key to start it.`,
       `The key cloner comes through the story. In Chapter 3, Randy provides it during his job to steal a Zorrusso; install it through your phone’s settings. Scan a car with WAINK to see whether it needs the key cloner.`,
       `Some keyless cars fight back with an <strong>Autonomous Security System</strong>. After you unlock one with the key cloner and get in, the car can lock its doors and announce that it’s driving you to the police. It doesn’t happen every time, and we’ve seen it on different models. Smash a window from the inside to climb out, but the car is lost.`,
       `Edge identifies <strong>WAINK</strong> as the app listing cars wanted by fences, including their security and tracking details. The fence usually has equipment to block a tracker’s signal at the drop-off.`,
@@ -421,6 +428,7 @@ export const guideSections: GuideSection[] = [
       `A car fence can also point you toward a specific job. In the demo, one has supplied a door code for a <strong>police impound lot</strong>, where Jason and Lucia can steal the requested car together or alone. This is a theft job, not an explanation of how to recover your own impounded vehicle. Nelson also says there are points in the story where earning money through activities such as stealing and selling cars is needed to advance the mission flow.`,
     ],
     sources: [
+      { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Entering convertibles without a Slim Jim; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 26, 2026: Übermacht Cypher unlocked with the key cloner; its Autonomous Security System locked the doors and announced a drive to the police. Escaped by smashing a window from the inside. Seen on different models, not every time.' },
       { label: 'IGN — GTA 6: The Big Interview', url: IGN_FULL, note: 'October 7, 2026; July demonstration.' },
       { label: 'Famitsu — Exclusive Interview with Rob Nelson', url: FAMITSU, note: 'August 28, 2026: vehicle registration, three initial storage spaces, purchasable garages, and the persistence rules for unregistered stolen vehicles.' },
@@ -553,8 +561,10 @@ export const guideSections: GuideSection[] = [
       `Fuel is part of every drive: when the tank runs low, you refuel at a gas station. PC Gamer reports that electric vehicles use charging points instead and that fuel lasts long enough that stops are infrequent.`,
       `In published tests, a full tank lasted roughly 18 to 30 minutes of driving, depending on the car. A stolen car may already be low on fuel, so check the gauge before a chase.`,
       `Gas stations can repair your car, too, not just fill the tank.`,
+      `A shot fuel tank leaks, and you lose fuel.`,
     ],
     sources: [
+      { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Fuel tanks leaking when shot; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: refueling at a gas station in story mode. November 26, 2026: fuel, engine and nitrous gauges at the bottom left of the driving screen.' },
       { label: 'PC Gamer — Refueling cars in GTA 6 is barely necessary', url: 'https://www.pcgamer.com/games/grand-theft-auto/gta-6-refuel-repair-cars/', note: 'November 19, 2026: gas-station refueling, EV charging, how often you need to stop, and the Repair option in the gas-station Services menu. Checked November 21, 2026.' },
       { label: 'Kotaku — We Tested How Long It Takes To Run Out Of Gas In GTA 6', url: 'https://kotaku.com/we-tested-how-long-it-takes-to-run-out-of-gas-in-gta-6-2000755601', note: 'Checked November 21, 2026: pickup 29:08; Banshee 18:31.' },
