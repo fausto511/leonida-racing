@@ -207,11 +207,14 @@ export function familyName(family: string): string {
 }
 export const familySlugs = () => [...new Set(vehicleOptions.map((v) => v.family).filter((f): f is string => Boolean(f)))];
 
-// Garage tile order (RS-0049, DEC-0086; changed Fausto 2026-11-24):
-//  1. vehicles with in-game stats first: all five stats, then some, then none,
-//  2. then vehicles with a photo,
-//  3. then alphabetical by model name.
-// (Until 24.11. step 1 was "special-access vehicles first", because only those had photos.)
+// Garage tile order (RS-0049, DEC-0086; changed Fausto 2026-11-24 and 2026-11-29):
+//  1. best road rating first (cars without a road rating after all rated cars),
+//  2. then vehicles with in-game stats: all five stats, then some, then none,
+//  3. then vehicles with a photo,
+//  4. then alphabetical by model name.
+// Default sort on /cars/ and class/manufacturer pages is the road rating (Off-Road and
+// Pickups pages: off-road rating, see GarageTaxonomy). Switch to driver ratings once
+// enough cars have enough votes (Fausto 29.11.2026).
 // The garage never relies on the order of vehicleOptions in this file.
 const STAT_KEYS = ['stat_speed', 'stat_acceleration', 'stat_handling_asphalt', 'stat_handling_offroad', 'stat_strength'] as const;
 function statTier(v: VehicleOption): number {
@@ -219,8 +222,10 @@ function statTier(v: VehicleOption): number {
   const n = r ? STAT_KEYS.filter((k) => r[k]).length : 0;
   return n === STAT_KEYS.length ? 2 : n > 0 ? 1 : 0;
 }
+const roadRating = (v: VehicleOption): number => Number(vehicleValues[v.id]?.rating_road?.value ?? -1);
 export function compareGarageOrder(a: VehicleOption, b: VehicleOption): number {
-  return (statTier(b) - statTier(a))
+  return (roadRating(b) - roadRating(a))
+    || (statTier(b) - statTier(a))
     || (Number(!!b.photo) - Number(!!a.photo))
     || a.model.localeCompare(b.model, 'en', { numeric: true, sensitivity: 'base' })
     || a.make.localeCompare(b.make, 'en', { sensitivity: 'base' });
