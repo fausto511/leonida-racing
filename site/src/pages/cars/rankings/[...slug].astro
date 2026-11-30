@@ -47,7 +47,7 @@ const metricChips = [
   { name: 'Most expensive', slug: 'most-expensive', on: r.slug === 'most-expensive' },
   { name: 'Cheapest', slug: 'cheapest', on: r.slug === 'cheapest' },
   { name: 'Sell value', slug: 'most-valuable', on: isSell },
-  { name: 'Gellhorn reference lap', slug: 'gellhorn-lap', on: isLap },
+  { name: 'Gellhorn lap', slug: 'gellhorn-lap', on: isLap },
 ];
 // class chips for the groups with per-class pages (fastest, best, best-off-road, quickest)
 const groupAll = rankings.find((x) => x.slug === r.group);
@@ -75,8 +75,8 @@ const bandCar: VehicleOption | null = isLap ? null : topWithPhoto ?? bandVehicle
 // ---- at a glance ----
 const pct = r.scope.length ? Math.round((entries.length / r.scope.length) * 100) : 0;
 const top = entries[0] ?? null;
-const topLabel = isPrice ? (r.slug === 'cheapest' ? 'Lowest cost to register' : 'Highest cost to register') : isLap ? 'Quickest reference lap' : METRIC_TOP[r.metric] ?? 'Highest value';
-const measuredAs = isPrice ? 'Cost to register, in-game scanner' : isSell ? 'Typical sell value, in-game' : isLap ? 'Stock, reference lap' : 'Stock, in-game vehicle menu';
+const topLabel = isPrice ? (r.slug === 'cheapest' ? 'Lowest cost to register' : 'Highest cost to register') : isLap ? 'Fastest Gellhorn lap' : METRIC_TOP[r.metric] ?? 'Highest value';
+const measuredAs = isPrice ? 'Cost to register, in-game scanner' : isSell ? 'Typical sell value, in-game' : isLap ? 'Fastest Time Attack lap per car' : 'Stock, in-game vehicle menu';
 
 // ---- loops ----
 const compareIds = entries.slice(0, 4).map((e) => e.vehicle.id);
@@ -93,7 +93,7 @@ const jsonLd = entries.length ? [{
   itemListElement: entries.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: `${e.vehicle.make} ${e.vehicle.model}`, url: new URL(`${base}cars/vehicles/${e.vehicle.id}/`, Astro.site).href })),
 }] : undefined;
 const logo = (v: VehicleOption) => `${base}images/logos/${v.logoSlug}-gta-6-logo.svg`;
-const source = (e: (typeof entries)[number]) => `${valueSourceLabels[e.value.source_type]}${e.value.game_release_id && releaseById[e.value.game_release_id] ? ` · ${releaseById[e.value.game_release_id].name}` : ''}`;
+const source = (e: (typeof entries)[number]) => isLap ? 'Time Attack' : `${valueSourceLabels[e.value.source_type]}${e.value.game_release_id && releaseById[e.value.game_release_id] ? ` · ${releaseById[e.value.game_release_id].name}` : ''}`;
 ---
 <Base title={r.title} description={r.description} section="garage" noindex={!indexable} jsonLd={jsonLd}
   ogImage={isLap ? 'og/site/gellhorn.jpg' : ogCarPath(rankingKey(r.slug))}
@@ -141,7 +141,7 @@ const source = (e: (typeof entries)[number]) => `${valueSourceLabels[e.value.sou
     {entries.length > 0 && (
       <section class="rk-sec" aria-labelledby="rk-list-h">
         <div class="rk-sec-head">
-          <h2 class="lr-h2 rk-h2" id="rk-list-h">Ranked by {r.valueLabel.toLowerCase()}</h2>
+          <h2 class="lr-h2 rk-h2" id="rk-list-h">Ranked by {isLap ? r.valueLabel : r.valueLabel.toLowerCase()}</h2>
           {compareIds.length >= 2 && <a class="arrow rk-cmp" href={`${base}cars/compare/?cars=${compareIds.join(',')}`}>Compare top {compareIds.length} →</a>}
         </div>
         {!complete && <p class="rk-note">{isPrice ? 'Costs to register' : 'Results'} available for {entries.length} of {r.scope.length} revealed cars listed in this ranking. Positions may change as more {isPrice ? 'costs' : 'results'} are added.</p>}
@@ -175,7 +175,7 @@ const source = (e: (typeof entries)[number]) => `${valueSourceLabels[e.value.sou
           <p class="rk-lead">{isPrice
             ? 'No costs to register are available yet. Cars will appear here as their costs are recorded in GTA VI.'
             : isLap
-              ? 'No reference lap times are available yet. Cars will appear here as their stock results are recorded at Gellhorn International Raceway.'
+              ? 'No Gellhorn laps are on the leaderboard yet. Cars will appear here as drivers set times in them.'
               : `No ${METRIC_EMPTY[r.metric] ?? 'speed stats'} are available yet. Cars will appear here as their ${isSell ? 'values' : 'stock values'} are read in the game.`}</p>
         )}
         <div class="rk-tiles">

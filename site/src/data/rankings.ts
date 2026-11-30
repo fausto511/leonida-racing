@@ -6,7 +6,7 @@
 // (vehicles.previous_games) for NEW_CARS_MIN_COVERAGE of revealed cars; a family
 // page needs its own copy (familyCopy). Values: stock only (measure stock first).
 // COPY STATUS: Codex texts (2026-10-08), approved by Fausto 2026-10-09.
-import { vehicleOptions, vehicleValues, vehicleSellValues, typicalSellValue, COST_METRIC, familySlugs, familyMembers, FAMILY_PAGE_MIN, type VehicleOption, type VehicleValue } from './vehicles';
+import { vehicleOptions, vehicleValues, vehicleSellValues, typicalSellValue, fastestGellhornLapMs, COST_METRIC, familySlugs, familyMembers, FAMILY_PAGE_MIN, type VehicleOption, type VehicleValue } from './vehicles';
 import { classPages, vehiclesInClass } from './garage-taxonomy';
 
 export const RANKING_MIN_ENTRIES = 5;
@@ -86,8 +86,12 @@ export const rankings: RankingDef[] = [
     COST_METRIC, 'desc', 'Cost to register', 'GTA VI has no car dealers. You steal a car and pay to register it, so the cost to register is what a car costs you. Ordered from highest to lowest, each value with its source.', vehicleOptions),
   def('cheapest', 'Cheapest Cars in GTA 6', 'GTA 6 has no car dealers: you steal a car and pay to register it. These cars cost the least to register, each value with its source.',
     COST_METRIC, 'asc', 'Cost to register', 'GTA VI has no car dealers. You steal a car and pay to register it, so the cost to register is what a car costs you. Ordered from lowest to highest, each value with its source.', vehicleOptions),
-  def('gellhorn-lap', 'Fastest Cars at Gellhorn International Raceway', 'Find the best GTA 6 cars for Gellhorn International Raceway by recorded stock reference lap times, with the source of each result.',
-    'gellhorn_reference_lap_ms', 'asc', 'Reference lap', 'Recorded reference lap times at Gellhorn International Raceway for cars in stock form, ordered from quickest to slowest. These are vehicle reference results, separate from driver times in the Time Attack leaderboard.', vehicleOptions),
+  // Gellhorn lap = fastest public Time Attack lap per car (Fausto 30.11.2026): there are no controlled
+  // reference laps yet, so the ranking showed nothing. Same laps as the public leaderboard (official +
+  // provisional, best per car). Title/URL stay (search terms).
+  // COPY: description + intro = Claude placeholders 30.11.2026 -> Codex (DEC-0088).
+  def('gellhorn-lap', 'Fastest Cars at Gellhorn International Raceway', 'The fastest GTA 6 cars at Gellhorn International Raceway, ranked by the best Gellhorn lap set in each car on our Time Attack leaderboard.',
+    'gellhorn_reference_lap_ms', 'asc', 'Gellhorn lap', 'GTA VI cars ranked by the fastest Gellhorn lap set in each car on the Time Attack leaderboard, from quickest to slowest. Laps come from drivers, so a car moves up as faster laps come in.', vehicleOptions),
 ];
 
 export function rankingEntries(r: RankingDef): RankingEntry[] {
@@ -97,6 +101,12 @@ export function rankingEntries(r: RankingDef): RankingEntry[] {
       // typical sell value (most common scan within the usual band, Fausto 27.11.2026), not the last scan
       const typ = typicalSellValue(v.id); const any = vehicleSellValues[v.id]?.[0];
       if (typ != null && any) out.push({ vehicle: v, value: { ...any, value: typ } });
+      continue;
+    }
+    if (r.metric === 'gellhorn_reference_lap_ms') {
+      // fastest Time Attack lap of the car (Fausto 30.11.2026), not the empty stock reference lap
+      const ms = fastestGellhornLapMs(v.id);
+      if (ms != null) out.push({ vehicle: v, value: { vehicle_id: v.id, metric: 'gellhorn_reference_lap_ms', value: ms, source_type: 'community', method: 'time_attack', game_release_id: null, platform: null, measured_at: null, evidence_url: null } });
       continue;
     }
     const val = vehicleValues[v.id]?.[r.metric]; if (val) out.push({ vehicle: v, value: val });
