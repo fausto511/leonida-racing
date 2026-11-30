@@ -50,6 +50,7 @@ Vor Beginn der Historie (Einrichtung September 2026):
 
 Über den SQL-Editor eingespielt (November 2026):
 - 20261119074700_vehicle_game_info_nitrous.sql (Fausto 19.11. ~07:47 UTC im SQL-Editor, weil die Supabase-Bestätigung bei ihm nicht erscheint; Spalten `vehicles.storage/era/game_type/nitrous_available` und Kennzahlen `boost_speed/boost_acceleration` am 19.11. live geprüft)
+- 20261127041000_runs_nitro_mode_game_patches.sql (Claude 27.11. ~05:20 per `execute_sql` statt `apply_migration`, DEC-0259; deshalb kein Eintrag in der Live-Historie, Grund für den Weg über `execute_sql` nicht festgehalten; Spalten `runs.nitro_used`/`runs.game_mode`, Tabelle `game_patches` und Funktion `game_patch_at(timestamptz)` am 30.11. live geprüft)
 
 Achtung: `supabase db push` mit der Supabase-CLI würde diese Dateien für
 „ausstehend“ halten und erneut ausführen wollen. Die CLI wird für dieses
@@ -95,6 +96,13 @@ Zeitstempeln). Abgleich gegen `supabase_migrations.schema_migrations`:
   `20261019150500_crew_kick_ban_events_REST.sql` (Sonderfall, s. oben).
 - Zwei SQL-Editor-Änderungen als Sonderfall nachgetragen (s. oben).
 
-- `20261121150000_vehicle_specialist_tracker_register_cost.sql`: per Supabase-MCP `apply_migration` am 21.11.2026 angewendet (Name `vehicle_specialist_tracker_register_cost`; Live-Version trägt den Zeitstempel der Anwendung).
-- `20261122010000_garages_planner.sql`: per Supabase-MCP `apply_migration` am 22.11.2026 angewendet (Name `garages_planner`). RS-0088 Garagen-Planer: Tabellen `garages` (15 Garagen, Stellplätze, Preise normal/BuckMe Gold) und `driver_garages`, Spalte `owned_vehicles.garage_id` (FK auf driver_garages, beim Entfernen der Garage auf NULL), Trigger `owned_vehicle_garage_capacity` (streng, Fehler `garage_full`), Update-Policy nur für `garage_id`.
-- `20261126130000_vehicles_seats_cab.sql`: per Supabase-MCP `apply_migration` am 26.11.2026 angewendet (Name `vehicles_seats_cab`). DEC-0258: Spalte `seats_cab` (Kabinensitze bei Pickups), 8 Pickups gefüllt.
+- `20261121145628_vehicle_specialist_tracker_register_cost.sql`: per Supabase-MCP `apply_migration` am 21.11.2026 angewendet (Name `vehicle_specialist_tracker_register_cost`; Live-Version trägt den Zeitstempel der Anwendung).
+- `20261121234127_garages_planner.sql`: per Supabase-MCP `apply_migration` am 22.11.2026 angewendet (Name `garages_planner`). RS-0088 Garagen-Planer: Tabellen `garages` (15 Garagen, Stellplätze, Preise normal/BuckMe Gold) und `driver_garages`, Spalte `owned_vehicles.garage_id` (FK auf driver_garages, beim Entfernen der Garage auf NULL), Trigger `owned_vehicle_garage_capacity` (streng, Fehler `garage_full`), Update-Policy nur für `garage_id`.
+- `20261126123451_vehicles_seats_cab.sql`: per Supabase-MCP `apply_migration` am 26.11.2026 angewendet (Name `vehicles_seats_cab`). DEC-0258: Spalte `seats_cab` (Kabinensitze bei Pickups), 8 Pickups gefüllt.
+
+## Abgleich 30.11.2026 (RS-0075, Claude)
+
+- Drei Dateien trugen einen selbst gewählten Zeitstempel und heißen jetzt wie die Live-Version: `20261121150000` → `20261121145628` (vehicle_specialist_tracker_register_cost), `20261122010000` → `20261121234127` (garages_planner), `20261126130000` → `20261126123451` (vehicles_seats_cab).
+- Inhalt gegen `schema_migrations.statements` geprüft (MD5 ohne Kommentare und Leerraum): tracker_register_cost und seats_cab stimmen überein. garages_planner wich ab (die Datei hatte sieben zusätzliche `drop … if exists`-Zeilen, live nicht ausgeführt) und enthält jetzt exakt das Live-SQL (MD5 byte-genau, 6178 Bytes).
+- `20261127041000_runs_nitro_mode_game_patches.sql` als Sonderfall eingetragen (s. oben).
+- Keine Änderung an der Datenbank.

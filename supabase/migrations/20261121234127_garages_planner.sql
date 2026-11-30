@@ -1,11 +1,3 @@
--- RS-0088 Garage planner (Fausto 22.11.2026)
--- My cars stays unlimited. In addition a driver marks the garages he owns in the game
--- and sorts his cars into them. Each garage has a fixed number of spaces (strict).
--- Garage list and spaces: GTA VI guides, checked 22.11.2026 (Power Up Gaming, gta6guide.fr,
--- PowerPyx; GTABase for the list). Spelling (Mitchel/Mitchell) and the three bonus garages
--- (1 space, single source) still to be confirmed in game by Fausto. Prices: regular and
--- BuckMe Gold price (Power Up Gaming; Gold price matches GTABase, PowerPyx, gta6guide.fr).
-
 create table if not exists public.garages (
   garage_id text primary key,
   name text not null,
@@ -19,7 +11,6 @@ create table if not exists public.garages (
   created_at timestamptz not null default now()
 );
 alter table public.garages enable row level security;
-drop policy if exists garages_select on public.garages;
 create policy garages_select on public.garages for select to anon, authenticated using (true);
 grant select on public.garages to anon, authenticated;
 
@@ -41,7 +32,6 @@ insert into public.garages (garage_id, name, area, kind, capacity, price_gtad, p
   ('gta-plus-crosstown-garage',    'GTA+ Crosstown Garage',        'Crosstown, Vice City',         'bonus',    1, null,  null,  'GTA+ membership, from Chapter 3', 230)
 on conflict (garage_id) do nothing;
 
--- Garages a driver owns (each garage once per driver; no split between Jason and Lucia for now)
 create table if not exists public.driver_garages (
   driver_id uuid not null references public.drivers(driver_id) on delete cascade,
   garage_id text not null references public.garages(garage_id) on update cascade,
@@ -49,24 +39,17 @@ create table if not exists public.driver_garages (
   primary key (driver_id, garage_id)
 );
 alter table public.driver_garages enable row level security;
-drop policy if exists driver_garages_select on public.driver_garages;
-drop policy if exists driver_garages_insert on public.driver_garages;
-drop policy if exists driver_garages_delete on public.driver_garages;
 create policy driver_garages_select on public.driver_garages for select to authenticated using (driver_id = public.current_driver_id());
 create policy driver_garages_insert on public.driver_garages for insert to authenticated with check (driver_id = public.current_driver_id());
 create policy driver_garages_delete on public.driver_garages for delete to authenticated using (driver_id = public.current_driver_id());
 grant select, insert, delete on public.driver_garages to authenticated;
 
--- Which garage a car stands in (optional). Removing a garage puts its cars back to "not in a garage".
 alter table public.owned_vehicles add column if not exists garage_id text;
-alter table public.owned_vehicles drop constraint if exists owned_vehicles_garage_fkey;
 alter table public.owned_vehicles add constraint owned_vehicles_garage_fkey
   foreign key (driver_id, garage_id) references public.driver_garages(driver_id, garage_id)
   on update cascade on delete set null (garage_id);
 create index if not exists owned_vehicles_garage_idx on public.owned_vehicles (driver_id, garage_id) where garage_id is not null;
 
--- Strict spaces: a garage never holds more cars than it has spaces.
--- The driver's garage row is locked, so two parallel moves cannot both take the last space.
 create or replace function public.owned_vehicle_garage_capacity()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare cap int; used int;
@@ -82,12 +65,9 @@ begin
   end if;
   return new;
 end $$;
-drop trigger if exists owned_vehicle_garage_capacity on public.owned_vehicles;
 create trigger owned_vehicle_garage_capacity before insert or update of garage_id on public.owned_vehicles
   for each row execute function public.owned_vehicle_garage_capacity();
 
--- Drivers may only change the garage of their own cars (no other column).
-drop policy if exists owned_vehicles_update on public.owned_vehicles;
 create policy owned_vehicles_update on public.owned_vehicles for update to authenticated
   using (driver_id = public.current_driver_id()) with check (driver_id = public.current_driver_id());
 grant update (garage_id) on public.owned_vehicles to authenticated;
