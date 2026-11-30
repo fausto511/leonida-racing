@@ -25,16 +25,29 @@ async function get(pathAndQuery) {
   return res.json();
 }
 
+// PostgREST returns at most 1000 rows per request (max-rows). Page through bigger tables,
+// otherwise the last rows silently go missing (30.11.2026: 1027 current values, the Willards had none).
+async function getAll(pathAndQuery, max = Infinity) {
+  const PAGE = 1000;
+  const out = [];
+  for (let offset = 0; out.length < max; offset += PAGE) {
+    const page = await get(`${pathAndQuery}&limit=${PAGE}&offset=${offset}`);
+    out.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return out.slice(0, max);
+}
+
 if (!URL_ || !KEY) {
   console.log('fetch-vehicles: no Supabase credentials -- keeping the committed vehicles.generated.json');
   process.exit(0);
 }
 
 const [vehicles, values, previous, releases] = await Promise.all([
-  get('vehicles?select=vehicle_id,make,model,manufacturer_logo_slug,classes,seats,seats_cab,drive,acquisition,has_photo,release_id,first_seen_in,first_seen_url,first_seen_timestamp,real_life_inspiration,family,previous_games,sellable,other_names,game_type,era,storage,nitrous_available,specialist,tracker,key_cloner_required,updated_at&order=make.asc,model.asc'),
-  get('vehicle_values?status=eq.current&select=vehicle_id,metric,tuning,value,source_type,method,game_release_id,platform,measured_at,evidence_url,created_at,condition&order=vehicle_id.asc,metric.asc'),
+  getAll('vehicles?select=vehicle_id,make,model,manufacturer_logo_slug,classes,seats,seats_cab,drive,acquisition,has_photo,release_id,first_seen_in,first_seen_url,first_seen_timestamp,real_life_inspiration,family,previous_games,sellable,other_names,game_type,era,storage,nitrous_available,specialist,tracker,key_cloner_required,updated_at&order=make.asc,model.asc,vehicle_id.asc'),
+  getAll('vehicle_values?status=eq.current&select=vehicle_id,metric,tuning,value,source_type,method,game_release_id,platform,measured_at,evidence_url,created_at,condition&order=vehicle_id.asc,metric.asc,value_id.asc'),
   // RS-0130: replaced values, so the home page can show "Updated" with the old value
-  get('vehicle_values?status=eq.superseded&select=vehicle_id,metric,tuning,value,created_at&order=created_at.desc&limit=3000'),
+  getAll('vehicle_values?status=eq.superseded&select=vehicle_id,metric,tuning,value,created_at&order=created_at.desc,value_id.asc', 3000),
   get('game_releases?select=release_id,name,kind,release_date,sort_order&order=sort_order.asc'),
 ]);
 if (!Array.isArray(vehicles) || vehicles.length === 0) throw new Error('fetch-vehicles: database returned no vehicles -- refusing to build an empty garage');
