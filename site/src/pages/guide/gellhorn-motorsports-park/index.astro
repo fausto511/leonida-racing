@@ -10,7 +10,8 @@
 // Superbikes: Fausto 29.11.2026 (in-game, dictated): buy-in, cheapest rental, rating, three CCW races with laps,
 // 16 riders, max payouts $8,000/$10,000/$12,000, game descriptions. Full Loop (cars) description aligned to the
 // Full Loop CCW game text ('The raceway's longest, most demanding ... route'), check on a screenshot.
-// Dragway rewards and rental price per car: waiting for Fausto's data.
+// Dragway (Fausto 30.11.2026): free, any vehicle, countdown start at the line, no prize money; gold medal is only a progress icon. Length unknown (no markings).
+// Rental price per car: waiting for Fausto's data.
 // COPY STATUS: Claude placeholders 29.11.2026, Codex review pending (DEC-0088).
 import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
@@ -110,7 +111,7 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and Superbikes (three counterclockwise races, bikes rated 700–999). There is also a free Time Trial on the Full Loop and a drag time trial at the Gellhorn Dragway.' },
   { q: 'Do AI racers rubber-band at Gellhorn?', a: 'Yes, and it’s very noticeable. Rivals slow sharply when you fall behind and catch up quickly when you pull away. In corners, stay on the inside: on the outside, AI drivers tend to push you wide.' },
   { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The start-finish area, pit building, paddock, and final corner resemble Sebring, but the full track is not a copy. From the air, we matched eight corners to real tracks, including Suzuka’s 130R, the Nürburgring’s Karussell, and the Corkscrew at Laguna Seca. Rockstar has not confirmed any of these.' },
-  { q: 'What time do you need for gold at the Gellhorn Dragway?', a: 'Reach the finish of the drag strip in 11 seconds or less. The Gellhorn Raceway Time Trial on the circuit needs 3:15 for gold.' },
+  { q: 'What time do you need for gold at the Gellhorn Dragway?', a: 'Reach the finish of the drag strip in 11 seconds or less. The run is free and open to any vehicle, and there’s no prize money: the gold medal only shows your progress. The Gellhorn Raceway Time Trial on the circuit needs 3:15 for gold.' },
   { q: 'Where can you tune a car for Gellhorn?', a: 'Whisler Motorsport, at the entrance to the Gellhorn Motorsports Park, is a mod shop for track builds. It sells track tires, but no track suspension.' },
 ];
 
@@ -254,8 +255,8 @@ const jsonLd = [
         <div class="bd">
           <p class="kind">On the drag strip</p>
           <h3>Gellhorn Dragway</h3>
-          <p>A drag race against the clock on the strip on the northwest side of the park. Reach the finish in 11 seconds or less for gold.</p>
-          <dl class="gp-stats"><div><dt>Location</dt><dd>Northwest side</dd></div><div><dt>Type</dt><dd>Drag strip</dd></div><div><dt>Gold</dt><dd>0:11</dd></div></dl>
+          <p>A free solo run against the clock in any vehicle. Stop at the start line, wait for the countdown, and launch down the strip. Reach the finish in 11 seconds or less for gold. There’s no prize money: the medal only marks your progress in the game menu.</p>
+          <dl class="gp-stats"><div><dt>Entry</dt><dd>Free</dd></div><div><dt>Start</dt><dd>Countdown</dd></div><div><dt>Vehicles</dt><dd>Any vehicle</dd></div><div><dt>Gold</dt><dd>0:11</dd></div></dl>
         </div>
       </article>
     </div>
