@@ -114,6 +114,9 @@ const IMG = {
   // Fausto 29.11.2026: Tires/Suspension/Money images (Visual/Tuning, Visual/locations/Leonida Auto World). Alt/captions: Claude placeholders -> Codex.
   tireStyle: img('tire-style-menu', W3, 1920, 1080, 'The Tire Style menu at Euroform Automotive in GTA VI, with a wheel close-up on a yellow Progen Emerus, Terada Sport Tires selected at $805, and the stat preview on the right.', 'Choosing tires at Euroform Automotive: the stat preview shows what each type changes. Leonida Racing in-game screenshot (PS5).'),
   wheelKits: img('wheel-kits-menu', W3, 1920, 1080, 'The Wheel Kits menu under Pro Builds at Euroform Automotive in GTA VI, with the Track Racing Setup applied to a yellow Progen Emerus and its stat bars on the right.', 'Wheel kits under Pro Builds at Euroform Automotive, here the Track Racing Setup. Leonida Racing in-game screenshot (PS5).'),
+  // Fausto 30.11.2026: garage photos (Visual/locations/Garages). Alt/captions: Claude placeholders -> Codex.
+  delRioGarage: img('del-rio-boulevard-garage', W3, 1920, 1080, 'A white concrete garage with a closed roller door behind a chain-link fence in La Perle, Vice City, with high-rise towers rising behind the trees in GTA VI.', 'The Del Rio Boulevard Garage in La Perle, free once you follow Vanessa’s laptop clue. Leonida Racing in-game screenshot (PS5).'),
+  portGellhornGarage: img('port-gellhorn-station-garage', W3, 1920, 1080, 'A weathered wooden garage with a dark roller door, a Loading Area sign, a propane tank and old tires on the grass at Port Gellhorn Station in GTA VI.', 'Port Gellhorn Station Garage, the first story garage, after “Daily Driver.” Leonida Racing in-game screenshot (PS5).'),
   randyBoard: img('randy-wanted-board', W3, 1920, 1080, 'Randy points at a whiteboard headed “Wanted” with a handwritten list of cars, some crossed out in red, at Leonida Auto World in GTA VI.', 'Randy’s “Wanted” board at Leonida Auto World. Leonida Racing in-game screenshot (PS5).'),
   rentalLineup: img('gellhorn-rental-lineup', W3, 1920, 1080, 'Three race-prepared rental cars under tents in the Gellhorn paddock, with traffic cones and stacked tires around them, in GTA VI.', 'Race-prepared rental cars in the Gellhorn paddock. Leonida Racing in-game screenshot (PS5).'),
   circuitEmpty: img('circuit-empty', [640, 1280, 1672], 1672, 941, 'An empty race circuit lined with palms, fencing, and blue and red painted trackside areas in GTA VI.', 'The circuit from official GTA VI footage, with the race cars digitally removed for a clearer view of the track.'),
@@ -512,6 +515,7 @@ export const guideSections: GuideSection[] = [
     // RS-0088 (Fausto 22.11.2026). COPY: Claude draft -> Codex review (DEC-0088).
     id: 'garages',
     title: 'All Garages in GTA VI: Locations, Spaces and How to Get Them',
+    images: [IMG.portGellhornGarage, IMG.delRioGarage],
     status: 'Reported by Players',
     paragraphs: [
       `Garages are the only property you can buy in GTA VI’s Story Mode. Every space in a garage lets you register one more personal car. Thirteen garages come with every copy of the game: eight you buy, four the story gives you, and one you find. Three more are edition and GTA+ bonuses.`,
