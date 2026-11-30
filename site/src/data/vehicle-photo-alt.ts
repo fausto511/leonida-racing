@@ -41,4 +41,11 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'dundreary-arcturus-93': "Dark red Dundreary Arcturus '93 parked in a parking lot, front three-quarter view",
   'declasse-walton-l35-stock': "Dark red Declasse Walton '81 pickup parked by the road, front three-quarter view",
   'vapid-montagne-pickup': 'White Vapid Montagne Pickup parked in a parking lot, front three-quarter view',
+  // Added 2026-11-30 (Claude, from the photos):
+  'dinka-sugoi': 'Blue Dinka Sugoi parked in a parking lot under palm trees, front three-quarter view',
+  'willard-transient': 'Red Willard Transient parked in front of a garden with palm trees, front three-quarter view',
+  'declasse-impaler-20': 'Red Declasse Impaler sedan parked in a sunny parking lot, front three-quarter view',
+  'gallivanter-baller-ii': 'Black Gallivanter Baller SUV parked in front of a Chacey’s restaurant, front three-quarter view',
+  'ocelot-jugular': 'Silver Ocelot Jugular sedan parked in front of a stone wall with palm trees, front three-quarter view',
+  'karin-vivanite': 'Red Karin Vivanite minivan parked in front of a Chacey’s restaurant, front three-quarter view',
 };
