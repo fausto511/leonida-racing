@@ -392,7 +392,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
               <div><dt>Top speed</dt><dd class:list={{ 'is-tba': speed == null }}>{speed != null ? <><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</> : notRecorded}</dd></div>
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
-              <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}` : notRecorded}</dd></div>
+              <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
             </dl>
           </div>
         </div>
@@ -411,7 +411,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           <div><dt>Top speed</dt><dd class:list={{ 'is-tba': speed == null }}>{speed != null ? <><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</> : notRecorded}</dd></div>
           <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
           <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
-          <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}` : notRecorded}</dd></div>
+          <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
         </dl>
       </section>
     )}
