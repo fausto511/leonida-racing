@@ -107,6 +107,8 @@ const IMG = {
   gellhornSign: img('gellhorn-entrance-sign', W3, 1920, 1080, 'The Gellhorn Motorsports Park entrance sign between two giant Patriot Beer cans, with palm trees and flower beds, in GTA VI.', 'The entrance sign reads Gellhorn Motorsports Park. Leonida Racing in-game screenshot (PS5).'),
   gellhornMap: img('gellhorn-track-map', W3, 1920, 1080, 'A traced map of Gellhorn International Raceway with eight numbered corners, listed beside the map with the real race tracks they resemble.', 'Gellhorn International Raceway, traced from the in-game map, with the eight corners we matched to real circuits. Leonida Racing graphic.'),
   leonidaAutoWorld: img('leonida-auto-world', W3, 1920, 1080, 'Sports cars in a dim workshop with blue and pink lighting, a car body raised on a lift, and a green supercar in the foreground, at Leonida Auto World in GTA VI.', 'Leonida Auto World, Randy’s business in Balsero. Leonida Racing in-game screenshot (PS5).'),
+  // Fausto 30.11.2026: Euroform replaces Whisler in Customization. Alt/caption: Claude placeholders -> Codex.
+  euroform: img('euroform-automotive', W3, 1920, 1080, 'The bright, empty workshop floor of Euroform Automotive in GTA VI, with the large yellow, black and red Euroform Automotive logo painted on the white floor, tire racks and lifts along the walls.', 'Euroform Automotive, the luxury-car specialist in Vice-Dale County. Leonida Racing in-game screenshot (PS5).'),
   whisler: img('whisler-motorsport', W3, 1920, 1080, 'A mechanic stands in a bright workshop with red car lifts, tool chests, and a green sedan raised on a lift, below the Whisler Motorsport logo, in GTA VI.', 'Whisler Motorsport at Gellhorn International Raceway. Leonida Racing in-game screenshot (PS5).'),
   // Visual/locations/Gellhorn International Raceway/hidden annis drifter elegy location.png, Fausto 20.11.2026 (own PS5 screenshot).
   drifterGarage: img('drifter-elegy-garage', W3, 1920, 1080, 'A corrugated workshop with two yellow roll-up doors, tire racks, and racing banners behind the Gellhorn drag strip, with tire marks across the lot in front, in GTA VI.', 'The workshop behind the Gellhorn drag strip where the Annis Drifter Elegy waits. Leonida Racing in-game screenshot (PS5).'),
@@ -233,7 +235,7 @@ export const guideSections: GuideSection[] = [
   },
   {
     id: 'customization',
-    images: [IMG.whisler, IMG.willies],
+    images: [IMG.euroform, IMG.willies],
     title: 'Car Customization, Tuning, and Mod Shops',
     status: 'Tested in the game',
     paragraphs: [
