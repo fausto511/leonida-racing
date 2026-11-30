@@ -377,6 +377,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   if (params.get('notl') === '1') state.hideTL = true;
   if (params.get('patch') === '1') state.curPatch = true;
   const pcr = params.get('crew'); if (pcr && /^[a-z0-9-]{1,80}$/.test(pcr)) state.crew = pcr;
+  // ?driver=<name> from the site search (01.12.2026): fills the driver search
+  const pdr = params.get('driver'); if (pdr) state.qDriver = pdr.slice(0, 60);
   state.mode = state.vehicle ? 'car' : state.make ? 'make' : state.cls ? 'class' : 'overall';
 
   function syncUrl() {
@@ -464,6 +466,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !crewPop.hidden) { openCrewPop(false); crewBtn.focus(); } });
 
   const qDriver = $('lb-q-driver') as HTMLInputElement;
+  qDriver.value = state.qDriver;
   qDriver.addEventListener('input', () => { state.qDriver = qDriver.value; draw(); });
   document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
     const m = b.dataset.mode as LbMode;

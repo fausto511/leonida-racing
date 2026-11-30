@@ -3,6 +3,7 @@
 // "Show all", no-results help, compare (max 4) and My Garage. All cards are
 // server-rendered; this only shows/hides/reorders them.
 // COPY STATUS: messages are Claude placeholders -> Codex review (DEC-0088).
+import { didYouMean as didYouMeanBase } from './did-you-mean';
 import { getSelected, toggleSelected, onCompareChange } from './compare';
 import { currentDriverId, fetchOwned, setOwned, fetchWishList, setWished } from './owned';
 import { backendConfigured, getSupabase } from './supabase-client';
@@ -168,29 +169,8 @@ function sortKey(a: HTMLElement, b: HTMLElement): number {
 const SORT_LABEL: Record<string, string> = { class: 'Class', name: 'Name A–Z', price: 'Cost to register', speed: 'Top speed', lap: 'Gellhorn lap time', recent: 'Recently added', road: 'Road rating', off: 'Off-road rating', sspd: 'Speed', sacc: 'Acceleration', sstr: 'Strength', seats: 'Seats', storage: 'Storage', sell: 'Sell value' };
 
 // ---- did you mean -------------------------------------------------------------
-function lev(a: string, b: string): number {
-  const m = a.length, n = b.length;
-  const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
-  for (let j = 1; j <= n; j++) d[0][j] = j;
-  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[m][n];
-}
-function didYouMean(q: string): HTMLElement | null {
-  // S3: word by word, like the search itself ("mamba gr" -> Mamba GT)
-  const qw = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!qw.length) return null;
-  const wordDist = (w: string, x: string) => Math.min(lev(w, x), w.length >= 3 ? lev(w, x.slice(0, w.length)) : Infinity);
-  let best: { c: HTMLElement; s: number } | null = null;
-  for (const c of cards) {
-    const words = c.dataset.name!.split(/\s+/);
-    const perWord = qw.reduce((sum, w) => sum + Math.min(...words.map((x) => wordDist(w, x))), 0);
-    const s = Math.min(perWord, lev(qw.join(' '), c.dataset.name!));
-    // tie -> shorter name ("vapid dominatr" -> Dominator, not Dominator '67 Buggy)
-    if (!best || s < best.s || (s === best.s && words.length < best.c.dataset.name!.split(/\s+/).length)) best = { c, s };
-  }
-  const len = qw.join('').length;
-  return best && best.s > 0 && best.s <= Math.max(2, Math.floor(len / 3)) ? best.c : null;
-}
+// shared with the site search (scripts/did-you-mean.ts, 01.12.2026)
+const didYouMean = (q: string): HTMLElement | null => didYouMeanBase(q, cards, (c) => c.dataset.name!);
 
 // ---- range sliders (C5/C6) ------------------------------------------------------
 // Slider position 0..1000 <-> value; price runs on a log scale so the many

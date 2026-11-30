@@ -5,6 +5,7 @@
 // mockup -> Codex review (DEC-0088).
 import { LAUNCH_DATE, LAUNCH_AT } from '../data/launch';
 import { CLOSE_SVG } from '../data/site';
+import '../styles/site-search.css';
 
 interface Props {
   section?: 'time-attack' | 'garage' | 'hub' | 'guide' | 'account' | 'moderator' | null;
@@ -97,11 +98,14 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
       ))}
     </nav>
 
-    <form class="head-search" role="search" action={`${base}cars/`} method="get">
+    <!-- Site search (Fausto 30.11.2026): suggestions while typing, Enter opens /search/.
+         COPY: placeholder = Claude placeholder -> Codex. -->
+    <form class="head-search" role="search" action={`${base}search/`} method="get" data-site-search>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
-      <input type="search" name="q" placeholder="Search cars" aria-label="Search cars" autocomplete="off" />
+      <input type="search" name="q" placeholder="Search cars, crews, guide" aria-label="Search Leonida Racing" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ss-pop" />
+      <div class="ss-pop" id="ss-pop" role="listbox" aria-label="Suggestions" hidden></div>
     </form>
-    <a class="head-icon head-search-ico" href={`${base}cars/`} aria-label="Search cars">
+    <a class="head-icon head-search-ico" href={`${base}search/`} aria-label="Search">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
     </a>
 
@@ -145,9 +149,9 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
        areas + Guide, same order as the footer. -->
   <div class="head-panel" id="head-panel">
     <div class="wrap">
-      <form class="head-search head-search-panel" role="search" action={`${base}cars/`} method="get">
+      <form class="head-search head-search-panel" role="search" action={`${base}search/`} method="get">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
-        <input type="search" name="q" placeholder="Search cars" aria-label="Search cars" autocomplete="off" />
+        <input type="search" name="q" placeholder="Search cars, crews, guide" aria-label="Search Leonida Racing" autocomplete="off" />
       </form>
       {navLinks.map((l) => (
         <a href={l.href} class:list={['panel-link', { 'is-active': section === l.key }]}>{l.label}</a>
@@ -199,7 +203,7 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
   .head-link:hover, .head-link:focus-visible { color: var(--lr-text); }
   .head-link.is-active { color: var(--lr-text); font-weight: 600; }
 
-  .head-search { display: flex; align-items: center; gap: 10px; height: 44px; flex: 0 1 320px; min-width: 150px; margin: 0 0 0 auto; padding: 0 16px; border: 1px solid var(--lr-line-strong); border-radius: var(--gh-radius); color: var(--lr-muted); background: transparent; }
+  .head-search { position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex: 0 1 320px; min-width: 150px; margin: 0 0 0 auto; padding: 0 16px; border: 1px solid var(--lr-line-strong); border-radius: var(--gh-radius); color: var(--lr-muted); background: transparent; }
   .head-search:focus-within { border-color: var(--lr-field-focus); }
   .head-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--lr-text); font: inherit; font-size: 14px; padding: 0; }
   .head-search input::-webkit-search-cancel-button { filter: invert(1) opacity(.5); }
@@ -506,4 +510,8 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
       await supabase.auth.signOut();
     });
   }
+</script>
+
+<script>
+  import '../scripts/header-search';
 </script>

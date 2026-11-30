@@ -1,0 +1,249 @@
+---
+// Search results (Fausto 30.11./01.12.2026, mockup "Header-Suche – Ergebnis-Varianten", page "Ergebnisseite").
+// Enter in the header search lands here: /search/?q=…&type=…  noindex, follow (result pages are not
+// content for Google, the links in them are). Best match on top, then the groups in a fixed order;
+// the chips filter (and change the address, so Back works). Cars use the real car card (CarCard,
+// same as the vehicle page's swipe row); its compare/garage buttons are hidden here — the search is
+// for finding, the actions live on the car and Cars pages. Results update while you type.
+// COPY STATUS: all texts are Claude placeholders -> Codex (DEC-0088).
+import Base from '../../layouts/Base.astro';
+import CarCard from '../../components/CarCard.astro';
+import { vehicleOptions, fastestGellhornLapMs } from '../../data/vehicles';
+
+const base = import.meta.env.BASE_URL;
+// Gellhorn rank of each car inside its first class (same as the Cars page)
+const rankInClass = new Map<string, number>();
+for (const cls of new Set(vehicleOptions.flatMap((v) => v.classes))) {
+  vehicleOptions.filter((v) => v.classes[0] === cls && fastestGellhornLapMs(v.id) != null)
+    .sort((a, b) => fastestGellhornLapMs(a.id)! - fastestGellhornLapMs(b.id)!)
+    .forEach((v, i) => rankInClass.set(v.id, i + 1));
+}
+// Discord: the server invite until a questions channel link exists (Fausto to send it)
+const DISCORD_URL = 'https://discord.gg/hPGuBwXRqT';
+const TRY = ['Super', 'Gellhorn lap', 'Sell value', 'Garages', 'Nitrous'];
+const search = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>';
+---
+<Base title="Search" description="Search cars, lap times, crews, events and the guide on Leonida Racing." noindex>
+  <section class="wrap sr" aria-labelledby="sr-h">
+    <div class="sr-head">
+      <p class="eyebrow">Search</p>
+      <h1 class="display lr-t2" id="sr-h">Search</h1>
+      <form class="sr-form" role="search" action={`${base}search/`} method="get" id="sr-form">
+        <label class="sr-field">
+          <Fragment set:html={search} />
+          <input type="search" name="q" id="sr-q" placeholder="Search cars, crews, guide" aria-label="Search Leonida Racing" autocomplete="off" maxlength="80" />
+        </label>
+      </form>
+      <nav class="sr-chips" id="sr-chips" aria-label="Filter results" hidden></nav>
+    </div>
+
+    <p class="sr-status" id="sr-status" role="status" aria-live="polite"></p>
+    <div id="sr-best"></div>
+    <div id="sr-groups" class="sr-groups"></div>
+
+    <div class="sr-empty" id="sr-empty" hidden>
+      <div class="card sr-tips">
+        <h2 class="sr-h3">Nothing matches yet. A few tips:</h2>
+        <ul>
+          <li>Check the spelling.</li>
+          <li>Try a make, a class or a topic instead of one model.</li>
+          <li>Not every car from GTA V is in GTA VI, and some cars aren’t in our database yet.</li>
+        </ul>
+      </div>
+      <p class="eyebrow sr-try-eb">Try one of these</p>
+      <div class="sr-try">{TRY.map((t) => <a class="sr-chip" href={`${base}search/?q=${encodeURIComponent(t)}`}>{t}</a>)}</div>
+      <a class="btn btn-s sr-browse" href={`${base}cars/`}>Browse all cars</a>
+    </div>
+
+    <div class="sr-help" id="sr-help" hidden>
+      <span>Didn’t find what you were looking for? Someone in the community probably knows.</span>
+      <a class="btn btn-discord" href={DISCORD_URL} target="_blank" rel="noopener">Ask in our Discord</a>
+    </div>
+  </section>
+
+  <!-- every car card once; the script copies the matching ones into the results -->
+  <div id="sr-cards" hidden>
+    {vehicleOptions.map((v) => <CarCard vehicle={v} variant="cars" list={false} lap={rankInClass.has(v.id) ? { rank: rankInClass.get(v.id)!, ms: fastestGellhornLapMs(v.id)! } : null} />)}
+  </div>
+</Base>
+
+<script>
+  import { GROUPS, search, loadIndex, loadLive, logSearch, mark, esc, thumb, lapText, href, type GroupKey, type Hit, type Results } from '../../scripts/site-search';
+  import { rowHtml } from '../../scripts/header-search';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const input = $('sr-q') as HTMLInputElement;
+  const cards = new Map([...document.querySelectorAll<HTMLElement>('#sr-cards .vcard')].map((c) => [c.dataset.id!, c]));
+  const LIMIT: Record<GroupKey, number> = { cars: 4, laps: 5, drivers: 5, community: 6, pages: 5, guide: 5 };
+  const KIND: Record<string, string> = { car: 'Car', make: 'Manufacturer', crew: 'Crew', event: 'Event', track: 'Track', driver: 'Driver', guide: 'Guide', faq: 'Guide', lap: 'Lap times' };
+  const ACTION: Record<string, string> = { car: 'View car', make: 'View cars', crew: 'View crew', event: 'View event', track: 'View tracks', driver: 'See lap times', guide: 'Read', faq: 'Read', page: 'Open', lap: 'Open leaderboard' };
+
+  const params = () => new URLSearchParams(location.search);
+  let type = (params().get('type') as GroupKey | null) ?? null;
+  let last: Results | null = null;
+
+  function bestHtml(h: Hit, q: string): string {
+    const kind = h.kind === 'page' ? h.s.split(' · ')[0] : KIND[h.kind ?? 'page'] ?? 'Page';
+    const rest = h.kind === 'page' ? h.s.split(' · ').slice(1).join(' · ') : h.s.replace(/^(Crew|Event|Track|Driver|Manufacturer)( · )?/, '');
+    const sub = rest.charAt(0).toUpperCase() + rest.slice(1);
+    const extra = h.ms ? ` · Fastest Gellhorn lap ${lapText(h.ms)}` : h.rr ? ` · Road rating ${h.rr}` : '';
+    return `<section class="card sr-best" aria-label="Best match">${thumb(h).replace('ss-th', 'ss-th sr-best-th')}
+      <div class="sr-best-tx"><span class="eyebrow">Best match · ${esc(kind)}</span><span class="sr-best-t">${mark(h.t, q)}</span><span class="sr-best-s">${esc(sub + extra)}</span></div>
+      <a class="btn btn-p" href="${href(h.h)}">${ACTION[h.kind ?? 'page'] ?? 'Open'}</a></section>`;
+  }
+
+  function groupHtml(key: GroupKey, label: string, list: Hit[], q: string, all: boolean): string {
+    const shown = all ? list : list.slice(0, LIMIT[key]);
+    const more = !all && list.length > shown.length
+      ? `<button type="button" class="btn btn-s sr-more" data-type="${key}">Show all ${list.length} ${label.toLowerCase()}</button>` : '';
+    const extra = key === 'cars' ? `<a class="arrow" href="${href('cars/')}?q=${encodeURIComponent(q)}">Filter, sort and compare in Cars →</a>` : '';
+    const body = key === 'cars'
+      ? `<div class="sr-cars">${shown.map((h) => `<div data-card="${esc(h.id ?? '')}" data-why="${esc(h.x ?? '')}"></div>`).join('')}</div>`
+      : `<div class="card sr-list">${shown.map((h) => rowHtml(h, q)).join('')}</div>`;
+    return `<section class="sr-sec" id="sr-${key}"><div class="sr-sec-head"><h2 class="lr-h2 lr-h2-s">${label} <span class="sr-n">${list.length}</span></h2>${extra}</div>${body}${more}</section>`;
+  }
+
+  function counts(r: Results): Record<GroupKey, number> {
+    const c = Object.fromEntries(GROUPS.map((g) => [g.key, r.groups[g.key].length])) as Record<GroupKey, number>;
+    if (r.best) c[r.best.g]++;
+    return c;
+  }
+
+  function render(r: Results) {
+    last = r;
+    const q = r.q;
+    const has = q.length >= 2;
+    $('sr-h').textContent = !has ? 'Search' : r.total ? `Results for “${q}”` : `No results for “${q}”`;
+    document.title = has ? `${q} – Search | Leonida Racing` : 'Search | Leonida Racing';
+    const c = counts(r);
+    if (type && !c[type]) type = null;
+    const chips = $('sr-chips');
+    chips.hidden = !has || !r.total;
+    chips.innerHTML = `<button type="button" class="sr-chip${type ? '' : ' on'}" data-type="" aria-pressed="${!type}">All ${r.total}</button>`
+      + GROUPS.filter((g) => c[g.key]).map((g) => `<button type="button" class="sr-chip${type === g.key ? ' on' : ''}" data-type="${g.key}" aria-pressed="${type === g.key}">${g.label} ${c[g.key]}</button>`).join('');
+    // best match only in "All" or in its own group
+    const best = r.best && (!type || r.best.g === type) ? r.best : null;
+    $('sr-best').innerHTML = best ? bestHtml(best, q) : '';
+    $('sr-groups').innerHTML = GROUPS.filter((g) => (!type || g.key === type) && r.groups[g.key].length)
+      .map((g) => groupHtml(g.key, g.label, r.groups[g.key], q, Boolean(type))).join('');
+    for (const slot of document.querySelectorAll<HTMLElement>('#sr-groups [data-card]')) {
+      const card = cards.get(slot.dataset.card!);
+      if (!card) { slot.remove(); continue; }
+      const cl = card.cloneNode(true) as HTMLElement;
+      // why it matched: the card already says "Based on …" (marked here); an old name gets its own line
+      const why = slot.dataset.why ?? '';
+      const based = cl.querySelector<HTMLElement>('.vc-based');
+      if (why.startsWith('Inspired by') && based) based.innerHTML = mark(based.textContent ?? '', q);
+      else if (why) cl.querySelector('.vc-name')?.insertAdjacentHTML('afterend', `<span class="sr-why">${mark(why, q)}</span>`);
+      slot.replaceWith(cl);
+    }
+    $('sr-empty').hidden = !has || r.total > 0;
+    $('sr-help').hidden = !has;
+    $('sr-status').textContent = has ? (r.total ? `${r.total} ${r.total === 1 ? 'result' : 'results'}` : '') : '';
+    $('sr-status').hidden = true; // screen readers only (the heading says it visibly)
+    if (has && !r.total && r.dym) {
+      $('sr-empty').querySelector('.sr-dym')?.remove();
+      $('sr-empty').insertAdjacentHTML('afterbegin', `<p class="sr-dym">Did you mean <a href="${href('search/')}?q=${encodeURIComponent(r.dym)}">${esc(r.dym)}</a>?</p>`);
+    } else $('sr-empty').querySelector('.sr-dym')?.remove();
+  }
+
+  function setUrl(q: string, push = false) {
+    const u = new URL(location.href);
+    if (q) u.searchParams.set('q', q); else u.searchParams.delete('q');
+    if (type) u.searchParams.set('type', type); else u.searchParams.delete('type');
+    history[push ? 'pushState' : 'replaceState'](null, '', u.pathname + u.search);
+  }
+
+  let seq = 0;
+  async function run(log = false) {
+    const q = input.value.trim();
+    const my = ++seq;
+    const r = await search(q);
+    if (my !== seq) return;
+    render(r);
+    if (log && q.length >= 2) logSearch(q, r.total);
+  }
+
+  // first load
+  input.value = params().get('q') ?? '';
+  loadIndex(); loadLive();
+  if (!input.value) input.focus();
+  run(true);
+
+  let timer = 0;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => { type = null; setUrl(input.value.trim()); run(); }, 200); });
+  ($('sr-form') as HTMLFormElement).addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); type = null; setUrl(input.value.trim(), true); run(true); input.blur(); });
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-type]');
+    if (!b) return;
+    type = (b.dataset.type || null) as GroupKey | null;
+    setUrl(input.value.trim(), true);
+    if (last) render(last);
+    window.scrollTo({ top: 0 });
+  });
+  window.addEventListener('popstate', () => { input.value = params().get('q') ?? ''; type = (params().get('type') as GroupKey | null) ?? null; run(); });
+</script>
+
+<style>
+  .sr { display: flex; flex-direction: column; gap: 32px; padding-top: var(--lr-gap-head); padding-bottom: var(--lr-gap-sec); }
+  .sr-head { display: flex; flex-direction: column; gap: 16px; }
+  .sr-head .lr-t2 { margin: 0; overflow-wrap: anywhere; }
+  .sr-form { max-width: 640px; }
+  .sr-field { display: flex; align-items: center; gap: 10px; height: var(--lr-field-h); padding: 0 14px; border: 1px solid var(--lr-line-strong); border-radius: var(--gh-radius); color: var(--lr-muted); }
+  .sr-field:focus-within { border-color: var(--lr-field-focus); }
+  .sr-field :global(.ico) { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; }
+  .sr-field input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--lr-text); font: inherit; font-size: 16px; }
+  .sr-chips, .sr-try { display: flex; flex-wrap: wrap; gap: 8px; }
+  :global(.sr-chip) { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px solid var(--lr-line-strong); background: none; color: var(--lr-soft); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  :global(.sr-chip:hover) { border-color: var(--lr-line-hover); color: var(--lr-text); }
+  :global(.sr-chip.on) { border-color: var(--lr-orange); background: var(--lr-orange-fill); color: var(--lr-text); font-weight: 600; }
+  .sr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  :global(.sr-best) { display: flex; align-items: center; gap: 24px; padding: 24px; flex-wrap: wrap; }
+  :global(.sr-best .sr-best-th) { width: 160px; height: 90px; border-radius: 6px; }
+  :global(.sr-best .sr-best-th .ss-logo) { width: 56px; height: 56px; }
+  :global(.sr-best .sr-best-th svg) { width: 36px; height: 36px; }
+  :global(.sr-best .ss-tag) { font-size: 22px; }
+  :global(.sr-best-tx) { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  :global(.sr-best-t) { font-size: 26px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+  :global(.sr-best-s) { font-size: 15px; color: var(--lr-soft); }
+  #sr-best:empty { display: none; }
+  .sr-groups { display: flex; flex-direction: column; gap: 40px; }
+  :global(.sr-sec) { display: flex; flex-direction: column; gap: 16px; }
+  :global(.sr-sec-head) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+  :global(.sr-n) { color: var(--lr-muted); }
+  :global(.sr-cars) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  :global(.sr-cars .vc-acts), :global(.sr-cars .vc-cmp) { display: none; }
+  :global(.sr-why) { display: block; margin-top: 2px; font-size: 13px; color: var(--lr-soft); }
+  :global(.sr-list) { padding: 6px 0; }
+  :global(.sr-list .ss-opt) { padding: 10px 18px; }
+  :global(.sr-list .ss-opt + .ss-opt) { border-top: 1px solid var(--lr-line-soft); }
+  :global(.sr-list .ss-x) { -webkit-line-clamp: 3; }
+  :global(.sr-more) { align-self: center; min-height: 40px; }
+  .sr-empty { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+  :global(.sr-dym) { margin: 0; font-size: 16px; }
+  :global(.sr-dym a) { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .sr-tips { padding: 18px 20px; max-width: 640px; }
+  .sr-h3 { margin: 0 0 10px; font-size: var(--lr-h3-xs); font-weight: 700; }
+  .sr-tips ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; color: var(--lr-soft); }
+  .sr-try-eb { margin-top: 10px; }
+  .sr-browse { margin-top: 6px; }
+  .sr-help { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border: 1px dashed var(--lr-line-strong); border-radius: var(--gh-radius-lg); color: var(--lr-soft); font-size: 15px; flex-wrap: wrap; }
+  .sr-help[hidden], .sr-empty[hidden], .sr-chips[hidden] { display: none; }
+  @media (max-width: 1100px) { :global(.sr-cars) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .sr { gap: 24px; }
+    .sr-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * clamp(1.25rem, 4vw, 2.5rem)); padding-inline: clamp(1.25rem, 4vw, 2.5rem); scrollbar-width: none; }
+    :global(.sr-best) { padding: 16px; gap: 14px; }
+    :global(.sr-best .sr-best-th) { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    :global(.sr-best .btn) { width: 100%; }
+    :global(.sr-best-t) { font-size: 22px; }
+    /* cars: one swipeable row, like the vehicle page */
+    :global(.sr-cars) { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: calc(-1 * clamp(1.25rem, 4vw, 2.5rem)); padding: 0 clamp(1.25rem, 4vw, 2.5rem) 4px; scroll-padding-inline: clamp(1.25rem, 4vw, 2.5rem); scrollbar-width: none; }
+    :global(.sr-cars > .vcard) { flex: 0 0 78%; scroll-snap-align: start; min-width: 0; }
+    :global(.sr-list .ss-opt) { padding: 10px 14px; gap: 12px; }
+    :global(.sr-list .ss-th) { width: 56px; height: 32px; }
+    :global(.sr-list :is(.ss-k-guide, .ss-k-faq) .ss-th) { display: none; }
+    .sr-help { padding: 16px; }
+    .sr-help .btn { width: 100%; }
+  }
+</style>

@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { vehicleOptions, vehicleLastmod } from './src/data/vehicles.ts';
 import { dataNoindexPaths } from './src/data/rankings.ts';
 import { contentDates } from './scripts/content-dates.mjs';
+import { searchGuideIndex } from './scripts/search-guide-index.mjs';
 
 // lastmod = latest of database change, new text, new photo (Fausto 27.11.2026)
 const textPhotoDates = contentDates();
@@ -33,6 +34,8 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   integrations: [
+    // writes dist/search-guide.json from the rendered guide pages (site search, 01.12.2026)
+    searchGuideIndex(),
     sitemap({
       // /account/ and /moderator/ are private/internal, not content for
       // search -- excluded from the sitemap and separately set to
@@ -50,7 +53,7 @@ export default defineConfig({
         return item;
       },
       filter: (page) =>
-        !page.includes('/account/') && !page.includes('/moderator/') && !page.includes('/community/tracks/') && !page.includes('/community/events/share/') &&
+        !page.includes('/account/') && !page.includes('/moderator/') && !page.endsWith('/search/') && !page.includes('/community/tracks/') && !page.includes('/community/events/share/') &&
         !page.endsWith('/time-attack/') && !page.endsWith('/cars/rankings/') && !page.includes('/tracks/') && !page.includes('/report/') && !page.includes('/report-content/') && !page.endsWith('/legal/') && !page.endsWith('/privacy/') && !page.endsWith('.txt') &&
         !page.endsWith('/cars/vehicles/bravado-banshee-gts/') && !page.endsWith('/cars/vehicles/buckingham-windsor/') && !page.endsWith('/cars/vehicles/canis-seminole-frontier/') && !page.endsWith('/cars/vehicles/canis-terminus/') && !page.endsWith('/cars/vehicles/declasse-sabre-turbo/') && !page.endsWith('/cars/vehicles/lampadati-novak/') && !page.endsWith('/cars/vehicles/obey-omnis-e-gt/') && !page.endsWith('/cars/vehicles/obey-tailgater/') && !page.endsWith('/cars/vehicles/ubermacht-sentinel-xs/') && !page.endsWith('/cars/vehicles/vapid-dominator-gtx/') && !page.endsWith('/cars/vehicles/zirconium-stratum/') && !page.endsWith('/cars/vehicles/vapid-caracara/') && !page.endsWith('/cars/classes/sports-classics/') && !page.endsWith('/cars/rankings/fastest/sports-classics/') && !page.endsWith('/cars/vehicles/enus-jubilee/') && !page.endsWith('/cars/vehicles/enus-windsor/') && !page.endsWith('/cars/vehicles/vapid-contender/') && !page.endsWith('/cars/vehicles/ubermacht-zion-cabrio/') && !page.endsWith('/cars/vehicles/dundreary-sirius/') && !page.endsWith('/cars/vehicles/ubermacht-sentinel-classic-cabrio/') && !page.endsWith('/cars/vehicles/albany-buccaneer-custom/') && !page.endsWith('/cars/vehicles/karin-sultan/') && !page.endsWith('/cars/vehicles/grotti-furia/') && !page.endsWith('/cars/vehicles/pegassi-zorrusso/') && !page.endsWith('/cars/vehicles/enus-paragon-r/') && !page.endsWith('/cars/vehicles/vapid-chino/') && !page.endsWith('/cars/vehicles/declasse-tornado/') && !page.endsWith('/cars/manufacturers/enus/') && !page.endsWith('/time-attack/submit/') && !page.endsWith('/time-attack/rules/') && !page.endsWith('/cars/compare/') &&
         !noindexVehiclePaths.some((p) => page.endsWith(p)) && !noindexDataPaths.some((p) => page.endsWith(p)),
