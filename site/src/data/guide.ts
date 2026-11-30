@@ -525,13 +525,13 @@ export const guideSections: GuideSection[] = [
       caption: 'GTA VI garages, spaces and how to get them',
       head: ['Garage', 'Area', 'Spaces', 'How to get it'],
       rows: [
-        ['Mitchel Auto Center', 'Kelly County', '1', '$5,000 ($4,000 with BuckMe Gold)'],
+        ['Mitchel Auto Center', 'Port Gellhorn', '1', '$5,000 ($4,000 with BuckMe Gold)'],
         ['Persistence Road Garage', 'Belville', '1', '$9,500 ($7,600)'],
         ['7th Avenue Garage', 'Salton, Vice City', '1', '$15,000 ($12,000)'],
         ['Store n’ Bolt', 'Ambrosia', '1', '$21,000 ($16,800)'],
         ['Wyatt Motors', 'Allied Crystal, Ambrosia', '1', '$27,000 ($21,600)'],
         ['Vela Rota Drive Garage', 'Capri', '1', '$30,000 ($24,000)'],
-        ['Bonita Court Garage', 'Vice Beach', '1', '$42,500 ($34,000)'],
+        ['Bonita Court Garage', 'Washington Beach', '1', '$42,500 ($34,000)'],
         ['Atlantic Court Garage', 'Ocean Beach', '1', '$50,000 ($40,000)'],
         ['Port Gellhorn Station Garage', 'Port Gellhorn', '1', 'Story: “Daily Driver” (Chapter 2)'],
         ['Thompson Court Garage', 'Ocean Beach', '2', 'Story: “Company Cars” (Chapter 4)'],
@@ -544,6 +544,7 @@ export const guideSections: GuideSection[] = [
     },
     cta: { label: 'Sign in and manage your garages', href: 'account/#garages' },
     sources: [
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 30, 2026: Vice City Real Estate app, six garages for sale and two owned. BuckMe Gold prices ($4,000 to $40,000), one parking spot each, and areas as listed in the app (Mitchel Auto Center: Port Gellhorn; Bonita Court Garage: Washington Beach).' },
       { label: 'PowerPyx — GTA 6 All Garage Locations', url: 'https://www.powerpyx.com/gta-6-all-garage-locations/', note: 'Eight garages for sale and four story garages with their spaces and unlock missions. Checked November 22, 2026.' },
       { label: 'Power Up Gaming — GTA 6: How to Buy Garages and Store Your Cars', url: 'https://powerupgaming.co.uk/2026/11/21/gta-6-how-to-buy-garages-and-store-your-cars/', note: 'November 21, 2026: regular and BuckMe Gold prices, spaces, story and bonus garages. Checked November 22, 2026.' },
       { label: 'gta6guide.fr — GTA 6 Properties: Houses, Garages, Prices & Locations', url: 'https://gta6guide.fr/en/gta-6/properties', note: 'All 15 garages with area and spaces. Checked November 22, 2026.' },
