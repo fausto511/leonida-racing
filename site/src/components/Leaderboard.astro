@@ -59,6 +59,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
         <label class="lb-filt-opt"><input type="checkbox" data-f="verifiedOnly" /><span><b>Video verified only</b><small>Laps with a checked full-lap video</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideNitro" /><span><b><Fragment set:html={NITRO_ICON} />Hide laps with nitrous</b><small>Shows each driver’s best lap without nitrous</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideTL" /><span><b><Fragment set:html={TL_ICON} />Hide track-limit violations</b><small>Track limits are checked in lap videos</small></span></label>
+        <!-- Fausto 30.11.2026: patch as a filter only, by submission date. COPY: Claude placeholder, Codex review pending. -->
+        <label class="lb-filt-opt" id="lb-filt-patch" hidden><input type="checkbox" data-f="curPatch" /><span><b>Current patch only</b><small id="lb-patch-note">Laps submitted since the latest game update</small></span></label>
       </div>
     </div>
   </div>
@@ -161,6 +163,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   .lb-filt-pop[hidden] { display: none; }
   .lb-filt-opt { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 6px; cursor: pointer; }
   .lb-filt-opt:hover { background: var(--lr-white-hover); }
+  .lb-filt-opt[hidden] { display: none; }
   .lb-filt-opt input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--lr-orange); }
   .lb-filt-opt span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .lb-filt-opt b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--lr-text); }
@@ -344,7 +347,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   import { getSupabase, backendConfigured } from '../scripts/supabase-client';
   import { LEADERBOARD_PLATFORM } from '../data/platforms';
   import { loadIconIds } from '../scripts/icons';
-  import { bestPerCar, activeFilters, NITRO_ICON, TL_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
+  import { bestPerCar, activeFilters, currentPatch, onPatch, type GamePatch, NITRO_ICON, TL_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
   import { buildCrews } from '../data/hub';
   import { computeBadges, loadBadges, badgesOn, type Badge } from '../data/badge';
 
@@ -372,12 +375,13 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   if (params.get('verified') === '1') state.verifiedOnly = true;
   if (params.get('nonitro') === '1') state.hideNitro = true;
   if (params.get('notl') === '1') state.hideTL = true;
+  if (params.get('patch') === '1') state.curPatch = true;
   const pcr = params.get('crew'); if (pcr && /^[a-z0-9-]{1,80}$/.test(pcr)) state.crew = pcr;
   state.mode = state.vehicle ? 'car' : state.make ? 'make' : state.cls ? 'class' : 'overall';
 
   function syncUrl() {
     const u = new URL(location.href);
-    ['vehicle', 'class', 'make', 'verified', 'nonitro', 'notl', 'crew', 'lb'].forEach((k) => u.searchParams.delete(k));
+    ['vehicle', 'class', 'make', 'verified', 'nonitro', 'notl', 'patch', 'crew', 'lb'].forEach((k) => u.searchParams.delete(k));
     if (state.crew) u.searchParams.set('crew', state.crew);
     if (state.cls) u.searchParams.set('class', state.cls);
     if (state.make) u.searchParams.set('make', state.make);
@@ -385,6 +389,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     if (state.verifiedOnly) u.searchParams.set('verified', '1');
     if (state.hideNitro) u.searchParams.set('nonitro', '1');
     if (state.hideTL) u.searchParams.set('notl', '1');
+    if (state.curPatch) u.searchParams.set('patch', '1');
     history.replaceState(null, '', u.pathname + u.search + u.hash);
   }
 
@@ -481,10 +486,10 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   vehicleSel.addEventListener('change', () => { state.vehicle = vehicleSel.value || null; state.showAll = false; draw(); });
   makeSel.addEventListener('change', () => { state.make = makeSel.value || null; state.showAll = false; draw(); });
   // ---- filter menu (Fausto 28.11.2026) ----
-  type FKey = 'verifiedOnly' | 'hideNitro' | 'hideTL';
+  type FKey = 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'curPatch';
   const CHECKMARK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   // COPY: Claude placeholder 28.11.2026 (chip labels), Codex review pending.
-  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}No nitrous`], ['hideTL', `${TL_ICON}Within track limits`]];
+  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}No nitrous`], ['hideTL', `${TL_ICON}Within track limits`], ['curPatch', 'Current patch']];
   const filtWrap = $('lb-filt'), filtBtn = $('lb-filt-btn') as HTMLButtonElement, filtPop = $('lb-filt-pop');
   function drawFilter() {
     const n = activeFilters(state);
@@ -593,8 +598,10 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
       .eq('track_id', TRACK_ID)
       .eq('platform', LEADERBOARD_PLATFORM) // DEC-0073: PS5 board only
       .order('lap_time_ms', { ascending: true });
+    const patchRes = await sb.from('game_patches').select('version, released_on');
+    const patch = patchRes.error ? null : currentPatch((patchRes.data ?? []) as GamePatch[]);
     const [allRes, verRes, lapRes] = await Promise.all([query('public_leaderboard'), query('public_leaderboard_verified'),
-      sb.from('public_leaderboard_laps').select(`${cols}, nitro_used, track_limits`).eq('track_id', TRACK_ID)
+      sb.from('public_leaderboard_laps').select(`${cols}, nitro_used, track_limits, submitted_at`).eq('track_id', TRACK_ID)
         .eq('platform', LEADERBOARD_PLATFORM).order('lap_time_ms', { ascending: true })]);
     const rows = allRes.data;
     if (allRes.error || !rows || rows.length === 0) return false;
@@ -620,8 +627,13 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     data = live.map(toEntry);
     verifiedData = liveVerified.map(toEntry);
     // Without the laps view (not deployed yet / error) the board keeps working without the nitrous / track-limit filters.
-    laps = lapRes.error || !lapRes.data ? null : (lapRes.data as (LiveRow & { nitro_used: boolean | null; track_limits: 'respected' | 'violated' | null })[])
-      .map((r) => ({ ...toEntry(r), nitro: r.nitro_used, tl: r.track_limits }));
+    laps = lapRes.error || !lapRes.data ? null : (lapRes.data as (LiveRow & { nitro_used: boolean | null; track_limits: 'respected' | 'violated' | null; submitted_at: string | null })[])
+      .map((r) => ({ ...toEntry(r), nitro: r.nitro_used, tl: r.track_limits, curPatch: onPatch(r.submitted_at, patch) }));
+    // Patch filter only with the laps view and a known patch (Fausto 30.11.2026).
+    const patchOpt = $('lb-filt-patch');
+    patchOpt.hidden = !(laps && patch);
+    if (patch) $('lb-patch-note').textContent = `Laps submitted after patch ${patch.version} (${new Date(patch.released_on + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})`;
+    if (!(laps && patch)) state.curPatch = false;
     badges = liveBadges ?? computeBadges(data);
     const nl = noLapCars([...data, ...verifiedData]);
     $('lb-need').innerHTML = nl.picks;

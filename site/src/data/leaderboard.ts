@@ -38,6 +38,8 @@ export interface LbEntry {
    *  Only set from public_leaderboard_laps (Fausto 28.11.2026). */
   nitro?: boolean | null;
   tl?: 'respected' | 'violated' | null;
+  /** Submitted on the current game patch (not on its release day). Fausto 30.11.2026: by submission date, not drive date. */
+  curPatch?: boolean;
 }
 
 export interface LbCrew { tag: string; color: string; slug?: string; name?: string; id?: string }
@@ -61,24 +63,27 @@ export interface LbState {
    *  Only laps that are known to have them are hidden; "not given" / "not checked" stay. */
   hideNitro: boolean;
   hideTL: boolean;
+  /** Filter menu (Fausto 30.11.2026): only laps submitted on the current game patch. */
+  curPatch: boolean;
   showAll: boolean;
 }
-export const initialState: LbState = { mode: 'overall', me: null, vehicle: null, cls: null, make: null, qDriver: '', crew: null, verifiedOnly: false, hideNitro: false, hideTL: false, showAll: false };
+export const initialState: LbState = { mode: 'overall', me: null, vehicle: null, cls: null, make: null, qDriver: '', crew: null, verifiedOnly: false, hideNitro: false, hideTL: false, curPatch: false, showAll: false };
 
 /** Every published lap -> best lap per driver + car after the filters (the best lap can change with them). */
-export function bestPerCar(laps: LbEntry[], s: Pick<LbState, 'verifiedOnly' | 'hideNitro' | 'hideTL'>): LbEntry[] {
+export function bestPerCar(laps: LbEntry[], s: Pick<LbState, 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'curPatch'>): LbEntry[] {
   const best = new Map<string, LbEntry>();
   for (const e of laps) {
     if (s.verifiedOnly && !e.verified) continue;
     if (s.hideNitro && e.nitro === true) continue;
     if (s.hideTL && e.tl === 'violated') continue;
+    if (s.curPatch && !e.curPatch) continue;
     const k = `${e.driver_id}|${e.vehicle_id}`;
     const cur = best.get(k);
     if (!cur || e.lap_time_ms < cur.lap_time_ms) best.set(k, e);
   }
   return [...best.values()];
 }
-export const activeFilters = (s: LbState) => Number(s.verifiedOnly) + Number(s.hideNitro) + Number(s.hideTL);
+export const activeFilters = (s: LbState) => Number(s.verifiedOnly) + Number(s.hideNitro) + Number(s.hideTL) + Number(s.curPatch);
 export const PAGE = 12;
 
 // ---------------------------------------------------------------------------
@@ -429,3 +434,12 @@ export function recordWhoHtml(rec: LbEntry | null, badges?: Map<string, Badge>):
   const vd = rec.video_url && /^https:\/\//.test(rec.video_url) ? `<a class="rec-vd lr-noext" href="${esc(rec.video_url)}" target="_blank" rel="noopener"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>Watch the record lap</a>` : '';
   return `${badgeHtml(badges?.get(rec.driver_id), 24)}<b>${esc(rec.driver)}</b>${iconTagHtml(rec.icon)}${crewTag(rec.crew)}<span>in ${esc(rec.make)} ${esc(rec.model)}</span>${vd}`;
 }
+
+/** Game patches (public.game_patches). A lap counts for a patch from the day after its release:
+ *  on the release day itself it is unclear which version was played (same rule as game_patch_at()). */
+export interface GamePatch { version: string; released_on: string }
+export function currentPatch(patches: GamePatch[]): GamePatch | null {
+  return [...patches].sort((a, b) => b.released_on.localeCompare(a.released_on))[0] ?? null;
+}
+export const onPatch = (submittedAt: string | null | undefined, p: GamePatch | null): boolean =>
+  Boolean(p && submittedAt && submittedAt.slice(0, 10) > p.released_on);
