@@ -52,7 +52,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'bravado-gresley-xt': 'White Bravado Gresley XT SUV parked in front of a warehouse, front three-quarter view',
   'declasse-vigero-zx-convertible': 'Gray Declasse Vigero ZX Convertible with the top down, parked in a parking lot, front three-quarter view',
   // Added 2026-12-01 midday (Claude, from Fausto's in-game photos):
-  'declasse-bobcat-500-55': "Dark gray Declasse Bobcat 500 '55 pickup parked in front of a graffiti wall, front three-quarter view",
+  'declasse-bobcat-500-55': "Cream Declasse Bobcat 500 '55 pickup parked in a brick driveway in front of a house, front three-quarter view",
   'vapid-sandking-xt': 'Red Vapid Sandking XT dually pickup parked on a gravel lot, front three-quarter view',
   'vapid-sandking-xl': 'Red Vapid Sandking XL crew-cab pickup parked on a dirt lot next to a truck, front three-quarter view',
   'declasse-parkland-71': "Dark red Declasse Parkland '71 station wagon with wood-grain sides, parked in front of shops, front three-quarter view",
