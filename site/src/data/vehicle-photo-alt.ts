@@ -18,7 +18,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'vapid-dominator-67-buggy': "Lifted Vapid Dominator '67 Buggy outside an auto shop",
   'vapid-ganado-70': "Yellow Vapid Ganado '70 driving along a coastal road",
   'vapid-riata-classic': 'Dirt-covered white Vapid Riata ’70 with retro side stripes, close-up',
-  'vapid-stanier-55': "Yellow and white Vapid Stanier '55 on a neon-lit street",
+  'vapid-stanier-55': "Yellow and white Vapid Stanier '55 parked at a curb in front of a café terrace, front three-quarter view",
   // Added 2026-11-26 (Claude, from Fausto's in-game photos):
   'coil-raiden': 'Champagne Coil Raiden electric sedan parked in a parking space, front three-quarter view',
   'invetero-coquette': 'Silver Invetero Coquette with the roof panel off, parked in a parking lot, front three-quarter view',
@@ -48,4 +48,8 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'gallivanter-baller-ii': 'Black Gallivanter Baller SUV parked in front of a Chacey’s restaurant, front three-quarter view',
   'ocelot-jugular': 'Silver Ocelot Jugular sedan parked in front of a stone wall with palm trees, front three-quarter view',
   'karin-vivanite': 'Red Karin Vivanite minivan parked in front of a Chacey’s restaurant, front three-quarter view',
+  // Added 2026-12-01 (Claude, from Fausto's in-game photos):
+  'ubermacht-rebla-gts': 'Orange Übermacht Rebla GTS SUV parked in the shade of a building, front three-quarter view',
+  'bravado-gresley-xt': 'White Bravado Gresley XT SUV parked in front of a warehouse, front three-quarter view',
+  'declasse-vigero-zx-convertible': 'Gray Declasse Vigero ZX Convertible with the top down, parked in a parking lot, front three-quarter view',
 };
