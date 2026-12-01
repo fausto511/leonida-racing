@@ -6,7 +6,7 @@
 // COPY: Codex 21.10.2026 (Codex Zuarbeit/Texte-Submit-HowItWorks-Tracks-NewCars-2026-10-21.md), DEC-0088.
 import Base from '../../../layouts/Base.astro';
 import { isLaunched } from '../../../data/launch';
-import { vehicleOptions } from '../../../data/vehicles';
+import { vehicleOptions, standoutsByBase } from '../../../data/vehicles';
 import { PLATFORMS } from '../../../data/platforms';
 import { CLOSE_SVG } from '../../../data/site';
 
@@ -14,7 +14,14 @@ const base = import.meta.env.BASE_URL;
 const active = PLATFORMS.find((p) => p.active)!;
 const vehicles = [...vehicleOptions]
   .sort((a, b) => a.make.localeCompare(b.make) || a.model.localeCompare(b.model))
-  .map((v) => ({ id: v.id, make: v.make, model: v.model, logo: v.logoSlug ? `${base}images/logos/${v.logoSlug}-gta-6-logo.svg` : '', ...(v.nitrous === false ? { noNitro: true } : {}) }));
+  .map((v) => {
+    // Standouts of this car (DEC-0256, Fausto 01.12.2026): label without the base model, e.g. "Purple Drank".
+    const variants = (standoutsByBase[v.id] ?? []).map((s) => ({
+      id: s.id, name: s.model,
+      label: s.model.endsWith(` ${v.model}`) ? s.model.slice(0, -(v.model.length + 1)) : s.model,
+    }));
+    return { id: v.id, make: v.make, model: v.model, logo: v.logoSlug ? `${base}images/logos/${v.logoSlug}-gta-6-logo.svg` : '', ...(v.nitrous === false ? { noNitro: true } : {}), ...(variants.length ? { variants } : {}) };
+  });
 const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 ---
 <Base
@@ -174,6 +181,12 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
                 <input type="hidden" id="vehicle_id" name="vehicle_id" />
                 <ul id="veh-list" class="sb-combo-list" role="listbox" hidden></ul>
                 <p class="hint" id="veh-hint"></p>
+              </div>
+              <!-- Standout variant (DEC-0256, Fausto 01.12.2026): only for cars that have standouts. Text not yet reviewed by Codex. -->
+              <div class="field" id="variant-field" hidden>
+                <p class="field-label" id="variant-label">Variant</p>
+                <p class="hint">Driving a standout? Pick it here.</p>
+                <div class="sb-name-opts" role="radiogroup" aria-labelledby="variant-label" id="variant-opts"></div>
               </div>
               <div class="field">
                 <label class="field-label" for="lap_time">Lap time</label>
@@ -415,9 +428,20 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   const vById = new Map(VEH.map((v) => [v.id, v]));
   // Nitrous answer: 'yes' | 'no' | '' (not answered). Cars without nitrous are set to No and locked.
   const nitroVal = () => (form.querySelector('input[name="nitro"]:checked')?.value ?? '');
+  // Standout picked in the variant field ('' = standard car). Its nitrous is unknown, so it never locks the answer.
+  const variantVal = () => (form.querySelector('input[name="variant"]:checked')?.value ?? '');
+  function syncVariants() {
+    const v = vById.get($('vehicle_id').value);
+    const vs = v?.variants ?? [];
+    $('variant-field').hidden = !vs.length;
+    $('variant-opts').innerHTML = vs.length
+      ? [`<label><input type="radio" name="variant" value="" checked /><span>Standard</span></label>`,
+         ...vs.map((x) => `<label><input type="radio" name="variant" value="${esc(x.id)}" /><span>${esc(x.label)}</span></label>`)].join('')
+      : '';
+  }
   function syncNitro() {
     const v = vById.get($('vehicle_id').value);
-    const lock = !!v?.noNitro;
+    const lock = !!v?.noNitro && !variantVal();
     const yes = form.querySelector('input[name="nitro"][value="yes"]');
     const no = form.querySelector('input[name="nitro"][value="no"]');
     if (lock) { no.checked = true; yes.checked = false; }
@@ -717,14 +741,16 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     clearBtn.hidden = false;
     list.hidden = true; q.setAttribute('aria-expanded', 'false');
     q.removeAttribute('aria-invalid');
+    syncVariants();
     syncNitro();
     refresh();
   }
   function clearVehicle() {
     vidEl.value = ''; q.value = ''; logoEl.hidden = true; clearBtn.hidden = true; $('veh-hint').textContent = '';
-    syncNitro(); refresh(); q.focus();
+    syncVariants(); syncNitro(); refresh(); q.focus();
   }
-  q.addEventListener('input', () => { if (vidEl.value) { vidEl.value = ''; logoEl.hidden = true; clearBtn.hidden = !q.value; $('veh-hint').textContent = ''; syncNitro(); } openList(); refresh(); });
+  q.addEventListener('input', () => { if (vidEl.value) { vidEl.value = ''; logoEl.hidden = true; clearBtn.hidden = !q.value; $('veh-hint').textContent = ''; syncVariants(); syncNitro(); } openList(); refresh(); });
+  $('variant-opts').addEventListener('change', () => { syncNitro(); refresh(); });
   q.addEventListener('focus', () => { if (!vidEl.value && q.value) openList(); });
   q.addEventListener('keydown', (e) => {
     if (list.hidden || !hits.length) return;
@@ -749,10 +775,11 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   }
   function renderSummary() {
     const v = vById.get(vidEl.value);
+    const variant = v?.variants?.find((x) => x.id === variantVal());
     const rows = [
       ['Proof', [screenshot && 'Screenshot', videoId && 'Video'].filter(Boolean).join(' + '), 1],
       ['PSN name', $('psn_name').value.trim(), 2],
-      ['Car', v ? `${v.make} ${v.model}` : '', 2],
+      ['Car', v ? `${v.make} ${v.model}${variant ? ` (${variant.label})` : ''}` : '', 2],
       ['Lap time', normalizeLapTime($('lap_time').value) ?? '', 2, 't'],
       ['Nitrous', nitroVal() === 'yes' ? 'Used' : nitroVal() === 'no' ? 'Not used' : '', 2],
       ['Platform', 'PS5', 0],
@@ -787,7 +814,10 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     event.preventDefault();
     if (step !== 3) { form.querySelector(`[data-next="${step}"]`)?.click(); return; }
     errs(3, []);
-    const vehicleId = vidEl.value;
+    // A standout lap is stored on the standout itself; the leaderboard lists it under the base model.
+    const baseId = vidEl.value;
+    const variant = vById.get(baseId)?.variants?.find((x) => x.id === variantVal()) ?? null;
+    const vehicleId = variant ? variant.id : baseId;
     const lapTimeMs = parseLapTimeToMs($('lap_time').value);
     const psn = $('psn_name').value.trim();
     const videoUrl = videoId ? $('video_url').value.trim() : '';
@@ -844,8 +874,8 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         if (featErr) { console.error('set_video_use', featErr); featNote = ' We could not save your highlights choice. You can turn it on in My laps.'; }
       }
 
-      const v = vById.get(vehicleId);
-      $('success-text').textContent = `${fmtMs(lapTimeMs)} in the ${v ? `${v.make} ${v.model}` : 'car you picked'}. Your lap is awaiting moderator review and is not public yet.${videoUrl ? ' Video verified status requires a moderator to verify the full video.' : ''}`;
+      const v = vById.get(baseId);
+      $('success-text').textContent = `${fmtMs(lapTimeMs)} in the ${variant ? `${v?.make ?? ''} ${variant.name}`.trim() : v ? `${v.make} ${v.model}` : 'car you picked'}. Your lap is awaiting moderator review and is not public yet.${videoUrl ? ' Video verified status requires a moderator to verify the full video.' : ''}`;
       if (featNote) $('success-text').textContent += featNote;
       show('done');
       try { localStorage.setItem('lr-engaged', '1'); } catch { /* strip save hint on the next visit (Fausto 15.11.) */ }

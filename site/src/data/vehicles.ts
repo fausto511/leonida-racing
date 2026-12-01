@@ -114,6 +114,18 @@ export const vehicleOptions: VehicleOption[] = (generated.vehicles as GeneratedV
   ...(v.key_cloner_required != null ? { keyCloner: v.key_cloner_required } : {}),
 }));
 
+// Standouts (DEC-0256, Fausto 01.12.2026): NOT in vehicleOptions (no page, list, ranking or count yet).
+// Only used to pick the variant when submitting a lap; the leaderboard lists them under the base model.
+export interface StandoutOption { id: string; make: string; model: string; baseId: string; set: string | null }
+type GeneratedStandout = { vehicle_id: string; make: string; model: string; base_vehicle_id: string | null; standout_set: string | null };
+export const standoutOptions: StandoutOption[] = ((generated as { standouts?: GeneratedStandout[] }).standouts ?? [])
+  .filter((s) => s.base_vehicle_id)
+  .map((s) => ({ id: s.vehicle_id, make: s.make, model: s.model, baseId: s.base_vehicle_id as string, set: s.standout_set ?? null }))
+  .sort((a, b) => a.model.localeCompare(b.model));
+/** base vehicle id -> its standouts, for the variant picker */
+export const standoutsByBase: Record<string, StandoutOption[]> = {};
+for (const s of standoutOptions) (standoutsByBase[s.baseId] ??= []).push(s);
+
 /** Model name for tight spots (tiles, chips): adds the make when another car shares the model name,
  *  e.g. Pegassi Zorrusso / GranForma Zorrusso (Fausto 20.10., DEC-0145). */
 const modelCount = new Map<string, number>();

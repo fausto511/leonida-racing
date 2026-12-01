@@ -29,6 +29,9 @@ export interface LbEntry {
   vehicle_id: string;
   make: string;
   model: string;
+  /** standout driven on this lap, without the base model name (e.g. "Purple Drank"); vehicle_id/make/model
+   *  are always the base model's (DEC-0256, Fausto 01.12.2026) */
+  variant?: string | null;
   logo: string | null; // manufacturer logo slug
   lap_time_ms: number;
   entries: number; // published laps of this driver on the track
@@ -171,10 +174,13 @@ export const sampleEntries: LbEntry[] = buildSample();
 
 // Real leaderboard rows fetched at build time (scripts/fetch-vehicles.mjs, SEO Fausto 27.11.2026).
 // Rendered into the HTML; the browser reloads them live (crew tags, ICON badges come from the live load).
-type BoardRow = { driver: string; driver_id: string; vehicle_id: string; make: string; model: string; manufacturer_logo_slug: string | null; lap_time_ms: number; track_entries: number; video_verified: boolean; video_url: string | null };
+type BoardRow = { driver: string; driver_id: string; vehicle_id: string; make: string; model: string; manufacturer_logo_slug: string | null; lap_time_ms: number; track_entries: number; video_verified: boolean; video_url: string | null; variant_name?: string | null };
+/** "Purple Drank Emerus" on the Emerus -> "Purple Drank" (standout label next to the base model) */
+export const variantLabel = (variantName: string | null | undefined, model: string): string | null =>
+  !variantName ? null : variantName.endsWith(` ${model}`) ? variantName.slice(0, -(model.length + 1)) : variantName;
 const boardEntry = (r: BoardRow): LbEntry => ({
   driver: r.driver, driver_id: r.driver_id, crew: null, icon: false,
-  vehicle_id: r.vehicle_id, make: r.make, model: r.model, logo: r.manufacturer_logo_slug,
+  vehicle_id: r.vehicle_id, make: r.make, model: r.model, variant: variantLabel(r.variant_name, r.model), logo: r.manufacturer_logo_slug,
   lap_time_ms: Number(r.lap_time_ms), entries: Number(r.track_entries) || 0,
   verified: Boolean(r.video_verified), video_url: r.video_url,
 });
@@ -229,7 +235,8 @@ function carCell(e: LbEntry, cls: string | null) {
   const v = vById.get(e.vehicle_id);
   const klass = cls && v?.classes.includes(cls) ? cls : v?.classes[0] ?? '';
   const name = `${esc(e.make)} ${esc(e.model)}`;
-  const nm = inGarage(e.vehicle_id) ? `<a href="${garageUrl(e.vehicle_id)}">${name}</a>` : `<span>${name}</span>`;
+  const nm = (inGarage(e.vehicle_id) ? `<a href="${garageUrl(e.vehicle_id)}">${name}</a>` : `<span>${name}</span>`)
+    + (e.variant ? ` <span class="var">(${esc(e.variant)})</span>` : '');
   return `<span class="car" role="cell">${logoChip(e)}<span class="nm"><b>${nm}</b>${klass ? `<small>${esc(klass)}</small>` : ''}</span></span>`;
 }
 function crewTag(c: LbEntry['crew']) {

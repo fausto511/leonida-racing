@@ -231,6 +231,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   .tbl :global(.nm a) { color: inherit; text-decoration: none; }
   .tbl :global(.nm a:hover) { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--lr-pink); }
   .tbl :global(.nm small) { font-size: 12px; color: var(--lr-muted); }
+  .tbl :global(.nm .var) { font-weight: 400; color: var(--lr-muted); } /* standout next to the base model (DEC-0256) */
   .tbl :global(.gp) { text-align: right; font-size: 13px; color: var(--lr-muted); font-variant-numeric: tabular-nums; }
   .tbl :global(.tm) { text-align: right; font-weight: 700; color: var(--lr-text); font-variant-numeric: tabular-nums; font-size: 16px; }
   .tbl :global(.tr.h .gp), .tbl :global(.tr.h .tm) { font-size: 11px; font-weight: 600; color: var(--lr-muted); }
@@ -347,7 +348,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   import { getSupabase, backendConfigured } from '../scripts/supabase-client';
   import { LEADERBOARD_PLATFORM } from '../data/platforms';
   import { loadIconIds } from '../scripts/icons';
-  import { bestPerCar, activeFilters, currentPatch, onPatch, type GamePatch, NITRO_ICON, TL_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
+  import { variantLabel, bestPerCar, activeFilters, currentPatch, onPatch, type GamePatch, NITRO_ICON, TL_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
   import { buildCrews } from '../data/hub';
   import { computeBadges, loadBadges, badgesOn, type Badge } from '../data/badge';
 
@@ -579,7 +580,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   interface LiveRow {
     driver: string; driver_id: string; vehicle_id: string; make: string; model: string;
     manufacturer_logo_slug: string | null; lap_time_ms: number; track_entries: number;
-    video_verified: boolean; video_url: string | null;
+    video_verified: boolean; video_url: string | null; variant_name?: string | null;
   }
   /** slug + name for crews (crew filter): build data first, the rest live from published crews. */
   async function addCrewNames(list: LbCrew[]) {
@@ -596,7 +597,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 
   async function loadLive() {
     const sb = getSupabase();
-    const cols = 'driver, driver_id, vehicle_id, make, model, manufacturer_logo_slug, lap_time_ms, track_entries, video_verified, video_url';
+    const cols = 'driver, driver_id, vehicle_id, make, model, manufacturer_logo_slug, lap_time_ms, track_entries, video_verified, video_url, variant_name';
     const query = (view: string) => sb.from(view).select(cols)
       .eq('track_id', TRACK_ID)
       .eq('platform', LEADERBOARD_PLATFORM) // DEC-0073: PS5 board only
@@ -623,7 +624,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     const icons = await loadIconIds(ids); // ICON badge (DEC-0215)
     const toEntry = (r: LiveRow): LbEntry => ({
       driver: r.driver, driver_id: r.driver_id, crew: tags.get(r.driver_id) ?? null, icon: icons.has(r.driver_id),
-      vehicle_id: r.vehicle_id, make: r.make, model: r.model, logo: r.manufacturer_logo_slug,
+      vehicle_id: r.vehicle_id, make: r.make, model: r.model, variant: variantLabel(r.variant_name, r.model), logo: r.manufacturer_logo_slug,
       lap_time_ms: r.lap_time_ms, entries: Number(r.track_entries) || 0,
       verified: Boolean(r.video_verified), video_url: r.video_url,
     });
