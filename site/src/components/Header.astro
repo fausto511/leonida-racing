@@ -1,9 +1,8 @@
 ---
 // Site header — Redesign Phase 1 (DEC-0114 point 3, DEC-0116 points 1–2,
 // mockup "Leonida Racing Redesign", boards Home guest / logged in / phone).
-// COPY STATUS: launch strip + menu labels are Claude placeholders from the
+// COPY STATUS: strip + menu labels are Claude placeholders from the
 // mockup -> Codex review (DEC-0088).
-import { LAUNCH_DATE, LAUNCH_AT } from '../data/launch';
 import { CLOSE_SVG } from '../data/site';
 import '../styles/site-search.css';
 
@@ -23,18 +22,13 @@ const navLinks = [
   { key: 'hub', label: 'Community', href: `${base}community/` },
 ];
 
-// Build-time day count so the strip has the right width before JS runs;
-// the script below corrects it to the visitor's local midnight.
-const launchMs = LAUNCH_AT ? Date.parse(LAUNCH_AT) : Date.parse(`${LAUNCH_DATE}T00:00:00Z`);
-const buildDays = Math.max(0, Math.ceil((launchMs - Date.now()) / 86400000));
-const stripKey = `lr-strip-${LAUNCH_DATE}`;
 
 const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.92 3.58 14.74 3.99C12.9 3.71 11.07 3.71 9.26 3.99C9.09 3.58 8.83 3.06 8.62 2.67C6.88 2.97 5.21 3.5 3.66 4.23C0.53 8.97 -0.32 13.58 0.1 18.14C2.18 19.69 4.19 20.63 6.17 21.25C6.66 20.58 7.1 19.86 7.48 19.11C6.76 18.83 6.07 18.5 5.43 18.11C5.6 17.98 5.77 17.85 5.93 17.71C9.88 19.56 14.17 19.56 18.07 17.71C18.23 17.85 18.4 17.98 18.57 18.11C17.92 18.5 17.24 18.84 16.52 19.11C16.9 19.86 17.33 20.58 17.82 21.25C19.8 20.63 21.82 19.69 23.9 18.14C24.4 12.86 23.05 8.28 20.33 4.23ZM8.01 15.34C6.83 15.34 5.86 14.23 5.86 12.88C5.86 11.53 6.81 10.43 8.01 10.43C9.22 10.43 10.19 11.53 10.17 12.88C10.17 14.23 9.22 15.34 8.01 15.34ZM15.99 15.34C14.8 15.34 13.83 14.23 13.83 12.88C13.83 11.53 14.78 10.43 15.99 10.43C17.19 10.43 18.17 11.53 18.14 12.88C18.14 14.23 17.19 15.34 15.99 15.34Z';
 ---
 <!-- Before first paint: hide a dismissed strip and guess the login state
      from Supabase's stored session (avoids a guest->avatar flicker). The
      header script below confirms or corrects both. -->
-<script is:inline define:vars={{ stripKey, launchMs }}>
+<script is:inline>
   (function () {
     var h = document.documentElement;
     var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -45,38 +39,27 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
       }
     } catch (e) {}
     // Strip mode, decided before the first paint so nothing jumps (Fausto 15.11.):
-    //   before launch: countdown | after launch, 1st visit: "Create your driver profile" (guests only)
+    //   1st visit: "Create your driver profile" (guests only); launch countdown removed 01.12.2026 (Fausto)
     //   from the 2nd visit or after an action (garage, lap): save hint per device (bookmark / home screen)
     var mode = 'off';
-    if (launchMs - Date.now() > 0) {
-      mode = ls(stripKey) === '1' ? 'off' : 'count';
-    } else {
-      var installed = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches)) || navigator.standalone;
-      var visits = Number(ls('lr-visits') || 0);
-      try { if (!sessionStorage.getItem('lr-vc')) { sessionStorage.setItem('lr-vc', '1'); visits += 1; ls('lr-visits', String(visits)); } } catch (e) {}
-      var ua = navigator.userAgent || '';
-      var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var android = /Android/i.test(ua);
-      if (installed) mode = 'off';
-      else if (visits >= 2 || ls('lr-engaged') === '1') mode = ls('lr-strip-save') === '1' ? 'off' : ios ? 'ios' : android ? 'android' : 'desk';
-      else mode = h.classList.contains('lr-authed') || ls('lr-strip-profile') === '1' ? 'off' : 'profile';
-      if (!ios && /Mac/.test((navigator.platform || '') + ' ' + ua)) h.classList.add('lr-mac');
-    }
+    var installed = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches)) || navigator.standalone;
+    var visits = Number(ls('lr-visits') || 0);
+    try { if (!sessionStorage.getItem('lr-vc')) { sessionStorage.setItem('lr-vc', '1'); visits += 1; ls('lr-visits', String(visits)); } } catch (e) {}
+    var ua = navigator.userAgent || '';
+    var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var android = /Android/i.test(ua);
+    if (installed) mode = 'off';
+    else if (visits >= 2 || ls('lr-engaged') === '1') mode = ls('lr-strip-save') === '1' ? 'off' : ios ? 'ios' : android ? 'android' : 'desk';
+    else mode = h.classList.contains('lr-authed') || ls('lr-strip-profile') === '1' ? 'off' : 'profile';
+    if (!ios && /Mac/.test((navigator.platform || '') + ' ' + ua)) h.classList.add('lr-mac');
     h.setAttribute('data-strip', mode);
     if (mode === 'off') h.classList.add('lr-strip-off');
   })();
 </script>
 
 <!-- Strip: one message at a time, all with the same height (no layout shift). COPY: Claude placeholders 15.11., Codex review pending. -->
-<div class="lr-strip" id="lr-strip" data-launch-date={LAUNCH_DATE} data-launch-at={LAUNCH_AT ?? ''}>
+<div class="lr-strip" id="lr-strip">
   <div class="wrap lr-strip-row">
-    <span class="st st-count">
-      <strong class="lr-strip-count"><span class="lr-strip-long">GTA VI launches</span><span class="lr-strip-short">GTA VI</span> <span data-strip-when>in {Math.max(1, buildDays)} days</span></strong>
-      <span class="lr-strip-guest">
-        <span class="lr-strip-sep" aria-hidden="true"></span>
-        <a href={`${base}account/`} data-login-link>Create your driver profile<span class="lr-strip-long"> now</span> →</a>
-      </span>
-    </span>
     <span class="st st-profile"><a href={`${base}account/`} data-login-link>Create your driver profile<span class="lr-strip-long">: your garage, your laps, your crew</span> →</a></span>
     <span class="st st-desk"><span class="lr-strip-long"><strong>Bookmark Leonida Racing</strong></span><span class="lr-strip-sep lr-strip-long" aria-hidden="true"></span><span class="lr-strip-long">Press <kbd class="k-ctrl">Ctrl</kbd><kbd class="k-cmd">⌘</kbd> + <kbd>D</kbd> to save this site</span><span class="lr-strip-short"><strong>Bookmark this site:</strong> <kbd class="k-ctrl">Ctrl</kbd><kbd class="k-cmd">⌘</kbd> + <kbd>D</kbd></span></span>
     <span class="st st-android"><strong data-install-label>Add Leonida to your Home screen</strong><button type="button" class="st-add" id="st-add">Add</button></span>
@@ -168,10 +151,6 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
   .lr-strip { background: var(--lr-pink); color: var(--lr-on-pink); font-size: 14px; }
   :global(html.lr-strip-off) .lr-strip { display: none; }
   .lr-strip-row { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; height: 38px; padding-right: 3rem; padding-left: 3rem; }
-  .lr-strip-count { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .lr-strip-short { display: none; }
-  .lr-strip-guest { display: inline-flex; align-items: center; gap: 14px; }
-  :global(html.lr-authed) .lr-strip-guest { display: none; }
   :global(html.lr-authed) .panel-guest { display: none; }
   .lr-strip-sep { width: 1px; height: 14px; background: rgba(42,15,34,.3); }
   .lr-strip a { color: var(--lr-on-pink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
@@ -180,7 +159,7 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
   .lr-strip-close:focus-visible { outline: 2px solid var(--lr-on-pink); outline-offset: 1px; border-radius: 4px; }
   /* one message per mode (html[data-strip], set before the first paint) */
   .st { display: none; align-items: center; gap: 12px; white-space: nowrap; }
-  :global(html[data-strip="count"]) .st-count, :global(html[data-strip="profile"]) .st-profile, :global(html[data-strip="desk"]) .st-desk,
+  :global(html[data-strip="profile"]) .st-profile, :global(html[data-strip="desk"]) .st-desk,
   :global(html[data-strip="android"]) .st-android, :global(html[data-strip="ios"]) .st-ios { display: inline-flex; }
   .st kbd { display: inline-block; padding: 0 6px; border-radius: 4px; background: rgba(42,15,34,.16); font: inherit; font-weight: 700; line-height: 20px; }
   .k-cmd { display: none !important; }
@@ -261,8 +240,6 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
     .lr-strip { font-size: 13px; }
     .lr-strip-row { justify-content: flex-start; gap: 10px; height: 36px; padding-left: clamp(1.25rem, 4vw, 2.5rem); padding-right: 2.75rem; }
     .lr-strip-long { display: none; }
-    .lr-strip-short { display: inline; }
-    .lr-strip-guest { gap: 10px; }
     .head-row { height: 56px; gap: 8px; }
     .brand img { height: 22px; }
     .brand-text { display: none; }
@@ -283,7 +260,6 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
     .panel-link.is-active { font-weight: 600; }
   }
   @media (max-width: 360px) {
-    .lr-strip-guest .lr-strip-sep { display: none; }
   }
 </style>
 
@@ -295,28 +271,16 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
 
   const root = document.documentElement;
 
-  // ---- launch strip: local-midnight day count + dismiss ----
+  // ---- strip: dismiss ----
   {
     const strip = document.getElementById('lr-strip');
     if (strip) {
-      const key = `lr-strip-${strip.dataset.launchDate}`;
-      const at = strip.dataset.launchAt;
-      const [y, m, d] = (strip.dataset.launchDate || '').split('-').map(Number);
-      const target = at ? Date.parse(at) : new Date(y, m - 1, d).getTime();
-      const when = strip.querySelector('[data-strip-when]');
-      const update = () => {
-        const ms = target - Date.now();
-        if (ms <= 0) { root.classList.add('lr-strip-off'); return; }
-        const days = Math.ceil(ms / 86400000);
-        if (when) when.textContent = days === 1 ? 'tomorrow' : `in ${days} days`;
-      };
       const mode = root.getAttribute('data-strip');
-      if (mode === 'count') { update(); setInterval(update, 60000); }
       // dismissing hides this message only; a later message (e.g. the save hint) can still appear
-      const dismissKey: Record<string, string> = { count: key, profile: 'lr-strip-profile', desk: 'lr-strip-save', android: 'lr-strip-save', ios: 'lr-strip-save' };
+      const dismissKey: Record<string, string> = { profile: 'lr-strip-profile', desk: 'lr-strip-save', android: 'lr-strip-save', ios: 'lr-strip-save' };
       document.getElementById('lr-strip-close')?.addEventListener('click', () => {
         root.classList.add('lr-strip-off');
-        try { localStorage.setItem(dismissKey[root.getAttribute('data-strip') ?? 'count'] ?? key, '1'); } catch { /* private mode: closes for this page only */ }
+        try { const k = dismissKey[root.getAttribute('data-strip') ?? '']; if (k) localStorage.setItem(k, '1'); } catch { /* private mode: closes for this page only */ }
       });
       // Android: the browser's own install prompt; without it (e.g. Firefox) a short hint, same height
       if (mode === 'android') {
