@@ -6,7 +6,7 @@
 // (vehicles.previous_games) for NEW_CARS_MIN_COVERAGE of revealed cars; a family
 // page needs its own copy (familyCopy). Values: stock only (measure stock first).
 // COPY STATUS: Codex texts (2026-10-08), approved by Fausto 2026-10-09.
-import { vehicleOptions, vehicleValues, vehicleSellValues, typicalSellValue, fastestGellhornLapMs, COST_METRIC, familySlugs, familyMembers, FAMILY_PAGE_MIN, type VehicleOption, type VehicleValue } from './vehicles';
+import { vehicleOptions, vehicleValues, vehicleSellValues, typicalSell, fastestGellhornLapMs, COST_METRIC, familySlugs, familyMembers, FAMILY_PAGE_MIN, type VehicleOption, type VehicleValue } from './vehicles';
 import { classPages, vehiclesInClass } from './garage-taxonomy';
 
 export const RANKING_MIN_ENTRIES = 5;
@@ -98,9 +98,10 @@ export function rankingEntries(r: RankingDef): RankingEntry[] {
   const out: RankingEntry[] = [];
   for (const v of r.scope) {
     if (r.metric === 'sell_price_gtad') {
-      // typical sell value (most common scan within the usual band, Fausto 27.11.2026), not the last scan
-      const typ = typicalSellValue(v.id); const any = vehicleSellValues[v.id]?.[0];
-      if (typ != null && any) out.push({ vehicle: v, value: { ...any, value: typ } });
+      // typical sell value (vehicles.ts typicalSell), not the last scan; Randy's RK$ offers are left
+      // out of the ranking (one-time offer, can be higher than a regular sale; Fausto 01.12.2026)
+      const t = typicalSell(v.id); const any = vehicleSellValues[v.id]?.[0];
+      if (t != null && !t.rk && any) out.push({ vehicle: v, value: { ...any, value: t.value } });
       continue;
     }
     if (r.metric === 'gellhorn_reference_lap_ms') {

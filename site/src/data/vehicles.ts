@@ -133,34 +133,42 @@ for (const val of generated.values as VehicleValue[]) {
 
 /** Sell values (Fausto 27.11.2026, SELL-VALUE-Analyse-2026-11-27): body condition showed no effect in our
  *  scans; most scans sell for about 27% of the cost to register, some come out unusually low or high
- *  (hidden factor, not understood yet). The site shows one typical value: the most common scan within
- *  24-30% of the cost to register; scans outside that band are left out. No cost to register known ->
- *  most common scan. Ties -> lower value. All scans stay in the DB (condition still recorded). */
+ *  (hidden factor, 01.12.2026: damage, DEC-0266). The site shows one typical value (typicalSell below).
+ *  All scans stay in the DB (condition still recorded). */
 export const CONDITIONS = ['Top', 'Good', 'Average', 'Poor', 'Scrap'] as const;
 export const vehicleSellValues: Record<string, VehicleValue[]> = {};
 for (const val of generated.values as VehicleValue[]) {
   if (val.metric !== 'sell_price_gtad' || val.tuning === 'tuned') continue;
   (vehicleSellValues[val.vehicle_id] ??= []).push({ ...val, value: Number(val.value) });
 }
-export const SELL_BAND = [0.24, 0.30] as const;
+/** Scans below this share of the cost to register are left out: most likely damaged cars
+ *  (DEC-0266, Fausto 01.12.2026: damage lowers the sell value, body condition does not). No upper
+ *  limit: exotic cars can sell for a much higher share (Fausto 01.12.2026). */
+export const SELL_MIN_SHARE = 0.20;
+/** RK$ values: Randy's one-time offer for a model (marked method 'rk_randy'). Shown only while no
+ *  regular scan exists, with an RK$ tag (Fausto 01.12.2026). */
+export const isRkSell = (v: VehicleValue) => v.method === 'rk_randy';
 const usd0 = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-/** Typical sell value of a model, or null (none recorded or only unusual scans). */
-export function typicalSellValue(id: string): number | null {
+/** Typical sell value of a model: the highest regular scan that is not too low (damage only
+ *  lowers the value); otherwise Randy's RK$ offer; otherwise null. */
+export function typicalSell(id: string): { value: number; rk: boolean } | null {
   const list = vehicleSellValues[id];
   if (!list?.length) return null;
   const reg = vehicleValues[id]?.register_cost_gtad?.value;
-  const vals = list.map((v) => v.value).filter((v) => !reg || (v >= reg * SELL_BAND[0] && v <= reg * SELL_BAND[1]));
-  if (!vals.length) return null;
-  const count = new Map<number, number>();
-  for (const v of vals) count.set(v, (count.get(v) ?? 0) + 1);
-  let best = vals[0], n = 0;
-  for (const [v, c] of count) if (c > n || (c === n && v < best)) { best = v; n = c; }
-  return best;
+  const regular = list.filter((v) => !isRkSell(v) && (!reg || v.value >= reg * SELL_MIN_SHARE)).map((v) => v.value);
+  if (regular.length) return { value: Math.max(...regular), rk: false };
+  const rk = list.filter(isRkSell).map((v) => v.value);
+  return rk.length ? { value: Math.max(...rk), rk: true } : null;
 }
+export function typicalSellValue(id: string): number | null {
+  return typicalSell(id)?.value ?? null;
+}
+/** Tooltip for the RK$ tag. COPY: Claude placeholder 01.12.2026 (Codex review open). */
+export const RK_TITLE = "RK$: Randy's offer for this model. We haven't recorded a regular sell value yet, and a regular sale can pay less.";
 /** Tile/card text: "$1,000" + "Typical value". COPY: Claude placeholder 27.11.2026 (Codex review open). */
-export function sellValueText(id: string): { main: string; sub: string; max: number } | null {
-  const v = typicalSellValue(id);
-  return v == null ? null : { main: usd0(v), sub: 'Typical value', max: v };
+export function sellValueText(id: string): { main: string; sub: string; max: number; rk: boolean } | null {
+  const t = typicalSell(id);
+  return t == null ? null : { main: usd0(t.value), sub: t.rk ? "Randy's offer" : 'Typical value', max: t.value, rk: t.rk };
 }
 
 /** Sitemap lastmod per vehicle page (04.11.2026): latest of the vehicle row's

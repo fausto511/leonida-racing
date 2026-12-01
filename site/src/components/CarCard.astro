@@ -4,7 +4,7 @@
 // "Price · Top speed", "Based on …", foot with the Gellhorn rank. The whole
 // card links to the vehicle page; the compare button sits above that link.
 // COPY STATUS: "TBA" / "No Gellhorn lap yet" are Claude placeholders -> Codex (DEC-0088).
-import { vehicleValues, COST_METRIC, sellValueText, type VehicleOption } from '../data/vehicles';
+import { vehicleValues, COST_METRIC, sellValueText, RK_TITLE, type VehicleOption } from '../data/vehicles';
 import { lapTime } from '../data/leaderboard';
 import RatingIcon from './RatingIcon.astro';
 
@@ -82,7 +82,7 @@ const fmtPrice = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
     {cars && (
       <div class="vc-money">
         <div><small><span class="vc-long">Cost to register</span><span class="vc-short">Register</span></small><b class:list={[{ 'vc-na': !price }]}>{price ? fmtPrice(price) : dash}</b></div>
-        <div><small><span class="vc-long">Sell value</span><span class="vc-short">Sell</span></small><b class:list={[{ 'vc-na': !sell }]}>{sell ? sell.main : dash}</b></div>
+        <div><small><span class="vc-long">Sell value</span><span class="vc-short">Sell</span></small><b class:list={[{ 'vc-na': !sell }]}>{sell ? <>{sell.main}{sell.rk && <span class="vc-rk" title={RK_TITLE}>RK$</span>}</> : dash}</b></div>
       </div>
     )}
     <div class="vc-based">{v.realLifeInspiration ? `Based on ${v.realLifeInspiration}` : ' '}</div>
@@ -163,6 +163,7 @@ const fmtPrice = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
   .vc-money { display: flex; gap: 18px; margin: 2px 0; }
   .vc-money b { font-size: 15px; color: var(--lr-text); font-variant-numeric: tabular-nums; }
   .vc-money b.vc-na { color: var(--lr-muted); font-weight: 500; }
+  .vc-rk { position: relative; z-index: 2; margin-left: 4px; font-size: 0.7em; font-weight: 700; color: #3fb950; cursor: help; }
   .vc-short { display: none; }
   .vc-stats { margin-top: 2px; font-size: 14px; color: var(--lr-soft); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vc-tba { color: var(--lr-muted); }

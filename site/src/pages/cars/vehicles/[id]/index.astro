@@ -6,7 +6,7 @@
 // from the mockup -> Codex review (DEC-0088). About texts: data/vehicle-copy.ts (Codex).
 import Base from '../../../../layouts/Base.astro';
 import CarCard from '../../../../components/CarCard.astro';
-import { MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, vehicleValues, compareGarageOrder, familyMembers, familyName, FAMILY_PAGE_MIN, fastestGellhornLapMs, vehicleStatsAt, COST_METRIC, COST_LABEL, sellValueText } from '../../../../data/vehicles';
+import { MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, vehicleValues, compareGarageOrder, familyMembers, familyName, FAMILY_PAGE_MIN, fastestGellhornLapMs, vehicleStatsAt, COST_METRIC, COST_LABEL, sellValueText, RK_TITLE } from '../../../../data/vehicles';
 import { groupedTitles } from '../../../../data/gta-titles';
 import { speedHtml } from '../../../../data/units';
 import { vehicleCopy } from '../../../../data/vehicle-copy';
@@ -331,7 +331,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           </div>
           <div class="vt">
             <span class="vt-l">Sell value</span>
-            <b class:list={['vt-v tnum', { 'is-tba': vehicle.sellable !== 'no' && !sellInfo }]}>{vehicle.sellable === 'no' ? "Can't sell" : sellInfo ? sellInfo.main : 'TBA'}</b>
+            <b class:list={['vt-v tnum', { 'is-tba': vehicle.sellable !== 'no' && !sellInfo }]}>{vehicle.sellable === 'no' ? "Can't sell" : sellInfo ? <>{sellInfo.main}{sellInfo.rk && <span class="rk-tag" title={RK_TITLE} tabindex="0">RK$</span>}</> : 'TBA'}</b>
             <span class="vt-s">{vehicle.sellable === 'no' ? 'Not sellable' : sellInfo ? sellInfo.sub : notRecorded}</span>
           </div>
           {ratingTiles.map((r) => (
@@ -789,6 +789,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-facts dt { color: var(--lr-soft); white-space: nowrap; }
   /* Fausto 28.11.2026: drivetrain is carried over from GTA V; GTA VI's vehicle panel doesn't show it */
   .vs-gv { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+  .rk-tag { margin-left: 6px; font-size: 0.62em; font-weight: 700; letter-spacing: 0.04em; color: #3fb950; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; vertical-align: 0.2em; }
   .vst-facts dd { margin: 0; font-weight: 600; text-align: right; }
   .vst-facts.is-solo { max-width: 460px; }
   .vst-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
