@@ -6,7 +6,7 @@
 // inspiration ("911" finds the Comet), class; page names; for "fastest car" & co. a fixed list of
 // question words -> page (SEARCH_INTENTS).
 // COPY STATUS: kind labels and page descriptions are Claude placeholders -> Codex (DEC-0088).
-import { vehicleOptions, vehicleValues, fastestGellhornLapMs, familyName } from './vehicles';
+import { vehicleOptions, standoutOptions, vehicleValues, fastestGellhornLapMs, familyName } from './vehicles';
 import { classPages, manufacturerPages } from './garage-taxonomy';
 import { rankings, familyPageSlugs } from './rankings';
 import { buildBoard } from './leaderboard';
@@ -107,6 +107,14 @@ export function buildSearchIndex(): { items: SearchItem[]; intents: typeof SEARC
       const n = drivers.get(v.id) ?? 1;
       items.push({ k: 'lap', t: `${v.model} at Gellhorn`, s: `${v.make} · ${n} ${n === 1 ? 'driver' : 'drivers'}`, h: `time-attack/gellhorn-international-raceway/?vehicle=${v.id}#leaderboard`, id: v.id, ms, w: norm(`${v.make} ${v.model} ${alt.join(' ')} gellhorn lap`) });
     }
+  }
+
+  // Standouts (DEC-0256, Fausto 01.12.2026): findable by name; lead to the base car's standouts block
+  // until they get their own subpage. No photo (the base car's photo would be the wrong car).
+  for (const s of standoutOptions) {
+    const b = vehicleOptions.find((v) => v.id === s.baseId);
+    if (!b) continue;
+    items.push({ k: 'car', t: s.model, s: `Standout · ${b.make} ${b.model}`, h: `cars/vehicles/${b.id}/#v-standouts`, id: s.id, logo: b.logoSlug, w: norm(`${s.make} ${s.model} standout ${b.model}`) });
   }
 
   for (const m of manufacturerPages) {

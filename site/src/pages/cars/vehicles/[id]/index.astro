@@ -6,7 +6,7 @@
 // from the mockup -> Codex review (DEC-0088). About texts: data/vehicle-copy.ts (Codex).
 import Base from '../../../../layouts/Base.astro';
 import CarCard from '../../../../components/CarCard.astro';
-import { MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, vehicleValues, compareGarageOrder, familyMembers, familyName, FAMILY_PAGE_MIN, fastestGellhornLapMs, vehicleStatsAt, COST_METRIC, COST_LABEL, sellValueText, RK_TITLE } from '../../../../data/vehicles';
+import { MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, vehicleValues, compareGarageOrder, standoutsByBase, familyMembers, familyName, FAMILY_PAGE_MIN, fastestGellhornLapMs, vehicleStatsAt, COST_METRIC, COST_LABEL, sellValueText, RK_TITLE } from '../../../../data/vehicles';
 import { groupedTitles } from '../../../../data/gta-titles';
 import { speedHtml } from '../../../../data/units';
 import { vehicleCopy } from '../../../../data/vehicle-copy';
@@ -199,6 +199,8 @@ const rivalNote = (v: typeof vehicle) => {
 };
 const rivalsSimilar = (similarAll.length > 3 ? similarAll.slice(3, 5) : similarAll.slice(0, 2)).map((v) => ({ id: v.id, note: rivalNote(v) }));
 const rivals = rivalsLap ?? rivalsSimilar;
+// Standouts of this car (DEC-0256, Fausto 01.12.2026): names as chips now (SEO), links to their own subpages later.
+const standouts = standoutsByBase[vehicle.id] ?? [];
 const rivalsSub = rivalsLap ? 'Closest matches at Gellhorn' : 'Next closest rivals until it has a lap' /* Claude placeholder 24.11. -> Codex */;
 const rivalsHtml = rivals.map((r) => rivalHtml(r.id, r.note, vehicle.id)).join('');
 const sampleRivals = sample ? rivalsFromClass(sampleClass, vehicle.id) : null;
@@ -502,6 +504,14 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
 
     <!-- ---- More from <make> (+ model family) ---- -->
     <section class="wrap vsec vmore">
+      {standouts.length > 0 && (
+        <div class="vmore-card" id="v-standouts">
+          <div class="vmore-main">
+            <p class="vmore-t"><b>Standouts of the {vehicle.model}</b><span>{' · '}{standouts.length} one-off {standouts.length === 1 ? 'version' : 'versions'} in GTA VI</span></p>
+            <div class="vmore-chips">{standouts.map((s) => <span class="chip">{s.model}</span>)}</div>
+          </div>
+        </div>
+      )}
       {others.length > 0 && (
         <div class="vmore-card">
           <img class="vmore-logo" src={logo} alt="" width="40" height="40" loading="lazy" />

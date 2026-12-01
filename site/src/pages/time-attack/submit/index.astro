@@ -482,8 +482,11 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     if (driver?.psn_name && !psnEl.value) psnEl.value = driver.psn_name;
     if (driver?.driver_id && !$('vehicle_id').value) {
       const { data: last } = await sb.from('runs').select('vehicle_id').eq('driver_id', driver.driver_id).order('created_at', { ascending: false }).limit(1);
-      const v = last?.[0] && vById.get(last[0].vehicle_id);
-      if (v) { pickVehicle(v); $('veh-hint').textContent = 'Car from your last submission. Change it if needed.'; }
+      const lastId = last?.[0]?.vehicle_id;
+      // last lap in a standout -> its base car with that variant preselected
+      const sv = lastId && !vById.has(lastId) ? VEH.find((x) => x.variants?.some((y) => y.id === lastId)) : null;
+      const v = sv ?? (lastId && vById.get(lastId));
+      if (v) { pickVehicle(v, sv ? lastId : undefined); $('veh-hint').textContent = 'Car from your last submission. Change it if needed.'; }
     }
     refresh();
   }
@@ -716,15 +719,20 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
   function search(text) {
     const toks = norm(text).split(/\s+/).filter(Boolean);
-    if (!toks.length) return VEH.slice(0, 0);
-    return VEH.filter((v) => { const h = norm(`${v.make} ${v.model}`); return toks.every((t) => h.includes(t)); })
-      .sort((a, b) => Number(!norm(a.model).startsWith(toks[0])) - Number(!norm(b.model).startsWith(toks[0])))
-      .slice(0, 8);
+    if (!toks.length) return [];
+    // Hits are { v, variant }: a standout name (e.g. "Purple Drank") finds its base car with the variant
+    // preselected (DEC-0256). Variants only show when the base car itself does not match, so "Emerus" stays one hit.
+    const out = [];
+    for (const v of VEH) {
+      if (toks.every((t) => norm(`${v.make} ${v.model}`).includes(t))) { out.push({ v, variant: null, name: v.model }); continue; }
+      for (const x of v.variants ?? []) if (toks.every((t) => norm(`${v.make} ${x.name}`).includes(t))) out.push({ v, variant: x, name: x.name });
+    }
+    return out.sort((a, b) => Number(!norm(a.name).startsWith(toks[0])) - Number(!norm(b.name).startsWith(toks[0]))).slice(0, 8);
   }
   function openList() {
     hits = search(q.value); act = hits.length ? 0 : -1;
     list.innerHTML = hits.length
-      ? hits.map((v, i) => `<li role="option" id="veh-o${i}" data-i="${i}"${i === act ? ' class="is-act" aria-selected="true"' : ''}>${v.logo ? `<img src="${esc(v.logo)}" alt="" width="22" height="22" loading="lazy" />` : ''}<span>${esc(v.model)} <small>${esc(v.make)}</small></span></li>`).join('')
+      ? hits.map(({ v, variant, name }, i) => `<li role="option" id="veh-o${i}" data-i="${i}"${i === act ? ' class="is-act" aria-selected="true"' : ''}>${v.logo ? `<img src="${esc(v.logo)}" alt="" width="22" height="22" loading="lazy" />` : ''}<span>${esc(name)} <small>${esc(variant ? `Standout · ${v.make} ${v.model}` : v.make)}</small></span></li>`).join('')
       : (q.value.trim() ? '<li class="is-none">No car found. Try the model name.</li>' : '');
     list.hidden = !list.innerHTML;
     q.setAttribute('aria-expanded', String(!list.hidden));
@@ -734,7 +742,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     list.querySelectorAll('li[data-i]').forEach((li) => { const on = Number(li.dataset.i) === i; li.classList.toggle('is-act', on); li.setAttribute('aria-selected', String(on)); if (on) li.scrollIntoView({ block: 'nearest' }); });
     q.setAttribute('aria-activedescendant', i >= 0 ? `veh-o${i}` : '');
   }
-  function pickVehicle(v) {
+  function pickVehicle(v, variantId) {
     vidEl.value = v.id;
     q.value = `${v.make} ${v.model}`;
     if (v.logo) { logoEl.src = v.logo; logoEl.hidden = false; } else logoEl.hidden = true;
@@ -742,6 +750,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     list.hidden = true; q.setAttribute('aria-expanded', 'false');
     q.removeAttribute('aria-invalid');
     syncVariants();
+    if (variantId) { const r = [...form.querySelectorAll('input[name="variant"]')].find((x) => x.value === variantId); if (r) r.checked = true; }
     syncNitro();
     refresh();
   }
@@ -756,11 +765,11 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     if (list.hidden || !hits.length) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); setAct((act + 1) % hits.length); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setAct((act - 1 + hits.length) % hits.length); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (act >= 0) pickVehicle(hits[act]); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (act >= 0) pickVehicle(hits[act].v, hits[act].variant?.id); }
     else if (e.key === 'Escape') { list.hidden = true; }
   });
   list.addEventListener('mousedown', (e) => e.preventDefault());
-  list.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) pickVehicle(hits[Number(li.dataset.i)]); });
+  list.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) { const h = hits[Number(li.dataset.i)]; pickVehicle(h.v, h.variant?.id); } });
   q.addEventListener('blur', () => setTimeout(() => { list.hidden = true; q.setAttribute('aria-expanded', 'false'); }, 120));
   clearBtn.addEventListener('click', clearVehicle);
 
