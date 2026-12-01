@@ -95,7 +95,7 @@ export function loadLive(): Promise<Live> {
 // ---- matching ----------------------------------------------------------------
 const words = (s: string) => norm(s).split(' ').filter(Boolean);
 /** how well the query words match a text: 0 = no match. Every query word must hit (prefix of a word,
- *  inside a word from 4 letters, or one typo from 5 letters). */
+ *  inside a word from 5 letters, or one typo from 5 letters). */
 function matchScore(qw: string[], text: string): number {
   const tw = words(text);
   if (!tw.length) return 0;
@@ -103,7 +103,8 @@ function matchScore(qw: string[], text: string): number {
   for (const w of qw) {
     if (tw.includes(w)) s += 3;
     else if (tw.some((x) => x.startsWith(w))) s += 2;
-    else if (w.length >= 4 && tw.some((x) => x.includes(w))) s += 1;
+    // inside a word only from 5 letters ("core" must not find "score", 01.12.2026)
+    else if (w.length >= 5 && tw.some((x) => x.includes(w))) s += 1;
     else if (w.length >= 5 && tw.some((x) => Math.abs(x.length - w.length) <= 1 && near1(w, x))) s += 0.5;
     else return 0;
   }
