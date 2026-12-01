@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-11-30';
+export const GUIDE_UPDATED = '2026-12-01';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -458,16 +458,16 @@ export const guideSections: GuideSection[] = [
     status: 'Tested in the game',
     paragraphs: [
       `You can’t buy a car in GTA VI, but you can make money with one. Every scan in the <strong>WAiNK</strong> app shows two numbers that matter: <strong>Sell Value</strong>, what a buyer pays you for that car, and <strong>Cost to Register</strong>, what it costs to keep it.`,
-      `Registering is the expensive option. In our scans, keeping a car cost about three to four times what it would sell for: a Bravado Banshee sold for $6,650 but cost $24,500 to register. Sell the everyday cars and save the cash for the ones you really want to keep.`,
+      `Keeping a car can cost much more than selling it earns. Our Bravado Banshee scan showed a sell value of $6,650 and a registration cost of $24,500. Compare both before deciding which cars to keep.`, // Codex 30.11.2026, approved by Fausto 01.12.,
       `The cost to register belongs to the model. Every time we scanned the same model, it showed the same cost to register. Each car page on Leonida Racing lists it.`,
-      `The sell value belongs to the car in front of you. The info page of the scan shows its <strong>Body Condition</strong>, from Top to Scrap, and worn cars appear to sell for less. We’re still testing how much condition changes the price, so our car pages always show the condition next to the sell value.`,
+      `Sell values can vary between cars of the same model. Body condition made no measurable difference in our scans. Our car pages show a typical sell value, so check the car’s current <strong>WAiNK</strong> scan before selling.`, // Codex 30.11.2026 (DEC-0261), approved by Fausto 01.12.,
       `GTA+ members earn 10% more when they sell a vehicle they own.`,
       `Space is the real limit. You can own up to 19 cars in the standard game, so every car you register should earn its spot. Plan your garages on Leonida Racing and see which spaces are still free.`,
       `How we read and record these values: <a href="{base}cars/how-we-measure/">How we measure</a>.`,
     ],
     cta: { label: 'Manage your garages', href: 'account/#garages' },
     sources: [
-      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 21–23, 2026: WAiNK scans of 15 cars with sell value, cost to register and body condition; repeat scans of the Itali RSX and Granger 3600LX showed the same cost to register.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 21–23, 2026: WAiNK scans of 15 cars with sell value, cost to register and body condition; repeat scans of the Itali RSX and Granger 3600LX showed the same cost to register. November 27, 2026: repeat-scan comparison; no measurable body-condition effect on sell value.' },
       { label: 'Rockstar Games — GTA+', url: 'https://www.rockstargames.com/VI/gta-plus', note: 'Increased Sell Value: 10% more on owned vehicle sales. Checked November 23, 2026.' },
       { label: 'GTABase — GTA 6 Cars & Vehicles Database', url: 'https://www.gtabase.com/gta-6/vehicles/', note: '16 garage spots plus two personal vehicles, 18 in total. Checked November 23, 2026.' },
     ],
@@ -742,8 +742,8 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Does GTA VI have garages?', a: 'Yes. Players begin with storage for three vehicles, and buying garages expands that capacity. You buy garages through the Vice City Real Estate app on your phone. Rockstar has also revealed garage content tied to the ’67 Vapid Dominator Buggy and ’55 Vapid Stanier.', aHtml: 'Yes. Players begin with storage for three vehicles, and buying garages expands that capacity. You buy garages through the Vice City Real Estate app on your phone. Rockstar has also revealed garage content tied to the <a href="{base}cars/vehicles/vapid-dominator-67-buggy/">’67 Vapid Dominator Buggy</a> and <a href="{base}cars/vehicles/vapid-stanier-55/">’55 Vapid Stanier</a>.' },
   // COPY: Claude draft 23.11.2026 -> Codex review
   { q: 'How many cars can you own in GTA VI?', a: 'Up to 19 in the standard game: 17 garage spaces, including the free Del Rio Boulevard Garage, plus Jason’s and Lucia’s personal vehicles. The pre-order bonus, the Ultimate Edition and GTA+ each add one more space, for up to 22.' },
-  { q: 'Is it better to sell or register a stolen car in GTA VI?', a: 'Usually sell. In our scans, registering cost about three to four times the car’s sell value, so keep only the cars you really want.' },
-  { q: 'Does condition change a car’s sell value in GTA VI?', a: 'It appears to. The scan shows each car’s body condition, and worn cars sold for less in our tests. Damage also lowers what a fence pays.' },
+  { q: 'Is it better to sell or register a stolen car in GTA VI?', a: 'Sell cars you don’t want to keep. Registering can cost much more than the sell value, so compare both in the WAiNK scan before deciding.' },
+  { q: 'Does condition change a car’s sell value in GTA VI?', a: 'Body condition made no measurable difference in our scans, although sell values varied between cars of the same model. Check the current WAiNK value before selling.' },
   { q: 'What kinds of racing are in GTA VI?', a: 'Story mode includes circuit, street, off-road, elimination, and demolition races, plus separate Race Challenges with medal targets. Gellhorn events have car-rating requirements and offer rentals.' },
   { q: 'How many races are in GTA VI?', a: 'Story mode has 40 unique races and 13 separate Race Challenges. For 100% completion, win 30 different races and earn gold in 10 Race Challenges.' },
   { q: 'Is Gellhorn International Raceway confirmed?', a: 'Yes. Gellhorn International Raceway is a playable race venue south of Port Gellhorn, with several layouts.', aHtml: 'Yes. <a href="{base}guide/gellhorn-motorsports-park/">Gellhorn International Raceway</a> is a playable race venue south of Port Gellhorn, with several layouts.' },
