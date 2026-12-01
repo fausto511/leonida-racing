@@ -26,7 +26,6 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'declasse-granger-3600lx': "Red Declasse Granger 3600LX parked in front of a shop, front three-quarter view",
   'benefactor-schafter-v12': 'Green Benefactor Schafter V12 parked in a parking lot, front three-quarter view',
   'declasse-bobcat-xl-84': "Black Declasse Bobcat XL '84 pickup with a bull bar, parked in a parking lot, front three-quarter view",
-  'vapid-sandking-xt': 'Silver Vapid Sandking XT dually pickup on a dirt lot, front three-quarter view',
   'albany-primo': 'Brown Albany Primo sedan parked in a parking lot, front three-quarter view',
   'willard-grouse-92': "Gray Willard Grouse '92 sedan at a gas station, front three-quarter view",
   // Added 2026-11-27 (Claude, from Fausto's in-game photos):
@@ -52,4 +51,9 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'ubermacht-rebla-gts': 'Orange Übermacht Rebla GTS SUV parked in the shade of a building, front three-quarter view',
   'bravado-gresley-xt': 'White Bravado Gresley XT SUV parked in front of a warehouse, front three-quarter view',
   'declasse-vigero-zx-convertible': 'Gray Declasse Vigero ZX Convertible with the top down, parked in a parking lot, front three-quarter view',
+  // Added 2026-12-01 midday (Claude, from Fausto's in-game photos):
+  'declasse-bobcat-500-55': "Dark gray Declasse Bobcat 500 '55 pickup parked in front of a graffiti wall, front three-quarter view",
+  'vapid-sandking-xt': 'Red Vapid Sandking XT dually pickup parked on a gravel lot, front three-quarter view',
+  'vapid-sandking-xl': 'Red Vapid Sandking XL crew-cab pickup parked on a dirt lot next to a truck, front three-quarter view',
+  'declasse-parkland-71': "Dark red Declasse Parkland '71 station wagon with wood-grain sides, parked in front of shops, front three-quarter view",
 };
