@@ -572,11 +572,13 @@ export const guideSections: GuideSection[] = [
     paragraphs: [
       `While you drive, three gauges sit at the bottom left of the screen: fuel, engine health, and nitrous.`,
       `Fuel is part of every drive: when the tank runs low, you refuel at a gas station. PC Gamer reports that electric vehicles use charging points instead and that fuel lasts long enough that stops are infrequent.`,
-      `In published tests, a full tank lasted roughly 18 to 30 minutes of driving, depending on the car. A stolen car may already be low on fuel, so check the gauge before a chase.`,
+      `How long a tank lasts depends mostly on your speed. In EenGamer’s tests, a <a href="{base}cars/vehicles/pegassi-vitello/">Pegassi Vitello</a> used half its tank in about 20 km at 200 to 270 km/h, but covered about 72 km on the same amount at 80 to 105 km/h (50 to 65 mph). Driven flat out, a full tank lasted roughly 18 to 30 minutes in other published tests. A stolen car may already be low on fuel, so check the gauge before a chase.`,
+      `Burnouts burn fuel even when the car isn’t moving. Cars also differ: on the same route at the same speed, a <a href="{base}cars/vehicles/canis-kamacho/">Canis Kamacho</a> used more fuel than the Vitello, and more again when towing a trailer. A spoiler made no measurable difference.`,
       `Gas stations can repair your car, too, not just fill the tank.`,
       `A shot fuel tank leaks, and you lose fuel.`,
     ],
     sources: [
+      { label: 'EenGamer — How Does Fuel ACTUALLY Work in GTA 6?', url: 'https://www.youtube.com/watch?v=QnomtYp5GcI', note: 'Fuel use at high and normal speed, burnouts, a spoiler, different vehicles, and towing a trailer; source transcript supplied to Leonida Racing. Transcript checked December 2, 2026.' },
       { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Fuel tanks leaking when shot; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: refueling at a gas station in story mode. November 26, 2026: fuel, engine and nitrous gauges at the bottom left of the driving screen.' },
       { label: 'PC Gamer — Refueling cars in GTA 6 is barely necessary', url: 'https://www.pcgamer.com/games/grand-theft-auto/gta-6-refuel-repair-cars/', note: 'November 19, 2026: gas-station refueling, EV charging, how often you need to stop, and the Repair option in the gas-station Services menu. Checked November 21, 2026.' },
@@ -706,7 +708,7 @@ export const guideCoverage: { name: string; text: string }[] = [
 /** FAQ: the same text is used for the visible answers and FAQPage JSON-LD. */
 export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Do cars need fuel or charging in GTA VI?', a: 'Yes. Cars need fuel, and you refuel at gas stations. PC Gamer reports that electric vehicles charge at charging points and that fuel lasts long enough that stops are infrequent.' },
-  { q: 'How long does a tank of fuel last in GTA VI?', a: 'In published tests, a full tank lasted roughly 18 to 30 minutes of driving, depending on the car.' },
+  { q: 'How long does a tank of fuel last in GTA VI?', a: 'It depends mostly on your speed. Driven flat out, a full tank lasted roughly 18 to 30 minutes in published tests. At around 80 to 105 km/h, half a tank lasted EenGamer almost 50 minutes.' },
   { q: 'Can you repair cars at gas stations in GTA VI?', a: 'Yes. Gas stations offer repairs as well as fuel.' },
   { q: 'Does GTA VI have nitrous?', a: 'Yes. Nitrous is an upgrade at mod shops; on Jason’s ’70 Ganado, it’s the Boost option in the Performance menu.' },
   { q: 'What do the car stats mean in GTA VI?', a: 'The panel shows Speed, Acceleration, Asphalt Handling, Off-Road Handling, and Strength on a 0–10 scale, plus road and off-road ratings. At Gellhorn’s Keep It PG event, the road rating decides whether your car is eligible.' },
