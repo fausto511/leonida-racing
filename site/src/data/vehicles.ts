@@ -116,15 +116,49 @@ export const vehicleOptions: VehicleOption[] = (generated.vehicles as GeneratedV
 
 // Standouts (DEC-0256, Fausto 01.12.2026): NOT in vehicleOptions (no page, list, ranking or count yet).
 // Only used to pick the variant when submitting a lap; the leaderboard lists them under the base model.
-export interface StandoutOption { id: string; make: string; model: string; baseId: string; set: string | null }
-type GeneratedStandout = { vehicle_id: string; make: string; model: string; base_vehicle_id: string | null; standout_set: string | null };
+export interface StandoutOption {
+  id: string; make: string; model: string; baseId: string; set: string | null;
+  // fields for the standout's own page (DEC-0256, 02.12.2026); null = not recorded
+  logoSlug?: string; classes?: string[]; seats?: number | null; storage?: number | null; gameType?: string | null;
+  era?: string | null; specialist?: string | null; tracker?: string | null; keyCloner?: boolean | null; photo?: boolean;
+  locationText?: string | null; locationVideoUrl?: string | null; updatedAt?: string | null;
+}
+type GeneratedStandout = {
+  vehicle_id: string; make: string; model: string; base_vehicle_id: string | null; standout_set: string | null;
+  manufacturer_logo_slug?: string; classes?: string[]; seats?: number | null; storage?: number | null; game_type?: string | null;
+  era?: string | null; specialist?: string | null; tracker?: string | null; key_cloner_required?: boolean | null; has_photo?: boolean;
+  location_text?: string | null; location_video_url?: string | null; updated_at?: string | null;
+};
 export const standoutOptions: StandoutOption[] = ((generated as { standouts?: GeneratedStandout[] }).standouts ?? [])
   .filter((s) => s.base_vehicle_id)
-  .map((s) => ({ id: s.vehicle_id, make: s.make, model: s.model, baseId: s.base_vehicle_id as string, set: s.standout_set ?? null }))
+  .map((s) => ({
+    id: s.vehicle_id, make: s.make, model: s.model, baseId: s.base_vehicle_id as string, set: s.standout_set ?? null,
+    logoSlug: s.manufacturer_logo_slug, classes: s.classes, seats: s.seats ?? null, storage: s.storage ?? null, gameType: s.game_type ?? null,
+    era: s.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null,
+    photo: Boolean(s.has_photo), locationText: s.location_text ?? null, locationVideoUrl: s.location_video_url ?? null, updatedAt: s.updated_at ?? null,
+  }))
   .sort((a, b) => a.model.localeCompare(b.model));
 /** base vehicle id -> its standouts, for the variant picker */
 export const standoutsByBase: Record<string, StandoutOption[]> = {};
 for (const s of standoutOptions) (standoutsByBase[s.baseId] ??= []).push(s);
+
+/** Standout values (DEC-0256): kept apart from vehicleValues so they never land on the base model.
+ *  Read from the game as the car comes from the factory (bars past the stock marker are normal). */
+export const standoutValues: Record<string, Partial<Record<VehicleValue['metric'], VehicleValue>>> = {};
+for (const val of ((generated as { standoutValues?: VehicleValue[] }).standoutValues ?? [])) {
+  if (val.tuning === 'tuned') continue;
+  const cur = (standoutValues[val.vehicle_id] ??= {});
+  // several sell scans: keep the highest regular one (damage only lowers the value, DEC-0266)
+  if (val.metric === 'sell_price_gtad' && cur.sell_price_gtad && Number(cur.sell_price_gtad.value) >= Number(val.value)) continue;
+  cur[val.metric] = { ...val, value: Number(val.value) };
+}
+const STANDOUT_PAGE_METRICS = ['stat_speed', 'stat_acceleration', 'stat_handling_asphalt', 'stat_handling_offroad', 'stat_strength', 'rating_road', 'rating_offroad'] as const;
+/** A standout gets its own page once all five stats and both ratings are recorded (no thin pages, DEC-0256). */
+export const hasStandoutPage = (s: StandoutOption) => STANDOUT_PAGE_METRICS.every((m) => standoutValues[s.id]?.[m] != null);
+export const standoutPages: StandoutOption[] = standoutOptions.filter(hasStandoutPage);
+export const standoutHref = (s: StandoutOption) => `cars/vehicles/${s.baseId}/${s.id}/`;
+/** Standout pages without a checked location stay noindex and out of the sitemap (thin content). */
+export const standoutNoindexPaths = (): string[] => standoutPages.filter((s) => !s.locationText).map((s) => `/${standoutHref(s)}`);
 
 /** Model name for tight spots (tiles, chips): adds the make when another car shares the model name,
  *  e.g. Pegassi Zorrusso / GranForma Zorrusso (Fausto 20.10., DEC-0145). */

@@ -56,4 +56,10 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'vapid-sandking-xt': 'Red Vapid Sandking XT dually pickup parked on a gravel lot, front three-quarter view',
   'vapid-sandking-xl': 'Red Vapid Sandking XL crew-cab pickup parked on a dirt lot next to a truck, front three-quarter view',
   'declasse-parkland-71': "Dark red Declasse Parkland '71 station wagon with wood-grain sides, parked in front of shops, front three-quarter view",
+  // standouts (DEC-0256, 02.12.2026)
+  'andrew-nodes-thrax': "Blue and black Andrew Node's Thrax standout parked in front of a shuttered garage, front three-quarter view",
+  'blue-silk-walton': 'Metallic blue Blue Silk Walton standout pickup with chrome wheels in a parking lot, front three-quarter view',
+  'nightlight-schafter': 'Orange Nightlight Schafter standout sedan with black stripes and a rear wing, parked in front of a building, front three-quarter view',
+  'old-glory-caracara': 'Old Glory Caracara standout pickup with a stars-and-stripes wrap in a parking lot, front three-quarter view',
+  'vanessas-growler': "Pink Vanessa's Growler standout sports car in a parking lot, front three-quarter view",
 };
