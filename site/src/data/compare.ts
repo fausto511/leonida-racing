@@ -34,6 +34,8 @@ export interface CmpCar {
   spd?: number | null; acc?: number | null; hAsp?: number | null; hOff?: number | null;
   /** sell value text per body condition (DEC-0248) */
   sellText?: { main: string; sub: string; max: number } | null;
+  /** standout (DEC-0268): pre-tuned values, own page under the base car, compared only with standouts */
+  standout?: boolean; href?: string;
 }
 
 /** Edition / bonus / GTA+ cars: judged like every other car (Fausto 15.10.), only marked

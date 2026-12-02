@@ -4,7 +4,7 @@
 // "Price · Top speed", "Based on …", foot with the Gellhorn rank. The whole
 // card links to the vehicle page; the compare button sits above that link.
 // COPY STATUS: "TBA" / "No Gellhorn lap yet" are Claude placeholders -> Codex (DEC-0088).
-import { vehicleValues, COST_METRIC, sellValueText, RK_TITLE, type VehicleOption } from '../data/vehicles';
+import { carValues, carPath, carSellText, COST_METRIC, RK_TITLE, type VehicleOption } from '../data/vehicles';
 import { lapTime } from '../data/leaderboard';
 import RatingIcon from './RatingIcon.astro';
 
@@ -28,13 +28,15 @@ const { vehicle: v, cls = v.classes[0], lap = null, rotate, variant = 'home', da
 const cars = variant === 'cars';
 const dataAttrs = Object.fromEntries(Object.entries(data).map(([k, val]) => [`data-${k}`, String(val)]));
 const base = import.meta.env.BASE_URL;
-const href = `${base}cars/vehicles/${v.id}/`;
-const price = vehicleValues[v.id]?.[COST_METRIC]?.value; // cost to register (DEC-0247)
-const sell = sellValueText(v.id);
-const road = vehicleValues[v.id]?.rating_road?.value;
-const off = vehicleValues[v.id]?.rating_offroad?.value;
-const spd = vehicleValues[v.id]?.stat_speed?.value; // in-game stats 0-10
-const acc = vehicleValues[v.id]?.stat_acceleration?.value;
+// standouts (DEC-0268) use the same card: own page under the base car, own (pre-tuned) values
+const href = `${base}${carPath(v.id)}`;
+const vals = carValues(v.id);
+const price = vals[COST_METRIC]?.value; // cost to register (DEC-0247)
+const sell = carSellText(v.id);
+const road = vals.rating_road?.value;
+const off = vals.rating_offroad?.value;
+const spd = vals.stat_speed?.value; // in-game stats 0-10
+const acc = vals.stat_acceleration?.value;
 const hasRatings = road != null || off != null;
 const hasBars = spd != null || acc != null;
 const dash = '\u2014';

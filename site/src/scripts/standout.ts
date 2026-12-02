@@ -1,0 +1,105 @@
+// Standout page in the browser (DEC-0268, Fausto 02.12.2026): compare, My garage, wishlist.
+// Standouts are registered and collected like any car; in compare they only meet other standouts
+// (pre-tuned values vs stock). Never blocks: without the backend the buttons just ask to log in.
+// COPY STATUS: hint texts are Claude placeholders -> Codex (DEC-0088).
+import { backendConfigured, getSupabase } from './supabase-client';
+import { currentDriverId, fetchOwned, setOwned, fetchWishList, setWished } from './owned';
+import { getSelected, toggleSelected, onCompareChange, kindClash } from './compare';
+import { bubble, hideBubble } from './bubble';
+
+const base = import.meta.env.BASE_URL;
+const MAX_COMPARE = 4;
+const root = document.getElementById('vp');
+if (root?.dataset.standout) init(root);
+
+function init(root: HTMLElement) {
+  const $ = (id: string) => document.getElementById(id) as HTMLButtonElement;
+  const id = root.dataset.id!;
+  let me: string | null = null;
+  let owned = new Set<string>();
+  let wished = new Set<string>();
+  const loginBtn = () => backendConfigured ? '<button type="button" class="btn btn-discord btn-sm" data-login>Log in with Discord</button>' : '';
+  const login = (extra: string) => {
+    const url = new URL(location.href);
+    url.searchParams.set(extra, '1'); url.hash = '';
+    getSupabase().auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: url.toString(), scopes: 'identify email guilds.join' } });
+  };
+  let pendingLogin = 'own';
+  document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-login]')) login(pendingLogin); });
+
+  // ---- compare: standouts only with standouts ----
+  const cmpBtn = $('vh-cmp');
+  const paintCompare = () => {
+    const on = getSelected().includes(id);
+    cmpBtn.setAttribute('aria-pressed', String(on));
+    cmpBtn.querySelector('[data-l]')!.textContent = on ? 'In compare' : 'Compare';
+  };
+  cmpBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const sel = getSelected();
+    const clash = !sel.includes(id) && kindClash('standout');
+    if (!clash && !sel.includes(id) && sel.length >= MAX_COMPARE) { bubble(cmpBtn, `You can compare up to ${MAX_COMPARE} cars. Remove one in the compare bar first.`); return; }
+    toggleSelected(id, 'standout');
+    paintCompare();
+    if (clash) bubble(cmpBtn, 'Standouts are only compared with other standouts, so this started a new comparison.', 5000);
+    else hideBubble();
+  });
+  onCompareChange(paintCompare);
+  window.addEventListener('pageshow', paintCompare);
+  paintCompare();
+
+  // ---- My garage + wishlist ----
+  const garBtn = $('vh-gar');
+  const wishBtn = $('vh-wish');
+  const paint = () => {
+    const o = owned.has(id), w = wished.has(id);
+    garBtn.setAttribute('aria-pressed', String(o));
+    garBtn.querySelector('[data-l]')!.textContent = o ? 'In My garage' : 'Add to My garage';
+    wishBtn.hidden = o;
+    wishBtn.setAttribute('aria-pressed', String(w));
+    const label = w ? 'Remove from wishlist' : 'Add to wishlist';
+    wishBtn.title = label; wishBtn.setAttribute('aria-label', label);
+  };
+  async function toggleGarage() {
+    if (!me) { pendingLogin = 'own'; bubble(garBtn, `Log in to track the cars you own.${loginBtn()}`, 6000); return; }
+    const next = !owned.has(id);
+    garBtn.disabled = true;
+    try {
+      await setOwned(me, id, next);
+      next ? owned.add(id) : owned.delete(id);
+      if (next) wished.delete(id); // the database took it off the wishlist
+      paint();
+      if (next) bubble(garBtn, `Added to <a href="${base}account/">My garage</a>.`, 5000); else hideBubble();
+    } catch { bubble(garBtn, 'Could not save. Please try again.'); }
+    garBtn.disabled = false;
+  }
+  async function toggleWish() {
+    if (!me) { pendingLogin = 'wish'; bubble(wishBtn, `Log in to keep a wishlist.${loginBtn()}`, 6000); return; }
+    const next = !wished.has(id);
+    wishBtn.disabled = true;
+    try {
+      await setWished(me, id, next);
+      next ? wished.add(id) : wished.delete(id);
+      paint();
+      if (next) bubble(wishBtn, `Added to your wishlist. View it in <a href="${base}account/#wishlist">My garage → Wishlist</a>.`, 5000); else hideBubble();
+    } catch { bubble(wishBtn, 'Could not save. Please try again.'); }
+    wishBtn.disabled = false;
+  }
+  garBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleGarage(); });
+  wishBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleWish(); });
+  paint();
+
+  if (!backendConfigured) return;
+  (async () => {
+    me = await currentDriverId();
+    const url = new URL(location.href);
+    const pendingOwn = url.searchParams.get('own') === '1', pendingWish = url.searchParams.get('wish') === '1';
+    if (pendingOwn || pendingWish) { url.searchParams.delete('own'); url.searchParams.delete('wish'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
+    if (!me) return;
+    const [o, w] = await Promise.all([fetchOwned(), fetchWishList()]);
+    owned = o; wished = new Set(w);
+    paint();
+    if (pendingOwn && !owned.has(id)) toggleGarage();
+    if (pendingWish && !owned.has(id) && !wished.has(id)) toggleWish();
+  })().catch(() => { /* keep the static buttons */ });
+}

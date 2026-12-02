@@ -5,7 +5,7 @@
 // noindex: any combination of cars would be thin content (handoff).
 // COPY STATUS: all texts are Claude placeholders from the mockup -> Codex (DEC-0088).
 import Base from '../../../layouts/Base.astro';
-import { vehicleOptions, vehicleValues, COST_METRIC, sellValueText } from '../../../data/vehicles';
+import { vehicleOptions, vehicleValues, COST_METRIC, sellValueText, standoutCars, standoutValues, carSellText, carPath } from '../../../data/vehicles';
 import type { CmpCar } from '../../../data/compare';
 
 const base = import.meta.env.BASE_URL;
@@ -20,6 +20,20 @@ const cars: CmpCar[] = vehicleOptions.map((v) => {
     spd: val.stat_speed?.value ?? null, acc: val.stat_acceleration?.value ?? null, hAsp: val.stat_handling_asphalt?.value ?? null, hOff: val.stat_handling_offroad?.value ?? null,
   };
 });
+// Standouts (DEC-0268, Fausto 02.12.2026): selectable, but only against other standouts (pre-tuned values).
+for (const v of standoutCars) {
+  const val = standoutValues[v.id] ?? {};
+  const st = carSellText(v.id);
+  cars.push({
+    id: v.id, make: v.make, model: v.model, logo: v.logoSlug, cls: v.classes[0], classes: v.classes,
+    drive: v.drive, seats: v.seats, acq: null, photo: Boolean(v.photo), based: null,
+    release: Boolean(v.releaseId), sellable: null,
+    price: val[COST_METRIC]?.value ?? null, sell: st?.max ?? null, sellText: st, speed: null, ref: null,
+    road: val.rating_road?.value ?? null, off: val.rating_offroad?.value ?? null,
+    spd: val.stat_speed?.value ?? null, acc: val.stat_acceleration?.value ?? null, hAsp: val.stat_handling_asphalt?.value ?? null, hOff: val.stat_handling_offroad?.value ?? null,
+    standout: true, href: carPath(v.id),
+  });
+}
 const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
 ---
 <Base

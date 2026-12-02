@@ -4,7 +4,7 @@
 // COPY STATUS: hint and status texts are Claude placeholders -> Codex (DEC-0088).
 import { backendConfigured, getSupabase } from './supabase-client';
 import { currentDriverId, fetchOwned, setOwned, fetchWishList, setWished } from './owned';
-import { getSelected, toggleSelected, onCompareChange } from './compare';
+import { getSelected, toggleSelected, onCompareChange, kindClash } from './compare';
 import { bubble, hideBubble } from './bubble';
 import { LEADERBOARD_PLATFORM } from '../data/platforms';
 import { loadIconIds } from './icons';
@@ -53,10 +53,11 @@ function init(root: HTMLElement) {
   }
   function toggleCompare(carId: string, anchor: HTMLElement) {
     const sel = getSelected();
-    if (!sel.includes(carId) && sel.length >= MAX_COMPARE) { bubble(anchor, `You can compare up to ${MAX_COMPARE} cars. Remove one in the compare bar first.`); return; }
+    const clash = !sel.includes(carId) && kindClash('car'); // standouts only with standouts (DEC-0268)
+    if (!clash && !sel.includes(carId) && sel.length >= MAX_COMPARE) { bubble(anchor, `You can compare up to ${MAX_COMPARE} cars. Remove one in the compare bar first.`); return; }
     toggleSelected(carId); // the compare bar at the bottom shows the selection (DEC-0176), no extra hint
     paintCompare();
-    hideBubble();
+    if (clash) bubble(anchor, "Standouts are only compared with other standouts, so this started a new comparison."); else hideBubble();
   }
   onCompareChange(paintCompare);
   /** "vs →" / "Compare with the class leader": head to head on the compare page (just these two);
@@ -64,7 +65,7 @@ function init(root: HTMLElement) {
   function compareWith(ids: string[], anchor: HTMLElement) {
     let list = ids;
     if (ids.length === 1) {
-      const sel = getSelected();
+      const sel = kindClash('car') ? [] : getSelected();
       if (!sel.includes(ids[0]) && sel.length >= MAX_COMPARE) { bubble(anchor, `You can compare up to ${MAX_COMPARE} cars. Remove one in the compare bar first.`); return; }
       list = sel.includes(ids[0]) ? sel : [...sel, ids[0]];
     }

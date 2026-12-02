@@ -29,24 +29,32 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
   const img = (c: CmpCar, w = 640) => `${base}images/vehicles/${c.id}-${w}.webp`;
   const logo = (c: CmpCar) => `${base}images/logos/${c.logo}-gta-6-logo.svg`;
   const ph = `${base}images/garage/garage-hero-placeholder-640.webp`;
-  const vhref = (c: CmpCar) => `${base}cars/vehicles/${c.id}/`;
+  const vhref = (c: CmpCar) => c.href ? `${base}${c.href}` : `${base}cars/vehicles/${c.id}/`;
+  // Standouts only against standouts (DEC-0268): their values are pre-tuned, regular cars are stock.
+  const isSo = (id: string) => Boolean(byId.get(id)?.standout);
+  const nm = (c: CmpCar) => (c.standout ? c.model : `${c.make} ${c.model}`);
   const classSlug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
   // ---- selection ----------------------------------------------------------------
   const fromUrl = new URLSearchParams(location.search).get('cars');
   let ids = (fromUrl ? fromUrl.split(',') : getSelected()).map((s) => s.trim()).filter((id) => byId.has(id));
-  ids = [...new Set(ids)].slice(0, COMPARE_MAX);
+  ids = [...new Set(ids)];
+  if (ids.length) ids = ids.filter((id) => isSo(id) === isSo(ids[0]));
+  ids = ids.slice(0, COMPARE_MAX);
+  /** cars of the kind being compared (no selection yet: regular cars) */
+  const POOL = () => { const k = ids.length ? isSo(ids[0]) : false; return ALL.filter((c) => Boolean(c.standout) === k); };
   let hideSame = false;
   let showHidden = false;
   let slotOpen = false;
   const cars = () => ids.map((id) => byId.get(id)!);
   function save() {
-    setSelectedList(ids);
+    setSelectedList(ids, ids.length && isSo(ids[0]) ? 'standout' : 'car');
     // readable links: commas stay commas (ids are [a-z0-9-] only)
     history.replaceState(null, '', location.pathname + (ids.length ? `?cars=${ids.join(',')}` : ''));
   }
   function add(id: string, anchor?: HTMLElement) {
     if (ids.includes(id)) return;
+    if (ids.length && isSo(id) !== isSo(ids[0])) { if (anchor) bubble(anchor, 'Standouts are only compared with other standouts.'); return; }
     if (ids.length >= COMPARE_MAX) { if (anchor) bubble(anchor, `You can compare up to ${COMPARE_MAX} cars. Remove one first.`); return; }
     ids.push(id); slotOpen = false; save(); render();
   }
@@ -76,7 +84,7 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
   <div class="ct-b">
     <span class="ct-make">${esc(c.make)}</span>
     <a class="ct-name" href="${vhref(c)}">${esc(c.model)}</a>
-    <span class="ct-cls">${esc(c.cls)}</span>
+    <span class="ct-cls">${esc(c.cls)}${c.standout ? ' · Pre-tuned' : ''}</span>
     <div class="ct-foot"><a class="arrow ct-view" href="${vhref(c)}">View car →</a>
       <button type="button" class="ct-gar" data-gar="${c.id}" aria-pressed="${o}" title="${o ? 'Remove from My garage' : 'Mark as owned · adds it to My garage'}" aria-label="My garage">${houseIco}</button></div>
   </div>
@@ -84,10 +92,10 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
   }
   function suggestions(): { label: string; list: CmpCar[] } {
     const list = cars();
-    const alts = alternatives(list, ALL).map((a) => a.car);
+    const alts = alternatives(list, POOL()).map((a) => a.car);
     if (alts.length) return { label: 'Cheaper alternatives', list: alts };
     const cls = list[0]?.cls ?? null;
-    const pool = ALL.filter((c) => c.release && !ids.includes(c.id) && (!cls || c.classes.includes(cls)))
+    const pool = POOL().filter((c) => c.release && !ids.includes(c.id) && (!cls || c.classes.includes(cls)))
       .sort((a, b) => Number(b.photo) - Number(a.photo) || a.model.localeCompare(b.model));
     return { label: cls ? `More in ${cls}` : 'More cars', list: pool.slice(0, 3) }; // not "Popular": picked by photo, then name
   }
@@ -129,15 +137,15 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
       if (!t) {
         // empty field: offer cars right away (same class first), no typing needed (K2, Fausto 15.10.)
         const cls = cars()[0]?.cls ?? null;
-        const pool = ALL.filter((c) => !ids.includes(c.id) && c.release)
+        const pool = POOL().filter((c) => !ids.includes(c.id) && c.release)
           .sort((a, b) => Number(cls != null && b.classes.includes(cls)) - Number(cls != null && a.classes.includes(cls)) || Number(b.photo) - Number(a.photo) || a.model.localeCompare(b.model)).slice(0, 8);
-        res.innerHTML = pool.map((c) => `<li><button type="button" data-add="${c.id}">${esc(c.make)} ${esc(c.model)} <small>${esc(c.cls)}</small></button></li>`).join('') + '<li class="ct-res-more"><small>Type to search all cars</small></li>';
+        res.innerHTML = pool.map((c) => `<li><button type="button" data-add="${c.id}">${esc(nm(c))} <small>${esc(c.cls)}</small></button></li>`).join('') + '<li class="ct-res-more"><small>Type to search all cars</small></li>';
         res.hidden = false;
         return;
       }
       const words = t.split(/\s+/);
-      const hits = ALL.filter((c) => !ids.includes(c.id) && words.every((w) => `${c.make} ${c.model} ${c.cls}`.toLowerCase().includes(w))).slice(0, 8);
-      res.innerHTML = hits.length ? hits.map((c) => `<li><button type="button" data-add="${c.id}">${esc(c.make)} ${esc(c.model)} <small>${esc(c.cls)}</small></button></li>`).join('') : '<li><button type="button" disabled>No car found</button></li>';
+      const hits = (ids.length ? POOL() : ALL).filter((c) => !ids.includes(c.id) && words.every((w) => `${c.make} ${c.model} ${c.cls}`.toLowerCase().includes(w))).slice(0, 8);
+      res.innerHTML = hits.length ? hits.map((c) => `<li><button type="button" data-add="${c.id}">${esc(nm(c))} <small>${esc(c.cls)}</small></button></li>`).join('') : '<li><button type="button" disabled>No car found</button></li>';
       res.hidden = false;
     };
     q.addEventListener('input', showList);
@@ -286,7 +294,7 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
   let rmodePicked: RatingMode | null = null;
   const MODE_LABEL: Record<RatingMode, string> = { road: 'Road rating', off: 'Off-road rating' };
   function mapSvg(cls: string, m: RatingMode, list: CmpCar[], alts: CmpCar[]): string {
-    const pts = ALL.filter((c) => c.release && c.classes.includes(cls) && c.price != null && ratingOf(c, m) != null);
+    const pts = POOL().filter((c) => c.release && c.classes.includes(cls) && c.price != null && ratingOf(c, m) != null);
     const W = 520, H = 260, L = 50, R = 12, T = 18, B = 34;
     const grid = [0, 1, 2, 3].map((i) => `<line x1="${L}" x2="${W - R}" y1="${T + i * (H - T - B) / 3}" y2="${T + i * (H - T - B) / 3}" stroke="rgba(200,200,222,.10)"/>`).join('')
       + [0, 1, 2, 3, 4].map((i) => `<line y1="${T}" y2="${H - B}" x1="${L + i * (W - L - R) / 4}" x2="${L + i * (W - L - R) / 4}" stroke="rgba(200,200,222,.10)"/>`).join('');
@@ -316,7 +324,7 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
     if (!list.length) { box.innerHTML = ''; return; }
     const baseCls = (bestByRating(list, 'road') ?? bestByRating(list, 'off') ?? list[0]).cls;
     const m: RatingMode = rmodePicked ?? defaultRatingMode(baseCls);
-    const alts = alternativesByRating(list, ALL, m);
+    const alts = alternativesByRating(list, POOL(), m);
     const f = bestByRating(list, m);
     const cls = f?.cls ?? baseCls;
     const seg = `<div class="seg rmode" role="group" aria-label="Rating">${(['road', 'off'] as RatingMode[]).map((k) => `<button type="button" data-rmode="${k}" aria-pressed="${k === m}" class="${k === m ? 'on' : ''}">${k === 'road' ? 'Road' : 'Off-road'}</button>`).join('')}</div>`;

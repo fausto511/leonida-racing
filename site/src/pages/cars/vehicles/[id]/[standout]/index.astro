@@ -2,7 +2,8 @@
 // Standout page (DEC-0256, Fausto 02.12.2026; mockup standout-mockup-andrew-nodes-thrax v2).
 // URL /cars/vehicles/<base>/<standout>/. Only built once all five stats and both ratings are
 // recorded (no thin pages); noindex + out of the sitemap until the location is checked in game.
-// Values are factory values (standouts leave the factory with special parts), never the base car's.
+// Values are the standout's own pre-tuned values (it comes with special parts), never the base car's.
+// Garage, wishlist and compare (standouts only vs standouts): scripts/standout.ts (DEC-0268).
 // No respawn field until we have tested how standouts come back (Fausto 02.12.2026).
 // COPY STATUS: all labels and FAQ answers are Claude placeholders -> Codex review (DEC-0088).
 import Base from '../../../../../layouts/Base.astro';
@@ -32,7 +33,7 @@ const logo = `${base}images/logos/${logoSlug}-gta-6-logo.svg`;
 const photo = s.photo ? `${base}images/vehicles/${s.id}` : null;
 const photoAlt = vehiclePhotoAlt[s.id] ?? `${s.model} in GTA VI`;
 
-// ---- values (factory, from standoutValues) ----
+// ---- values (pre-tuned, from standoutValues) ----
 const sv = standoutValues[s.id] ?? {};
 const bv = vehicleValues[baseCar.id] ?? {};
 const num = (r: any): number | null => (r?.value ?? null) == null ? null : Number(r.value);
@@ -61,6 +62,14 @@ const statVals = [...STAT_ROWS.map((r) => r.key), 'rating_road', 'rating_offroad
 const platform: string | null = statVals.find((v: any) => v.platform)?.platform ?? null;
 const signed = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 
+const ico = {
+  plus: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  check: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  house: '<svg class="ico vh-g-house" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></svg>',
+  houseCheck: '<svg class="ico vh-g-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg>',
+  heart: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>',
+};
+
 // ---- location (columns location_text / location_video_url; DEC-0256) ----
 const loc = s.locationText ?? null;
 const locVideo = s.locationVideoUrl ?? null;
@@ -82,7 +91,7 @@ const descBits = [
   price != null ? `costs ${money(price)} to register` : null,
   sell != null ? `sells for ${money(sell)}` : null,
 ].filter(Boolean);
-const metaDescription = `${descBits.join(', ')}. Factory stats, ratings${loc ? ' and where to find it' : ''}.`;
+const metaDescription = `${descBits.join(', ')}. Pre-tuned stats, ratings${loc ? ' and where to find it' : ''}.`;
 const pageUrlAbs = new URL(`${base}${pageHref}`, Astro.site).href;
 const jsonLd: Record<string, unknown>[] = [{
   '@context': 'https://schema.org', '@type': 'WebPage', name: `${s.model} in GTA 6`, url: pageUrlAbs, description: metaDescription,
@@ -118,7 +127,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   {...(photo ? { ogImage: `images/vehicles/${s.id}-1280.webp`, ogImageAlt: photoAlt, ogImageWidth: 1280, ogImageHeight: 720 } : {})}
   breadcrumbs={[{ name: 'Cars', path: 'cars/' }, ...(classLink ? [{ name: cls, path: classLink }] : []), { name: baseName, path: `cars/vehicles/${baseCar.id}/` }, { name: s.model, path: pageHref }]}
 >
-  <div class="vp" id="vp" data-id={s.id} data-base={baseCar.id}>
+  <div class="vp" id="vp" data-id={s.id} data-base={baseCar.id} data-standout="1">
     <!-- ---- head ---- -->
     <section class="wrap vh">
       <nav class="vh-crumbs" aria-label="Breadcrumb">
@@ -140,6 +149,11 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
             {s.set && <a class="vh-pill" href="#set">{s.set} set</a>}
             <span class="vh-based">Standout of the <a class="so-link" href={baseHref}><b>{baseName}</b></a></span>
           </div>
+        </div>
+        <div class="vh-actions">
+          <button type="button" class="btn btn-s vh-cmp" id="vh-cmp" aria-pressed="false" title="Standouts are compared with other standouts"><Fragment set:html={ico.plus} /><Fragment set:html={ico.check} /><span data-l>Compare</span></button>
+          <button type="button" class="btn btn-s vh-gar" id="vh-gar" aria-pressed="false"><Fragment set:html={ico.house} /><Fragment set:html={ico.houseCheck} /><span data-l>Add to My garage</span></button>
+          <button type="button" class="btn btn-s vh-wish" id="vh-wish" aria-pressed="false" aria-label="Add to wishlist" title="Add to wishlist"><Fragment set:html={ico.heart} /></button>
         </div>
       </div>
     </section>
@@ -213,9 +227,9 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vsec-titles">
           <p class="eyebrow">In-game stats</p>
           <h2 class="lr-h2 vsec-title display">{s.model} by the numbers</h2>
-          <p class="vsec-sub">In-game values as the car leaves the factory. Standouts come with special parts, so their bars can go past the stock {baseCar.model}.</p>
+          <p class="vsec-sub">In-game values as you find the car. Standouts come with special parts, so their bars can go past the stock {baseCar.model}.</p>
         </div>
-        <div class="vst-meta"><span class="vst-tag">Factory-tuned</span></div>
+        <div class="vst-meta"><span class="vst-tag">Pre-tuned</span></div>
       </div>
       <div class="vst">
         <div class="vst-card">
@@ -645,3 +659,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .so-p.is-tba { color: var(--lr-muted); }
   .so-ta .vg-btns { margin: 0; }
 </style>
+
+<script>
+  import '../../../../../scripts/standout';
+</script>

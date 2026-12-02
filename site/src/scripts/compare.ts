@@ -38,16 +38,34 @@ export function isSelected(id: string): boolean {
   return getSelected().includes(id);
 }
 
+// Standouts are compared only with standouts (DEC-0268, Fausto 02.12.2026): their values are
+// pre-tuned, regular cars are stock. The selection remembers which kind it holds.
+export type CompareKind = 'car' | 'standout';
+const KIND_KEY = 'gellhorn-compare-kind';
+export function getKind(): CompareKind {
+  try { return localStorage.getItem(KIND_KEY) === 'standout' ? 'standout' : 'car'; } catch { return 'car'; }
+}
+function setKind(kind: CompareKind) {
+  try { localStorage.setItem(KIND_KEY, kind); } catch { /* storage unavailable */ }
+}
+/** true = adding a car of this kind would mix standouts and regular cars */
+export function kindClash(kind: CompareKind): boolean {
+  return getSelected().length > 0 && getKind() !== kind;
+}
+
 // Toggles membership and returns the new state (true = now selected).
-export function toggleSelected(id: string): boolean {
+// A car of the other kind starts a new selection with just this car (callers say so first).
+export function toggleSelected(id: string, kind: CompareKind = 'car'): boolean {
   const current = getSelected();
   const idx = current.indexOf(id);
-  const next = idx === -1 ? [...current, id] : current.filter((x) => x !== id);
+  const next = idx !== -1 ? current.filter((x) => x !== id) : kindClash(kind) ? [id] : [...current, id];
+  if (idx === -1) setKind(kind);
   setSelected(next);
   return next.includes(id);
 }
 
 /** Replace the whole selection (compare page: ?cars=, remove, clear). */
-export function setSelectedList(ids: string[]) {
+export function setSelectedList(ids: string[], kind?: CompareKind) {
+  if (kind) setKind(kind);
   setSelected([...new Set(ids)]);
 }

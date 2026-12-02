@@ -9,7 +9,7 @@
 import Base from '../../layouts/Base.astro';
 import AccountHead from '../../components/AccountHead.astro';
 import CarCard from '../../components/CarCard.astro';
-import { vehicleOptions, fastestGellhornLapMs } from '../../data/vehicles';
+import { vehicleOptions, fastestGellhornLapMs, standoutCars, standoutOptions, carPath, hasStandoutPage } from '../../data/vehicles';
 import { isNewInGame } from '../../data/releases';
 import { classPages, manufacturerPages, vehiclesInClass } from '../../data/garage-taxonomy';
 const base = import.meta.env.BASE_URL;
@@ -29,10 +29,23 @@ const collGroups = {
     const vs = vehicleOptions.filter((v) => v.logoSlug === slug);
     return { name: vs[0].make, href: makeSlugs.has(slug) ? `cars/manufacturers/${slug}/` : `cars/?make=${encodeURIComponent(slug)}`, ids: vs.map((v) => v.id) };
   }),
+  // Standout sets (DEC-0268, Fausto 02.12.2026): one row per set, counted against the standouts we have
+  // recorded (the real set size is not confirmed, so no "Complete"). No set recorded -> own row at the end.
+  standouts: [...new Set(standoutOptions.map((s) => s.set ?? ''))]
+    .sort((a, b) => Number(a === '') - Number(b === '') || a.localeCompare(b))
+    .map((set) => ({ name: set ? `${set} set` : 'No set recorded', href: '', ids: standoutOptions.filter((s) => (s.set ?? '') === set).map((s) => s.id) })),
 };
+// standout -> base car: owning a standout counts as owning its base model in the class and make
+// collections (in the game a registered standout is listed under the base name; Fausto 02.12.2026)
+const standoutBase = Object.fromEntries(standoutOptions.map((s) => [s.id, s.baseId]));
+// names + pages for every recorded standout (pages only exist with complete stats; else the base page)
+const standoutInfo = Object.fromEntries(standoutOptions.map((s) => [s.id, { name: s.model, href: hasStandoutPage(s) ? carPath(s.id) : `cars/vehicles/${s.baseId}/` }]));
 const vehicleIndex = [...vehicleOptions]
   .sort((a, b) => `${a.make} ${a.model}`.localeCompare(`${b.make} ${b.model}`))
-  .map((v) => ({ id: v.id, make: v.make, model: v.model, cls: v.classes[0] ?? 'Other', classes: v.classes.join(' / '), logo: v.logoSlug, photo: Boolean(v.photo) }));
+  .map((v) => ({ id: v.id, make: v.make, model: v.model, cls: v.classes[0] ?? 'Other', classes: v.classes.join(' / '), logo: v.logoSlug, photo: Boolean(v.photo), href: carPath(v.id), so: false }))
+  // standouts with a page can be added like any car (DEC-0268); own group in the picker
+  .concat([...standoutCars].sort((a, b) => a.model.localeCompare(b.model))
+    .map((v) => ({ id: v.id, make: v.make, model: v.model, cls: 'Standouts', classes: `${v.classes.join(' / ')} standout`, logo: v.logoSlug, photo: Boolean(v.photo), href: carPath(v.id), so: true })));
 ---
 <Base
   title="My Garage — My Account"
@@ -84,15 +97,17 @@ const vehicleIndex = [...vehicleOptions]
         <div class="mg-head">
           <div>
             <h2 class="lr-h2 lr-h2-s">Collection</h2>
-            <p class="mg-lede">How much of each class and manufacturer is in your garage. Only you can see this.</p>
+            <p class="mg-lede">How much of each class, manufacturer and standout set is in your garage. Only you can see this.</p>
           </div>
         </div>
         <div class="cx-panel">
           <div class="cx-seg" role="tablist" aria-label="Group by">
             <button type="button" role="tab" data-group="classes" aria-selected="true">Classes</button>
             <button type="button" role="tab" data-group="makes" aria-selected="false">Manufacturers</button>
+            <button type="button" role="tab" data-group="standouts" aria-selected="false">Standouts</button>
           </div>
           <div id="cx-rows"></div>
+          <p class="cx-note" id="cx-note" hidden>Counted against the standouts we have recorded so far. Sets may hold more.</p>
           <button type="button" class="cx-more" id="cx-more" hidden></button>
         </div>
       </section>
@@ -138,6 +153,7 @@ const vehicleIndex = [...vehicleOptions]
       <CarCard vehicle={v} variant="cars" isNew={isNewInGame(v.releaseId)}
         lap={rankInClass.has(v.id) ? { rank: rankInClass.get(v.id)!, ms: fastestGellhornLapMs(v.id)! } : null} />
     ))}
+    {standoutCars.map((v) => <CarCard vehicle={v} variant="cars" />)}
   </template>
 
   <dialog class="mg-picker" id="mg-picker" aria-labelledby="mg-picker-title">
@@ -173,6 +189,8 @@ const vehicleIndex = [...vehicleOptions]
   :global(.cx-r) { justify-self: end; color: var(--lr-orange); font-weight: 600; text-decoration: none; white-space: nowrap; }
   :global(a.cx-r:hover) { color: var(--lr-orange-hover); }
   :global(.cx-s) { display: none; }
+  :global(.cx-soft) { justify-self: end; color: var(--lr-muted); white-space: nowrap; }
+  :global(.cx-note) { margin: 12px 0 0; color: var(--lr-muted); font-size: 13px; }
   :global(.cx-done) { justify-self: end; color: var(--lr-lime); font-weight: 600; white-space: nowrap; }
   .cx-more { margin: 12px 0 4px; padding: 0; border: 0; background: none; color: var(--lr-orange); font: 600 14px var(--gh-font-body); cursor: pointer; }
   .cx-more:hover { color: var(--lr-orange-hover); }
@@ -187,7 +205,7 @@ const vehicleIndex = [...vehicleOptions]
     :global(.cx-s) { display: inline; }
     :global(.cx-c) { grid-column: 2; grid-row: 1; justify-self: end; }
     :global(.cx-bar) { grid-column: 1; grid-row: 2; }
-    :global(.cx-r), :global(.cx-done) { grid-column: 2; grid-row: 2; justify-self: end; font-size: 14px; }
+    :global(.cx-r), :global(.cx-done), :global(.cx-soft) { grid-column: 2; grid-row: 2; justify-self: end; font-size: 14px; }
   }
   .acc-auth { margin-bottom: 1.5rem; } /* box: .lr-empty-panel (DEC-0182) */
   /* switch My cars / Wishlist (DEC-0189) */
@@ -293,9 +311,11 @@ const vehicleIndex = [...vehicleOptions]
   }
 </style>
 
-<script define:vars={{ vehicleIndex, collGroups }}>
+<script define:vars={{ vehicleIndex, collGroups, standoutBase, standoutInfo }}>
   window.__mgVehicles = vehicleIndex;
   window.__mgGroups = collGroups;
+  window.__mgStandoutBase = standoutBase;
+  window.__mgStandoutInfo = standoutInfo;
 </script>
 
 <script>
@@ -304,13 +324,15 @@ const vehicleIndex = [...vehicleOptions]
   import { esc } from '../../data/hub';
   import { newStatsVehicles, markSeen } from '../../scripts/notices';
 
-  type V = { id: string; make: string; model: string; cls: string; classes: string; logo: string; photo: boolean };
+  type V = { id: string; make: string; model: string; cls: string; classes: string; logo: string; photo: boolean; href: string; so: boolean };
   type View = 'cars' | 'wishlist' | 'collection' | 'garages';
   type Group = { name: string; href: string; ids: string[] };
   const all = (window as any).__mgVehicles as V[];
   const byId = new Map(all.map((v) => [v.id, v]));
-  const groups = (window as any).__mgGroups as { classes: Group[]; makes: Group[] };
-  let groupBy: 'classes' | 'makes' = 'classes';
+  const groups = (window as any).__mgGroups as { classes: Group[]; makes: Group[]; standouts: Group[] };
+  const soBase = (window as any).__mgStandoutBase as Record<string, string>;
+  const soInfo = (window as any).__mgStandoutInfo as Record<string, { name: string; href: string }>;
+  let groupBy: 'classes' | 'makes' | 'standouts' = 'classes';
   let showAll = false;
   const COLL_TOP = 8;
   const base = import.meta.env.BASE_URL;
@@ -331,7 +353,9 @@ const vehicleIndex = [...vehicleOptions]
   let carGarage = new Map<string, string | null>();
   let pickFor: View = 'cars';
 
-  const name = (id: string) => { const v = byId.get(id); return v ? `${v.make} ${v.model}` : 'The car'; };
+  const name = (id: string) => { const v = byId.get(id); return v ? (v.so ? v.model : `${v.make} ${v.model}`) : soInfo[id]?.name ?? 'The car'; };
+  /** make label in lists: standouts carry their own name, no make in front (DEC-0268) */
+  const makeHtml = (v: V) => (v.so ? '' : `<span class="mg-make">${esc(v.make)}</span> `);
   const logo = (v: V) => `<span class="mg-logo"><img src="${base}images/logos/${esc(v.logo)}-gta-6-logo.svg" alt="" width="22" height="22" loading="lazy" /></span>`;
 
   /** status line above a list; with undo it offers to take the last step back */
@@ -366,7 +390,7 @@ const vehicleIndex = [...vehicleOptions]
       if (pill) { const p = pill.cloneNode(false) as HTMLElement; p.removeAttribute('data-cls-pill'); p.classList.add('vc-new'); p.textContent = 'New stats'; pill.after(p); }
     }
     const gar = el.querySelector<HTMLButtonElement>('.vc-garage')!;
-    const label = `${x.make} ${x.model}`;
+    const label = name(x.id);
     if (list === 'cars') {
       gar.setAttribute('aria-pressed', 'true');
       gar.dataset.remove = x.id; gar.dataset.list = 'cars';
@@ -401,8 +425,9 @@ const vehicleIndex = [...vehicleOptions]
   /** Order (Fausto 05.11.): complete groups first (the reward stays visible), then groups you own
    *  something of, by fewest cars missing, then groups you own nothing of, also by fewest missing.
    *  Every group with a car of yours is always shown; "Show all" only adds the untouched ones. */
-  function collStats(list: Group[]) {
-    const have = new Set(owned);
+  function collStats(list: Group[], sets = false) {
+    // class / make rows: a standout counts as its base model (DEC-0268); set rows: the standouts themselves
+    const have = new Set(sets ? owned : [...owned, ...owned.map((id) => soBase[id]).filter(Boolean)]);
     return list.map((g) => {
       const n = g.ids.filter((id) => have.has(id)).length;
       return { ...g, n, t: g.ids.length, missing: g.ids.filter((id) => !have.has(id)) };
@@ -410,7 +435,8 @@ const vehicleIndex = [...vehicleOptions]
   }
   function renderColl() {
     const tier = (g: { n: number; missing: string[] }) => (g.missing.length === 0 && g.n > 0 ? 0 : g.n > 0 ? 1 : 2);
-    const rows = collStats(groups[groupBy]).sort((a, b) =>
+    const sets = groupBy === 'standouts';
+    const rows = collStats(groups[groupBy], sets).sort((a, b) =>
       tier(a) - tier(b)
       || (tier(a) === 0 ? b.t - a.t : a.missing.length - b.missing.length)
       || (b.n / b.t) - (a.n / a.t)
@@ -420,12 +446,21 @@ const vehicleIndex = [...vehicleOptions]
     $('cx-rows').innerHTML = list.map((g) => {
       const pct = g.t ? Math.round((g.n / g.t) * 100) : 0;
       const done = g.missing.length === 0;
+      if (sets) {
+        // standout sets: set size not confirmed -> no "Complete", no lime; a single missing one links to its page
+        const one = g.missing.length === 1 ? soInfo[g.missing[0]] : null;
+        const right = done ? '<span class="cx-soft">All recorded</span>'
+          : one ? `<a class="cx-r" href="${esc(base + one.href)}"><span class="cx-l">${esc(one.name)} is missing</span><span class="cx-s">1 missing</span> →</a>`
+          : `<span class="cx-soft">${g.missing.length} missing</span>`;
+        return `<div class="cx-row"><span class="cx-n">${esc(g.name)}</span><span class="cx-c">${g.n} / ${g.t}</span><span class="cx-bar" role="img" aria-label="${pct} %"><i style="width:${pct}%"></i></span>${right}</div>`;
+      }
       const link = g.missing.length === 1 ? `${base}cars/vehicles/${encodeURIComponent(g.missing[0])}/`
         : `${base}${g.href}${g.href.includes('?') ? '&' : '?'}own=not`;
       const right = done ? '<span class="cx-done">✓ Complete</span>'
         : `<a class="cx-r" href="${esc(link)}">${g.missing.length === 1 ? `<span class="cx-l">${esc(name(g.missing[0]).replace(/^\S+\s/, ''))} is missing</span><span class="cx-s">1 missing</span>` : `${g.missing.length} missing`} →</a>`;
       return `<div class="cx-row${done ? ' is-done' : ''}"><a class="cx-n" href="${esc(base + g.href)}">${esc(g.name)}</a><span class="cx-c">${g.n} / ${g.t}</span><span class="cx-bar" role="img" aria-label="${pct} %"><i style="width:${pct}%"></i></span>${right}</div>`;
     }).join('');
+    $('cx-note').hidden = !sets;
     const more = $<HTMLButtonElement>('cx-more');
     more.hidden = rows.length <= Math.max(mine, COLL_TOP);
     more.textContent = showAll ? 'Show fewer' : `Show all ${rows.length}`;
@@ -477,7 +512,7 @@ const vehicleIndex = [...vehicleOptions]
     }));
     return `<select class="gr-sel" data-move="${esc(id)}" aria-label="Move ${esc(name(id))}">${opts.join('')}</select>`;
   }
-  const carLabel = (id: string) => { const v = byId.get(id); return v ? `${logo(v)}<a class="gr-car" href="${base}cars/vehicles/${encodeURIComponent(id)}/"><span class="mg-make">${esc(v.make)}</span> ${esc(v.model)}</a>` : ''; };
+  const carLabel = (id: string) => { const v = byId.get(id); return v ? `${logo(v)}<a class="gr-car" href="${base}${v.href}">${makeHtml(v)}${esc(v.model)}</a>` : ''; };
   function renderGarages() {
     const gs = gById();
     const used = parked();
@@ -584,7 +619,7 @@ const vehicleIndex = [...vehicleOptions]
     plist.innerHTML = list.length
       ? [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([cls, vs]) =>
           `<p class="mg-group">${esc(cls)}</p>` + vs.map((v) =>
-            `<button type="button" class="mg-opt" data-pick="${esc(v.id)}"${off(v.id) ? ' disabled' : ''}>${logo(v)}<span><span class="mg-make">${esc(v.make)}</span> ${esc(v.model)}</span>${tag(v.id) ? `<span class="mg-have">${tag(v.id)}</span>` : ''}</button>`).join('')).join('')
+            `<button type="button" class="mg-opt" data-pick="${esc(v.id)}"${off(v.id) ? ' disabled' : ''}>${logo(v)}<span>${makeHtml(v)}${esc(v.model)}</span>${tag(v.id) ? `<span class="mg-have">${tag(v.id)}</span>` : ''}</button>`).join('')).join('')
       : '<p class="mg-none">No car matches your search.</p>';
   }
 

@@ -5,7 +5,7 @@
 // compare run in the browser (scripts/cars.ts).
 // COPY STATUS: all texts are Claude placeholders from the mockup -> Codex (DEC-0088).
 import CarCard from './CarCard.astro';
-import { vehicleOptions, garageOrderedVehicles, vehicleValues, sellValueText, COST_METRIC, fastestGellhornLapMs, compareGarageOrder, type VehicleOption } from '../data/vehicles';
+import { vehicleOptions, garageOrderedVehicles, vehicleValues, sellValueText, COST_METRIC, fastestGellhornLapMs, compareGarageOrder, standoutOptions, type VehicleOption } from '../data/vehicles';
 import { isNewInGame } from '../data/releases';
 import { CLOSE_SVG } from '../data/site';
 
@@ -186,6 +186,8 @@ function mc(group: string, value: string | number, label: string, n: number | un
   <slot name="after-grid" />
 
   <!-- compare bar: components/CompareBar.astro, rendered by the layout on every Cars page (DEC-0176) -->
+  <!-- standout -> base car: an owned standout counts as its base model in Owned / Not owned and the garage tile (DEC-0268) -->
+  <script type="application/json" id="cars-so-base" set:html={JSON.stringify(Object.fromEntries(standoutOptions.map((s) => [s.id, s.baseId])))}></script>
 
   <!-- ===== Detailed search (desktop overlay, phone bottom sheet) ===== -->
   <div class="dsp-back" id="dsp-back" hidden></div>

@@ -157,6 +157,37 @@ const STANDOUT_PAGE_METRICS = ['stat_speed', 'stat_acceleration', 'stat_handling
 export const hasStandoutPage = (s: StandoutOption) => STANDOUT_PAGE_METRICS.every((m) => standoutValues[s.id]?.[m] != null);
 export const standoutPages: StandoutOption[] = standoutOptions.filter(hasStandoutPage);
 export const standoutHref = (s: StandoutOption) => `cars/vehicles/${s.baseId}/${s.id}/`;
+/** Sell value of a standout (DEC-0268): highest scan, same 20 % rule as regular cars (DEC-0267). */
+export function standoutSell(id: string): number | null {
+  const v = standoutValues[id];
+  const sell = v?.sell_price_gtad?.value ?? null, reg = v?.register_cost_gtad?.value ?? null;
+  return sell != null && (reg == null || sell >= reg * SELL_MIN_SHARE) ? Number(sell) : null;
+}
+/** Standouts that have a page, as car records for cards, garage and compare (DEC-0268, Fausto 02.12.2026).
+ *  They borrow class, make, logo and release from the base car; the model is the standout's own name. */
+export type StandoutCar = VehicleOption & { baseId: string; set: string | null; standout: true };
+export const standoutCars: StandoutCar[] = standoutPages.flatMap((s) => {
+  const b = vehicleOptions.find((v) => v.id === s.baseId);
+  if (!b) return [];
+  return [{
+    id: s.id, classes: s.classes?.length ? s.classes : b.classes, make: b.make, model: s.model, logoSlug: s.logoSlug ?? b.logoSlug,
+    seats: s.seats ?? b.seats, drive: b.drive, releaseId: b.releaseId, photo: Boolean(s.photo),
+    ...(s.specialist ? { specialist: s.specialist } : {}), ...(s.tracker ? { tracker: s.tracker } : {}),
+    ...(s.keyCloner != null ? { keyCloner: s.keyCloner } : {}),
+    baseId: b.id, set: s.set, standout: true as const,
+  }];
+});
+export const standoutCarById: Record<string, StandoutCar> = Object.fromEntries(standoutCars.map((c) => [c.id, c]));
+/** Page path below the base for any car id: standouts live under their base car. */
+export const carPath = (id: string) => { const s = standoutCarById[id]; return s ? `cars/vehicles/${s.baseId}/${s.id}/` : `cars/vehicles/${id}/`; };
+/** Values of any car id: regular cars from vehicleValues, standouts from standoutValues. */
+export const carValues = (id: string) => vehicleValues[id] ?? standoutValues[id] ?? {};
+/** Sell text for any car id (standouts: recorded sale, never RK$). */
+export function carSellText(id: string): { main: string; sub: string; max: number; rk: boolean } | null {
+  if (!standoutCarById[id]) return sellValueText(id);
+  const v = standoutSell(id);
+  return v == null ? null : { main: usd0(v), sub: 'Recorded sale', max: v, rk: false };
+}
 /** Standout pages without a checked location stay noindex and out of the sitemap (thin content). */
 export const standoutNoindexPaths = (): string[] => standoutPages.filter((s) => !s.locationText).map((s) => `/${standoutHref(s)}`);
 

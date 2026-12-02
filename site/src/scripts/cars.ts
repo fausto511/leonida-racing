@@ -4,7 +4,7 @@
 // server-rendered; this only shows/hides/reorders them.
 // COPY STATUS: messages are Claude placeholders -> Codex review (DEC-0088).
 import { didYouMean as didYouMeanBase } from './did-you-mean';
-import { getSelected, toggleSelected, onCompareChange } from './compare';
+import { getSelected, toggleSelected, onCompareChange, kindClash } from './compare';
 import { currentDriverId, fetchOwned, setOwned, fetchWishList, setWished } from './owned';
 import { backendConfigured, getSupabase } from './supabase-client';
 import { CLOSE_SVG } from '../data/site';
@@ -37,6 +37,8 @@ const emptyRanges = (): Record<RangeKey, Range> => Object.fromEntries(RANGES.map
 const state: State = { q: '', own: '', sort: DEFAULT_SORT, sets: emptySets(), ranges: emptyRanges() };
 let showAll = false;
 let owned = new Set<string>();
+// standout -> base car (DEC-0268), see hasModel()
+const soBase: Record<string, string> = (() => { try { return JSON.parse(document.getElementById('cars-so-base')?.textContent || '{}'); } catch { return {}; } })();
 let wished = new Set<string>(); // wishlist (DEC-0189); heart on every card next to the garage (Fausto 05.11.)
 let driverId: string | null = null;
 
@@ -126,8 +128,8 @@ function fails(c: HTMLElement, st: State): FilterKey[] {
     const v = Number(d[k]);
     if (!(v > 0) || (lo != null && v < lo) || (hi != null && v > hi)) out.push(k);
   }
-  if (st.own === 'owned' && !owned.has(d.id!)) out.push('own');
-  if (st.own === 'not' && owned.has(d.id!)) out.push('own');
+  if (st.own === 'owned' && !hasModel(d.id!)) out.push('own');
+  if (st.own === 'not' && hasModel(d.id!)) out.push('own');
   return out;
 }
 const activeKeys = (st: State): FilterKey[] => [
@@ -378,7 +380,7 @@ function renderOwned() {
   paintOwnCounts();
   if (driverId) {
     // count only the cars on this page (class / manufacturer pages show "3 / 29")
-    const here = cards.filter((c) => owned.has(c.dataset.id!)).length;
+    const here = cards.filter((c) => hasModel(c.dataset.id!)).length;
     $('gt-owned').textContent = String(here);
     ($('gt-bar') as HTMLElement).style.width = `${(here / N) * 100}%`;
     const tile = $('garage-tile');
@@ -403,10 +405,18 @@ function paintOwnCounts() {
   let o = 0, n = 0;
   for (const c of cards) {
     if (fails(c, state).some((k) => k !== 'own')) continue;
-    owned.has(c.dataset.id!) ? o++ : n++;
+    hasModel(c.dataset.id!) ? o++ : n++;
   }
   $('own-n').textContent = String(o);
   $('notown-n').textContent = String(n);
+}
+// An owned standout counts as owning its base model (DEC-0268, Fausto 02.12.2026): the game lists a
+// registered standout under the base name. Only for Owned / Not owned and the counts; the garage
+// button on a card still shows whether that exact car is in your garage.
+function hasModel(id: string): boolean {
+  if (owned.has(id)) return true;
+  for (const o of owned) if (soBase[o] === id) return true;
+  return false;
 }
 async function loadOwned() {
   driverId = await currentDriverId();
@@ -430,9 +440,11 @@ document.addEventListener('click', async (e) => {
   if (cmp) {
     e.preventDefault();
     const id = cmp.dataset.compare!;
-    if (!getSelected().includes(id) && getSelected().length >= MAX_COMPARE) { bubble(cmp, `You can compare up to ${MAX_COMPARE} cars. Remove one first.`); return; }
+    const clash = !getSelected().includes(id) && kindClash('car'); // standouts only with standouts (DEC-0268)
+    if (!clash && !getSelected().includes(id) && getSelected().length >= MAX_COMPARE) { bubble(cmp, `You can compare up to ${MAX_COMPARE} cars. Remove one first.`); return; }
     toggleSelected(id);
     renderCompare();
+    if (clash) bubble(cmp, "Standouts are only compared with other standouts, so this started a new comparison.");
     return;
   }
   const gar = t.closest<HTMLButtonElement>('[data-garage]');
