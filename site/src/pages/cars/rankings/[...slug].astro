@@ -121,7 +121,7 @@ const source = (e: (typeof entries)[number]) => isLap ? 'Time Attack' : `${value
           <span class="mbar" aria-hidden="true"><i style={`width:${pct}%`}></i></span></div>
         <div class="gl-row"><span>{topLabel}</span>{top
           ? <b><a href={`${base}cars/vehicles/${top.vehicle.id}/`}>{top.vehicle.model}</a>{' · '}<span class="tnum" set:html={formatVehicleValueHtml(top.value)} /></b>
-          : <b class="is-tba">{isPrice ? 'No cost yet' : 'No result yet'}</b>}</div>
+          : <b class="is-tba">{isPrice ? 'No cost yet' : isLap ? 'No lap yet' : 'No result yet'}</b>}</div>
         <div class="gl-row"><span>Values</span><b>{measuredAs}</b></div>
         <p class="gl-note">Coverage is based on revealed cars listed in our database for this ranking.</p>
       </div>
@@ -144,7 +144,8 @@ const source = (e: (typeof entries)[number]) => isLap ? 'Time Attack' : `${value
           <h2 class="lr-h2 rk-h2" id="rk-list-h">Ranked by {isLap ? r.valueLabel : r.valueLabel.toLowerCase()}</h2>
           {compareIds.length >= 2 && <a class="arrow rk-cmp" href={`${base}cars/compare/?cars=${compareIds.join(',')}`}>Compare top {compareIds.length} →</a>}
         </div>
-        {!complete && <p class="rk-note">{isPrice ? 'Costs to register' : 'Results'} available for {entries.length} of {r.scope.length} revealed cars listed in this ranking. Positions may change as more {isPrice ? 'costs' : 'results'} are added.</p>}
+        {!complete && isLap && <p class="rk-note">Published laps are available for {entries.length} of {r.scope.length} cars listed here. Positions can change as new laps are published.</p>}
+        {!complete && !isLap && <p class="rk-note">{isPrice ? 'Costs to register' : 'Results'} available for {entries.length} of {r.scope.length} revealed cars listed in this ranking. Positions may change as more {isPrice ? 'costs' : 'results'} are added.</p>}
         <div class="card rk-wrap">
           <table class="rk-table">
             <thead><tr><th scope="col" class="c-pos">#</th><th scope="col">Car</th><th scope="col" class="c-cls">Class</th><th scope="col" class="c-val">{r.valueLabel}</th><th scope="col" class="c-src">Source</th></tr></thead>

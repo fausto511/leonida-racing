@@ -53,6 +53,9 @@ function grouped(slug: string, metric: RankingDef['metric'], valueLabel: string,
 const codexClass: Record<string, string> = {
   super: 'Super cars', sports: 'Sports cars', muscle: 'Muscle cars',   coupes: 'Coupes', sedans: 'Sedans', suvs: 'SUVs', 'off-road': 'Off-Road vehicles', pickups: 'Pickups', vans: 'Vans',
 };
+/** class label inside a sentence: "super cars", "off-road vehicles", but "SUVs" (Codex 30.11.2026) */
+const mid = (l: string) => (/SUV/.test(l) ? l : l.toLowerCase());
+// COPY (best, best-off-road, quickest, most-valuable): Codex 30.11.2026, decided by Fausto 02.12.2026 (Nr. 13–17).
 export const rankings: RankingDef[] = [
   // Fastest = in-game Speed stat (0-10) from the vehicle menu, stock (Fausto 25.11.2026; no measured
   // top speeds yet). URLs/titles stay. COPY: descriptions + intros = Claude placeholders 25.11.2026 -> Codex.
@@ -63,22 +66,22 @@ export const rankings: RankingDef[] = [
   // Road rating, off-road rating, acceleration, sell value (Fausto 27.11.2026).
   // COPY: titles, descriptions + intros = Claude placeholders 27.11.2026 -> Codex (DEC-0088).
   ...grouped('best', 'rating_road', 'Road rating',
-    ['Best Cars in GTA 6', 'GTA 6 cars ranked by their road rating in the in-game vehicle menu, stock. Every value read in the game.',
+    ['Best Cars in GTA 6', 'GTA 6 cars ranked by their stock road rating from the in-game vehicle menu, highest first.',
       'GTA VI cars ranked by the road rating shown in the in-game vehicle menu, stock, from highest to lowest. The road rating sums up how a car performs on asphalt. Every value is read in the game.'],
-    (label, lower) => [`Best ${label} in GTA 6`, `GTA 6 ${lower} ranked by their road rating in the in-game vehicle menu, stock.`,
-      `${lower} ranked by the road rating in the in-game vehicle menu, stock, from highest to lowest.`],
+    (label, lower) => [`Best ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock road rating from the in-game vehicle menu.`,
+      `Compare stock ${mid(lower)} by the road rating shown in GTA VI’s vehicle menu, from highest to lowest.`],
     ['off-road']), // Off-Road class: "best" means off-road rating -> best-off-road/off-road
   ...grouped('best-off-road', 'rating_offroad', 'Off-road rating',
-    ['Best Off-Road Cars in GTA 6', 'GTA 6 cars ranked by their off-road rating in the in-game vehicle menu, stock. Every value read in the game.',
-      'GTA VI cars ranked by the off-road rating shown in the in-game vehicle menu, stock, from highest to lowest. Every value is read in the game.'],
-    (label, lower, cs) => [cs === 'off-road' ? 'Best Off-Road Vehicles in GTA 6' : `Best Off-Road ${label} in GTA 6`, `GTA 6 ${lower} ranked by their off-road rating in the in-game vehicle menu, stock.`,
-      `${lower} ranked by the off-road rating in the in-game vehicle menu, stock, from highest to lowest.`]),
+    ['Best Off-Road Cars in GTA 6', 'GTA 6 cars ranked by their stock off-road rating from the in-game vehicle menu, highest first.',
+      'Compare stock cars by the off-road rating shown in GTA VI’s vehicle menu, from highest to lowest.'],
+    (label, lower, cs) => [cs === 'off-road' ? 'Best Off-Road Vehicles in GTA 6' : `Best Off-Road ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock off-road rating from the in-game vehicle menu.`,
+      `Compare stock ${mid(lower)} by the off-road rating shown in GTA VI’s vehicle menu, from highest to lowest.`]),
   ...grouped('quickest', 'stat_acceleration', 'Acceleration',
-    ['Quickest Cars in GTA 6', 'GTA 6 cars ranked by their Acceleration stat in the in-game vehicle menu, stock. Every value read in the game.',
-      'GTA VI cars ranked by the Acceleration stat (0 to 10) shown in the in-game vehicle menu, stock, from highest to lowest. Every value is read in the game.'],
-    (label, lower) => [`Quickest ${label} in GTA 6`, `GTA 6 ${lower} ranked by their Acceleration stat in the in-game vehicle menu, stock.`,
-      `${lower} ranked by the Acceleration stat (0 to 10) in the in-game vehicle menu, stock, from highest to lowest.`]),
-  def('most-valuable', 'Most Valuable Cars to Sell in GTA 6', 'GTA 6 cars ranked by what they typically sell for after you steal them. Every value read in the game.',
+    ['Quickest Cars in GTA 6', 'GTA 6 cars ranked by their stock Acceleration stat (0–10), as shown in the vehicle menu.',
+      'Compare the Acceleration stat shown for stock cars in GTA VI’s vehicle menu, from highest to lowest. The scale runs from 0 to 10.'],
+    (label, lower) => [`Quickest ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock Acceleration stat (0–10) from the vehicle menu.`,
+      `Compare stock ${mid(lower)} by the Acceleration stat shown in GTA VI’s vehicle menu, from highest to lowest.`]),
+  def('most-valuable', 'Most Valuable Cars to Sell in GTA 6', 'GTA 6 cars ranked by what they typically sell for after you steal them, from our in-game scans.',
     'sell_price_gtad', 'desc', 'Sell value', 'GTA VI cars ranked by their typical sell value, from highest to lowest: what a stolen car usually brings in when you sell it. Every value is read in the game.', vehicleOptions),
   // URLs and titles stay (search terms), the value is the in-game cost to register (Fausto 23.11.2026, DEC-0247).
   // COPY: descriptions + intros = Claude placeholders 23.11.2026, Codex review open.
