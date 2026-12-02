@@ -62,4 +62,5 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'nightlight-schafter': 'Orange Nightlight Schafter standout sedan with black stripes and a rear wing, parked in front of a building, front three-quarter view',
   'old-glory-caracara': 'Old Glory Caracara standout pickup with a stars-and-stripes wrap in a parking lot, front three-quarter view',
   'vanessas-growler': "Pink Vanessa's Growler standout sports car in a parking lot, front three-quarter view",
+  'black-widow-emerus': 'Black Black Widow Emerus standout hypercar with sponsor livery and gold wheels at the Port Vice City container docks, front three-quarter view',
 };
