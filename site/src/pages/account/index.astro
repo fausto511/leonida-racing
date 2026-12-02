@@ -9,7 +9,7 @@
 import Base from '../../layouts/Base.astro';
 import AccountHead from '../../components/AccountHead.astro';
 import CarCard from '../../components/CarCard.astro';
-import { vehicleOptions, fastestGellhornLapMs, standoutCars, standoutOptions, carPath, hasStandoutPage } from '../../data/vehicles';
+import { vehicleOptions, fastestGellhornLapMs, standoutCars, standoutOptions, carPath, hasStandoutPage, STANDOUT_SET_SIZE } from '../../data/vehicles';
 import { isNewInGame } from '../../data/releases';
 import { classPages, manufacturerPages, vehiclesInClass } from '../../data/garage-taxonomy';
 const base = import.meta.env.BASE_URL;
@@ -33,7 +33,7 @@ const collGroups = {
   // recorded (the real set size is not confirmed, so no "Complete"). No set recorded -> own row at the end.
   standouts: [...new Set(standoutOptions.map((s) => s.set ?? ''))]
     .sort((a, b) => Number(a === '') - Number(b === '') || a.localeCompare(b))
-    .map((set) => ({ name: set ? `${set} set` : 'No set recorded', href: '', ids: standoutOptions.filter((s) => (s.set ?? '') === set).map((s) => s.id) })),
+    .map((set) => ({ name: set ? `${set} set` : 'No set recorded', href: '', ids: standoutOptions.filter((s) => (s.set ?? '') === set).map((s) => s.id), size: STANDOUT_SET_SIZE[set] ?? null })),
 };
 // standout -> base car: owning a standout counts as owning its base model in the class and make
 // collections (in the game a registered standout is listed under the base name; Fausto 02.12.2026)
@@ -107,7 +107,7 @@ const vehicleIndex = [...vehicleOptions]
             <button type="button" role="tab" data-group="standouts" aria-selected="false">Standouts</button>
           </div>
           <div id="cx-rows"></div>
-          <p class="cx-note" id="cx-note" hidden>Counted against the standouts we have recorded so far. Sets may hold more.</p>
+          <p class="cx-note" id="cx-note" hidden>Set sizes come from the game's vehicle menu. Sets without a confirmed size count the standouts we have recorded.</p>
           <button type="button" class="cx-more" id="cx-more" hidden></button>
         </div>
       </section>
@@ -326,7 +326,7 @@ const vehicleIndex = [...vehicleOptions]
 
   type V = { id: string; make: string; model: string; cls: string; classes: string; logo: string; photo: boolean; href: string; so: boolean };
   type View = 'cars' | 'wishlist' | 'collection' | 'garages';
-  type Group = { name: string; href: string; ids: string[] };
+  type Group = { name: string; href: string; ids: string[]; size?: number | null };
   const all = (window as any).__mgVehicles as V[];
   const byId = new Map(all.map((v) => [v.id, v]));
   const groups = (window as any).__mgGroups as { classes: Group[]; makes: Group[]; standouts: Group[] };
@@ -430,15 +430,18 @@ const vehicleIndex = [...vehicleOptions]
     const have = new Set(sets ? owned : [...owned, ...owned.map((id) => soBase[id]).filter(Boolean)]);
     return list.map((g) => {
       const n = g.ids.filter((id) => have.has(id)).length;
-      return { ...g, n, t: g.ids.length, missing: g.ids.filter((id) => !have.has(id)) };
+      // standout sets: the real set size from the game menu where known (DEC-0268), else the recorded ones
+      const t = sets && g.size ? Math.max(g.size, g.ids.length) : g.ids.length;
+      const missing = g.ids.filter((id) => !have.has(id));
+      return { ...g, n, t, missing, open: t - n };
     });
   }
   function renderColl() {
-    const tier = (g: { n: number; missing: string[] }) => (g.missing.length === 0 && g.n > 0 ? 0 : g.n > 0 ? 1 : 2);
+    const tier = (g: { n: number; open: number }) => (g.open === 0 && g.n > 0 ? 0 : g.n > 0 ? 1 : 2);
     const sets = groupBy === 'standouts';
     const rows = collStats(groups[groupBy], sets).sort((a, b) =>
       tier(a) - tier(b)
-      || (tier(a) === 0 ? b.t - a.t : a.missing.length - b.missing.length)
+      || (tier(a) === 0 ? b.t - a.t : a.open - b.open)
       || (b.n / b.t) - (a.n / a.t)
       || a.name.localeCompare(b.name));
     const mine = rows.filter((g) => g.n > 0).length;
@@ -447,12 +450,15 @@ const vehicleIndex = [...vehicleOptions]
       const pct = g.t ? Math.round((g.n / g.t) * 100) : 0;
       const done = g.missing.length === 0;
       if (sets) {
-        // standout sets: set size not confirmed -> no "Complete", no lime; a single missing one links to its page
-        const one = g.missing.length === 1 ? soInfo[g.missing[0]] : null;
-        const right = done ? '<span class="cx-soft">All recorded</span>'
+        // standout sets: "Complete" only where the game confirms the set size; otherwise counted against
+        // the standouts we have recorded. A single missing recorded one links to its page.
+        const full = Boolean(g.size) && g.n >= g.t;
+        const one = g.missing.length === 1 && g.open === 1 ? soInfo[g.missing[0]] : null;
+        const right = full ? '<span class="cx-done">✓ Complete</span>'
+          : !g.size && g.missing.length === 0 ? '<span class="cx-soft">All recorded</span>'
           : one ? `<a class="cx-r" href="${esc(base + one.href)}"><span class="cx-l">${esc(one.name)} is missing</span><span class="cx-s">1 missing</span> →</a>`
-          : `<span class="cx-soft">${g.missing.length} missing</span>`;
-        return `<div class="cx-row"><span class="cx-n">${esc(g.name)}</span><span class="cx-c">${g.n} / ${g.t}</span><span class="cx-bar" role="img" aria-label="${pct} %"><i style="width:${pct}%"></i></span>${right}</div>`;
+          : `<span class="cx-soft">${g.open} missing</span>`;
+        return `<div class="cx-row${full ? ' is-done' : ''}"><span class="cx-n">${esc(g.name)}</span><span class="cx-c">${g.n} / ${g.t}</span><span class="cx-bar" role="img" aria-label="${pct} %"><i style="width:${pct}%"></i></span>${right}</div>`;
       }
       const link = g.missing.length === 1 ? `${base}cars/vehicles/${encodeURIComponent(g.missing[0])}/`
         : `${base}${g.href}${g.href.includes('?') ? '&' : '?'}own=not`;

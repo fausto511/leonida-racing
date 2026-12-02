@@ -7,7 +7,7 @@
 // No respawn field until we have tested how standouts come back (Fausto 02.12.2026).
 // COPY STATUS: all labels and FAQ answers are Claude placeholders -> Codex review (DEC-0088).
 import Base from '../../../../../layouts/Base.astro';
-import { MAKES_WITHOUT_LOGO, vehicleOptions, vehicleValues, standoutPages, standoutsByBase, standoutOptions, standoutValues, standoutHref, hasStandoutPage, COST_METRIC, COST_LABEL } from '../../../../../data/vehicles';
+import { MAKES_WITHOUT_LOGO, STANDOUT_SET_SIZE, vehicleOptions, vehicleValues, standoutPages, standoutsByBase, standoutOptions, standoutValues, standoutHref, hasStandoutPage, COST_METRIC, COST_LABEL } from '../../../../../data/vehicles';
 import { classHref, makeHref } from '../../../../../data/garage-taxonomy';
 import { isLaunched } from '../../../../../data/launch';
 import { vehiclePhotoAlt } from '../../../../../data/vehicle-photo-alt';
@@ -268,7 +268,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
       {s.set && (
         <div class="vmore-card">
           <div class="vmore-main">
-            <p class="vmore-t"><b>{s.set} set</b><span>{' · '}{setMates.length ? `${setMates.length + 1} standouts recorded so far` : 'no other standouts recorded yet'}</span></p>
+            <p class="vmore-t"><b>{s.set} set</b><span>{' · '}{STANDOUT_SET_SIZE[s.set] ? `${STANDOUT_SET_SIZE[s.set]} standouts in the set · ${setMates.length + 1} recorded so far` : setMates.length ? `${setMates.length + 1} standouts recorded so far` : 'no other standouts recorded yet'}</span></p>
             {setMates.length > 0 && <div class="vmore-chips">{setMates.map((o) => { const c = chipFor(o); return c.href ? <a class="chip" href={c.href}>{c.label}</a> : <span class="chip">{c.label}</span>; })}</div>}
           </div>
         </div>

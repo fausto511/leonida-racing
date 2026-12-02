@@ -157,6 +157,11 @@ const STANDOUT_PAGE_METRICS = ['stat_speed', 'stat_acceleration', 'stat_handling
 export const hasStandoutPage = (s: StandoutOption) => STANDOUT_PAGE_METRICS.every((m) => standoutValues[s.id]?.[m] != null);
 export const standoutPages: StandoutOption[] = standoutOptions.filter(hasStandoutPage);
 export const standoutHref = (s: StandoutOption) => `cars/vehicles/${s.baseId}/${s.id}/`;
+/** Standout set sizes as the game's vehicle menu shows them ("x / N", Fausto 02.12.2026). */
+export const STANDOUT_SET_SIZE: Record<string, number> = {
+  'All-Terrain': 17, 'Clout Chaser': 8, 'Donks': 5, 'Girlypop': 16, 'Hot Rods': 10, 'Mudder': 6, 'Patriot': 12,
+  'Retro': 20, 'Ripped & Shredded': 13, 'Stock Car': 7, 'Street Racer': 16, 'Ultra-Luxe': 19,
+};
 /** Sell value of a standout (DEC-0268): highest scan, same 20 % rule as regular cars (DEC-0267). */
 export function standoutSell(id: string): number | null {
   const v = standoutValues[id];
@@ -416,4 +421,5 @@ export function formatVehicleValueHtml(v: VehicleValue): string {
 // Makes without a usable logo yet. Their logo file is a transparent placeholder so
 // tiles never show a broken image; the vehicle page header hides it.
 // GranForma has a placeholder badge by Fausto since 25.11.2026 (not the original logo).
-export const MAKES_WITHOUT_LOGO = new Set(['piccia', 'sirius', 'ascot']);
+// Reynolds + Classique added 02.12.2026 (Kit Car, Stallion '68 from the in-game vehicle menu).
+export const MAKES_WITHOUT_LOGO = new Set(['piccia', 'sirius', 'ascot', 'reynolds', 'classique']);
