@@ -44,6 +44,8 @@ const subs = [
           <div class="queue-head">
             <h2 class="queue-title">Review Queue</h2>
             <span class="queue-count" id="queue-count">0 open</span>
+            <!-- Table view (Fausto 02.12.2026): full width, sort + filter, set standout variant inline -->
+            <button type="button" class="btn btn-sm btn-s" id="table-toggle" aria-pressed="false">Table view</button>
           </div>
           <!-- Track limits (Fausto 28.11.2026): set per lap during the video check, filter only here (not public). -->
           <label class="tl-filter">Track limits
@@ -54,6 +56,31 @@ const subs = [
               <option value="unchecked">Not checked</option>
             </select>
           </label>
+          <div class="lt-wrap" id="lt-wrap" hidden>
+            <div class="lt-filters">
+              <input type="search" id="lt-q" placeholder="Search driver or car" aria-label="Search driver or car" />
+              <select id="lt-car" aria-label="Car"><option value="">All cars</option></select>
+              <select id="lt-variant" aria-label="Variant"><option value="">Any variant</option><option value="standard">Standard</option><option value="standout">Standout</option><option value="open">Has standouts, not set</option></select>
+              <select id="lt-nitro" aria-label="Nitrous"><option value="">Nitrous: all</option><option value="yes">Used</option><option value="no">Not used</option><option value="none">Not given</option></select>
+              <select id="lt-video" aria-label="Video"><option value="">Video: all</option><option value="yes">With video</option><option value="no">Without video</option></select>
+            </div>
+            <div class="lt-scroll">
+              <table class="lt">
+                <thead><tr>
+                  <th><button type="button" data-sort="driver">Driver</button></th>
+                  <th><button type="button" data-sort="car">Car</button></th>
+                  <th>Variant</th>
+                  <th class="num"><button type="button" data-sort="time">Time</button></th>
+                  <th>Nitrous</th>
+                  <th>Track limits</th>
+                  <th>Video</th>
+                  <th><button type="button" data-sort="date">Submitted</button></th>
+                </tr></thead>
+                <tbody id="lt-body"></tbody>
+              </table>
+            </div>
+            <p class="lt-msg" id="lt-msg" hidden></p>
+          </div>
           <div class="queue-list" id="queue-list"></div>
           <p class="queue-empty" id="queue-empty" hidden>Nothing here right now.</p>
           <p class="queue-error" id="queue-error" hidden></p>
@@ -114,6 +141,26 @@ const subs = [
   :global(.queue-tag.tag-video) { background: var(--lr-lime-fill); color: #D9F58E; }
   :global(.queue-tag.tag-record) { background: var(--lr-orange-fill); color: var(--gh-yellow); }
   :global(.queue-tag.tag-correction) { background: var(--lr-pink-fill); color: var(--gh-red); }
+  /* Table view (Fausto 02.12.2026) */
+  .queue-head { flex-wrap: wrap; }
+  .queue-head #table-toggle { margin-left: auto; align-self: center; }
+  .mod-layout.is-table { grid-template-columns: minmax(0, 1fr); }
+  .mod-layout.is-table .queue-panel { position: static; }
+  .mod-layout.is-table .review-panel { display: none; }
+  .lt-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+  .lt-filters input, .lt-filters select, :global(.lt-var) { padding: .35rem .5rem; border-radius: var(--gh-radius); border: 1px solid var(--gh-line); background: var(--gh-bg); color: var(--gh-text); font-size: .8rem; font-family: var(--gh-font-body); }
+  .lt-filters input { flex: 1 1 14rem; }
+  .lt-scroll { overflow-x: auto; }
+  .lt { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .lt th { text-align: left; padding: .45rem .6rem; color: var(--gh-muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--gh-line); white-space: nowrap; }
+  .lt th button { all: unset; cursor: pointer; }
+  .lt th button:hover, :global(.lt th button.is-sort) { color: var(--gh-text); }
+  .lt th.num, :global(.lt td.num) { text-align: right; font-variant-numeric: tabular-nums; }
+  :global(.lt td) { padding: .45rem .6rem; border-bottom: 1px solid var(--gh-line); white-space: nowrap; }
+  :global(.lt tbody tr) { cursor: pointer; }
+  :global(.lt tbody tr:hover) { background: var(--gh-surface-soft); }
+  :global(.lt td .muted) { color: var(--gh-muted); }
+  .lt-msg { margin: .6rem 0 0; color: var(--gh-muted); font-size: .8rem; }
   .queue-empty, .queue-error { color: var(--gh-muted); font-size: .85rem; margin: 0; }
   .queue-error { color: var(--lr-coral); }
 
@@ -402,7 +449,7 @@ const subs = [
     const sb = getSupabase();
     const { data, error } = await sb
       .from('vehicles')
-      .select('vehicle_id, make, model')
+      .select('vehicle_id, make, model, base_vehicle_id')
       .order('make', { ascending: true })
       .order('model', { ascending: true });
     if (!error && data) allVehicles = data;
@@ -514,6 +561,131 @@ const subs = [
     violated: (r) => r.track_limits === 'violated',
     unchecked: (r) => !r.track_limits,
   };
+  // ---- Table view (Fausto 02.12.2026): browse the current list wide, sort, filter, set the standout variant ----
+  let tableMode = false;
+  let ltSort = { key: 'time', dir: 1 };
+  const ltEl = (id) => document.getElementById(id);
+  const ltEsc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const vById = () => new Map(allVehicles.map((v) => [v.vehicle_id, v]));
+  function runBaseId(run, map) { const v = map.get(run.vehicle_id); return v?.base_vehicle_id ?? run.vehicle_id; }
+  function carName(id, map) { const v = map.get(id); return v ? `${v.make} ${v.model}` : id; }
+  function ltRows() {
+    const map = vById();
+    const q = ltEl('lt-q').value.trim().toLowerCase();
+    const car = ltEl('lt-car').value, variant = ltEl('lt-variant').value, nitro = ltEl('lt-nitro').value, video = ltEl('lt-video').value;
+    const rows = filteredQueue().filter((r) => {
+      const baseId = runBaseId(r, map);
+      const isStandout = baseId !== r.vehicle_id;
+      const hasStandouts = allVehicles.some((v) => v.base_vehicle_id === baseId);
+      if (q && !`${r.drivers?.display_name ?? ''} ${carName(r.vehicle_id, map)} ${carName(baseId, map)}`.toLowerCase().includes(q)) return false;
+      if (car && baseId !== car) return false;
+      if (variant === 'standard' && isStandout) return false;
+      if (variant === 'standout' && !isStandout) return false;
+      if (variant === 'open' && (isStandout || !hasStandouts)) return false;
+      if (nitro === 'yes' && r.nitro_used !== true) return false;
+      if (nitro === 'no' && r.nitro_used !== false) return false;
+      if (nitro === 'none' && r.nitro_used != null) return false;
+      if (video === 'yes' && !hasPublicVideo(r)) return false;
+      if (video === 'no' && hasPublicVideo(r)) return false;
+      return true;
+    });
+    const key = {
+      time: (r) => r.lap_time_ms,
+      date: (r) => r.submitted_at ?? r.created_at ?? '',
+      driver: (r) => (r.drivers?.display_name ?? '').toLowerCase(),
+      car: (r) => carName(runBaseId(r, map), map).toLowerCase(),
+    }[ltSort.key];
+    return rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) * ltSort.dir);
+  }
+  function variantSelectHtml(run, map) {
+    const baseId = runBaseId(run, map);
+    const opts = allVehicles.filter((v) => v.base_vehicle_id === baseId);
+    if (!opts.length) return '<span class="muted">—</span>';
+    return `<select class="lt-var" data-run-id="${run.run_id}" aria-label="Variant">${[[baseId, 'Standard'], ...opts.map((v) => [v.vehicle_id, v.model])]
+      .map(([id, label]) => `<option value="${ltEsc(id)}"${id === run.vehicle_id ? ' selected' : ''}>${ltEsc(label)}</option>`).join('')}</select>`;
+  }
+  function renderTable() {
+    if (!tableMode) return;
+    const map = vById();
+    // car filter: base models in the current list
+    const carSel = ltEl('lt-car'), keep = carSel.value;
+    const bases = [...new Set(filteredQueue().map((r) => runBaseId(r, map)))].sort((a, b) => carName(a, map).localeCompare(carName(b, map)));
+    carSel.innerHTML = '<option value="">All cars</option>' + bases.map((id) => `<option value="${ltEsc(id)}"${id === keep ? ' selected' : ''}>${ltEsc(carName(id, map))}</option>`).join('');
+    const rows = ltRows();
+    document.querySelectorAll('.lt th button').forEach((b) => b.classList.toggle('is-sort', b.dataset.sort === ltSort.key));
+    ltEl('lt-body').innerHTML = rows.map((r) => {
+      const nitro = r.nitro_used === true ? 'Used' : r.nitro_used === false ? 'Not used' : '<span class="muted">Not given</span>';
+      const tl = r.track_limits === 'respected' ? 'Respected' : r.track_limits === 'violated' ? 'Violated' : '<span class="muted">Not checked</span>';
+      return `<tr data-run-id="${r.run_id}">
+        <td>${ltEsc(r.drivers?.display_name ?? 'Unknown driver')}</td>
+        <td>${ltEsc(carName(runBaseId(r, map), map))}</td>
+        <td>${variantSelectHtml(r, map)}</td>
+        <td class="num">${formatLapTime(r.lap_time_ms)}</td>
+        <td>${nitro}</td>
+        <td>${tl}</td>
+        <td>${hasPublicVideo(r) ? 'Yes' : '<span class="muted">—</span>'}</td>
+        <td>${formatDate(r.submitted_at ?? r.created_at)}</td>
+      </tr>`;
+    }).join('');
+    queueCountEl.textContent = `${rows.length} of ${filteredQueue().length}`;
+  }
+  async function setTableMode(on) {
+    tableMode = on;
+    if (on) await loadVehicles();
+    document.querySelector('.mod-layout').classList.toggle('is-table', on);
+    ltEl('lt-wrap').hidden = !on;
+    queueListEl.hidden = on;
+    const t = ltEl('table-toggle');
+    t.textContent = on ? 'List view' : 'Table view';
+    t.setAttribute('aria-pressed', String(on));
+    if (on) renderTable(); else renderQueue();
+  }
+  async function setVariant(run, newId, sel) {
+    if (newId === run.vehicle_id) return;
+    sel.disabled = true;
+    const sb = getSupabase();
+    const map = vById();
+    const { error } = await sb.from('runs').update({ vehicle_id: newId }).eq('run_id', run.run_id);
+    const msg = ltEl('lt-msg');
+    msg.hidden = false;
+    if (error) { msg.textContent = `Could not save the variant: ${error.message}`; sel.value = run.vehicle_id; sel.disabled = false; return; }
+    if (currentModeratorDriverId) {
+      await sb.from('moderation_log').insert({
+        run_id: run.run_id,
+        moderator_driver_id: currentModeratorDriverId,
+        action: 'manual_override',
+        previous_value: { vehicle_id: run.vehicle_id },
+        new_value: { vehicle_id: newId },
+        reason: 'Standout variant set by moderator (video check)',
+      });
+    }
+    const v = map.get(newId);
+    run.vehicle_id = newId;
+    if (v) run.vehicles = { make: v.make, model: v.model };
+    msg.textContent = `Saved: ${run.drivers?.display_name ?? 'Lap'} · ${carName(newId, map)}.`;
+    sel.disabled = false;
+  }
+  ltEl('table-toggle').addEventListener('click', () => setTableMode(!tableMode));
+  ['lt-q', 'lt-car', 'lt-variant', 'lt-nitro', 'lt-video'].forEach((id) => ltEl(id).addEventListener(id === 'lt-q' ? 'input' : 'change', renderTable));
+  document.querySelector('.lt thead').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-sort]');
+    if (!b) return;
+    ltSort = ltSort.key === b.dataset.sort ? { key: ltSort.key, dir: -ltSort.dir } : { key: b.dataset.sort, dir: 1 };
+    renderTable();
+  });
+  ltEl('lt-body').addEventListener('change', (e) => {
+    const sel = e.target.closest('select.lt-var');
+    if (!sel) return;
+    const run = queueRuns.find((r) => r.run_id === sel.dataset.runId);
+    if (run) setVariant(run, sel.value, sel);
+  });
+  ltEl('lt-body').addEventListener('click', (e) => {
+    if (e.target.closest('select')) return;
+    const tr = e.target.closest('tr[data-run-id]');
+    if (!tr) return;
+    setTableMode(false).then(() => selectRun(tr.dataset.runId));
+  });
+
   function filteredQueue() {
     const tl = TL_MATCH[tlFilterEl?.value ?? ''];
     return queueRuns.filter(FILTERS[currentFilter] ?? FILTERS.review).filter((r) => !tl || tl(r));
@@ -527,6 +699,7 @@ const subs = [
     document.getElementById('laps-sub').textContent = `${FILTER_LABEL[currentFilter]} · oldest first.`;
     document.querySelector('.queue-title').textContent = FILTER_LABEL[currentFilter];
     queueEmptyEl.hidden = visible.length > 0;
+    if (tableMode) { renderTable(); return; }
     queueListEl.innerHTML = visible
       .map((run) => {
         const tags = [];
