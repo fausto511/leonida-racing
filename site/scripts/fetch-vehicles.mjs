@@ -44,7 +44,7 @@ if (!URL_ || !KEY) {
 }
 
 const [vehicles, values, previous, releases] = await Promise.all([
-  getAll('vehicles?select=vehicle_id,make,model,manufacturer_logo_slug,classes,seats,seats_cab,drive,acquisition,has_photo,release_id,first_seen_in,first_seen_url,first_seen_timestamp,real_life_inspiration,family,previous_games,sellable,other_names,game_type,era,storage,nitrous_available,specialist,tracker,key_cloner_required,base_vehicle_id,standout_set,location_text,location_video_url,updated_at&order=make.asc,model.asc,vehicle_id.asc'),
+  getAll('vehicles?select=vehicle_id,make,model,manufacturer_logo_slug,classes,seats,seats_cab,drive,acquisition,has_photo,release_id,first_seen_in,first_seen_url,first_seen_timestamp,real_life_inspiration,family,previous_games,sellable,other_names,game_type,era,storage,nitrous_available,specialist,tracker,key_cloner_required,base_vehicle_id,standout_set,location_text,location_video_url,location_area,style,updated_at&order=make.asc,model.asc,vehicle_id.asc'),
   getAll('vehicle_values?status=eq.current&select=vehicle_id,metric,tuning,value,source_type,method,game_release_id,platform,measured_at,evidence_url,created_at,condition&order=vehicle_id.asc,metric.asc,value_id.asc'),
   // RS-0130: replaced values, so the home page can show "Updated" with the old value
   getAll('vehicle_values?status=eq.superseded&select=vehicle_id,metric,tuning,value,created_at&order=created_at.desc,value_id.asc', 3000),
@@ -64,7 +64,7 @@ const standouts = vehicles.filter(isStandout).map((v) => ({
   base_vehicle_id: v.base_vehicle_id, standout_set: v.standout_set,
   classes: v.classes, seats: v.seats, storage: v.storage, game_type: v.game_type, era: v.era, specialist: v.specialist,
   tracker: v.tracker, key_cloner_required: v.key_cloner_required, has_photo: v.has_photo,
-  location_text: v.location_text, location_video_url: v.location_video_url, updated_at: v.updated_at,
+  location_text: v.location_text, location_video_url: v.location_video_url, location_area: v.location_area, updated_at: v.updated_at,
 }));
 const standoutIds = new Set(standouts.map((v) => v.vehicle_id));
 const regular = vehicles.filter((v) => !isStandout(v)).map(({ base_vehicle_id, standout_set, ...v }) => v);

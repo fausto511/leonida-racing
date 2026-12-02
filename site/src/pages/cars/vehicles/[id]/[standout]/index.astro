@@ -71,7 +71,10 @@ const ico = {
 };
 
 // ---- location (columns location_text / location_video_url; DEC-0256) ----
+// checked spot (ours) first; until then the area the game's vehicle menu names (DEC-0271, Fausto 02.12.2026)
 const loc = s.locationText ?? null;
+const area = s.locationArea ?? null;
+const hasLoc = Boolean(loc || area);
 const locVideo = s.locationVideoUrl ?? null;
 
 // ---- set + siblings ----
@@ -91,7 +94,7 @@ const descBits = [
   price != null ? `costs ${money(price)} to register` : null,
   sell != null ? `sells for ${money(sell)}` : null,
 ].filter(Boolean);
-const metaDescription = `${descBits.join(', ')}. Pre-tuned stats, ratings${loc ? ' and where to find it' : ''}.`;
+const metaDescription = `${descBits.join(', ')}. Pre-tuned stats, ratings${hasLoc ? ' and where to find it' : ''}.`;
 const pageUrlAbs = new URL(`${base}${pageHref}`, Astro.site).href;
 const jsonLd: Record<string, unknown>[] = [{
   '@context': 'https://schema.org', '@type': 'WebPage', name: `${s.model} in GTA 6`, url: pageUrlAbs, description: metaDescription,
@@ -104,7 +107,7 @@ const jsonLd: Record<string, unknown>[] = [{
 type Faq = { q: string; a: string; link?: [string, string] };
 const speedS = statRows[0];
 const faqs: Faq[] = ([
-  loc && { q: `Where do you find ${s.model} in GTA 6?`, a: loc },
+  hasLoc && { q: `Where do you find ${s.model} in GTA 6?`, a: loc ?? `According to the game's vehicle menu: ${area}.` },
   speedS.value != null && speedS.stock != null && { q: `Is ${s.model} faster than the normal ${baseCar.model}?`,
     a: speedS.diff! > 0 ? `Yes. ${s.model} has a speed stat of ${speedS.value.toFixed(1)}, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
       : speedS.diff! < 0 ? `No. ${s.model} has a speed stat of ${speedS.value.toFixed(1)}, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
@@ -122,7 +125,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   brandSuffix={false}
   description={metaDescription}
   section="garage"
-  noindex={!loc}
+  noindex={!hasLoc}
   jsonLd={jsonLd}
   {...(photo ? { ogImage: `images/vehicles/${s.id}-1280.webp`, ogImageAlt: photoAlt, ogImageWidth: 1280, ogImageHeight: 720 } : {})}
   breadcrumbs={[{ name: 'Cars', path: 'cars/' }, ...(classLink ? [{ name: cls, path: classLink }] : []), { name: baseName, path: `cars/vehicles/${baseCar.id}/` }, { name: s.model, path: pageHref }]}
@@ -194,7 +197,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <dl class="vs-rows">
           <div><dt>Specialist</dt><dd class:list={{ 'is-tba': !s.specialist }}>{s.specialist ?? notRecorded}</dd></div>
           <div><dt>Tracker</dt><dd class:list={{ 'is-tba': !s.tracker }}>{s.tracker ? <>{s.tracker}{s.keyCloner && <span class="vs-cond"> · Key Cloner needed</span>}</> : notRecorded}</dd></div>
-          <div><dt>Found at</dt><dd class:list={{ 'is-tba': !loc }}>{loc ? <a class="so-link" href="#where">See location</a> : notRecorded}</dd></div>
+          <div><dt>Found at</dt><dd class:list={{ 'is-tba': !hasLoc }}>{hasLoc ? <a class="so-link" href="#where">{loc ? 'See location' : area!.split(', ')[0]}</a> : notRecorded}</dd></div>
         </dl>
       </div>
     </section>
@@ -205,7 +208,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vsec-titles">
           <p class="eyebrow">Location</p>
           <h2 class="lr-h2 vsec-title display">Where to find {s.model}</h2>
-          {loc && <p class="vsec-sub">Checked in the game.</p>}
+          {loc ? <p class="vsec-sub">Checked in the game.</p> : area && <p class="vsec-sub">From the game's vehicle menu. We add the exact spot once we have checked it.</p>}
         </div>
       </div>
       {loc ? (
@@ -215,6 +218,13 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
             <dl class="vs-rows">{s.keyCloner && <div><dt>You need</dt><dd>Key Cloner</dd></div>}</dl>
           )}
           {locVideo && <div class="vg-btns"><a class="btn btn-s" href={locVideo} target="_blank" rel="noopener">Watch the location video</a></div>}
+        </div>
+      ) : area ? (
+        <div class="vg-card so-loc">
+          <dl class="vs-rows">
+            <div><dt>Area</dt><dd>{area}</dd></div>
+            {s.keyCloner && <div><dt>You need</dt><dd>Key Cloner</dd></div>}
+          </dl>
         </div>
       ) : (
         <div class="vg-card so-loc"><p class="so-p is-tba">The location of {s.model} is {notRecorded.toLowerCase()}. We add it once we have checked it in the game.</p></div>

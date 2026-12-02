@@ -122,12 +122,14 @@ export interface StandoutOption {
   logoSlug?: string; classes?: string[]; seats?: number | null; storage?: number | null; gameType?: string | null;
   era?: string | null; specialist?: string | null; tracker?: string | null; keyCloner?: boolean | null; photo?: boolean;
   locationText?: string | null; locationVideoUrl?: string | null; updatedAt?: string | null;
+  /** area from the game's vehicle menu, in our words (DEC-0271); locationText = spot we checked */
+  locationArea?: string | null;
 }
 type GeneratedStandout = {
   vehicle_id: string; make: string; model: string; base_vehicle_id: string | null; standout_set: string | null;
   manufacturer_logo_slug?: string; classes?: string[]; seats?: number | null; storage?: number | null; game_type?: string | null;
   era?: string | null; specialist?: string | null; tracker?: string | null; key_cloner_required?: boolean | null; has_photo?: boolean;
-  location_text?: string | null; location_video_url?: string | null; updated_at?: string | null;
+  location_text?: string | null; location_video_url?: string | null; updated_at?: string | null; location_area?: string | null;
 };
 export const standoutOptions: StandoutOption[] = ((generated as { standouts?: GeneratedStandout[] }).standouts ?? [])
   .filter((s) => s.base_vehicle_id)
@@ -135,7 +137,7 @@ export const standoutOptions: StandoutOption[] = ((generated as { standouts?: Ge
     id: s.vehicle_id, make: s.make, model: s.model, baseId: s.base_vehicle_id as string, set: s.standout_set ?? null,
     logoSlug: s.manufacturer_logo_slug, classes: s.classes, seats: s.seats ?? null, storage: s.storage ?? null, gameType: s.game_type ?? null,
     era: s.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null,
-    photo: Boolean(s.has_photo), locationText: s.location_text ?? null, locationVideoUrl: s.location_video_url ?? null, updatedAt: s.updated_at ?? null,
+    photo: Boolean(s.has_photo), locationText: s.location_text ?? null, locationVideoUrl: s.location_video_url ?? null, updatedAt: s.updated_at ?? null, locationArea: s.location_area ?? null,
   }))
   .sort((a, b) => a.model.localeCompare(b.model));
 /** base vehicle id -> its standouts, for the variant picker */
@@ -193,8 +195,8 @@ export function carSellText(id: string): { main: string; sub: string; max: numbe
   const v = standoutSell(id);
   return v == null ? null : { main: usd0(v), sub: 'Recorded sale', max: v, rk: false };
 }
-/** Standout pages without a checked location stay noindex and out of the sitemap (thin content). */
-export const standoutNoindexPaths = (): string[] => standoutPages.filter((s) => !s.locationText).map((s) => `/${standoutHref(s)}`);
+/** Standout pages without any location (checked spot or the game's area hint) stay noindex and out of the sitemap (DEC-0271). */
+export const standoutNoindexPaths = (): string[] => standoutPages.filter((s) => !s.locationText && !s.locationArea).map((s) => `/${standoutHref(s)}`);
 
 /** Model name for tight spots (tiles, chips): adds the make when another car shares the model name,
  *  e.g. Pegassi Zorrusso / GranForma Zorrusso (Fausto 20.10., DEC-0145). */
