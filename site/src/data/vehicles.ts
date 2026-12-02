@@ -421,5 +421,6 @@ export function formatVehicleValueHtml(v: VehicleValue): string {
 // Makes without a usable logo yet. Their logo file is a transparent placeholder so
 // tiles never show a broken image; the vehicle page header hides it.
 // GranForma has a placeholder badge by Fausto since 25.11.2026 (not the original logo).
-// Reynolds + Classique added 02.12.2026 (Kit Car, Stallion '68 from the in-game vehicle menu).
-export const MAKES_WITHOUT_LOGO = new Set(['piccia', 'sirius', 'ascot', 'reynolds', 'classique']);
+// Reynolds added 02.12.2026 (Kit Car from the in-game vehicle menu); logo follows from Fausto.
+// Classique has its traced logo since 02.12.2026 (Visual/Logos/.../classique.png).
+export const MAKES_WITHOUT_LOGO = new Set(['piccia', 'sirius', 'ascot', 'reynolds']);
