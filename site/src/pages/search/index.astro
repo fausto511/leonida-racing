@@ -8,7 +8,7 @@
 // COPY STATUS: all texts are Claude placeholders -> Codex (DEC-0088).
 import Base from '../../layouts/Base.astro';
 import CarCard from '../../components/CarCard.astro';
-import { vehicleOptions, fastestGellhornLapMs } from '../../data/vehicles';
+import { vehicleOptions, fastestGellhornLapMs, standoutCars, standoutOptions, hasStandoutPage } from '../../data/vehicles';
 
 const base = import.meta.env.BASE_URL;
 // Gellhorn rank of each car inside its first class (same as the Cars page)
@@ -64,7 +64,10 @@ const search = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d=
   <!-- every car card once; the script copies the matching ones into the results -->
   <div id="sr-cards" hidden>
     {vehicleOptions.map((v) => <CarCard vehicle={v} variant="cars" list={false} lap={rankInClass.has(v.id) ? { rank: rankInClass.get(v.id)!, ms: fastestGellhornLapMs(v.id)! } : null} />)}
+    {standoutCars.map((v) => <CarCard vehicle={v} variant="cars" list={false} />)}
   </div>
+  <!-- standouts without their own page yet: shown with the base car's card plus their name (DEC-0268) -->
+  <script type="application/json" id="sr-so" set:html={JSON.stringify(Object.fromEntries(standoutOptions.filter((s) => !hasStandoutPage(s)).map((s) => [s.id, [s.baseId, s.model]])))}></script>
 </Base>
 
 <script>
@@ -74,6 +77,7 @@ const search = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d=
   const $ = (id: string) => document.getElementById(id)!;
   const input = $('sr-q') as HTMLInputElement;
   const cards = new Map([...document.querySelectorAll<HTMLElement>('#sr-cards .vcard')].map((c) => [c.dataset.id!, c]));
+  const soNoPage: Record<string, [string, string]> = (() => { try { return JSON.parse(document.getElementById('sr-so')?.textContent || '{}'); } catch { return {}; } })();
   const LIMIT: Record<GroupKey, number> = { cars: 4, laps: 5, drivers: 5, community: 6, pages: 5, guide: 5 };
   const KIND: Record<string, string> = { car: 'Car', make: 'Manufacturer', crew: 'Crew', event: 'Event', track: 'Track', driver: 'Driver', guide: 'Guide', faq: 'Guide', lap: 'Lap times' };
   const ACTION: Record<string, string> = { car: 'View car', make: 'View cars', crew: 'View crew', event: 'View event', track: 'View tracks', driver: 'See lap times', guide: 'Read', faq: 'Read', page: 'Open', lap: 'Open leaderboard' };
@@ -127,11 +131,12 @@ const search = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d=
     $('sr-groups').innerHTML = GROUPS.filter((g) => (!type || g.key === type) && r.groups[g.key].length)
       .map((g) => groupHtml(g.key, g.label, r.groups[g.key], q, Boolean(type))).join('');
     for (const slot of document.querySelectorAll<HTMLElement>('#sr-groups [data-card]')) {
-      const card = cards.get(slot.dataset.card!);
+      const so = soNoPage[slot.dataset.card!];
+      const card = cards.get(slot.dataset.card!) ?? (so ? cards.get(so[0]) : undefined);
       if (!card) { slot.remove(); continue; }
       const cl = card.cloneNode(true) as HTMLElement;
       // why it matched: the card already says "Based on …" (marked here); an old name gets its own line
-      const why = slot.dataset.why ?? '';
+      const why = !cards.has(slot.dataset.card!) && so ? `Standout: ${so[1]}` : slot.dataset.why ?? '';
       const based = cl.querySelector<HTMLElement>('.vc-based');
       if (why.startsWith('Inspired by') && based) based.innerHTML = mark(based.textContent ?? '', q);
       else if (why) cl.querySelector('.vc-name')?.insertAdjacentHTML('afterend', `<span class="sr-why">${mark(why, q)}</span>`);
