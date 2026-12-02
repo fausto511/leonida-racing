@@ -68,4 +68,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'vapid-marshall': 'Black Vapid Marshall monster truck with sponsor decals and huge tires on a dirt road, front three-quarter view',
   'devils-rope-gauntlet': "Devil's Rope Gauntlet standout muscle car with a dark rope-pattern wrap, front three-quarter view",
   'springtime-sungrazer': 'Cream and teal Springtime Sungrazer standout sedan in front of a coffee house, front three-quarter view',
+  'pegassi-tempesta': 'Black Pegassi Tempesta supercar on a palm-lined street, front three-quarter view',
+  'bravado-gauntlet-hellfire': 'Silver Bravado Gauntlet Hellfire muscle car parked in front of shops, front three-quarter view',
+  'classique-stallion-68': "Light blue Classique Stallion '68 convertible parked by a wooden fence, front three-quarter view",
 };
