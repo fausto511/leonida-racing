@@ -67,7 +67,7 @@ export const rankings: RankingDef[] = [
   // COPY: titles, descriptions + intros = Claude placeholders 27.11.2026 -> Codex (DEC-0088).
   ...grouped('best', 'rating_road', 'Road rating',
     ['Best Cars in GTA 6', 'GTA 6 cars ranked by their stock road rating from the in-game vehicle menu, highest first.',
-      'GTA VI cars ranked by the road rating shown in the in-game vehicle menu, stock, from highest to lowest. The road rating sums up how a car performs on asphalt. Every value is read in the game.'],
+      'GTA VI cars ranked by their in-game road rating, stock, from highest to lowest. The road rating comes mainly from a car’s Speed, Acceleration and Asphalt Handling.'],
     (label, lower) => [`Best ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock road rating from the in-game vehicle menu.`,
       `Compare stock ${mid(lower)} by the road rating shown in GTA VI’s vehicle menu, from highest to lowest.`],
     ['off-road']), // Off-Road class: "best" means off-road rating -> best-off-road/off-road
@@ -92,8 +92,8 @@ export const rankings: RankingDef[] = [
   // Gellhorn lap = fastest public Time Attack lap per car (Fausto 30.11.2026): there are no controlled
   // reference laps yet, so the ranking showed nothing. Same laps as the public leaderboard (official +
   // provisional, best per car). Title/URL stay (search terms).
-  // COPY: description + intro = Claude placeholders 30.11.2026 -> Codex (DEC-0088).
-  def('gellhorn-lap', 'Fastest Cars at Gellhorn International Raceway', 'The fastest GTA 6 cars at Gellhorn International Raceway, ranked by the best Gellhorn lap set in each car on our Time Attack leaderboard.',
+  // COPY: description decided by Fausto 02.12.2026 (Nr. 6); intro kept (Nr. 7).
+  def('gellhorn-lap', 'Fastest Cars at Gellhorn International Raceway', 'GTA 6 cars ranked by their best Gellhorn lap in the Time Trial. See which car is fastest around Gellhorn International Raceway.',
     'gellhorn_reference_lap_ms', 'asc', 'Gellhorn lap', 'GTA VI cars ranked by the fastest Gellhorn lap set in each car on the Time Attack leaderboard, from quickest to slowest. Laps come from drivers, so a car moves up as faster laps come in.', vehicleOptions),
 ];
 
