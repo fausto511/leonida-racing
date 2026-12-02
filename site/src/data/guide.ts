@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-01';
+export const GUIDE_UPDATED = '2026-12-02';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -592,12 +592,16 @@ export const guideSections: GuideSection[] = [
     status: 'Reported by Players',
     paragraphs: [
       `<strong>Standouts</strong> are special versions of regular vehicles, with distinctive paint, parts, or a custom build.`,
+      `Many Standouts have better stats than the stock version of their base car, because they come with parts already fitted. Andrew Node’s Thrax, for example, arrives with its engine and performance parts fully upgraded.`,
+      `Whether a fully upgraded regular car can match its Standout is still open. We’re testing it.`,
       `Pause the game, open <strong>Progress → Vehicles</strong>, and select the <strong>Standout</strong> tab. The builds are grouped into themed sets, including Street Racer, Stock Car, and Demolition Derby.`,
       `The <strong>Annis Drifter Elegy</strong> is a drift-built Elegy in a garage behind the drag strip at Gellhorn International Raceway.`,
       `Another special find is the green <strong>Maibatsu Penumbra FF ’97</strong> in a house garage on Vespucci Island, a nod to Brian O’Conner’s car in <em>The Fast and the Furious</em>.`,
       `Some Standout parts cannot be reapplied after you change them. Read the mod-shop warning before replacing them.`,
     ],
     sources: [
+      { label: 'Game8 — List of All Standout Vehicles', url: 'https://game8.co/games/GTA-6/archives/638607', note: 'Standouts with higher speed, acceleration, strength, or handling than their normal versions. Checked December 1, 2026.' },
+      { label: 'Beebom — Best Standout Vehicles in GTA 6', url: 'https://beebom.com/best-gta-6-standout-vehicles/', note: 'Andrew Node’s Thrax arrives with its engine and performance parts fully upgraded. Checked December 1, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 20, 2026: Annis Drifter Elegy found in the garage behind the drag strip at Gellhorn International Raceway. November 26, 2026: Standout tab and themed sets checked under Map → Progress → Vehicles.' },
       { label: 'PowerPyx — GTA 6 Progress Database', url: 'https://www.powerpyx.com/gta-6-collectible-guide-progress-database/', note: 'November 18, 2026: separate Standout category and themed sets. Checked November 23, 2026.' },
       { label: 'GTABase — GTA VI vehicles', url: 'https://www.gtabase.com/gta-6/vehicles/', note: 'Custom variants and the warning about losing unique Standout parts. Checked November 23, 2026.' },
@@ -724,6 +728,7 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Can I call my personal vehicle in GTA VI?', a: 'Yes. Call Joey from your phone contacts. In our test, he delivered the same personal car nearby within seconds after we had wrecked it.' },
   { q: 'Which cars has Rockstar confirmed for GTA VI?', a: 'Rockstar has named cars including the ’95 Grotti Cheetah and ’67 Vapid Dominator Buggy. The game itself now shows each car’s name, and we use those names, such as the ’19 Buffalo for the car known as the Buffalo STX. Our Cars section focuses on racing-relevant cars.', aHtml: 'Rockstar has named cars including the <a href="{base}cars/vehicles/grotti-cheetah-95/">’95 Grotti Cheetah</a> and <a href="{base}cars/vehicles/vapid-dominator-67-buggy/">’67 Vapid Dominator Buggy</a>. The game itself now shows each car’s name, and we use those names, such as the ’19 Buffalo for the car known as the Buffalo STX. Our <a href="{base}cars/">Cars section</a> focuses on racing-relevant cars.' },
   { q: 'What are Standout vehicles in GTA VI?', a: 'Special versions of regular vehicles with distinctive paint, parts, or custom builds. You can find their themed sets under Progress → Vehicles → Standout.' },
+  { q: 'Are Standout vehicles better than regular cars in GTA VI?', a: 'Often better than the stock version, because their upgrades come pre-installed. Whether a fully upgraded regular car can match them isn’t settled yet.' },
   { q: 'How does stealing cars work in GTA VI?', a: 'Rockstar North’s Rob Nelson described a tiered system. Some parked vehicles require tools such as a Slim Jim or key cloner, while occupied vehicles can still be carjacked. A phone scanner can provide information about a vehicle’s security, tracker, value, and registration cost.' },
   { q: 'How do you get the Slim Jim in GTA VI?', a: 'Moses gives you the Slim Jim during the Chapter 2 mission Moses. It opens locked cars quietly, but it does not start cars with keyless ignition.' },
   { q: 'How do you get the key cloner in GTA VI?', a: 'Through the story, during Randy’s job to steal a Zorrusso in Chapter 3. Follow the prompt to install it through your phone’s settings.' },
