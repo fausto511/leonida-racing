@@ -11,6 +11,7 @@ import { MAKES_WITHOUT_LOGO, STANDOUT_SET_SIZE, vehicleOptions, vehicleValues, s
 import { classHref, makeHref } from '../../../../../data/garage-taxonomy';
 import { isLaunched } from '../../../../../data/launch';
 import { vehiclePhotoAlt } from '../../../../../data/vehicle-photo-alt';
+import { standoutCopy } from '../../../../../data/standout-copy';
 
 export function getStaticPaths() {
   return standoutPages
@@ -201,6 +202,17 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         </dl>
       </div>
     </section>
+
+    <!-- ---- About (standout copy, Fausto 03.12.2026) ---- -->
+    {standoutCopy[s.id] && (
+      <section class="wrap vsec" id="about">
+        <div class="va-about so-about">
+          <p class="eyebrow">About</p>
+          <h2 class="lr-h2 vsec-title display">The {s.model}</h2>
+          {standoutCopy[s.id].map((p) => <p class="va-p">{p}</p>)}
+        </div>
+      </section>
+    )}
 
     <!-- ---- Where to find ---- -->
     <section class="wrap vsec" id="where">
@@ -665,6 +677,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   /* ---- standout page additions (DEC-0256, 02.12.2026): design tokens only ---- */
   .so-link { color: inherit; text-decoration: underline; text-decoration-color: var(--lr-white-underline); text-underline-offset: 3px; }
   .so-loc { display: flex; flex-direction: column; gap: 14px; }
+  .so-about { max-width: 820px; }
   .so-p { color: var(--lr-soft); font-size: 16px; line-height: 1.55; margin: 0; max-width: 680px; }
   .so-p.is-tba { color: var(--lr-muted); }
   .so-ta .vg-btns { margin: 0; }
