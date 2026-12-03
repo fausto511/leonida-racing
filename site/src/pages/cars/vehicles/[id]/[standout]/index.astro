@@ -33,6 +33,10 @@ const logoSlug = s.logoSlug ?? baseCar.logoSlug;
 const logo = `${base}images/logos/${logoSlug}-gta-6-logo.svg`;
 const photo = s.photo ? `${base}images/vehicles/${s.id}` : null;
 const photoAlt = vehiclePhotoAlt[s.id] ?? `${s.model} in GTA VI`;
+// Driver rating in the stats box, same stars as on regular cars (Fausto 03.12.2026).
+// "Found at" left this box: the location has its own section further down.
+const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.3L14.38 9.62L22.08 9.62L15.85 14.15L18.23 21.48L12 16.95L5.77 21.48L8.15 14.15L1.92 9.62L9.62 9.62Z"/></svg>';
+const starsHtml = [1, 2, 3, 4, 5].map((n) => '<button type="button" class="vr-star" data-star="' + n + '" aria-label="' + n + (n === 1 ? ' star' : ' stars') + '">' + star + '</button>').join('');
 
 // ---- values (pre-tuned, from standoutValues) ----
 const sv = standoutValues[s.id] ?? {};
@@ -198,7 +202,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <dl class="vs-rows">
           <div><dt>Specialist</dt><dd class:list={{ 'is-tba': !s.specialist }}>{s.specialist ?? notRecorded}</dd></div>
           <div><dt>Tracker</dt><dd class:list={{ 'is-tba': !s.tracker }}>{s.tracker ? <>{s.tracker}{s.keyCloner && <span class="vs-cond"> · Key Cloner needed</span>}</> : notRecorded}</dd></div>
-          <div><dt>Found at</dt><dd class:list={{ 'is-tba': !hasLoc }}>{hasLoc ? <a class="so-link" href="#where">{loc ? 'See location' : area!.split(', ')[0]}</a> : notRecorded}</dd></div>
+          <div class="vr vs-vr" id="vr"><dt>Driver rating</dt><dd><span class="vr-line"><b class="tnum vr-avg" id="vr-avg" hidden></b><span class="vr-stars" id="vr-stars" role="group" aria-label="Rate this car">{<Fragment set:html={starsHtml} />}</span></span><span class="vr-sub" id="vr-sub">Not enough ratings yet</span></dd></div>
         </dl>
       </div>
     </section>

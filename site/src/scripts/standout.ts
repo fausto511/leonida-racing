@@ -6,9 +6,12 @@ import { backendConfigured, getSupabase } from './supabase-client';
 import { currentDriverId, fetchOwned, setOwned, fetchWishList, setWished } from './owned';
 import { getSelected, toggleSelected, onCompareChange, kindClash } from './compare';
 import { bubble, hideBubble } from './bubble';
+import { STAR_SVG } from '../data/site';
 
 const base = import.meta.env.BASE_URL;
 const MAX_COMPARE = 4;
+// mirrors public.ratings_open() (DB decides; this only picks the hint), same as scripts/vehicle.ts
+const RATINGS_OPEN_AT = Date.parse('2026-11-08T12:00:00Z');
 const root = document.getElementById('vp');
 if (root?.dataset.standout) init(root);
 
@@ -21,7 +24,7 @@ function init(root: HTMLElement) {
   const loginBtn = () => backendConfigured ? '<button type="button" class="btn btn-discord btn-sm" data-login>Log in with Discord</button>' : '';
   const login = (extra: string) => {
     const url = new URL(location.href);
-    url.searchParams.set(extra, '1'); url.hash = '';
+    if (extra) url.searchParams.set(extra, '1'); url.hash = '';
     getSupabase().auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: url.toString(), scopes: 'identify email guilds.join' } });
   };
   let pendingLogin = 'own';
@@ -85,6 +88,52 @@ function init(root: HTMLElement) {
     } catch { bubble(wishBtn, 'Could not save. Please try again.'); }
     wishBtn.disabled = false;
   }
+
+  // ---- driver rating (same as regular cars, Fausto 03.12.2026) ----
+  const stars = [...document.querySelectorAll<HTMLButtonElement>('#vr-stars .vr-star')];
+  const avgEl = document.getElementById('vr-avg');
+  const sub = document.getElementById('vr-sub');
+  let avg: number | null = null, count = 0, mine: number | null = null;
+  const open = () => Date.now() >= RATINGS_OPEN_AT;
+  function paintRating(saved = false) {
+    if (!avgEl || !sub) return;
+    const shown = mine ?? (avg != null ? Math.round(avg) : 0);
+    stars.forEach((s, i) => s.classList.toggle('on', i < shown));
+    document.getElementById('vr-stars')!.classList.toggle('is-locked', !open());
+    avgEl.hidden = avg == null;
+    if (avg != null) avgEl.textContent = avg.toFixed(1);
+    const base1 = avg != null ? `${count} ${count === 1 ? 'rating' : 'ratings'}` : 'Not enough ratings yet';
+    let act = '';
+    if (saved) act = '<span class="vr-saved">Saved</span>';
+    else if (mine != null) act = `You rated it ${mine} ${STAR_SVG} · <button type="button" class="vr-act" data-rate-hint>change</button>`;
+    else if (!me && backendConfigured) act = '<button type="button" class="vr-act" data-rate-hint>log in to rate</button>';
+    else act = '<button type="button" class="vr-act" data-rate-hint>rate it</button>';
+    sub.innerHTML = mine != null && !saved ? act : `${base1} · ${act}`;
+  }
+  async function loadRatingSummary() {
+    const { data } = await getSupabase().from('public_vehicle_ratings').select('rating_avg, rating_count').eq('vehicle_id', id).maybeSingle();
+    count = Number(data?.rating_count ?? 0);
+    avg = count >= 3 && data?.rating_avg != null ? Number(data.rating_avg) : null;
+  }
+  async function rate(n: number, anchor: HTMLElement) {
+    if (!me) { pendingLogin = ''; bubble(anchor, `Log in to rate this car.${loginBtn()}`, 6000); return; }
+    if (!open()) { bubble(anchor, 'Ratings are not open yet.'); return; }
+    const { error } = await getSupabase().from('vehicle_ratings').upsert({ driver_id: me, vehicle_id: id, stars: n, updated_at: new Date().toISOString() }, { onConflict: 'driver_id,vehicle_id' });
+    if (error) { bubble(anchor, 'Could not save your rating. Please try again.'); return; }
+    mine = n;
+    paintRating(true);
+    window.setTimeout(() => { loadRatingSummary().then(() => paintRating()); }, 1500);
+  }
+  stars.forEach((s) => s.addEventListener('click', (e) => { e.stopPropagation(); rate(Number(s.dataset.star), s); }));
+  document.addEventListener('click', (e) => {
+    const hint = (e.target as HTMLElement).closest<HTMLElement>('[data-rate-hint]');
+    if (!hint) return;
+    e.stopPropagation();
+    if (!me && backendConfigured) { pendingLogin = ''; bubble(hint, `Log in to rate this car.${loginBtn()}`, 6000); }
+    else bubble(hint, 'Tap 1 to 5 stars. You can change your rating any time.');
+  });
+  paintRating();
+
   garBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleGarage(); });
   wishBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleWish(); });
   paint();
@@ -95,10 +144,14 @@ function init(root: HTMLElement) {
     const url = new URL(location.href);
     const pendingOwn = url.searchParams.get('own') === '1', pendingWish = url.searchParams.get('wish') === '1';
     if (pendingOwn || pendingWish) { url.searchParams.delete('own'); url.searchParams.delete('wish'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
-    if (!me) return;
-    const [o, w] = await Promise.all([fetchOwned(), fetchWishList()]);
+    const sb = getSupabase();
+    await loadRatingSummary().catch(() => { /* keep "not enough ratings" */ });
+    if (!me) { paintRating(); return; }
+    const [o, w, r] = await Promise.all([fetchOwned(), fetchWishList(), sb.from('vehicle_ratings').select('stars').eq('driver_id', me).eq('vehicle_id', id).maybeSingle()]);
     owned = o; wished = new Set(w);
+    mine = (r as { data: { stars?: number } | null }).data?.stars ?? null;
     paint();
+    paintRating();
     if (pendingOwn && !owned.has(id)) toggleGarage();
     if (pendingWish && !owned.has(id) && !wished.has(id)) toggleWish();
   })().catch(() => { /* keep the static buttons */ });
