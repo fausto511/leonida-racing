@@ -67,13 +67,13 @@ const subs = [
             </div>
             <div class="lt-scroll">
               <table class="lt">
+                <colgroup><col class="c-driver" /><col class="c-car" /><col class="c-time" /><col class="c-nitro" /><col class="c-tl" /><col class="c-video" /><col class="c-date" /></colgroup>
                 <thead><tr>
                   <th><button type="button" data-sort="driver">Driver</button></th>
-                  <th><button type="button" data-sort="car">Car</button></th>
-                  <th>Variant</th>
+                  <th><button type="button" data-sort="car">Car · variant</button></th>
                   <th class="num"><button type="button" data-sort="time">Time</button></th>
                   <th>Nitrous</th>
-                  <th>Track limits</th>
+                  <th>Limits</th>
                   <th>Video</th>
                   <th><button type="button" data-sort="date">Submitted</button></th>
                 </tr></thead>
@@ -148,18 +148,29 @@ const subs = [
   .mod-layout.is-table { grid-template-columns: minmax(0, 1fr); }
   .mod-layout.is-table .queue-panel { position: static; }
   .mod-layout.is-table .review-panel { display: none; }
-  .lt-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+  /* Table view rework (Fausto 03.12.2026): all filters in one row, columns fit the panel */
+  .lt-filters { display: grid; grid-template-columns: minmax(9rem, 1.6fr) repeat(5, minmax(0, 1fr)); gap: .5rem; margin-bottom: .9rem; }
+  @media (max-width: 1200px) { .lt-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .lt-filters { grid-template-columns: 1fr; } }
+  .lt-filters :global(select) { min-width: 0; width: 100%; }
+  .mod-layout.is-table .tl-filter { display: none; }
   .lt-filters input, .lt-filters select, :global(.lt-var) { padding: .35rem .5rem; border-radius: var(--gh-radius); border: 1px solid var(--gh-line); background: var(--gh-bg); color: var(--gh-text); font-size: .8rem; font-family: var(--gh-font-body); }
-  .lt-filters input { flex: 1 1 14rem; }
+  .lt-filters input { min-width: 0; }
   .lt-scroll { overflow-x: auto; }
-  .lt { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .lt { width: 100%; border-collapse: collapse; font-size: .84rem; table-layout: fixed; }
+  .lt .c-driver { width: 18%; } .lt .c-car { width: 29%; } .lt .c-time { width: 11%; } .lt .c-nitro { width: 9%; }
+  .lt .c-tl { width: 11%; } .lt .c-video { width: 7%; } .lt .c-date { width: 15%; }
   .lt th { text-align: left; padding: .45rem .6rem; color: var(--gh-muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--gh-line); white-space: nowrap; }
   .lt th button { all: unset; cursor: pointer; }
   .lt th button:hover, :global(.lt th button.is-sort) { color: var(--gh-text); }
   :global(.lt th button[data-dir="asc"]::after) { content: ' ▲'; font-size: .6rem; }
   :global(.lt th button[data-dir="desc"]::after) { content: ' ▼'; font-size: .6rem; }
   .lt th.num, :global(.lt td.num) { text-align: right; font-variant-numeric: tabular-nums; }
-  :global(.lt td) { padding: .45rem .6rem; border-bottom: 1px solid var(--gh-line); white-space: nowrap; }
+  :global(.lt td) { padding: .5rem .6rem; border-bottom: 1px solid var(--gh-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+  :global(.lt td.lt-car) { white-space: normal; }
+  :global(.lt .lt-car-name) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  :global(.lt .lt-var) { display: block; width: 100%; margin-top: .3rem; }
+  :global(.lt .queue-tag) { vertical-align: middle; }
   :global(.lt tbody tr) { cursor: pointer; }
   :global(.lt tbody tr:hover) { background: var(--gh-surface-soft); }
   :global(.lt td .muted) { color: var(--gh-muted); }
@@ -609,6 +620,14 @@ const subs = [
     return `<select class="lt-var" data-run-id="${run.run_id}" aria-label="Variant">${[[baseId, 'Standard'], ...opts.map((v) => [v.vehicle_id, v.model])]
       .map(([id, label]) => `<option value="${ltEsc(id)}"${id === run.vehicle_id ? ' selected' : ''}>${ltEsc(label)}</option>`).join('')}</select>`;
   }
+  // compact date for the table: "3 Dec, 02:14" (year only when not the current year)
+  function ltDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    const opt = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+    if (d.getFullYear() !== new Date().getFullYear()) opt.year = 'numeric';
+    return d.toLocaleString(undefined, opt);
+  }
   function renderTable() {
     if (!tableMode) return;
     const map = vById();
@@ -623,17 +642,19 @@ const subs = [
       if (on) b.dataset.dir = ltSort.dir > 0 ? 'asc' : 'desc'; else delete b.dataset.dir;
     });
     ltEl('lt-body').innerHTML = rows.map((r) => {
-      const nitro = r.nitro_used === true ? 'Used' : r.nitro_used === false ? 'Not used' : '<span class="muted">Not given</span>';
-      const tl = r.track_limits === 'respected' ? 'Respected' : r.track_limits === 'violated' ? 'Violated' : '<span class="muted">Not checked</span>';
+      const nitro = r.nitro_used === true ? 'Used' : r.nitro_used === false ? 'No' : '<span class="muted">—</span>';
+      const tl = r.track_limits === 'respected' ? 'OK' : r.track_limits === 'violated' ? '<span class="queue-tag tag-correction">Violated</span>' : '<span class="muted">—</span>';
+      const driver = r.drivers?.display_name ?? 'Unknown driver';
+      const car = carName(runBaseId(r, map), map);
+      const varSel = variantSelectHtml(r, map);
       return `<tr data-run-id="${r.run_id}">
-        <td>${ltEsc(r.drivers?.display_name ?? 'Unknown driver')}</td>
-        <td>${ltEsc(carName(runBaseId(r, map), map))}</td>
-        <td>${variantSelectHtml(r, map)}</td>
+        <td title="${ltEsc(driver)}">${ltEsc(driver)}</td>
+        <td class="lt-car"><span class="lt-car-name" title="${ltEsc(car)}">${ltEsc(car)}</span>${varSel.startsWith('<select') ? varSel : ''}</td>
         <td class="num">${formatLapTime(r.lap_time_ms)}</td>
         <td>${nitro}</td>
         <td>${tl}</td>
         <td>${hasPublicVideo(r) ? 'Yes' : '<span class="muted">—</span>'}</td>
-        <td>${formatDate(r.submitted_at ?? r.created_at)}</td>
+        <td>${ltDate(r.submitted_at ?? r.created_at)}</td>
       </tr>`;
     }).join('');
     queueCountEl.textContent = `${rows.length} of ${filteredQueue().length}`;
@@ -644,6 +665,11 @@ const subs = [
     document.querySelector('.mod-layout').classList.toggle('is-table', on);
     ltEl('lt-wrap').hidden = !on;
     queueListEl.hidden = on;
+    // one track-limits filter for both views: it sits in the table filter row while the table is open
+    if (tlFilterEl) {
+      if (on) ltEl('lt-video').before(tlFilterEl); else document.querySelector('.tl-filter')?.append(tlFilterEl);
+      tlFilterEl.options[0].text = on ? 'Limits: all' : 'All';
+    }
     const t = ltEl('table-toggle');
     t.textContent = on ? 'List view' : 'Table view';
     t.setAttribute('aria-pressed', String(on));
