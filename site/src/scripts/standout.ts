@@ -7,6 +7,8 @@ import { currentDriverId, fetchOwned, setOwned, fetchWishList, setWished } from 
 import { getSelected, toggleSelected, onCompareChange, kindClash } from './compare';
 import { bubble, hideBubble } from './bubble';
 import { STAR_SVG } from '../data/site';
+import { LEADERBOARD_PLATFORM } from '../data/platforms';
+import { classRowsHtml } from '../data/vehicle-page';
 
 const base = import.meta.env.BASE_URL;
 const MAX_COMPARE = 4;
@@ -151,6 +153,23 @@ function init(root: HTMLElement) {
     if (add) { e.stopPropagation(); toggleGarage(add); }
   });
 
+  // ---- Gellhorn: the base car's class table, base row highlighted (Fausto 03.12.2026) ----
+  async function loadClass() {
+    const box = document.getElementById('vg-class');
+    const baseId = root.dataset.base;
+    if (!box || !baseId) return;
+    const ids = (box.dataset.classIds ?? '').split(' ').filter(Boolean);
+    const { data, error } = await getSupabase().from('public_leaderboard_ranks').select('scope_key,lap_time_ms')
+      .eq('track_id', 'gellhorn-international-raceway').eq('platform', LEADERBOARD_PLATFORM).eq('scope', 'vehicle').eq('rank', 1);
+    if (error || !data?.length) return;
+    const bestBy = new Map((data as { scope_key: string; lap_time_ms: number }[]).map((r) => [r.scope_key, r.lap_time_ms]));
+    const rows = ids.map((cid) => ({ id: cid, ms: bestBy.get(cid) ?? null }));
+    box.innerHTML = classRowsHtml(rows, baseId, box.dataset.more);
+    const timed = rows.filter((r) => r.ms != null).length;
+    const sub = document.getElementById('vg-csub');
+    if (sub) sub.textContent = timed < ids.length ? `${timed} of ${ids.length} cars have a lap · tap a car to open it` : 'Best lap per car · tap a car to open it';
+  }
+
   garBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleGarage(); });
   wishBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleWish(); });
   paint();
@@ -162,6 +181,7 @@ function init(root: HTMLElement) {
     const pendingOwn = url.searchParams.get('own') === '1', pendingWish = url.searchParams.get('wish') === '1';
     if (pendingOwn || pendingWish) { url.searchParams.delete('own'); url.searchParams.delete('wish'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
     const sb = getSupabase();
+    loadClass().catch(() => { /* keep the build-time table */ });
     await Promise.all([
       loadRatingSummary().catch(() => { /* keep "not enough ratings" */ }),
       sb.from('public_vehicle_owner_counts').select('owner_count').eq('vehicle_id', id).maybeSingle().then(({ data }) => { ownerCount = Number(data?.owner_count ?? 0); }),

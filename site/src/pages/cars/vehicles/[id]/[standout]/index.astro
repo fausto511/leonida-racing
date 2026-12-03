@@ -7,8 +7,9 @@
 // No respawn field until we have tested how standouts come back (Fausto 02.12.2026).
 // COPY STATUS: all labels and FAQ answers are Claude placeholders -> Codex review (DEC-0088).
 import Base from '../../../../../layouts/Base.astro';
-import { MAKES_WITHOUT_LOGO, STANDOUT_SET_SIZE, vehicleOptions, vehicleValues, standoutPages, standoutsByBase, standoutOptions, standoutValues, standoutHref, hasStandoutPage, COST_METRIC, COST_LABEL } from '../../../../../data/vehicles';
-import { classHref, makeHref } from '../../../../../data/garage-taxonomy';
+import { MAKES_WITHOUT_LOGO, STANDOUT_SET_SIZE, vehicleOptions, vehicleValues, standoutPages, standoutsByBase, standoutOptions, standoutValues, standoutHref, hasStandoutPage, COST_METRIC, COST_LABEL, fastestGellhornLapMs } from '../../../../../data/vehicles';
+import { classHref, makeHref, classSlug } from '../../../../../data/garage-taxonomy';
+import { classRowsHtml, type ClassRow } from '../../../../../data/vehicle-page';
 import { isLaunched } from '../../../../../data/launch';
 import { vehiclePhotoAlt } from '../../../../../data/vehicle-photo-alt';
 import { standoutCopy } from '../../../../../data/standout-copy';
@@ -91,6 +92,14 @@ const chipFor = (o: typeof s) => hasStandoutPage(o) && vehicleOptions.some((v) =
 // ---- Time Attack: laps in a standout count for the base car (DEC-0256) ----
 const submitHref = `${base}time-attack/submit/`;
 const lbHref = `${base}time-attack/gellhorn-international-raceway/?vehicle=${encodeURIComponent(baseCar.id)}#leaderboard`;
+// Class table at Gellhorn = the base car's class table (Fausto 03.12.2026): standout laps count for the
+// base car, so its row is highlighted. Laps known at build time; scripts/standout.ts refreshes them.
+const baseCls = baseCar.classes[0];
+const classCars = vehicleOptions.filter((v) => v.classes.some((c) => classSlug(c) === classSlug(baseCls)));
+const classRows: ClassRow[] = classCars.map((v) => ({ id: v.id, ms: fastestGellhornLapMs(v.id) }));
+const classMoreHref = `${base}time-attack/gellhorn-international-raceway/?class=${encodeURIComponent(baseCls)}#leaderboard`;
+const classTimed = classRows.filter((r) => r.ms != null).length;
+const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.length} cars have a lap · tap a car to open it` : 'Best lap per car · tap a car to open it';
 
 // ---- SEO ----
 const metaTitle = `${s.model} in GTA 6: Standout ${baseCar.model} Stats & Value`;
@@ -318,13 +327,22 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vsec-titles">
           <p class="eyebrow">Time Attack</p>
           <h2 class="lr-h2 vsec-title display">{s.model} at Gellhorn</h2>
-          <p class="vsec-sub">Laps in this standout count for the {baseCar.model} leaderboard and show the variant next to the name.</p>
+          <p class="vsec-sub">Laps in this standout count for the {baseCar.model}. Here is where the {baseCar.model} stands in its class.</p>
         </div>
       </div>
-      <div class="vg-card so-ta">
-        <div class="vg-btns">
-          <a class="btn btn-p" href={submitHref}>Set a Gellhorn time</a>
-          <a class="btn btn-s" href={lbHref}>{baseCar.model} leaderboard</a>
+      <div class="vg">
+        <div class="vg-card">
+          <div class="vg-h"><h3>Drive it at Gellhorn</h3><p>Gellhorn International Raceway</p></div>
+          <p class="so-p so-ta-p">Your lap goes on the {baseCar.model} leaderboard with {s.model} shown next to your name.</p>
+          <div class="vg-btns">
+            <a class="btn btn-p" href={submitHref}>Set a Gellhorn time</a>
+            <a class="btn btn-s" href={lbHref}>{baseCar.model} leaderboard</a>
+          </div>
+        </div>
+        <div class="vg-card">
+          <div class="vg-h"><h3>{baseCls} by best lap</h3><p id="vg-csub">{classSub}</p></div>
+          <div class="vg-cols vg-cols-c"><span>#</span><span>Car</span><span>Gap</span><span>Best lap</span></div>
+          <div class="vg-rows" id="vg-class" data-more={classMoreHref} data-class-ids={classCars.map((v) => v.id).join(' ')} set:html={classRowsHtml(classRows, baseCar.id, classMoreHref)} />
         </div>
       </div>
     </section>
@@ -685,7 +703,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .so-about { max-width: 820px; }
   .so-p { color: var(--lr-soft); font-size: 16px; line-height: 1.55; margin: 0; max-width: 680px; }
   .so-p.is-tba { color: var(--lr-muted); }
-  .so-ta .vg-btns { margin: 0; }
+  .so-ta-p { margin: 14px 0 0; }
 </style>
 
 <script>
