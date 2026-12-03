@@ -8,7 +8,9 @@ import { getSelected, toggleSelected, onCompareChange, kindClash } from './compa
 import { bubble, hideBubble } from './bubble';
 import { STAR_SVG } from '../data/site';
 import { LEADERBOARD_PLATFORM } from '../data/platforms';
-import { classRowsHtml } from '../data/vehicle-page';
+import { classRowsHtml, driverRowHtml, openRowHtml, GELLHORN_ROWS } from '../data/vehicle-page';
+import { loadIconIds } from './icons';
+import { loadBadges } from '../data/badge';
 
 const base = import.meta.env.BASE_URL;
 const MAX_COMPARE = 4;
@@ -153,6 +155,32 @@ function init(root: HTMLElement) {
     if (add) { e.stopPropagation(); toggleGarage(add); }
   });
 
+  // ---- Gellhorn: fastest drivers in this standout only (Fausto 03.12.2026) ----
+  type SoLap = { rank: number; driver_id: string; driver: string; lap_time_ms: number };
+  async function loadDrivers() {
+    const box = document.getElementById('vg-drivers');
+    if (!box) return;
+    const laps = () => getSupabase().from('public_standout_driver_laps').select('rank,driver_id,driver,lap_time_ms')
+      .eq('track_id', 'gellhorn-international-raceway').eq('platform', LEADERBOARD_PLATFORM).eq('vehicle_id', id);
+    const [{ data: top, error }, own] = await Promise.all([
+      laps().lte('rank', GELLHORN_ROWS).order('rank'),
+      me ? laps().eq('driver_id', me).maybeSingle() : Promise.resolve({ data: null }),
+    ]);
+    if (error) return;
+    const rows = (top ?? []) as SoLap[];
+    if (!rows.length) return; // keep the "No laps yet" tile
+    const myRow = (own as { data: SoLap | null }).data;
+    const ids = [...rows.map((r) => r.driver_id), myRow?.driver_id];
+    const [icons, bm] = await Promise.all([loadIconIds(ids), loadBadges(getSupabase(), ids).catch(() => null)]);
+    let html = rows.map((r) => driverRowHtml({ rank: r.rank, driver: r.driver, ms: r.lap_time_ms, me: r.driver_id === me, icon: icons.has(r.driver_id), badge: bm?.get(r.driver_id) })).join('');
+    if (myRow && myRow.rank > GELLHORN_ROWS) html += driverRowHtml({ rank: myRow.rank, driver: myRow.driver, ms: myRow.lap_time_ms, me: true, icon: icons.has(myRow.driver_id), badge: bm?.get(myRow.driver_id) });
+    else if (!myRow) html += openRowHtml();
+    box.innerHTML = html;
+    for (const k of ['vg-dhead', 'vg-set', 'vg-lb']) { const el = document.getElementById(k); if (el) el.hidden = false; }
+    const l = document.querySelector('#vg-set [data-l]');
+    if (l) l.textContent = myRow ? 'Beat your time' : 'Set a Gellhorn time';
+  }
+
   // ---- Gellhorn: the base car's class table, base row highlighted (Fausto 03.12.2026) ----
   async function loadClass() {
     const box = document.getElementById('vg-class');
@@ -182,6 +210,7 @@ function init(root: HTMLElement) {
     if (pendingOwn || pendingWish) { url.searchParams.delete('own'); url.searchParams.delete('wish'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
     const sb = getSupabase();
     loadClass().catch(() => { /* keep the build-time table */ });
+    loadDrivers().catch(() => { /* keep the start tile */ });
     await Promise.all([
       loadRatingSummary().catch(() => { /* keep "not enough ratings" */ }),
       sb.from('public_vehicle_owner_counts').select('owner_count').eq('vehicle_id', id).maybeSingle().then(({ data }) => { ownerCount = Number(data?.owner_count ?? 0); }),
