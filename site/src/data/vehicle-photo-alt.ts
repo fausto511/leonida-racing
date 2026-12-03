@@ -71,4 +71,11 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'pegassi-tempesta': 'Black Pegassi Tempesta supercar on a palm-lined street, front three-quarter view',
   'bravado-gauntlet-hellfire': 'Silver Bravado Gauntlet Hellfire muscle car parked in front of shops, front three-quarter view',
   'classique-stallion-68': "Light blue Classique Stallion '68 convertible parked by a wooden fence, front three-quarter view",
+  'splattered-vitello': 'Splattered Vitello standout supercar with a pink and yellow paint-splatter finish in a parking lot, front three-quarter view',
+  'anarchist-dominator': 'Matte black Anarchist Dominator standout muscle car with red stripes in a parking lot, front three-quarter view',
+  'dundreary-chino-65': "Dark red Dundreary Chino '65 in front of a garage, front three-quarter view",
+  'lipgloss-vitello': 'Metallic burgundy Lipgloss Vitello standout supercar with red wheels in a parking lot, front three-quarter view',
+  'bravado-gauntlet-classic': "Purple Bravado Gauntlet Custom '69 with a black hood behind a building, front three-quarter view",
+  'canis-mesa': 'Grey Canis Mesa SUV in a parking lot, front three-quarter view',
+  'vapid-montagne': 'Blue Vapid Montagne SUV in a parking lot next to a stop sign, front three-quarter view',
 };
