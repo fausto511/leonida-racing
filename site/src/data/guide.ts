@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-02';
+export const GUIDE_UPDATED = '2026-12-03';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -55,7 +55,7 @@ const RETURNING_SENTENCE = (() => {
   if (!rev.length || fromV * 2 <= rev.length) return '';
   const olderPart = older === 0 ? '' : older === 1 ? ', one returns from an older GTA game,' : `, ${older} return from older GTA games,`;
   const freshPart = fresh === 1 ? 'one is <a href="{base}cars/new-cars/">new to the series</a>' : `${fresh} are <a href="{base}cars/new-cars/">new to the series</a>`;
-  return ` Most of the cars revealed so far are returning faces: of the ${rev.length} revealed cars in our database, ${fromV} appeared in GTA V or GTA Online${olderPart}${older ? '' : ','} and ${freshPart}.`;
+  return ` Most cars in the game are returning faces: of the ${rev.length} released cars in our database, ${fromV} appeared in GTA V or GTA Online${olderPart}${older ? '' : ','} and ${freshPart}.`;
 })();
 
 // Linked image sources (Fausto 27.10.2026): video frames with timestamp, screenshots to the publishing page.
@@ -143,18 +143,13 @@ export interface GuideSection {
 }
 
 const IGN_FULL = 'https://www.ign.com/articles/gta-6-the-big-interview';
-const LAUNCH = 'https://www.youtube.com/watch?v=rz1B4B2yBZY';
 const MUSIC = 'https://www.rockstargames.com/VI/music';
-const R_MEDIA = 'https://www.rockstargames.com/VI/media';
-const R_SHOTS = 'https://www.rockstargames.com/VI/media/screenshots';
 const R_EDITIONS = 'https://www.rockstargames.com/VI/editions?ps5=1';
 const R_SUPPORT = 'https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions';
-const EXT_LOOK = 'https://www.youtube.com/watch?v=tJbzMqJGH4k';
 const TSA = 'https://www.thesixthaxis.com/2026/06/24/gta-6-ultimate-edition-pre-order-bonus-and-vintage-vice-city-pack-revealed/';
 const FAMITSU = 'https://www.famitsu.com/article/202608/85753';
 const EDGE_GR = 'https://www.gamesradar.com/edge/gtavi-cover/';
 const HYPEBEAST_WCC = 'https://hypebeast.com/2026/11/grand-theft-auto-vi-gta6-real-in-game-cars';
-const GTAVICE_EDGE = 'https://www.gtavice.net/news/gta-vi-edge-preview-reveals-huge-new-details-on-gameplay-police-relationships-and-more';
 const VCH_EDGE = 'https://www.vicecityhustle.com/news/gta-6-edge-430-k9-units-cash-gated-story';
 const DAZED = 'https://www.dazeddigital.com/life-culture/article/70859/1/gta-6-grand-theft-auto-vi-rockstar-exclusive-deep-dive-game-unparalleled-world';
 
@@ -164,15 +159,14 @@ export const guideSections: GuideSection[] = [
     id: 'vehicles',
     images: [IMG.vehiclesStreet, IMG.vehiclesCockpit],
     title: 'Vehicles in GTA VI',
-    status: 'Shown by Rockstar',
+    status: 'Tested in the game',
     paragraphs: [
       `GTA VI brings back familiar in-game manufacturers and models while adding vehicles created specifically for Leonida.${RETURNING_SENTENCE} In-game names replace earlier visual identifications once we have checked the car. Some familiar models return under new names: the car known as the Buffalo STX in GTA Online appears as the ’19 Buffalo in GTA VI. Our <a href="{base}cars/">Cars section</a> focuses on racing-relevant cars and is not a complete list of every vehicle shown for GTA VI.`,
-      `Official footage also shows motorcycles, watercraft, and aircraft, but this guide focuses on cars and racing. A car appearing on screen does not by itself establish how it can be owned, stored, or customized.`,
+      `The game also has motorcycles, boats, and aircraft, but this guide focuses on cars and racing.`,
       `Open Cars for individual models, <a href="{base}cars/classes/">GTA classes</a>, <a href="{base}cars/manufacturers/">manufacturers</a>, first appearances, release information, and real-life inspirations. Compare recorded prices and tested performance where results are available; individual car pages keep the source and tuning category beside the data.`,
     ],
     cta: { label: 'Explore Cars', href: 'cars/' },
     sources: [
-      { label: 'Rockstar Games — GTA VI Media', url: R_MEDIA, note: 'official trailers and media library.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 21, 2026: 157 cars across the nine car types Coupe, Muscle, Off-Road, Pickup, Sedan, Sport, Super, SUV, and Van in the vehicle progress menu.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: the car previously known as the Buffalo STX appears as ’19 Buffalo in the game. Leonida Racing lists year-designated models with the year after the model name.' },
     ],
@@ -354,13 +348,11 @@ export const guideSections: GuideSection[] = [
     title: 'Racing in GTA VI',
     status: 'Tested in the game',
     paragraphs: [
-      `GTA VI includes structured circuit, off-road, and street racing. Rockstar’s Extended Look shows all three with an active race HUD rather than presenting them only as background scenes.`,
+      `GTA VI has circuit, street, off-road, elimination, and demolition races in story mode.`,
       // Six series + table: draft-claude 27.11.2026 (Fausto: reliable data belongs in the guide), Codex review pending (DEC-0088)
       `Story mode groups its races into six series: <strong>Hit and Run VC</strong> street races in Vice City, <strong>Animal Crackers</strong>, the events at <strong>Gellhorn International Raceway</strong>, elimination races at <strong>Boone Speedway</strong>, demolition races at <strong>Ambrosia Raceway</strong>, and the <strong>Thrillbilly Mud Club</strong>. The table below shows where each series races. Race venues show up on the map as blue icons once you get close.`,
       `Story mode has <strong>40 unique races</strong>. Win 20 different races for <strong>Earn Cash, Not Kudos</strong>, or 30 for the racing requirement toward 100% completion. Repeating the same race does not add another unique win.`,
       `The <strong>13 Race Challenges</strong> are a separate category, with time or score targets and bronze, silver, and gold medals. You need gold in 10 of them for 100% completion.`,
-      `At around <a href="https://www.youtube.com/watch?v=tJbzMqJGH4k&amp;t=1061s" rel="noopener">17:41</a>, 16 cars race two laps on a wet paved circuit, with position, lap, and timing information on screen. At around <a href="https://www.youtube.com/watch?v=tJbzMqJGH4k&amp;t=1115s" rel="noopener">18:35</a>, a 12-entry field of quads, motorcycles, and off-road pickups runs two laps on a dirt course. At around <a href="https://www.youtube.com/watch?v=tJbzMqJGH4k&amp;t=1221s" rel="noopener">20:21</a>, a six-car street race tracks progress as a percentage. These are the events shown, not a fixed rule for grid sizes or race distances.`,
-      `Racing can interrupt a getaway, too. Edge describes a customized 4x4 with purple underglow challenging Nelson’s station wagon on the highway. Its occupants keep taunting him until he accepts, and a passenger hangs out of the window as they pull ahead.`,
       `At <strong>Keep It PG</strong>, the event menu lists the lap count, field size, maximum payout, and accepted car ratings. You can compare those details before choosing your car.`,
       `At Gellhorn, races charge an entry fee, with a rental fee on top if you borrow a car. Only the top three get paid. A win covers those costs and leaves a profit, but finish fourth or lower in a rental and you lose money. In the races we played, the AI used heavy rubber-banding: rivals slowed sharply when we fell behind and caught up quickly when we pulled away. In corners, stay on the inside. Go around the outside and AI drivers tend to push you wide.`,
       `Nitrous returns as an upgrade: on Jason’s ’70 Ganado, it sits under <strong>Boost</strong> in the Performance menu. Nitrous is allowed in Gellhorn races. It doesn’t count toward the road rating, so it won’t push your car out of a race’s rating range.`,
@@ -381,8 +373,6 @@ export const guideSections: GuideSection[] = [
     },
     sources: [
       { label: 'Sambo iRacing — GTA 6 Racetrack Guide | Location, Races & A Full Lap', url: 'https://www.youtube.com/watch?v=1jToICSmPes', note: 'Prize money for the top three only, respawning, and AI behavior on the outside line at Gellhorn; source transcript supplied to Leonida Racing. Transcript checked November 26, 2026.' },
-      { label: 'Rockstar Games — Grand Theft Auto VI: An Extended Look', url: `${EXT_LOOK}&t=1061s`, note: 'August 27, 2026: circuit race at approximately 17:41–17:47, off-road race at 18:35–18:39, and street race with nitrous at 20:21–20:25.' },
-      { label: 'Edge / GamesRadar — Grand Theft Auto VI exclusive: The state that never sleeps', url: EDGE_GR, note: 'October 29, 2026: highway challenge involving a customized 4x4 with purple underglow. Checked October 30, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Keep It PG event menu at Gellhorn checked for laps, field size, maximum payout, and the accepted road-rating range. Nitrous checked in the Performance menu at Coastal Auto Care. November 21, 2026: entry fees and heavy rubber-banding in our Gellhorn races. November 22, 2026: race series and race counts checked in the Progress menu. November 24, 2026: nitrous allowed in Gellhorn races. November 26, 2026: road rating unchanged with and without nitrous (Thrax, 857). November 26, 2026: prize money only for the top three, touchpad respawn on PS5, and AI drivers pushing you wide on the outside line confirmed.' },
       { label: 'PowerPyx — GTA 6 All Unique Race Locations', url: 'https://www.powerpyx.com/gta-6-all-unique-race-locations-racing-activities/', note: 'November 18, 2026: 40 unique races, 20 different wins for Earn Cash, Not Kudos, 30 for 100% completion, entry and rental fees, and winning for a profit. Six series with race counts, race types and locations, blue map icons. Checked November 27, 2026; series and race counts match our Progress-menu check.' },
       { label: 'PowerPyx — GTA 6 All Race Challenge Locations & Gold Medals', url: 'https://www.powerpyx.com/gta-6-all-race-challenge-locations-gold-medals/', note: 'November 18, 2026: 13 separate medal challenges, with 10 gold medals required for 100% completion. Checked November 22, 2026.' },
@@ -394,7 +384,7 @@ export const guideSections: GuideSection[] = [
     title: 'Gellhorn Motorsports Park',
     status: 'Tested in the game',
     paragraphs: [
-      `Gellhorn International Raceway is a playable race venue south of Port Gellhorn. Earlier GTA games had stadium events, small ovals, and improvised routes, but never a permanent road course built into the map. Trailer 2 separately shows Lucia wearing clothing marked <strong>Gellhorn International</strong> with a race-car graphic.`,
+      `Gellhorn International Raceway is a playable race venue south of Port Gellhorn. Earlier GTA games had stadium events, small ovals, and improvised routes, but never a permanent road course built into the map.`,
       // Short summary since 29.11.2026 (Fausto): details live on guide/gellhorn-motorsports-park/. Claude placeholder, Codex review pending.
       `The <strong>Gellhorn Motorsports Park</strong> around the circuit has three race series: <strong>Keep It PG</strong> for amateurs (cars rated 500–780), <strong>Supercars</strong> (700–999), and <strong>Superbikes</strong>. The introduction race unlocks Keep It PG, and placing there opens up more, for 11 races at the track. Race your own car if its rating fits, or rent a race-prepared car in the paddock. The park also has the <strong>Gellhorn Dragway</strong> and <strong>Whisler Motorsport</strong>, a mod shop for track builds. Leonida Racing runs its <a href="{base}time-attack/gellhorn-international-raceway/">Time Attack</a> on the Gellhorn Raceway Time Trial.`,
       `The track borrows eight corners from real circuits, from Suzuka’s 130R to the Nürburgring’s Karussell and the Corkscrew at Laguna Seca. Our <a href="{base}guide/gellhorn-motorsports-park/">Gellhorn Motorsports Park guide</a> lists every race with buy-ins, rentals, and prizes, and shows each corner from the air.`,
@@ -408,7 +398,6 @@ export const guideSections: GuideSection[] = [
       { label: 'Porsche Newsroom — Knockhill Racing Circuit', url: 'https://newsroom.porsche.com/en/press-kits/718-spyder-cayman-gt4/der-knockhill-racing-circuit.html', note: 'Knockhill can be reached by car from Edinburgh within 45 minutes. Checked November 28, 2026.' },
       { label: 'PowerPyx — GTA 6 All Unique Race Locations', url: 'https://www.powerpyx.com/gta-6-all-unique-race-locations-racing-activities/', note: 'November 18, 2026: Gellhorn Raceway – Introduction unlocks the five-race Keep It PG series; 11 races at the track. Checked November 21, 2026.' },
       { label: 'Saukko505 — GTA 6 Has The Craziest Race Track EVER', url: 'https://www.youtube.com/watch?v=VE6hoeNapgQ', note: 'Pre-launch breakdown built from the leaked map and height map: Sebring paddock and start-finish, Nürburgring Karussell, Laguna Seca Corkscrew, Istanbul Park Turn 8, Monza Parabolica, and the Porsche Curves. Cross-checked against post-launch comparisons on November 27, 2026; Karussell, Corkscrew, and Sebring are named by all of them.' },
-      { label: 'Rockstar Games — GTA VI Trailer 2', url: 'https://www.youtube.com/watch?v=VQRLujxTm3c', note: 'approximately 1:57: “Gellhorn International” clothing and race-car graphic.' },
       { label: 'Motor1 — GTA 6 Is Finally Getting Real Racing', url: 'https://www.motor1.com/news/806207/grand-theft-auto-6-race-track-leaked/', note: 'updated August 27, 2026: earlier GTA games had small ovals, dirt tracks, and improvised routes, but no dedicated asphalt road course. Elements of Sebring, the Nürburgring, and Monza, but not a copy of any one track.' },
       { label: 'RockstarINTEL — New GTA VI Interview Reveals More Gameplay Features', url: 'https://rockstarintel.com/new-gta-vi-interview-reveals-more-gameplay-features/', note: 'November 2026: secondary coverage of The Guardian interview with Rob Nelson, including the racetrack visit during Florida research. Checked November 13, 2026.' },
     ],
@@ -500,7 +489,7 @@ export const guideSections: GuideSection[] = [
     paragraphs: [
       `GTA VI has personal vehicles and expandable garage storage. Nelson told Famitsu that players begin with room for three vehicles. If all three spaces are occupied, one vehicle must be sold before another can be registered as personal. Buying garages around the map expands that capacity. You buy garages through the <strong>Vice City Real Estate</strong> app on your phone.`,
       `Rockstar’s Ultimate Edition includes Jason’s Safehouse Vehicles and the Ganado Retro Build. It also includes the <a href="{base}cars/vehicles/vapid-dominator-67-buggy/">’67 Vapid Dominator Buggy</a> with a garage, while the Vintage Vice City Pack includes the <a href="{base}cars/vehicles/vapid-stanier-55/">’55 Vapid Stanier Sedan</a> with a garage.`,
-      `The accompanying Rockstar press material identifies those locations as Paradise Garage in Watson Bay and Shore Court Garage near Ocean Beach. They are personal garages, not confirmed tuning shops.`,
+      `The accompanying Rockstar press material identifies those locations as Paradise Garage in Watson Bay and Shore Court Garage near Ocean Beach.`,
       `Your personal vehicle also acts as a mobile stash for spare outfits and purchased weapons. Wrecked it on the way somewhere? Call <strong>Joey</strong> from your phone contacts. In our test, the same car was waiting at the roadside a few seconds later, even though we had already driven on in another car. At around <a href="https://www.youtube.com/watch?v=tJbzMqJGH4k&amp;t=1069s" rel="noopener">17:49</a> in the Extended Look, Lucia changes her outfit while sitting in the car with Jason.`,
     ],
     sources: [
@@ -615,62 +604,56 @@ export const guideSections: GuideSection[] = [
     id: 'classics',
     images: [IMG.wyman, IMG.classicCar],
     title: 'Classic Cars, Restoration, and Special Builds',
-    status: 'Confirmed by Rockstar',
+    status: 'Reported by Players',
     paragraphs: [
-      `GTA VI treats some vehicles as projects rather than finished purchases. The Ultimate Edition includes the <strong>Classic Car Collection</strong>, an assignment connected to collector and fixer Wyman. Rockstar’s accompanying description says players will find abandoned classics and unfinished builds and restore them for his collection.`,
+      // Post-launch rewrite, Claude 03.12.2026, approved by Fausto. Not tested by us yet (no cost/wreck count until checked).
+      `GTA VI treats some cars as projects rather than finished purchases. <strong>Wyman’s Classic Car Collection</strong> is an Ultimate Edition side activity that starts in Chapter 2: once you collect the ’67 Vapid Dominator Buggy from Paradise Garage, Wyman texts you about his first project.`,
+      `Scan each car’s wrecks with WAiNK, then pay Wyman to rebuild it. The cars come one at a time: the ’67 Sirius Transgressor, the ’70 Vapid Riata, the ’64 Declasse Mamba GT, and the Reynolds Kit Car. Each returns as a one-off version. After the fourth, Wyman adds a fifth car, the ’72 Schyster Deviant.`,
       `The <strong>Ganado Retro Build</strong> is another vehicle-specific conversion. At Coastal Auto Care, the Ganado’s Pro Builds menu lists the Ultimate Edition package alongside Standard, Advanced, and Elite versions.`,
     ],
     sources: [
-      { label: 'Rockstar Support — GTA VI Editions', url: R_SUPPORT, note: 'Classic Car Collection and Ganado Retro Build.' },
+      { label: 'GamesFuze — GTA 6 All Classic Vehicle Parts for Wyman Locations', url: 'https://gamesfuze.com/locations/gta-6-all-classic-vehicle-parts-for-wyman-locations/', note: 'November 2026: start after collecting the ’67 Vapid Dominator Buggy in Chapter 2, wrecks scanned with WAiNK, and the Transgressor, Riata, Mamba GT, and Reynolds Kit Car restorations. Checked December 3, 2026.' },
+      { label: 'MetaForge — GTA 6 Wyman’s Cars: Classic Car Locations', url: 'https://metaforge.app/gta-6/gta-6-wymans-cars-classic-car-locations', note: 'Order of the four restorations, one-off versions, and the ’72 Schyster Deviant as the final car. Checked December 3, 2026.' },
+      { label: 'Rockstar Support — GTA VI Editions', url: R_SUPPORT, note: 'Classic Car Collection and Ganado Retro Build as Ultimate Edition content.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: the Ganado’s Pro Builds menu at Coastal Auto Care, with the Retro Build – Ultimate Edition and Standard, Advanced, and Elite versions.' },
-      { label: 'TheSixthAxis — GTA VI Ultimate Edition details', url: TSA, note: 'documentation of Rockstar’s restoration description.' },
     ],
   },
   {
     id: 'granforma',
     images: [IMG.granforma],
     title: 'Familiar Cars, Different Badges: Buckingham and GranForma',
-    status: 'Community Identification',
+    status: 'Tested in the game',
     paragraphs: [
       `A familiar shape does not always come with a familiar badge. GTA VI is changing the branding on some returning cars, so the manufacturer you remember from GTA Online may no longer be the one on the bodywork.`,
-      `The <a href="{base}cars/vehicles/buckingham-jubilee/">Jubilee</a> is a clear example. Known as the Enus Jubilee in GTA Online, the Rolls-Royce Cullinan-inspired SUV now wears <a href="{base}cars/manufacturers/buckingham/">Buckingham</a> branding in GTA VI’s Extended Look: on the front fender at around <a href="https://www.youtube.com/watch?v=tJbzMqJGH4k&amp;t=1186s" rel="noopener">19:46</a> and on the tailgate at around <a href="https://www.youtube.com/watch?v=tJbzMqJGH4k&amp;t=1207s" rel="noopener">20:07</a>. That brings a familiar luxury SUV under a marque previously known for aircraft and the Tug boat. The car returns; its place in GTA’s fictional industry changes.`,
-      `The Windsor Drop made the same move. At around <a href="https://www.youtube.com/watch?v=rz1B4B2yBZY&amp;t=48s" rel="noopener">0:48</a> in the Launch Trailer, the Rolls-Royce Dawn-inspired <a href="{base}cars/vehicles/buckingham-windsor-drop/">Windsor Drop</a> carries a tall, rectangular badge on the front fender. That shape points to Buckingham rather than the oval Enus badge, although the emblem itself cannot be read clearly.`,
-      `A familiar exotic with unfamiliar lettering tells another part of the story. The <a href="{base}cars/vehicles/granforma-zorrusso/">Zorrusso</a>-associated car in the Rockstar images published with Bloomberg’s October 14 feature carries <strong>GranForma</strong> lettering on the rear, replacing the familiar Pegassi branding. Its real-world inspiration is the Italdesign Zerouno. In the game, the Zorrusso is a GranForma.`,
+      `The <a href="{base}cars/vehicles/buckingham-jubilee/">Jubilee</a> is a clear example. Known as the Enus Jubilee in GTA Online, the Rolls-Royce Cullinan-inspired SUV is a <a href="{base}cars/manufacturers/buckingham/">Buckingham</a> in GTA VI. That puts a familiar luxury SUV under a marque previously known for aircraft and the Tug boat.`,
+      `The <a href="{base}cars/vehicles/buckingham-windsor-drop/">Windsor Drop</a>, inspired by the Rolls-Royce Dawn, made the same move from Enus to Buckingham.`,
+      `The <a href="{base}cars/vehicles/granforma-zorrusso/">Zorrusso</a>, a Pegassi in GTA Online, is a <strong>GranForma</strong> in GTA VI. Its real-world inspiration is the Italdesign Zerouno.`,
       `It is not the only one. The <a href="{base}cars/vehicles/emperor-sultan/">Sultan</a> is listed under Emperor in GTA VI, and the <a href="{base}cars/vehicles/piccia-furia/">Furia</a> under Piccia.`,
       `Some cars keep their badge and change their name instead. The <a href="{base}cars/vehicles/ubermacht-zion/">Übermacht Apoc</a> brings together the Zion and Zion Cabrio from GTA V and GTA Online as one convertible with a roof you can close.`, // Codex 30.11.2026, approved by Fausto 02.12.
-      `The pattern suggests that Rockstar may be bringing some fictional marques into closer alignment with their real-world inspirations. It is a change worth following if you know the older cars—or organize your garage by manufacturer. Rockstar has not announced a rule for the full lineup, and a changed badge on one car does not mean every model under its old marque is moving with it.`,
+      `If you know the older cars, check the manufacturer first: our car pages use the in-game names.`,
     ],
     sources: [
-      { label: 'Bloomberg — The Making of Grand Theft Auto VI', url: 'https://www.bloomberg.com/features/2026-grand-theft-auto-6-making-of/', note: 'Original feature associated with the images.' },
-      { label: 'Rockstar Games — GTA VI: An Extended Look', url: `${EXT_LOOK}&t=1186s`, note: 'August 27, 2026: Buckingham badge on the Jubilee’s front fender at approximately 19:46 and on the tailgate at approximately 20:07.' },
-      { label: 'GTABase — Jubilee in GTA VI', url: 'https://www.gtabase.com/gta-6/vehicles/jubilee', note: 'Community identification of the Buckingham Jubilee.' },
       { label: 'GTABase — Jubilee in GTA Online', url: 'https://www.gtabase.com/grand-theft-auto-v/vehicles/enus-jubilee', note: 'The model’s earlier Enus identity.' },
-      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: in-game names show the Zorrusso as a GranForma, the Sultan as an Emperor, and the Furia as a Piccia.' },
-      { label: 'Rockstar Games — GTA VI Launch Trailer', url: `${LAUNCH}&t=48s`, note: 'October 15, 2026: Windsor Drop with a tall, rectangular fender badge at approximately 0:48.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: in-game names show the Zorrusso as a GranForma, the Sultan as an Emperor, and the Furia as a Piccia. December 3, 2026: Jubilee and Windsor Drop listed under Buckingham.' },
     ],
   },
   {
     id: 'car-culture',
     images: [IMG.carMeet, IMG.takeover],
     title: 'Car Meets, Street Takeovers, and Car Culture',
-    status: 'Shown by Rockstar',
+    status: 'Tested in the game',
     paragraphs: [
-      `Rockstar puts car culture front and center in GTA VI’s trailers. Street takeovers, parking-lot meets, donks, lifted trucks, and off-road parties keep bringing the camera back to the cars and the people around them. Taken together, they suggest car culture will play a bigger role in GTA VI.`,
-      `Trailer 1 moves from a woman dancing on a car roof to a passenger standing in a moving pickup’s open doorway. At around <a href="https://www.youtube.com/watch?v=QdBZY2fkU-0&amp;t=55s" rel="noopener">0:55</a>, the <strong>Thrillbilly Mud Club</strong> name appears over a muddy off-road gathering. Later, at around <a href="https://www.youtube.com/watch?v=QdBZY2fkU-0&amp;t=68s" rel="noopener">1:08</a>, a car-scene clip carries <strong>High Rollerz Lifestyle</strong> branding and the handle <strong>@HighRollerzMag</strong>.`,
-      `The details matter as much as the gatherings. Trailer 2 shows <strong>swangas</strong>, the outward-projecting wire wheels associated with Houston’s slab scene, adding a new wheel style to GTA. Rideout Customs and Vice Vinyl branding also appears in Trailer 1, alongside the customized vehicles. Rockstar has since named Rideout Customs as a mod shop; Vice Vinyl’s role remains unexplained.`,
-      `These scenes give the culture its own people, builds, and places to gather. Which moments become player-controlled actions, and whether you can organize meets or takeovers with judging and rewards, remain open.`,
+      // Post-launch rewrite, Claude 03.12.2026 from Fausto's in-game observation, approved.
+      `Car culture shows up around Leonida’s races. Some race starts double as car meets: at a gas station, for example, a group of locals hangs out around their tuned cars while you line up. So far, those meets are scenery. We haven’t found a way to show your own car, get judged, or earn anything there.`,
+      `Want a real meet with other drivers? Check our <a href="{base}community/events/">community events</a>.`,
       // Photo Studio paragraph: draft-claude 25.11.2026 (Fausto ok), Codex review pending (DEC-0088)
       `For content creators and photo editors, GTA VI has a built-in photo mode called <strong>Photo Studio</strong>. Open it from the pause menu (Options on PS5, Menu on Xbox Series X|S). You can move the camera, set the depth of field, add lights and filters, and hide your character for a clean car shot. You can also switch a vehicle’s headlights and turn signals on or off. Time of day and weather can’t be changed, so plan the shot around the light you want. Photos are saved to your console’s media gallery.`,
-      `A good drive needs something on the radio, too. Rockstar’s October 8 reveal previews six stations, with styles ranging from Latin and country to metal, pop and southern hip-hop. Its official music page also describes in-game podcasts. GTAVice’s coverage of Edge’s print edition reports 23 radio stations in total. The station previews are not a complete playlist or a confirmed soundtrack for racing events.`,
+      `A good drive needs something on the radio, too. The stations range from Latin and country to metal, pop and southern hip-hop, and Rockstar’s music page also lists in-game podcasts.`,
     ],
     cta: { label: 'Find Community Events', href: 'community/events/' },
     sources: [
       { label: 'Rockstar Games — The Music of GTA VI', url: MUSIC, note: 'Official station previews and in-game podcasts; announcement dated October 8, 2026 in Newswire.' },
-      { label: 'Rockstar Games — GTA VI Trailer 1', url: 'https://www.youtube.com/watch?v=QdBZY2fkU-0', note: 'Approximately 0:44: roof dancing; 0:45–0:47: takeover; 0:52–0:53: pickup and open-door passenger, Rideout Customs and Vice Vinyl branding; 0:55–0:57: Thrillbilly Mud Club; 1:08: High Rollerz Lifestyle / @HighRollerzMag. Key frames checked October 30, 2026.' },
-      { label: 'Rockstar Games — GTA VI Trailer 2', url: 'https://www.youtube.com/watch?v=VQRLujxTm3c&t=126s', note: 'Approximately 2:06: customized red sedan with projecting wire wheels (swangas). Checked October 30, 2026.' },
-      { label: 'Rockstar Games — Grand Theft Auto VI: An Extended Look', url: EXT_LOOK, note: 'approximately 26:06: parking-lot car-meet scene.' },
-      { label: 'Rockstar Games — GTA VI Screenshots', url: R_SHOTS, note: 'official mod-shop and custom-vehicle imagery.' },
-      { label: 'GTAVice — Edge preview and print-only Phil Hooker Q&A', url: GTAVICE_EDGE, note: 'October 29, 2026: secondary coverage, including attributed excerpts from the print-only Q&A and the reported 23-station total. Checked October 30, 2026.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'Checked by December 3, 2026: car meets at race starts, such as a gas station, with locals standing around their tuned cars; no interaction or reward found.' },
       { label: 'Beebom — How to Use Photo Mode in GTA 6', url: 'https://beebom.com/gta-6-photo-mode/', note: 'Photo Studio in the pause menu; camera angles, depth of field, filters, lighting, hiding the character; time of day and weather cannot be changed. Checked November 25, 2026.' },
       { label: 'TechRadar — GTA 6 players hail the game’s photo mode', url: 'https://www.techradar.com/gaming/gta-6-players-hail-the-games-photo-mode-as-a-cinematography-simulator-pro-lighting-tools-help-capture-its-graphically-beautiful-world', note: 'Photo Studio controls include a vehicle’s headlights and turn signals. Checked November 25, 2026.' },
       { label: 'Insider Gaming — Where Do Photo Studio Pictures Get Saved in GTA 6?', url: 'https://insider-gaming.com/photo-studio-pictures-gta-6/', note: 'Photo Studio pictures are saved to the console’s media gallery, not in the game. Checked November 25, 2026.' },
@@ -726,9 +709,9 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Does GTA VI have a first-person view?', a: 'No. There’s no first-person option in the camera settings, so you drive in third person.' },
   { q: 'How does the vehicle scanner work in GTA VI?', a: 'Rob Nelson describes a phone scanner that shows whether a car is locked, has an alarm or tracker, what it is worth at a Pay ’n’ Spray or specialty car fence, and what it costs to register for yourself. Different vehicles can require tools such as a Slim Jim or key cloner.' },
   { q: 'Can changing cars or clothes help you escape the police in GTA VI?', a: 'Yes. In Nelson’s demonstration, switching to a car the police do not recognize lowers their perception of you. He also says buying and wearing a new outfit removes his current heat. Glasses, a cap, or a haircut alone do not address clothing the police already recognize.' },
-  { q: 'Is GranForma replacing Pegassi for the Zorrusso in GTA VI?', a: 'For the Zorrusso, yes. Rockstar images published with Bloomberg’s October 14 feature already showed GranForma lettering, and the in-game manufacturer is GranForma. That does not mean every former Pegassi model has moved.', aHtml: 'For the <a href="{base}cars/vehicles/granforma-zorrusso/">Zorrusso</a>, yes. Rockstar images published with Bloomberg’s October 14 feature already showed GranForma lettering, and the in-game manufacturer is GranForma. That does not mean every former Pegassi model has moved.' },
+  { q: 'Who makes the Zorrusso in GTA VI?', a: 'GranForma. In GTA Online, it was a Pegassi. Not every former Pegassi model has moved.', aHtml: 'GranForma. In GTA Online, the <a href="{base}cars/vehicles/granforma-zorrusso/">Zorrusso</a> was a Pegassi. Not every former Pegassi model has moved.' },
   { q: 'Can I call my personal vehicle in GTA VI?', a: 'Yes. Call Joey from your phone contacts. In our test, he delivered the same personal car nearby within seconds after we had wrecked it.' },
-  { q: 'Which cars has Rockstar confirmed for GTA VI?', a: 'Rockstar has named cars including the ’95 Grotti Cheetah and ’67 Vapid Dominator Buggy. The game itself now shows each car’s name, and we use those names, such as the ’19 Buffalo for the car known as the Buffalo STX. Our Cars section focuses on racing-relevant cars.', aHtml: 'Rockstar has named cars including the <a href="{base}cars/vehicles/grotti-cheetah-95/">’95 Grotti Cheetah</a> and <a href="{base}cars/vehicles/vapid-dominator-67-buggy/">’67 Vapid Dominator Buggy</a>. The game itself now shows each car’s name, and we use those names, such as the ’19 Buffalo for the car known as the Buffalo STX. Our <a href="{base}cars/">Cars section</a> focuses on racing-relevant cars.' },
+  { q: 'How many cars are in GTA VI?', a: '157 across the game’s nine car types, as listed in the in-game vehicle progress menu. Our Cars section focuses on the racing-relevant ones.', aHtml: '157 across the game’s nine car types, as listed in the in-game vehicle progress menu. Our <a href="{base}cars/">Cars section</a> focuses on the racing-relevant ones.' },
   { q: 'What are Standout vehicles in GTA VI?', a: 'Special versions of regular vehicles with distinctive paint, parts, or custom builds. You can find their themed sets under Progress → Vehicles → Standout.' },
   { q: 'Are Standout vehicles better than regular cars in GTA VI?', a: 'Often better than the stock version, because their upgrades come pre-installed. Whether a fully upgraded regular car can match them isn’t settled yet.' },
   { q: 'How does stealing cars work in GTA VI?', a: 'Rockstar North’s Rob Nelson described a tiered system. Some parked vehicles require tools such as a Slim Jim or key cloner, while occupied vehicles can still be carjacked. A phone scanner can provide information about a vehicle’s security, tracker, value, and registration cost.' },
@@ -753,8 +736,8 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Does condition change a car’s sell value in GTA VI?', a: 'Body condition made no measurable difference in our scans, although sell values varied between cars of the same model. Check the current WAiNK value before selling.' },
   { q: 'What kinds of racing are in GTA VI?', a: 'Story mode includes circuit, street, off-road, elimination, and demolition races, plus separate Race Challenges with medal targets. Gellhorn events have car-rating requirements and offer rentals.' },
   { q: 'How many races are in GTA VI?', a: 'Story mode has 40 unique races and 13 separate Race Challenges. For 100% completion, win 30 different races and earn gold in 10 Race Challenges.' },
-  { q: 'Is Gellhorn International Raceway confirmed?', a: 'Yes. Gellhorn International Raceway is a playable race venue south of Port Gellhorn, with several layouts.', aHtml: 'Yes. <a href="{base}guide/gellhorn-motorsports-park/">Gellhorn International Raceway</a> is a playable race venue south of Port Gellhorn, with several layouts.' },
-  { q: 'Are car meets confirmed in GTA VI?', a: 'Rockstar has shown car-meet and street-takeover scenes. Those scenes confirm the culture and setting, but Rockstar has not yet announced a player-hosted car-meet system.' },
+  { q: 'Where is Gellhorn International Raceway in GTA VI?', a: 'South of Port Gellhorn in Kelly County. It’s part of Gellhorn Motorsports Park and has several layouts.', aHtml: 'South of Port Gellhorn in Kelly County. It’s part of <a href="{base}guide/gellhorn-motorsports-park/">Gellhorn Motorsports Park</a> and has several layouts.' },
+  { q: 'Are there car meets in GTA VI?', a: 'Yes, but so far only as scenery. Some races start at spots like a gas station, where locals hang out around their tuned cars. We haven’t found a way to join in, show your car, or earn anything there.' },
   { q: 'Will GTA VI have a Race Creator?', a: 'Rockstar has not confirmed a Race Creator or player-built race jobs for GTA VI.' },
   { q: 'Is GTA VI coming to PC?', a: 'Rockstar hasn’t announced a PC version. GamesBeat reports an early-2027 target, citing four unnamed industry sources, but Rockstar hasn’t confirmed it.' },
   { q: 'Where can I compare GTA VI cars?', a: 'Cars lets you browse racing-relevant GTA VI cars by class and manufacturer and compare the details currently available. Compare recorded prices, tested top speeds, and performance data where available, with sources and tuning categories kept alongside the results.', aHtml: '<a href="{base}cars/">Cars</a> lets you browse racing-relevant GTA VI cars by <a href="{base}cars/classes/">class</a> and <a href="{base}cars/manufacturers/">manufacturer</a> and <a href="{base}cars/compare/">compare</a> the details currently available. Compare recorded prices, tested top speeds, and performance data where available, with sources and tuning categories kept alongside the results.' },
