@@ -63,15 +63,17 @@ function init(root: HTMLElement) {
     const label = w ? 'Remove from wishlist' : 'Add to wishlist';
     wishBtn.title = label; wishBtn.setAttribute('aria-label', label);
   };
-  async function toggleGarage() {
-    if (!me) { pendingLogin = 'own'; bubble(garBtn, `Log in to track the cars you own.${loginBtn()}`, 6000); return; }
+  async function toggleGarage(anchor: HTMLElement = garBtn) {
+    if (!me) { pendingLogin = 'own'; bubble(anchor, `Log in to track the cars you own.${loginBtn()}`, 6000); return; }
     const next = !owned.has(id);
     garBtn.disabled = true;
     try {
       await setOwned(me, id, next);
       next ? owned.add(id) : owned.delete(id);
       if (next) wished.delete(id); // the database took it off the wishlist
+      ownerCount = Math.max(0, ownerCount + (next ? 1 : -1));
       paint();
+      paintOwners();
       if (next) bubble(garBtn, `Added to <a href="${base}account/">My garage</a>.`, 5000); else hideBubble();
     } catch { bubble(garBtn, 'Could not save. Please try again.'); }
     garBtn.disabled = false;
@@ -134,6 +136,21 @@ function init(root: HTMLElement) {
   });
   paintRating();
 
+  // ---- owner count under the stats (same as regular cars, Fausto 03.12.2026) ----
+  let ownerCount = 0;
+  function paintOwners() {
+    const t = document.getElementById('vs-own-t');
+    if (!t) return;
+    const mine = owned.has(id);
+    if (mine && ownerCount <= 1) t.innerHTML = `It's in <a class="vs-own-btn" href="${base}account/">your garage</a>`;
+    else if (ownerCount >= 1) t.innerHTML = `<b>${ownerCount}</b> ${ownerCount === 1 ? 'driver has' : 'drivers have'} it in their garage${mine ? ' (you too)' : ''}`;
+    else t.innerHTML = 'Be the first to add it to <button type="button" class="vs-own-btn" data-add-garage>your garage</button>';
+  }
+  document.addEventListener('click', (e) => {
+    const add = (e.target as HTMLElement).closest<HTMLElement>('[data-add-garage]');
+    if (add) { e.stopPropagation(); toggleGarage(add); }
+  });
+
   garBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleGarage(); });
   wishBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleWish(); });
   paint();
@@ -145,13 +162,18 @@ function init(root: HTMLElement) {
     const pendingOwn = url.searchParams.get('own') === '1', pendingWish = url.searchParams.get('wish') === '1';
     if (pendingOwn || pendingWish) { url.searchParams.delete('own'); url.searchParams.delete('wish'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
     const sb = getSupabase();
-    await loadRatingSummary().catch(() => { /* keep "not enough ratings" */ });
+    await Promise.all([
+      loadRatingSummary().catch(() => { /* keep "not enough ratings" */ }),
+      sb.from('public_vehicle_owner_counts').select('owner_count').eq('vehicle_id', id).maybeSingle().then(({ data }) => { ownerCount = Number(data?.owner_count ?? 0); }),
+    ]);
+    paintOwners();
     if (!me) { paintRating(); return; }
     const [o, w, r] = await Promise.all([fetchOwned(), fetchWishList(), sb.from('vehicle_ratings').select('stars').eq('driver_id', me).eq('vehicle_id', id).maybeSingle()]);
     owned = o; wished = new Set(w);
     mine = (r as { data: { stars?: number } | null }).data?.stars ?? null;
     paint();
     paintRating();
+    paintOwners();
     if (pendingOwn && !owned.has(id)) toggleGarage();
     if (pendingWish && !owned.has(id) && !wished.has(id)) toggleWish();
   })().catch(() => { /* keep the static buttons */ });

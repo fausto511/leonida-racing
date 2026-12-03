@@ -204,6 +204,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
           <div><dt>Tracker</dt><dd class:list={{ 'is-tba': !s.tracker }}>{s.tracker ? <>{s.tracker}{s.keyCloner && <span class="vs-cond"> · Key Cloner needed</span>}</> : notRecorded}</dd></div>
           <div class="vr vs-vr" id="vr"><dt>Driver rating</dt><dd><span class="vr-line"><b class="tnum vr-avg" id="vr-avg" hidden></b><span class="vr-stars" id="vr-stars" role="group" aria-label="Rate this car">{<Fragment set:html={starsHtml} />}</span></span><span class="vr-sub" id="vr-sub">Not enough ratings yet</span></dd></div>
         </dl>
+        <p class="vs-own" id="vs-own"><Fragment set:html={ico.house} /><span id="vs-own-t">Be the first to add it to <button type="button" class="vs-own-btn" data-add-garage>your garage</button></span></p>
       </div>
     </section>
 
