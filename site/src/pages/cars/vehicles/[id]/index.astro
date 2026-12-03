@@ -16,6 +16,7 @@ import { vehicleSeeAlso } from '../../../../data/vehicle-see-also';
 import { releaseById, formatReleaseDate } from '../../../../data/releases';
 import { classHref, makeHref, classSlug, vehiclesByMake } from '../../../../data/garage-taxonomy';
 import { vehiclePhotoAlt } from '../../../../data/vehicle-photo-alt';
+import { SPECIALIST_SHOP } from '../../../../data/mod-shops';
 import { ogCarPath, OG_W, OG_H } from '../../../../data/og-cars';
 import { vehicleTitle, vehicleDescription } from '../../../../data/seo-meta';
 import { sampleEntries, vehicleRows, lapTime } from '../../../../data/leaderboard';
@@ -28,11 +29,6 @@ export function getStaticPaths() {
 const { vehicle } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const copy = vehicleCopy[vehicle.id];
-// Specialist -> mod shop (guide table "GTA VI car mod shops and their specialties"; Fausto 27.11.2026). UE = Ultimate Edition shop.
-const SPECIALIST_SHOP: Record<string, string> = {
-  Tuner: 'Vice Auto Customs', Luxury: 'Euroform Automotive', 'Off-Road': 'Wasteland Off-Road', Muscle: 'Capri Classic',
-  Donks: 'Rideout Customs (Ultimate Edition)', Lowriders: 'Lowballers Customs', 'Hot Rods': 'Stockyard Speedshop',
-};
 const modShop = vehicle.specialist ? SPECIALIST_SHOP[vehicle.specialist] ?? null : null;
 const sources = vehicleSources[vehicle.id] ?? [];
 // "Stats updated" (RS-0130, Fausto 16./18.11.2026): date of the newest published value. data-stats-at
