@@ -8,8 +8,8 @@
 // COPY STATUS: approved by Fausto 26.11.2026.
 import { vehicleValues, COST_METRIC, type VehicleOption } from './vehicles';
 
-const TITLE_MAX = 60;   // roughly what Google shows
-const DESC_MAX = 160;
+export const TITLE_MAX = 60;   // roughly what Google shows
+export const DESC_MAX = 160;
 
 const mphOf = (id: string) => vehicleValues[id]?.top_speed_mph?.value ?? null; // stock values only
 // GTA VI has no car dealers: the money value is the in-game cost to register (DEC-0247).
@@ -33,7 +33,7 @@ function classPhrase(classes: string[]): string {
 }
 
 /** Fits the limit, else the next shorter option, else the last one. */
-const firstFit = (options: string[], max: number) => options.find((t) => t.length <= max) ?? options[options.length - 1];
+export const firstFit = (options: string[], max: number) => options.find((t) => t.length <= max) ?? options[options.length - 1];
 
 export function vehicleTitle(v: VehicleOption): string {
   const name = `${v.make} ${v.model}`;

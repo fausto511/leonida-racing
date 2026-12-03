@@ -5,6 +5,7 @@ import { vehicleOptions, vehicleLastmod, standoutNoindexPaths } from './src/data
 import { dataNoindexPaths } from './src/data/rankings.ts';
 import { contentDates } from './scripts/content-dates.mjs';
 import { searchGuideIndex } from './scripts/search-guide-index.mjs';
+import { metaLengthCheck } from './scripts/meta-length-check.mjs';
 
 // lastmod = latest of database change, new text, new photo (Fausto 27.11.2026)
 const textPhotoDates = contentDates();
@@ -38,6 +39,8 @@ export default defineConfig({
   integrations: [
     // writes dist/search-guide.json from the rendered guide pages (site search, 01.12.2026)
     searchGuideIndex(),
+    // lists pages whose <title> > 60 or meta description > 160 characters (RS-0111 rule, warns only)
+    metaLengthCheck(),
     sitemap({
       // /account/ and /moderator/ are private/internal, not content for
       // search -- excluded from the sitemap and separately set to

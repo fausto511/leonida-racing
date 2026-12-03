@@ -13,6 +13,7 @@ import { classRowsHtml, startTileHtml, type ClassRow } from '../../../../../data
 import { isLaunched } from '../../../../../data/launch';
 import { vehiclePhotoAlt } from '../../../../../data/vehicle-photo-alt';
 import { standoutCopy } from '../../../../../data/standout-copy';
+import { firstFit, TITLE_MAX, DESC_MAX } from '../../../../../data/seo-meta';
 
 export function getStaticPaths() {
   return standoutPages
@@ -103,13 +104,22 @@ const classTimed = classRows.filter((r) => r.ms != null).length;
 const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.length} cars have a lap · tap a car to open it` : 'Best lap per car · tap a car to open it';
 
 // ---- SEO ----
-const metaTitle = `${s.model} in GTA 6: Standout ${baseCar.model} Stats & Value`;
-const descBits = [
-  `${s.model} is a one-off standout version of the ${baseName} in GTA 6`,
-  price != null ? `costs ${money(price)} to register` : null,
-  sell != null ? `sells for ${money(sell)}` : null,
-].filter(Boolean);
-const metaDescription = `${descBits.join(', ')}. Pre-tuned stats, ratings${hasLoc ? ' and where to find it' : ''}.`;
+// Title ≤ 60 / description ≤ 160 (RS-0111 rule, seo-meta.ts): same approved wording, shortened in steps (Fausto 03.12.2026).
+const metaTitle = firstFit([
+  `${s.model} in GTA 6: Standout ${baseCar.model} Stats & Value`,
+  `${s.model} in GTA 6: Stats & Value`,
+  `${s.model} in GTA 6`,
+], TITLE_MAX);
+const descHead = `${s.model} is a one-off standout version of the ${baseName} in GTA 6`;
+const descCost = price != null ? `costs ${money(price)} to register` : null;
+const descSell = sell != null ? `sells for ${money(sell)}` : null;
+const joinBits = (bits: (string | null)[]) => bits.filter(Boolean).join(', ');
+const metaDescription = firstFit([
+  `${joinBits([descHead, descCost, descSell])}. Pre-tuned stats, ratings${hasLoc ? ' and where to find it' : ''}.`,
+  `${joinBits([descHead, descCost, descSell])}.`,
+  `${joinBits([descHead, descCost])}.`,
+  `${descHead}.`,
+], DESC_MAX);
 const pageUrlAbs = new URL(`${base}${pageHref}`, Astro.site).href;
 const jsonLd: Record<string, unknown>[] = [{
   '@context': 'https://schema.org', '@type': 'WebPage', name: `${s.model} in GTA 6`, url: pageUrlAbs, description: metaDescription,
