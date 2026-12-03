@@ -68,7 +68,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'vapid-marshall': 'Black Vapid Marshall monster truck with sponsor decals and huge tires on a dirt road, front three-quarter view',
   'devils-rope-gauntlet': "Devil's Rope Gauntlet standout muscle car with a dark rope-pattern wrap, front three-quarter view",
   'springtime-sungrazer': 'Cream and teal Springtime Sungrazer standout sedan in front of a coffee house, front three-quarter view',
-  'pegassi-tempesta': 'Black Pegassi Tempesta supercar on a palm-lined street, front three-quarter view',
+  'pegassi-tempesta': 'Red Pegassi Tempesta supercar on a paved driveway in front of a house, front three-quarter view',
   'bravado-gauntlet-hellfire': 'Silver Bravado Gauntlet Hellfire muscle car parked in front of shops, front three-quarter view',
   'classique-stallion-68': "Light blue Classique Stallion '68 convertible parked by a wooden fence, front three-quarter view",
   'splattered-vitello': 'Splattered Vitello standout supercar with a pink and yellow paint-splatter finish in a parking lot, front three-quarter view',
@@ -78,4 +78,5 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'bravado-gauntlet-classic': "Purple Bravado Gauntlet Custom '69 with a black hood behind a building, front three-quarter view",
   'canis-mesa': 'Grey Canis Mesa SUV in a parking lot, front three-quarter view',
   'vapid-montagne': 'Blue Vapid Montagne SUV in a parking lot next to a stop sign, front three-quarter view',
+  'invetero-coquette-d10': 'White Invetero Coquette D10 on a paved driveway in front of flower beds, front three-quarter view',
 };
