@@ -162,8 +162,8 @@ export const standoutHref = (s: StandoutOption) => `cars/vehicles/${s.baseId}/${
 /** Standout set sizes as the game's vehicle menu shows them ("x / N", Fausto 02.12.2026). */
 export const STANDOUT_SET_SIZE: Record<string, number> = {
   'All-Terrain': 17, 'Clout Chaser': 8, 'Donks': 5, 'Girlypop': 16, 'Hot Rods': 10, 'Mudder': 6, 'Patriot': 12,
-  'Retro': 20, 'Ripped & Shredded': 13, 'Stock Car': 7, 'Street Racer': 16, 'Ultra-Luxe': 19,
-  'DriveShaft Famous': 8, 'Fine Art': 17, 'Leonida Man': 30,
+  'Retro': 20, 'Ripped & Shredded': 13, 'Stock Car': 7, 'Street Racer': 17, 'Ultra-Luxe': 19,
+  'DriveShaft Famous': 8, 'Fine Art': 17, 'Leonida Man': 30, 'Lowriders': 5, 'Topper': 6, 'Blinged Up': 15, 'Law & Order': 5,
 };
 /** Sell value of a standout (DEC-0268): highest scan, same 20 % rule as regular cars (DEC-0267). */
 export function standoutSell(id: string): number | null {

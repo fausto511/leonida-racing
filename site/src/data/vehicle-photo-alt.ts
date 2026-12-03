@@ -79,4 +79,6 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'canis-mesa': 'Grey Canis Mesa SUV in a parking lot, front three-quarter view',
   'vapid-montagne': 'Blue Vapid Montagne SUV in a parking lot next to a stop sign, front three-quarter view',
   'invetero-coquette-d10': 'White Invetero Coquette D10 on a paved driveway in front of flower beds, front three-quarter view',
+  'venturas-blvd-elegy': 'Venturas BLVD Elegy standout coupe with a black, white and blue sponsor livery and a rear wing in a parking lot, front three-quarter view',
+  'buttermilk-comet-retro': 'Cream Buttermilk Comet Retro standout sports car with gold wheels in a parking lot, front three-quarter view',
 };
