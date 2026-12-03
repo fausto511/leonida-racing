@@ -124,12 +124,15 @@ export interface StandoutOption {
   locationText?: string | null; locationVideoUrl?: string | null; updatedAt?: string | null;
   /** area from the game's vehicle menu, in our words (DEC-0271); locationText = spot we checked */
   locationArea?: string | null;
+  /** what you need to get it (location_needs) and whether a map image exists (has_location_map), Fausto 03.12.2026 */
+  locationNeeds?: string[]; locationMap?: boolean;
 }
 type GeneratedStandout = {
   vehicle_id: string; make: string; model: string; base_vehicle_id: string | null; standout_set: string | null;
   manufacturer_logo_slug?: string; classes?: string[]; seats?: number | null; storage?: number | null; game_type?: string | null;
   era?: string | null; specialist?: string | null; tracker?: string | null; key_cloner_required?: boolean | null; has_photo?: boolean;
   location_text?: string | null; location_video_url?: string | null; updated_at?: string | null; location_area?: string | null;
+  location_needs?: string[] | null; has_location_map?: boolean;
 };
 export const standoutOptions: StandoutOption[] = ((generated as { standouts?: GeneratedStandout[] }).standouts ?? [])
   .filter((s) => s.base_vehicle_id)
@@ -138,6 +141,7 @@ export const standoutOptions: StandoutOption[] = ((generated as { standouts?: Ge
     logoSlug: s.manufacturer_logo_slug, classes: s.classes, seats: s.seats ?? null, storage: s.storage ?? null, gameType: s.game_type ?? null,
     era: s.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null,
     photo: Boolean(s.has_photo), locationText: s.location_text ?? null, locationVideoUrl: s.location_video_url ?? null, updatedAt: s.updated_at ?? null, locationArea: s.location_area ?? null,
+    locationNeeds: s.location_needs ?? [], locationMap: Boolean(s.has_location_map),
   }))
   .sort((a, b) => a.model.localeCompare(b.model));
 /** base vehicle id -> its standouts, for the variant picker */
