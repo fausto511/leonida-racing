@@ -7,6 +7,7 @@ const subs = [
   { key: 'videos', label: 'Videos to check' },
   { key: 'driver', label: 'Waiting for driver' },
   { key: 'accepted', label: 'Accepted' },
+  { key: 'all', label: 'All' },
 ];
 ---
 <Base
@@ -155,6 +156,8 @@ const subs = [
   .lt th { text-align: left; padding: .45rem .6rem; color: var(--gh-muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--gh-line); white-space: nowrap; }
   .lt th button { all: unset; cursor: pointer; }
   .lt th button:hover, :global(.lt th button.is-sort) { color: var(--gh-text); }
+  :global(.lt th button[data-dir="asc"]::after) { content: ' ▲'; font-size: .6rem; }
+  :global(.lt th button[data-dir="desc"]::after) { content: ' ▼'; font-size: .6rem; }
   .lt th.num, :global(.lt td.num) { text-align: right; font-variant-numeric: tabular-nums; }
   :global(.lt td) { padding: .45rem .6rem; border-bottom: 1px solid var(--gh-line); white-space: nowrap; }
   :global(.lt tbody tr) { cursor: pointer; }
@@ -269,12 +272,14 @@ const subs = [
   const queueCountEl = document.getElementById('queue-count');
   const queueEmptyEl = document.getElementById('queue-empty');
   const queueErrorEl = document.getElementById('queue-error');
-  const FILTER_LABEL = { review: 'To review', videos: 'Videos to check', driver: 'Waiting for driver', accepted: 'Accepted' };
+  const FILTER_LABEL = { review: 'To review', videos: 'Videos to check', driver: 'Waiting for driver', accepted: 'Accepted', all: 'All' };
   const FILTERS = {
     review: (r) => ['submitted', 'under_review'].includes(r.review_status),
     videos: (r) => r.review_status === 'accepted' && r.verification_tier === 'video_submitted',
     driver: (r) => r.review_status === 'needs_correction',
     accepted: (r) => r.review_status === 'accepted',
+    // Fausto 03.12.2026: every lap in the queue in one list, e.g. to look at the latest submissions again (keep last: reported-run lookup takes the first match)
+    all: () => true,
   };
 
   const reviewPlaceholderEl = document.getElementById('review-placeholder');
@@ -612,7 +617,11 @@ const subs = [
     const bases = [...new Set(filteredQueue().map((r) => runBaseId(r, map)))].sort((a, b) => carName(a, map).localeCompare(carName(b, map)));
     carSel.innerHTML = '<option value="">All cars</option>' + bases.map((id) => `<option value="${ltEsc(id)}"${id === keep ? ' selected' : ''}>${ltEsc(carName(id, map))}</option>`).join('');
     const rows = ltRows();
-    document.querySelectorAll('.lt th button').forEach((b) => b.classList.toggle('is-sort', b.dataset.sort === ltSort.key));
+    document.querySelectorAll('.lt th button').forEach((b) => {
+      const on = b.dataset.sort === ltSort.key;
+      b.classList.toggle('is-sort', on);
+      if (on) b.dataset.dir = ltSort.dir > 0 ? 'asc' : 'desc'; else delete b.dataset.dir;
+    });
     ltEl('lt-body').innerHTML = rows.map((r) => {
       const nitro = r.nitro_used === true ? 'Used' : r.nitro_used === false ? 'Not used' : '<span class="muted">Not given</span>';
       const tl = r.track_limits === 'respected' ? 'Respected' : r.track_limits === 'violated' ? 'Violated' : '<span class="muted">Not checked</span>';
@@ -670,7 +679,8 @@ const subs = [
   document.querySelector('.lt thead').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-sort]');
     if (!b) return;
-    ltSort = ltSort.key === b.dataset.sort ? { key: ltSort.key, dir: -ltSort.dir } : { key: b.dataset.sort, dir: 1 };
+    // Submitted starts newest first (Fausto 03.12.2026), the other columns ascending
+    ltSort = ltSort.key === b.dataset.sort ? { key: ltSort.key, dir: -ltSort.dir } : { key: b.dataset.sort, dir: b.dataset.sort === 'date' ? -1 : 1 };
     renderTable();
   });
   ltEl('lt-body').addEventListener('change', (e) => {
