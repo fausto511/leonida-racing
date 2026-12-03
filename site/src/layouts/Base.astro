@@ -51,7 +51,11 @@ const base = import.meta.env.BASE_URL;
 // Every page title ends with the brand (DEC-0082), unless it already contains it (home)
 // or the page opts out (vehicle detail pages, approved copy 2026-10-01).
 // <title>, og:title and twitter:title use "GTA 6" (search spelling); visible page text keeps "GTA VI" (RS-0044).
-const fullTitle = (title.includes(SITE_NAME) || !brandSuffix ? title : `${title} | ${SITE_NAME}`).replace(/\bGTA VI\b/g, 'GTA 6');
+// Brand suffix is dropped when it would push the title over 60 characters (Fausto 03.12.2026, same 60/160
+// rule as seo-meta.ts / RS-0111; amends DEC-0082).
+const searchTitle = title.replace(/\bGTA VI\b/g, 'GTA 6');
+const withBrand = `${searchTitle} | ${SITE_NAME}`;
+const fullTitle = title.includes(SITE_NAME) || !brandSuffix || withBrand.length > 60 ? searchTitle : withBrand;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // compare bar on every Cars page except the compare page itself (DEC-0176)
 const carsBase = `${import.meta.env.BASE_URL}cars/`;
