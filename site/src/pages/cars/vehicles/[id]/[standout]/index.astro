@@ -256,8 +256,10 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
       {hasLoc ? (
         <div class:list={['vg-card so-loc', { 'has-map': locMap }]}>
           {locMap && (
-            <a class="so-map" href={locMap} target="_blank" rel="noopener">
+            <a class:list={['so-map', { 'is-video': locVideo }]} href={locVideo ?? locMap} target="_blank" rel="noopener" aria-label={locVideo ? `Watch the location video for ${s.model} on YouTube` : undefined}>
               <img src={locMap} alt={`Map of ${area ?? 'the area'} in GTA VI, the car symbol marks where to find ${s.model}`} loading="lazy" decoding="async" />
+              {locVideo && <span class="so-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg></span>}
+              {locVideo && <span class="so-play-l" aria-hidden="true">Watch on YouTube</span>}
             </a>
           )}
           <div class="so-loc-b">
@@ -721,6 +723,13 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .so-loc.has-map { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
   .so-map { display: block; border-radius: 6px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
   .so-map img { display: block; width: 100%; height: auto; }
+  /* link only, no embed (no YouTube cookies), Fausto 04.12.2026: the map is the preview */
+  .so-map.is-video { position: relative; }
+  .so-map.is-video::after { content: ''; position: absolute; inset: 0; background: rgba(11,11,20,.28); transition: background .15s; }
+  .so-map.is-video:hover::after { background: rgba(11,11,20,.12); }
+  .so-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(11,11,20,.78); border: 2px solid rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; }
+  .so-play svg { width: 26px; height: 26px; margin-left: 4px; fill: #fff; }
+  .so-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: rgba(11,11,20,.78); color: #fff; font-size: 13px; font-weight: 600; }
   .so-loc-b { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .so-loc-rows { margin: 0; }
   .so-loc-rows > div:first-child { border-top: 0; padding-top: 0; }
