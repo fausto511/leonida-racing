@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-03';
+export const GUIDE_UPDATED = '2026-12-04';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -318,6 +318,7 @@ export const guideSections: GuideSection[] = [
     paragraphs: [
       `Suspension comes as <strong>wheel kits</strong>, found under Pro Builds in the mod shop. There are 17 in total, but each car and shop offers only some of them. Jason’s ’70 Ganado at Coastal Auto Care, for example, has three: stock, raised, and lowered.`,
       `Lower kits give more grip on asphalt and less off-road. Higher kits do the opposite. Wheel kits also change a car’s ratings. On the Ganado, the lowered kit raised the road rating from 486 to 504, so a different kit can push a car out of a race’s rating range. For Gellhorn and other asphalt races, take Street Racing or Track Racing if your car and shop offer them.`,
+      `The <strong>Drift Setup</strong> wheel kit is only sold at Vice Auto Customs, and only some cars can take it. Drifters have found it so far on the <a href="{base}cars/vehicles/annis-elegy-retro-custom/">Elegy ’90</a>, <a href="{base}cars/vehicles/bravado-gauntlet-hellfire/">Gauntlet Hellfire</a>, <a href="{base}cars/vehicles/declasse-walton-l35-stock/">Walton ’81</a>, <a href="{base}cars/vehicles/emperor-sultan/">Sultan</a>, <a href="{base}cars/vehicles/emperor-vectre/">Vectre</a>, <a href="{base}cars/vehicles/fathom-fr36/">FR36</a>, <a href="{base}cars/vehicles/invetero-coquette/">Coquette</a>, <a href="{base}cars/vehicles/karin-feroci/">Feroci ’98</a>, <a href="{base}cars/vehicles/karin-futo/">Futo ’85</a>, <a href="{base}cars/vehicles/pfister-growler/">Growler</a>, <a href="{base}cars/vehicles/ubermacht-cypher/">Cypher</a>, <a href="{base}cars/vehicles/ubermacht-sentinel-classic/">Sentinel ’85</a>, and <a href="{base}cars/vehicles/vapid-dominator-gt/">Dominator GT</a>. The list may not be complete.`,
     ],
     table: {
       caption: 'Reported effects of wheel kits in GTA VI',
@@ -338,6 +339,7 @@ export const guideSections: GuideSection[] = [
       ],
     },
     sources: [
+      { label: 'StevieWunderKid — ALL Confirmed Drift Setup Cars in GTA 6 (So Far!)', url: 'https://www.youtube.com/watch?v=kIVp5xY_WRg', note: 'Thirteen cars that take the Drift Setup wheel kit, found by the creator and his community; Vice Auto Customs only; the list may not be complete. Source transcript supplied to Leonida Racing. Transcript checked December 4, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Wheel Kits under Pro Builds on Jason’s ’70 Ganado at Coastal Auto Care: Stock Calibration, Raised Suspension Kit, and Lowered Suspension Kit, with stat and rating previews.' },
       { label: 'EenGamer — I Tested all 17 Wheel Kits in GTA 6', url: 'https://www.youtube.com/watch?v=5oc35fKqtlQ', note: 'Handling of all 17 wheel kits, Street Racing versus Track Racing, and Donk kits in the Ultimate Edition; source transcript supplied to Leonida Racing. Transcript checked November 26, 2026.' },
     ],
@@ -729,6 +731,7 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Do snorkels work in GTA VI?', a: 'Yes. With a snorkel, a car keeps running in deep water as long as the snorkel stays above the surface. Without one, the engine dies once it goes under, however high the exhaust is.' },
   { q: 'Do spoilers do anything in GTA VI?', a: 'Yes, a little. Most add 0.1 to 0.4 Asphalt Handling and cost a little Speed. From about 0.3, the car feels noticeably more stable, but tires and wheel kits add more grip. Skip the spoiler on a drag build.' },
   { q: 'Which suspension is best for racing?', a: 'On asphalt, the Street Racing or Track Racing wheel kit. Both give the most grip. Track Racing rates one point higher, so check that your car still fits the race’s rating range.' },
+  { q: 'Which cars can use the Drift Setup in GTA VI?', a: 'Only some, and only at Vice Auto Customs. Cars found so far include the Elegy ’90, Sultan, Futo ’85, Feroci ’98, Cypher, Gauntlet Hellfire, and Dominator GT. The list may not be complete.', aHtml: 'Only some, and only at Vice Auto Customs. Cars found so far include the <a href="{base}cars/vehicles/annis-elegy-retro-custom/">Elegy ’90</a>, <a href="{base}cars/vehicles/emperor-sultan/">Sultan</a>, <a href="{base}cars/vehicles/karin-futo/">Futo ’85</a>, <a href="{base}cars/vehicles/karin-feroci/">Feroci ’98</a>, <a href="{base}cars/vehicles/ubermacht-cypher/">Cypher</a>, <a href="{base}cars/vehicles/bravado-gauntlet-hellfire/">Gauntlet Hellfire</a>, and <a href="{base}cars/vehicles/vapid-dominator-gt/">Dominator GT</a>. The list may not be complete.' },
   { q: 'Does GTA VI have garages?', a: 'Yes. Players begin with storage for three vehicles, and buying garages expands that capacity. You buy garages through the Vice City Real Estate app on your phone. Rockstar has also revealed garage content tied to the ’67 Vapid Dominator Buggy and ’55 Vapid Stanier.', aHtml: 'Yes. Players begin with storage for three vehicles, and buying garages expands that capacity. You buy garages through the Vice City Real Estate app on your phone. Rockstar has also revealed garage content tied to the <a href="{base}cars/vehicles/vapid-dominator-67-buggy/">’67 Vapid Dominator Buggy</a> and <a href="{base}cars/vehicles/vapid-stanier-55/">’55 Vapid Stanier</a>.' },
   // COPY: Claude draft 23.11.2026 -> Codex review
   { q: 'How many cars can you own in GTA VI?', a: 'Up to 19 in the standard game: 17 garage spaces, including the free Del Rio Boulevard Garage, plus Jason’s and Lucia’s personal vehicles. The pre-order bonus, the Ultimate Edition and GTA+ each add one more space, for up to 22.' },
