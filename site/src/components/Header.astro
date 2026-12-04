@@ -236,7 +236,10 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
     .head-nav { gap: 18px; }
     .brand-text { display: none; }
   }
+  /* long text on desktop, short text on phones only (rule lost when the countdown was removed 01.12.; restored 04.12.2026) */
+  .lr-strip-short { display: none; }
   @media (max-width: 760px) {
+    .lr-strip-short { display: inline; }
     .lr-strip { font-size: 13px; }
     .lr-strip-row { justify-content: flex-start; gap: 10px; height: 36px; padding-left: clamp(1.25rem, 4vw, 2.5rem); padding-right: 2.75rem; }
     .lr-strip-long { display: none; }
