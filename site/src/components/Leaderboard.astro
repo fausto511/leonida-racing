@@ -6,7 +6,7 @@
 // The build renders loading rows; the browser fills in the live rows from public_leaderboard with the same
 // renderer (data/leaderboard.ts). No sample data any more since the first real lap (Fausto 26.11.2026).
 // COPY STATUS: labels/sentences are placeholders until the Codex review (DEC-0088).
-import { initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, buildBoard, NITRO_ICON, TL_ICON } from '../data/leaderboard';
+import { initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, buildBoard, NITRO_ICON, TL_ICON, BP_ICON } from '../data/leaderboard';
 // SEO (Fausto 27.11.2026): real rows fetched at build time go into the HTML (track record, drivers, times
 // visible to search engines); the browser reloads them live. Loading rows only when the build has none.
 const hasBuild = buildBoard.all.length > 0;
@@ -59,6 +59,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
         <label class="lb-filt-opt"><input type="checkbox" data-f="verifiedOnly" /><span><b>Video verified only</b><small>Laps with a checked full-lap video</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideNitro" /><span><b><Fragment set:html={NITRO_ICON} />Hide laps with nitrous</b><small>Shows each driver’s best lap without nitrous</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideTL" /><span><b><Fragment set:html={TL_ICON} />Hide track-limit violations</b><small>Track limits are checked in lap videos</small></span></label>
+        <label class="lb-filt-opt"><input type="checkbox" data-f="hideBP" /><span><b><Fragment set:html={BP_ICON} />Hide laps with parts removed</b><small>Bumpers and doors are checked in lap videos</small></span></label>
         <!-- Fausto 30.11.2026: patch as a filter only, by submission date. COPY: Claude placeholder, Codex review pending. -->
         <label class="lb-filt-opt" id="lb-filt-patch" hidden><input type="checkbox" data-f="curPatch" /><span><b>Current patch only</b><small id="lb-patch-note">Laps submitted since the latest game update</small></span></label>
       </div>
@@ -80,7 +81,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     <div role="rowgroup" id="lb-thead" set:html={headHtml(true)} />
     <div role="rowgroup" id="lb-tbody" aria-live="polite" aria-busy={hasBuild ? undefined : 'true'} set:html={hasBuild ? first.body : loadingRows} />
   </div>
-  <p class="lb-legend" aria-hidden="true"><span class="st ok"><i><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>Video verified</span><span class="st no"><i></i>Screenshot only</span><span class="vd-l"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>Watch<span class="lf-l"><Fragment set:html={NITRO_ICON} />Nitrous</span><span class="lf-l"><Fragment set:html={TL_ICON} />Track limits exceeded</span></p>
+  <p class="lb-legend" aria-hidden="true"><span class="st ok"><i><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>Video verified</span><span class="st no"><i></i>Screenshot only</span><span class="vd-l"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>Watch<span class="lf-l"><Fragment set:html={NITRO_ICON} />Nitrous</span><span class="lf-l"><Fragment set:html={TL_ICON} />Track limits exceeded</span><span class="lf-l"><Fragment set:html={BP_ICON} />Parts removed</span></p>
   <div class="lb-more" id="lb-more" set:html={first.more} />
 
   <div class="ta-2">
@@ -348,7 +349,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   import { getSupabase, backendConfigured } from '../scripts/supabase-client';
   import { LEADERBOARD_PLATFORM } from '../data/platforms';
   import { loadIconIds } from '../scripts/icons';
-  import { variantLabel, bestPerCar, activeFilters, currentPatch, onPatch, type GamePatch, NITRO_ICON, TL_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
+  import { variantLabel, bestPerCar, activeFilters, currentPatch, onPatch, type GamePatch, NITRO_ICON, TL_ICON, BP_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
   import { buildCrews } from '../data/hub';
   import { computeBadges, loadBadges, badgesOn, type Badge } from '../data/badge';
 
@@ -376,6 +377,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   if (params.get('verified') === '1') state.verifiedOnly = true;
   if (params.get('nonitro') === '1') state.hideNitro = true;
   if (params.get('notl') === '1') state.hideTL = true;
+  if (params.get('nobp') === '1') state.hideBP = true;
   if (params.get('patch') === '1') state.curPatch = true;
   const pcr = params.get('crew'); if (pcr && /^[a-z0-9-]{1,80}$/.test(pcr)) state.crew = pcr;
   // ?driver=<name> from the site search (01.12.2026): fills the driver search
@@ -384,7 +386,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 
   function syncUrl() {
     const u = new URL(location.href);
-    ['vehicle', 'class', 'make', 'verified', 'nonitro', 'notl', 'patch', 'crew', 'lb'].forEach((k) => u.searchParams.delete(k));
+    ['vehicle', 'class', 'make', 'verified', 'nonitro', 'notl', 'nobp', 'patch', 'crew', 'lb'].forEach((k) => u.searchParams.delete(k));
     if (state.crew) u.searchParams.set('crew', state.crew);
     if (state.cls) u.searchParams.set('class', state.cls);
     if (state.make) u.searchParams.set('make', state.make);
@@ -392,6 +394,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     if (state.verifiedOnly) u.searchParams.set('verified', '1');
     if (state.hideNitro) u.searchParams.set('nonitro', '1');
     if (state.hideTL) u.searchParams.set('notl', '1');
+    if (state.hideBP) u.searchParams.set('nobp', '1');
     if (state.curPatch) u.searchParams.set('patch', '1');
     history.replaceState(null, '', u.pathname + u.search + u.hash);
   }
@@ -490,10 +493,10 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   vehicleSel.addEventListener('change', () => { state.vehicle = vehicleSel.value || null; state.showAll = false; draw(); });
   makeSel.addEventListener('change', () => { state.make = makeSel.value || null; state.showAll = false; draw(); });
   // ---- filter menu (Fausto 28.11.2026) ----
-  type FKey = 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'curPatch';
+  type FKey = 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'hideBP' | 'curPatch';
   const CHECKMARK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   // COPY: Claude placeholder 28.11.2026 (chip labels), Codex review pending.
-  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}No nitrous`], ['hideTL', `${TL_ICON}Within track limits`], ['curPatch', 'Current patch']];
+  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}No nitrous`], ['hideTL', `${TL_ICON}Within track limits`], ['hideBP', `${BP_ICON}All parts on`], ['curPatch', 'Current patch']];
   const filtWrap = $('lb-filt'), filtBtn = $('lb-filt-btn') as HTMLButtonElement, filtPop = $('lb-filt-pop');
   function drawFilter() {
     const n = activeFilters(state);
@@ -605,7 +608,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     const patchRes = await sb.from('game_patches').select('version, released_on');
     const patch = patchRes.error ? null : currentPatch((patchRes.data ?? []) as GamePatch[]);
     const [allRes, verRes, lapRes] = await Promise.all([query('public_leaderboard'), query('public_leaderboard_verified'),
-      sb.from('public_leaderboard_laps').select(`${cols}, nitro_used, track_limits, submitted_at`).eq('track_id', TRACK_ID)
+      sb.from('public_leaderboard_laps').select(`${cols}, nitro_used, track_limits, body_parts, submitted_at`).eq('track_id', TRACK_ID)
         .eq('platform', LEADERBOARD_PLATFORM).order('lap_time_ms', { ascending: true })]);
     const rows = allRes.data;
     if (allRes.error || !rows || rows.length === 0) return false;
@@ -631,8 +634,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     data = live.map(toEntry);
     verifiedData = liveVerified.map(toEntry);
     // Without the laps view (not deployed yet / error) the board keeps working without the nitrous / track-limit filters.
-    laps = lapRes.error || !lapRes.data ? null : (lapRes.data as (LiveRow & { nitro_used: boolean | null; track_limits: 'respected' | 'violated' | null; submitted_at: string | null })[])
-      .map((r) => ({ ...toEntry(r), nitro: r.nitro_used, tl: r.track_limits, curPatch: onPatch(r.submitted_at, patch) }));
+    laps = lapRes.error || !lapRes.data ? null : (lapRes.data as (LiveRow & { nitro_used: boolean | null; track_limits: 'respected' | 'violated' | null; body_parts: 'intact' | 'removed' | null; submitted_at: string | null })[])
+      .map((r) => ({ ...toEntry(r), nitro: r.nitro_used, tl: r.track_limits, bp: r.body_parts, curPatch: onPatch(r.submitted_at, patch) }));
     // Patch filter only with the laps view and a known patch (Fausto 30.11.2026).
     const patchOpt = $('lb-filt-patch');
     patchOpt.hidden = !(laps && patch);

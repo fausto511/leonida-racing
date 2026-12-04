@@ -41,6 +41,9 @@ export interface LbEntry {
    *  Only set from public_leaderboard_laps (Fausto 28.11.2026). */
   nitro?: boolean | null;
   tl?: 'respected' | 'violated' | null;
+  /** Body parts (bumpers, doors) torn off on this lap, set by a moderator at approval (null = not checked).
+   *  Allowed but marked, like track limits (Fausto 04.12.2026). */
+  bp?: 'intact' | 'removed' | null;
   /** Submitted on the current game patch (not on its release day). Fausto 30.11.2026: by submission date, not drive date. */
   curPatch?: boolean;
 }
@@ -66,19 +69,22 @@ export interface LbState {
    *  Only laps that are known to have them are hidden; "not given" / "not checked" stay. */
   hideNitro: boolean;
   hideTL: boolean;
+  /** Fausto 04.12.2026: hide laps with body parts removed (only laps marked 'removed'; not checked stays). */
+  hideBP: boolean;
   /** Filter menu (Fausto 30.11.2026): only laps submitted on the current game patch. */
   curPatch: boolean;
   showAll: boolean;
 }
-export const initialState: LbState = { mode: 'overall', me: null, vehicle: null, cls: null, make: null, qDriver: '', crew: null, verifiedOnly: false, hideNitro: false, hideTL: false, curPatch: false, showAll: false };
+export const initialState: LbState = { mode: 'overall', me: null, vehicle: null, cls: null, make: null, qDriver: '', crew: null, verifiedOnly: false, hideNitro: false, hideTL: false, hideBP: false, curPatch: false, showAll: false };
 
 /** Every published lap -> best lap per driver + car after the filters (the best lap can change with them). */
-export function bestPerCar(laps: LbEntry[], s: Pick<LbState, 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'curPatch'>): LbEntry[] {
+export function bestPerCar(laps: LbEntry[], s: Pick<LbState, 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'hideBP' | 'curPatch'>): LbEntry[] {
   const best = new Map<string, LbEntry>();
   for (const e of laps) {
     if (s.verifiedOnly && !e.verified) continue;
     if (s.hideNitro && e.nitro === true) continue;
     if (s.hideTL && e.tl === 'violated') continue;
+    if (s.hideBP && e.bp === 'removed') continue;
     if (s.curPatch && !e.curPatch) continue;
     const k = `${e.driver_id}|${e.vehicle_id}`;
     const cur = best.get(k);
@@ -86,7 +92,7 @@ export function bestPerCar(laps: LbEntry[], s: Pick<LbState, 'verifiedOnly' | 'h
   }
   return [...best.values()];
 }
-export const activeFilters = (s: LbState) => Number(s.verifiedOnly) + Number(s.hideNitro) + Number(s.hideTL) + Number(s.curPatch);
+export const activeFilters = (s: LbState) => Number(s.verifiedOnly) + Number(s.hideNitro) + Number(s.hideTL) + Number(s.hideBP) + Number(s.curPatch);
 export const PAGE = 12;
 
 // ---------------------------------------------------------------------------
@@ -258,11 +264,14 @@ function videoCell(e: LbEntry, sample: boolean) {
 // Lap flags (Fausto 28.11.2026): neutral grey marks, no judgement -- Lucide zap + traffic-cone.
 const ZAP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg>';
 const CONE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.05 10.966a5 2.5 0 0 1-8.1 0"/><path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.91a1 1 0 0 1 0-1.83l4.484-2.04"/><path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z"/><path d="M9.194 6.57a5 2.5 0 0 0 5.61 0"/></svg>';
+// Body parts removed (Fausto 04.12.2026): Lucide wrench.
+const WRENCH = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>';
 // COPY: Claude placeholder 28.11.2026 (tooltips), Codex review pending.
-export const NITRO_ICON = ZAP, TL_ICON = CONE;
+export const NITRO_ICON = ZAP, TL_ICON = CONE, BP_ICON = WRENCH;
 function lapFlags(e: LbEntry) {
   const f = (e.nitro === true ? `<i class="lf" title="Nitrous used">${ZAP}<span class="sr-only">Nitrous used</span></i>` : '')
-    + (e.tl === 'violated' ? `<i class="lf" title="Track limits exceeded">${CONE}<span class="sr-only">Track limits exceeded</span></i>` : '');
+    + (e.tl === 'violated' ? `<i class="lf" title="Track limits exceeded">${CONE}<span class="sr-only">Track limits exceeded</span></i>` : '')
+    + (e.bp === 'removed' ? `<i class="lf" title="Parts removed">${WRENCH}<span class="sr-only">Parts removed</span></i>` : '');
   return f ? `<span class="lfs">${f}</span>` : '';
 }
 const empty = (text: string) => `<div class="tr lb-empty" role="row"><span role="cell">${text}</span></div>`;
