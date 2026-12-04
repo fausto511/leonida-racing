@@ -526,7 +526,7 @@ const subs = [
       .from('runs')
       .select(
         `run_id, driver_id, vehicle_id, track_id, lap_time_ms, platform,
-         vehicle_text_observed, vehicle_state, game_version, standard_version, nitro_used, track_limits, game_mode,
+         vehicle_text_observed, vehicle_state, game_version, standard_version, nitro_used, track_limits, body_parts, game_mode,
          review_status, publication_status, verification_tier, display_name_consent, video_use_ok,
          correction_note, corrected_at, correction_prev,
          submitted_at, driven_at, created_at,
@@ -643,7 +643,8 @@ const subs = [
     });
     ltEl('lt-body').innerHTML = rows.map((r) => {
       const nitro = r.nitro_used === true ? 'Used' : r.nitro_used === false ? 'No' : '<span class="muted">—</span>';
-      const tl = r.track_limits === 'respected' ? 'OK' : r.track_limits === 'violated' ? '<span class="queue-tag tag-correction">Violated</span>' : '<span class="muted">—</span>';
+      const tl = (r.track_limits === 'respected' ? 'OK' : r.track_limits === 'violated' ? '<span class="queue-tag tag-correction">Violated</span>' : '<span class="muted">—</span>')
+        + (r.body_parts === 'removed' ? ' <span class="queue-tag tag-correction">Parts removed</span>' : '');
       const driver = r.drivers?.display_name ?? 'Unknown driver';
       const car = carName(runBaseId(r, map), map);
       const varSel = variantSelectHtml(r, map);
@@ -744,6 +745,7 @@ const subs = [
         else if (run.corrected_at && ['submitted', 'under_review'].includes(run.review_status)) tags.push('<span class="queue-tag tag-correction">Corrected</span>');
         if (hasPublicVideo(run)) tags.push('<span class="queue-tag tag-video">Video</span>');
         if (run.track_limits === 'violated') tags.push('<span class="queue-tag tag-correction">Track limits</span>');
+        if (run.body_parts === 'removed') tags.push('<span class="queue-tag tag-correction">Parts removed</span>');
         const isActive = run.run_id === selectedRunId;
         return `
           <button type="button" class="queue-item${isActive ? ' is-active' : ''}" data-run-id="${run.run_id}">
@@ -852,6 +854,7 @@ const subs = [
           <div class="fact-row"><span>Lap time</span><strong>${formatLapTime(run.lap_time_ms)}</strong></div>
           <div class="fact-row"><span>Nitrous</span><strong class="nitro-set" id="nitro-set">${nitroButtonsHtml(run.nitro_used)}</strong></div>
           <div class="fact-row"><span>Track limits</span><strong class="nitro-set" id="tl-set">${trackLimitsButtonsHtml(run.track_limits)}</strong></div>
+          <div class="fact-row"><span>Body parts</span><strong class="nitro-set" id="bp-set">${bodyPartsButtonsHtml(run.body_parts)}</strong></div>
           <div class="fact-row"><span>Mode · patch</span><strong>${run.game_mode === 'online' ? 'Online' : 'Story'} · ${patchAt(run.submitted_at ?? run.created_at)}</strong></div>
           <div class="fact-row"><span>Track</span><strong>${run.tracks?.name ?? '—'}</strong></div>
           <div class="fact-row"><span>Platform</span><strong>${platformLabel(run.platform)}</strong></div>
@@ -1183,6 +1186,40 @@ const subs = [
     renderQueue();
   }
 
+  // Body parts per lap (Fausto 04.12.2026): removing bumpers/doors makes cars faster. Moderators mark it from
+  // the video, like track limits; drivers are not asked at submission (it would invite them to try it).
+  function bodyPartsButtonsHtml(val) {
+    const opts = [['intact', 'All parts on', val === 'intact'], ['removed', 'Parts removed', val === 'removed'], ['none', 'Not checked', !val]];
+    return opts.map(([k, label, on]) => `<button type="button" class="btn btn-sm ${on ? 'btn-p' : 'btn-s'}" data-action="set-body-parts" data-bp="${k}" aria-pressed="${on}">${label}</button>`).join(' ');
+  }
+  async function setBodyParts(run, key) {
+    const value = key === 'intact' || key === 'removed' ? key : null;
+    if (value === (run.body_parts ?? null)) return;
+    const box = document.getElementById('bp-set');
+    box?.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    const sb = getSupabase();
+    const { error } = await sb.from('runs').update({ body_parts: value }).eq('run_id', run.run_id);
+    if (error) {
+      showDecisionMsg(`Could not save body parts: ${error.message}`, true);
+      box?.querySelectorAll('button').forEach((b) => (b.disabled = false));
+      return;
+    }
+    if (currentModeratorDriverId) {
+      await sb.from('moderation_log').insert({
+        run_id: run.run_id,
+        moderator_driver_id: currentModeratorDriverId,
+        action: 'manual_override',
+        previous_value: { body_parts: run.body_parts ?? null },
+        new_value: { body_parts: value },
+        reason: 'Body parts set by moderator (video check)',
+      });
+    }
+    run.body_parts = value;
+    if (box) box.innerHTML = bodyPartsButtonsHtml(value);
+    showDecisionMsg('Body parts saved.');
+    renderQueue();
+  }
+
   async function callModerate(action, runId, reason, extra) {
     const accessToken = currentSession?.access_token;
     if (!accessToken) throw new Error('No active session.');
@@ -1245,6 +1282,10 @@ const subs = [
     }
     if (action === 'set-track-limits') {
       await setTrackLimits(run, actionBtn.dataset.tl);
+      return;
+    }
+    if (action === 'set-body-parts') {
+      await setBodyParts(run, actionBtn.dataset.bp);
       return;
     }
     if (action === 'set-nitro') {
