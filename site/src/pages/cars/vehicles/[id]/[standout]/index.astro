@@ -307,28 +307,6 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
       <p class="vst-src">Read in game{platform ? ` on ${platform.toUpperCase()}` : ''}. <a href={`${base}cars/how-we-measure/`}>How we measure</a></p>
     </section>
 
-    <!-- ---- Set + other standouts of the base ---- -->
-    <section class="wrap vsec vmore" id="set">
-      {s.set && (
-        <div class="vmore-card">
-          <div class="vmore-main">
-            <p class="vmore-t"><b>{s.set} set</b><span>{' · '}{STANDOUT_SET_SIZE[s.set] ? `${STANDOUT_SET_SIZE[s.set]} standouts in the set · ${setMates.length + 1} recorded so far` : setMates.length ? `${setMates.length + 1} standouts recorded so far` : 'no other standouts recorded yet'}</span></p>
-            {setMates.length > 0 && <div class="vmore-chips">{setMates.map((o) => { const c = chipFor(o); return c.href ? <a class="chip" href={c.href}>{c.label}</a> : <span class="chip">{c.label}</span>; })}</div>}
-          </div>
-        </div>
-      )}
-      <div class="vmore-card">
-        <img class="vmore-logo" src={logo} alt="" width="40" height="40" loading="lazy" />
-        <div class="vmore-main">
-          <p class="vmore-t"><b>More of the {baseCar.model}</b><span>{' · '}{siblings.length ? `${siblings.length} other ${siblings.length === 1 ? 'standout' : 'standouts'}` : 'no other standouts found yet'}</span></p>
-          <div class="vmore-chips">
-            <a class="chip" href={baseHref}>{baseCar.model} (stock)</a>
-            {siblings.map((o) => { const c = chipFor(o); return c.href ? <a class="chip" href={c.href}>{c.label}</a> : <span class="chip">{c.label}</span>; })}
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ---- Time Attack ---- -->
     <section class="wrap vsec" id="gellhorn">
       <div class="vsec-head">
@@ -366,6 +344,28 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         </div>
       </section>
     )}
+
+    <!-- ---- Set + other standouts of the base ---- -->
+    <section class="wrap vsec vmore" id="set">
+      {s.set && (
+        <div class="vmore-card">
+          <div class="vmore-main">
+            <p class="vmore-t"><b>{s.set} set</b><span>{' · '}{STANDOUT_SET_SIZE[s.set] ? `${STANDOUT_SET_SIZE[s.set]} standouts in the set · ${setMates.length + 1} recorded so far` : setMates.length ? `${setMates.length + 1} standouts recorded so far` : 'no other standouts recorded yet'}</span></p>
+            {setMates.length > 0 && <div class="vmore-chips">{setMates.map((o) => { const c = chipFor(o); return c.href ? <a class="chip" href={c.href}>{c.label}</a> : <span class="chip">{c.label}</span>; })}</div>}
+          </div>
+        </div>
+      )}
+      <div class="vmore-card">
+        <img class="vmore-logo" src={logo} alt="" width="40" height="40" loading="lazy" />
+        <div class="vmore-main">
+          <p class="vmore-t"><b>More of the {baseCar.model}</b><span>{' · '}{siblings.length ? `${siblings.length} other ${siblings.length === 1 ? 'standout' : 'standouts'}` : 'no other standouts found yet'}</span></p>
+          <div class="vmore-chips">
+            <a class="chip" href={baseHref}>{baseCar.model} (stock)</a>
+            {siblings.map((o) => { const c = chipFor(o); return c.href ? <a class="chip" href={c.href}>{c.label}</a> : <span class="chip">{c.label}</span>; })}
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ---- FAQ ---- -->
     {faqs.length > 0 && (
