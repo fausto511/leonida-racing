@@ -63,6 +63,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'old-glory-caracara': 'Old Glory Caracara standout pickup with a stars-and-stripes wrap in a parking lot, front three-quarter view',
   'vanessas-growler': "Pink Vanessa's Growler standout sports car in a parking lot, front three-quarter view",
   'black-widow-emerus': 'Black Black Widow Emerus standout hypercar with sponsor livery and gold wheels at the Port Vice City container docks, front three-quarter view',
+  'seaspray-emerus': 'Seaspray Emerus standout hypercar in light blue and orange with sponsor livery, orange wheels and a big rear wing, parked in front of a garage door, front three-quarter view',
   'reynolds-kit-car': 'Close-up of the pale green Reynolds Kit Car front with round headlight, R badge and wire wheel',
   'pegassi-infernus-classic': "Dark grey Pegassi Infernus '96 parked in front of a villa, front three-quarter view",
   'vapid-marshall': 'Black Vapid Marshall monster truck with sponsor decals and huge tires on a dirt road, front three-quarter view',
