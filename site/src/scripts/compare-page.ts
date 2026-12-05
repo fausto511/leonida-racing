@@ -245,7 +245,11 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
       { label: 'Class', cells: (c) => ({ m: esc(c.classes.join(' / ')) }) },
       { label: 'Drive', sub: 'From GTA V, not confirmed', cells: (c) => ({ m: esc(c.drive) }) },
       { label: 'Seats', cells: (c) => ({ m: String(c.seats) }) },
-      { label: 'Where to get', cells: (c) => c.acq ? { m: acqNote[c.acq] ?? esc(c.acq) } : { m: nrLong, tba: true } },
+      // Regular cars: which game edition has them (Fausto 05.12.2026: "Where to get" was unclear).
+      // Standouts (compared only with standouts): where to find them. Texts = Claude placeholders -> Codex.
+      list.some((c) => c.standout)
+        ? { label: 'Where to find', cells: (c) => c.where ? { m: esc(c.where) } : { m: nrLong, tba: true } }
+        : { label: 'Edition', cells: (c) => ({ m: c.acq ? acqNote[c.acq] ?? esc(c.acq) : 'All editions' }) },
       { label: 'Based on', cells: (c) => c.based ? { m: esc(c.based) } : { m: 'Under review', tba: true } },
     ];
     const comm: Row[] = [

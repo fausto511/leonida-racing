@@ -27,6 +27,8 @@ export const ratingOf = (c: CmpCar, m: RatingMode) => (m === 'road' ? c.road : c
 export interface CmpCar {
   id: string; make: string; model: string; logo: string; cls: string; classes: string[];
   drive: string; seats: number; acq: string | null; photo: boolean; based: string | null; release: boolean; sellable: string | null;
+  /** standouts: area where it is found (location_area / location_text), null = not recorded (Fausto 05.12.2026) */
+  where?: string | null;
   price: number | null; sell: number | null; speed: number | null; ref: number | null;
   /** in-game ratings (stock): road and off-road, null = not recorded */
   road: number | null; off: number | null;

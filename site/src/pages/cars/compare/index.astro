@@ -5,7 +5,7 @@
 // noindex: any combination of cars would be thin content (handoff).
 // COPY STATUS: all texts are Claude placeholders from the mockup -> Codex (DEC-0088).
 import Base from '../../../layouts/Base.astro';
-import { vehicleOptions, vehicleValues, COST_METRIC, sellValueText, standoutCars, standoutValues, carSellText, carPath } from '../../../data/vehicles';
+import { vehicleOptions, vehicleValues, COST_METRIC, sellValueText, standoutCars, standoutPages, standoutValues, carSellText, carPath } from '../../../data/vehicles';
 import type { CmpCar } from '../../../data/compare';
 
 const base = import.meta.env.BASE_URL;
@@ -23,10 +23,14 @@ const cars: CmpCar[] = vehicleOptions.map((v) => {
 // Standouts (DEC-0268, Fausto 02.12.2026): selectable, but only against other standouts (pre-tuned values).
 for (const v of standoutCars) {
   const val = standoutValues[v.id] ?? {};
+  // Same car underneath: a standout shares the base car's real-life model (Fausto 05.12.2026).
+  const baseCar = vehicleOptions.find((b) => b.id === v.baseId);
+  const page = standoutPages.find((s) => s.id === v.id);
   const st = carSellText(v.id);
   cars.push({
     id: v.id, make: v.make, model: v.model, logo: v.logoSlug, cls: v.classes[0], classes: v.classes,
-    drive: v.drive, seats: v.seats, acq: null, photo: Boolean(v.photo), based: null,
+    drive: v.drive, seats: v.seats, acq: null, photo: Boolean(v.photo), based: baseCar?.realLifeInspiration ?? null,
+    where: page?.locationArea ?? page?.locationText ?? null,
     release: Boolean(v.releaseId), sellable: null,
     price: val[COST_METRIC]?.value ?? null, sell: st?.max ?? null, sellText: st, speed: null, ref: null,
     road: val.rating_road?.value ?? null, off: val.rating_offroad?.value ?? null,
