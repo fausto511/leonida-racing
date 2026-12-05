@@ -197,7 +197,8 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
     // Standout laps count for the base car on the leaderboard (DEC-0256): no class rank of their own.
     if (c.standout) return null;
     const t = community.get(c.id); if (t == null) return null;
-    return 1 + ALL.filter((o) => o.classes.includes(c.cls) && (community.get(o.id) ?? Infinity) < t).length;
+    // Count regular cars only: standout laps already count for their base car (Fausto 05.12.2026, Vitello showed #5 instead of #2).
+    return 1 + ALL.filter((o) => !o.standout && o.classes.includes(c.cls) && (community.get(o.id) ?? Infinity) < t).length;
   };
   function groups(): { h: string; rows: Row[] }[] {
     const list = cars();
