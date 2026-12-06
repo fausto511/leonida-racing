@@ -201,7 +201,7 @@ const source = (e: (typeof entries)[number]) => isLap ? 'Time Attack' : `${value
         <p class="rk-lead">{insight.lead}{insight.compare && ` ${insight.compare}`}{' '}
           {insight.lap
             ? <>Fastest published Gellhorn lap in this class: the <a href={`${base}cars/vehicles/${insight.lap.vehicle.id}/`}>{insight.lap.vehicle.make} {insight.lap.vehicle.model}</a> in <span class="tnum">{fmtLap(insight.lap.ms)}</span>. <a class="arrow" href={lbHref}>See the leaderboard →</a></>
-            : <>No {insight.classLower} {insight.classLower.endsWith('s') ? 'have' : 'has'} a published Gellhorn lap yet. <a class="arrow" href={submitHref}>Set the first one →</a></>}
+            : <>No {insight.classLower} have a published Gellhorn lap yet. <a class="arrow" href={submitHref}>Submit a lap →</a></>}
         </p>
       </section>
     )}

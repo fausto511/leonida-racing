@@ -163,12 +163,12 @@ export function dataNoindexPaths(): string[] {
 // ---- "About this ranking" on class ranking pages (Fausto 03.12.2026, QA: thin class pages) ----
 // 2–3 sentences built from the data at every build, below the list: who leads and by how much, where the
 // leader lands in a second ranking of the same class, and the class's fastest published Gellhorn lap.
-// COPY STATUS: sentence templates = Claude placeholders 03.12.2026 -> Codex / Fausto.
+// COPY STATUS: Codex review 05.12.2026 (Klassen-Ranking-Absatz-2026-12-05.md), decided by Fausto 06.12.2026.
 const COMPARE_WITH: Partial<Record<VehicleValue['metric'], VehicleValue['metric']>> = {
   stat_speed: 'rating_road', rating_road: 'stat_speed', stat_acceleration: 'stat_speed', rating_offroad: 'rating_road',
 };
 const METRIC_WORD: Partial<Record<VehicleValue['metric'], string>> = {
-  stat_speed: 'Speed', rating_road: 'road rating', stat_acceleration: 'Acceleration', rating_offroad: 'off-road rating',
+  stat_speed: 'Speed stat', rating_road: 'road rating', stat_acceleration: 'Acceleration stat', rating_offroad: 'off-road rating',
 };
 const fmtMetric = (m: VehicleValue['metric'], v: number) => (m.startsWith('stat_') ? v.toFixed(1) : String(Math.round(v)));
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
@@ -184,9 +184,12 @@ export function rankingInsight(r: RankingDef): RankingInsight | null {
   const full = (v: VehicleOption) => `${v.make} ${v.model}`;
   const [a, b, c] = e;
   const val = (x: RankingEntry) => fmtMetric(r.metric, x.value.value);
-  const lead = a.value.value === b.value.value
-    ? `The ${full(a.vehicle)} and ${full(b.vehicle)} share the top spot among ${cl} with ${article(w)} ${w} of ${val(a)}.`
-    : `The ${full(a.vehicle)} leads the ${cl} with ${article(w)} ${w} of ${val(a)}, ahead of the ${full(b.vehicle)} (${val(b)}) and ${full(c.vehicle)} (${val(c)}).`;
+  const topN = e.filter((x) => x.value.value === a.value.value).length;
+  const lead = topN >= 3
+    ? `${topN} ${cl} share the top ${w} of ${val(a)}, including the ${full(a.vehicle)} and the ${full(b.vehicle)}.`
+    : topN === 2
+      ? `The ${full(a.vehicle)} and ${full(b.vehicle)} share the top spot among ${cl} with ${article(w)} ${w} of ${val(a)}.`
+      : `The ${full(a.vehicle)} leads the ${cl} with ${article(w)} ${w} of ${val(a)}, ahead of the ${full(b.vehicle)} (${val(b)}) and the ${full(c.vehicle)} (${val(c)}).`;
   // where the leader lands in the second metric (same class, stock values)
   const ow = METRIC_WORD[om]!;
   const verb = om.startsWith('rating_') ? 'rate' : 'score';
@@ -197,11 +200,13 @@ export function rankingInsight(r: RankingDef): RankingInsight | null {
   const lv = other.find((o) => o.v.id === a.vehicle.id);
   let compare: string | null = null;
   if (lv) {
-    const above = other.filter((o) => o.x > lv.x);
+    const above = other.filter((o) => o.x > lv.x); // strictly higher
+    const tied = other.some((o) => o.v.id !== a.vehicle.id && o.x === lv.x);
+    const place = `${tied ? 'joint ' : ''}${ordinal(above.length + 1)}`;
     const item = (o: { v: VehicleOption; x: number }) => `the ${o.v.model} (${fmtMetric(om, o.x)})`;
-    if (!above.length) compare = `The ${a.vehicle.model} also leads the class by ${ow} (${fmtMetric(om, lv.x)}).`;
-    else if (above.length <= 2) compare = `By ${ow}, the ${a.vehicle.model} drops to ${ordinal(above.length + 1)}: ${above.map(item).join(' and ')} ${above.length === 1 ? `${verb}s` : verb} higher.`;
-    else compare = `By ${ow}, the ${a.vehicle.model} drops to ${ordinal(above.length + 1)}: ${above.length} cars ${verb} higher, led by ${item(above[0])}.`;
+    if (!above.length) compare = `The ${a.vehicle.model} also ${tied ? 'shares the class lead' : 'leads the class'} by ${ow} (${fmtMetric(om, lv.x)}).`;
+    else if (above.length <= 2) compare = `By ${ow}, the ${a.vehicle.model} ranks ${place}: ${above.map(item).join(' and ')} ${above.length === 1 ? `${verb}s` : verb} higher.`;
+    else compare = `By ${ow}, the ${a.vehicle.model} ranks ${place}: ${above.length} cars ${verb} higher, led by ${item(above[0])}.`;
   }
   // fastest published Gellhorn lap in the class
   let lap: RankingInsight['lap'] = null;
