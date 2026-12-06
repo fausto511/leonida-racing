@@ -168,7 +168,7 @@ const COMPARE_WITH: Partial<Record<VehicleValue['metric'], VehicleValue['metric'
   stat_speed: 'rating_road', rating_road: 'stat_speed', stat_acceleration: 'stat_speed', rating_offroad: 'rating_road',
 };
 const METRIC_WORD: Partial<Record<VehicleValue['metric'], string>> = {
-  stat_speed: 'Speed stat', rating_road: 'road rating', stat_acceleration: 'Acceleration stat', rating_offroad: 'off-road rating',
+  stat_speed: 'Speed', rating_road: 'road rating', stat_acceleration: 'Acceleration', rating_offroad: 'off-road rating', // plain names (Fausto 06.12.2026)
 };
 const fmtMetric = (m: VehicleValue['metric'], v: number) => (m.startsWith('stat_') ? v.toFixed(1) : String(Math.round(v)));
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
