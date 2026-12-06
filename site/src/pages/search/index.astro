@@ -43,10 +43,10 @@ const search = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d=
 
     <div class="sr-empty" id="sr-empty" hidden>
       <div class="card sr-tips">
-        <h2 class="sr-h3">Nothing matches yet. A few tips:</h2>
+        <h2 class="sr-h3">No matches. Try these tips:</h2>
         <ul>
           <li>Check the spelling.</li>
-          <li>Try a make, a class or a topic instead of one model.</li>
+          <li>Try a make, class or topic.</li>
           <li>Not every car from GTA V is in GTA VI, and some cars aren’t in our database yet.</li>
         </ul>
       </div>
@@ -99,7 +99,7 @@ const search = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d=
   function groupHtml(key: GroupKey, label: string, list: Hit[], q: string, all: boolean): string {
     const shown = all ? list : list.slice(0, LIMIT[key]);
     const more = !all && list.length > shown.length
-      ? `<button type="button" class="btn btn-s sr-more" data-type="${key}">Show all ${list.length} ${label.toLowerCase()}</button>` : '';
+      ? `<button type="button" class="btn btn-s sr-more" data-type="${key}">${list.length === 1 ? 'Show 1 result' : `Show all ${list.length} results`}</button>` : '';
     const extra = key === 'cars' ? `<a class="arrow" href="${href('cars/')}?q=${encodeURIComponent(q)}">Filter, sort and compare in Cars →</a>` : '';
     const body = key === 'cars'
       ? `<div class="sr-cars">${shown.map((h) => `<div data-card="${esc(h.id ?? '')}" data-why="${esc(h.x ?? '')}"></div>`).join('')}</div>`
