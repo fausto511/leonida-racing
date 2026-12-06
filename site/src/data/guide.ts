@@ -284,7 +284,7 @@ export const guideSections: GuideSection[] = [
     title: 'Tires: What Each Type Does',
     status: 'Reported by Players',
     paragraphs: [
-      `Tires can change how a car handles on asphalt and dirt. Check the mod-shop stat preview before buying: not every tire is a performance upgrade. <strong>Whisler Motorsport</strong> stocks Track, Drag, Performance, Sport, Vintage, and Rally tires; <strong>Wasteland Off-Road</strong> offers Rally, All-terrain, Extreme, Sand, and Paddle tires.`,
+      `Tires can change how a car handles on asphalt and dirt. Check the mod-shop stat preview before buying: not every tire is a performance upgrade. For example, <strong>Whisler Motorsport</strong> stocks Track, Drag, Performance, Sport, Vintage, and Rally tires; <strong>Wasteland Off-Road</strong> offers Rally, All-terrain, Extreme, Sand, and Paddle tires. The <strong>Euroform Automotive</strong> menu shown here includes Terada Sport Tires.`, // Codex 05.12.2026, decided by Fausto 06.12.,
       `Tires won’t turn a car into something it isn’t. Rally tires did little for sporty cars on dirt in these tests, so start with a car whose base handling suits the job. <strong>Vice Auto Customs</strong> also offers Drift tires.`,
       `On grass or gravel, track tires can leave you stuck. Even one wheel off the track costs a lot of time. If you get stuck, hold the touchpad on PS5 to respawn on the track.`,
       `Burnouts wear down the tread, and a long one pops the tires.`,
@@ -294,7 +294,7 @@ export const guideSections: GuideSection[] = [
       head: ['Tire', 'On asphalt', 'Off-road', 'Use'],
       rows: [
         ['Track', 'Most grip', 'Least grip', 'Circuit racing'],
-        ['Performance / Sport', 'Slightly less grip than Track', 'Slightly more grip than Track', 'Fast road driving'],
+        ['Performance / Sport', 'Slightly less grip than Track', 'More grip than Track in EenGamer’s tests', 'Fast road driving'],
         ['Drag', 'Strong launches, little cornering grip', 'Poor', 'Straight-line runs'],
         ['Muscle', 'Similar to Drag, with better cornering', 'Reduced grip', 'Muscle cars'],
         ['Vintage', 'Lower grip', 'Very little grip', 'Classic styling'],
@@ -312,6 +312,7 @@ export const guideSections: GuideSection[] = [
       { label: 'EenGamer — What do the Race Tyres do in GTA 6?', url: 'https://www.youtube.com/watch?v=RDuzqlbhKgM', note: 'Tire comparisons; source transcript supplied to Leonida Racing. Transcript checked November 24, 2026.' },
       { label: 'EenGamer — I Tested ALL 18 Tyres in GTA 6', url: 'https://www.youtube.com/watch?v=BMCe6hSfBoQ', note: 'Car-tire effects and equivalent tire types; source transcript supplied to Leonida Racing. Transcript checked November 24, 2026.' },
       { label: 'Digital Car Addict — GTA 6: All 14 Mod Shops Explained', url: 'https://www.youtube.com/watch?v=ijiUKmXx69Y', note: 'Shop tire selections and Drift tire availability; source transcript supplied to Leonida Racing. Transcript checked November 24, 2026.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'Euroform Automotive Tire Style menu showing Terada Sport Tires; source screenshot supplied to Leonida Racing. Checked against the existing image description December 5, 2026.' },
     ],
   },
   {
@@ -458,7 +459,8 @@ export const guideSections: GuideSection[] = [
       `You can’t buy a car in GTA VI, but you can make money with one. Every scan in the <strong>WAiNK</strong> app shows two numbers that matter: <strong>Sell Value</strong>, what a buyer pays you for that car, and <strong>Cost to Register</strong>, what it costs to keep it.`,
       `Keeping a car can cost much more than selling it earns. Our Bravado Banshee scan showed a sell value of $6,650 and a registration cost of $24,500. Compare both before deciding which cars to keep.`, // Codex 30.11.2026, approved by Fausto 01.12.,
       `The cost to register belongs to the model. Every time we scanned the same model, it showed the same cost to register. Each car page on Leonida Racing lists it.`,
-      `Sell values can vary between cars of the same model. Body condition made no measurable difference in our scans. Our car pages show a typical sell value, so check the car’s current <strong>WAiNK</strong> scan before selling.`, // Codex 30.11.2026 (DEC-0261), approved by Fausto 01.12.,
+      `Sell values can vary between cars of the same model. Body condition made no measurable difference in our scans. Our car pages show the highest qualifying sell value we have recorded, so check the car’s current <strong>WAiNK</strong> scan before selling. For buyers and repairs, see <a href="{base}guide/#theft">Stealing, Scanning, Selling, and Registering Cars</a>.`, // Codex 05.12.2026 (DEC-0267), decided by Fausto 06.12.
+      `<strong>RK$</strong> marks Randy’s offer when we have no qualifying regular sell value. A regular sale can pay less.`, // Codex 05.12.2026, decided by Fausto 06.12.
       `GTA+ members earn 10% more when they sell a vehicle they own.`,
       `Space is the real limit. You can own up to 19 cars in the standard game, so every car you register should earn its spot. Plan your garages on Leonida Racing and see which spaces are still free.`,
       `How we read and record these values: <a href="{base}cars/how-we-measure/">How we measure</a>.`,
@@ -466,6 +468,7 @@ export const guideSections: GuideSection[] = [
     cta: { label: 'Manage your garages', href: 'account/#garages' },
     sources: [
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 21–23, 2026: WAiNK scans of 15 cars with sell value, cost to register and body condition; repeat scans of the Itali RSX and Granger 3600LX showed the same cost to register. November 27, 2026: repeat-scan comparison; no measurable body-condition effect on sell value.' },
+      { label: 'Leonida Racing — Sell value display', url: '', note: 'The displayed sell value is the highest regular scan worth at least 20% of the cost to register, with a labelled RK$ fallback (Randy’s offer). Rule agreed December 1, 2026.' },
       { label: 'Rockstar Games — GTA+', url: 'https://www.rockstargames.com/VI/gta-plus', note: 'Increased Sell Value: 10% more on owned vehicle sales. Checked November 23, 2026.' },
       { label: 'GTABase — GTA 6 Cars & Vehicles Database', url: 'https://www.gtabase.com/gta-6/vehicles/', note: '16 garage spots plus two personal vehicles, 18 in total. Checked November 23, 2026.' },
     ],

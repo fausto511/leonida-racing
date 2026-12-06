@@ -82,7 +82,7 @@ export const rankings: RankingDef[] = [
     (label, lower) => [`Quickest ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock Acceleration stat (0–10) from the vehicle menu.`,
       `Compare stock ${mid(lower)} by the Acceleration stat shown in GTA VI’s vehicle menu, from highest to lowest.`]),
   def('most-valuable', 'Most Valuable Cars to Sell in GTA 6', 'GTA 6 cars ranked by what they typically sell for after you steal them, from our in-game scans.',
-    'sell_price_gtad', 'desc', 'Sell value', 'GTA VI cars ranked by their typical sell value, from highest to lowest: what a stolen car usually brings in when you sell it. Every value is read in the game.', vehicleOptions),
+    'sell_price_gtad', 'desc', 'Sell value', 'GTA VI cars ranked by their highest qualifying regular sell value, from highest to lowest: what a stolen car usually brings in when you sell it. Every value is read in the game.', vehicleOptions),
   // URLs and titles stay (search terms), the value is the in-game cost to register (Fausto 23.11.2026, DEC-0247).
   // COPY: descriptions + intros = Claude placeholders 23.11.2026, Codex review open.
   def('most-expensive', 'Most Expensive Cars in GTA 6', 'GTA 6 has no car dealers: you steal a car and pay to register it. These cars cost the most to register, each value with its source.',

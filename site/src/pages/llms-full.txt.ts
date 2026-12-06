@@ -25,7 +25,7 @@ export const GET: APIRoute = ({ site }) => {
       v.classes.join(', '),
       v.realLifeInspiration ? `based on ${v.realLifeInspiration}` : '',
       price != null ? `cost to register $${Math.round(price).toLocaleString('en-US')}` : '',
-      typicalSellValue(v.id) != null ? `typical sell value (stolen) $${Math.round(typicalSellValue(v.id)!).toLocaleString('en-US')}` : '',
+      typicalSellValue(v.id) != null ? `highest recorded sell value (stolen) $${Math.round(typicalSellValue(v.id)!).toLocaleString('en-US')}` : '',
       mph != null ? `top speed ${Math.round(mph)} mph (${Math.round(mph * 1.609344)} km/h), stock` : '',
       ref != null ? `Gellhorn reference lap ${lapTime(ref)}` : best != null ? `fastest Gellhorn community lap ${lapTime(best)}` : '',
       u(`cars/vehicles/${v.id}/`),
