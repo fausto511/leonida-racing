@@ -33,16 +33,16 @@ export const classPages: TaxonomyPage[] = [
     'GTA VI SUVs run from city crossovers to full-size luxury trucks and old-school utility rigs. The Baller, Dubsta, Toros, and Granger families cover very different ideas of what an SUV should be. Range Rover, Mercedes-Benz G-Class, Lamborghini Urus, Ford, and Jeep influences give the class plenty of ways to take up more than its share of the road.',
   ] },
   // 23.11.2026 (DEC-0253): Pickups/SUVs left Off-Road; text rewritten. COPY: Claude placeholder -> Codex.
-  { slug: 'off-road', name: 'Off-Road', teaser: 'The Dominator ’67 Buggy and the Patriot Mil-Spec take two very different routes off the pavement.', copyStatus: 'draft-claude', intro: [
-    'GTA VI Off-Road is a small class for vehicles built for the trail. Pickups and SUVs now have their own classes, so this one is for the specialists. The Dominator ’67 Buggy turns first-generation Mustang lines into a trail build, and the Hummer H1-inspired Patriot Mil-Spec brings military-style bulk.',
+  { slug: 'off-road', name: 'Off-Road', teaser: 'The Mer-Can Outlaw and the Dominator ’67 Buggy take two very different routes off the pavement.', copyStatus: 'draft-claude', intro: [
+    'GTA VI Off-Road is a small class for vehicles built for the trail. Pickups and SUVs now have their own classes, so this one is for the specialists. The Dominator ’67 Buggy turns first-generation Mustang lines into a trail build, and the Can-Am-inspired Mer-Can Outlaw is a buggy built for nothing but rough ground.',
   ] },
   // 23.11.2026 (Fausto, DEC-0253): classes follow the vehicle type shown in the game; Pickups and Vans added,
   // Sports Classics removed. COPY: Claude placeholders -> Codex.
   { slug: 'pickups', name: 'Pickups', teaser: 'A Bison with a work-truck stance and a lifted Caracara 4x4 show how far a pickup can go from the farm road.', copyStatus: 'draft-claude', intro: [
     'GTA VI Pickups cover work trucks, lifted 4x4s and everyday haulers. The Bison family, the Caracara 4x4, the Sandking XL and the Rebel show how wide the range runs, from a clean daily truck to something built for the trail. An open bed is the common ground; what goes in it is up to you.',
   ] },
-  { slug: 'vans', name: 'Vans', teaser: 'The Sojourn and the Vivanite trade a sporty shape for space, and that is exactly the point.', copyStatus: 'draft-claude', intro: [
-    'GTA VI Vans are the practical end of the garage: room for the crew, the gear and the drive home. The Sojourn and the Vivanite bring family-vehicle shapes to Leonida, and a van makes an honest support vehicle at any car meet.',
+  { slug: 'vans', name: 'Vans', teaser: 'A Sojourn on the school run and a Burrito on a job site: GTA VI Vans cover family movers and hard-working cargo vans.', copyStatus: 'draft-claude', intro: [
+    'GTA VI Vans are the practical end of the garage: room for the crew, the gear and the drive home. Family minivans like the Sojourn sit next to work vans like the Burrito and the Shifter, and a van makes an honest support vehicle at any car meet.',
   ] },
 ];
 
