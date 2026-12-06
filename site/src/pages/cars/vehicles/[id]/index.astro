@@ -327,7 +327,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
             {/* phones: the full label needs ~129 px, a tile has ~119 px at 360 px width -> shorter word there */}
             <span class="vt-l"><span class="vt-full">{COST_LABEL}</span><span class="vt-short">Registration</span></span>
             <b class:list={['vt-v tnum', { 'is-tba': price == null }]}>{price != null ? money(price) : 'TBA'}</b>
-            <span class="vt-s">{price != null ? 'In-game scanner' : notRecorded}</span>
+            <span class="vt-s">{price != null ? (vals[COST_METRIC]?.source_type === 'community' ? 'Community value' : 'In-game scanner') : notRecorded}</span>
           </div>
           <div class="vt">
             <span class="vt-l">Sell value</span>
