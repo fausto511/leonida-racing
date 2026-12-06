@@ -13,7 +13,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'canis-kamacho': 'Green Canis Kamacho off-road truck against a glowing green backdrop',
   'declasse-mamba-gt': 'Red Declasse Mamba GT race car with number 36 livery',
   'sirius-transgressor-67': 'Turquoise Sirius Transgressor ’67 coupe viewed from the rear quarter',
-  'grotti-cheetah-95': "White Grotti Cheetah '95 on a palm-lined street at sunset",
+  'grotti-cheetah-95': "Red Grotti Cheetah '95 with pop-up headlights in a parking space in front of a yellow building, front three-quarter view",
   'schyster-deviant': 'Schyster Deviant with red, white, and blue star-spangled livery',
   'vapid-dominator-67-buggy': "Lifted Vapid Dominator '67 Buggy outside an auto shop",
   'vapid-ganado-70': "Yellow Vapid Ganado '70 driving along a coastal road",
@@ -82,4 +82,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'invetero-coquette-d10': 'White Invetero Coquette D10 on a paved driveway in front of flower beds, front three-quarter view',
   'venturas-blvd-elegy': 'Venturas BLVD Elegy standout coupe with a black, white and blue sponsor livery and a rear wing in a parking lot, front three-quarter view',
   'buttermilk-comet-retro': 'Cream Buttermilk Comet Retro standout sports car with gold wheels in a parking lot, front three-quarter view',
+  'pfister-astron': 'Dark brown Pfister Astron SUV on a red brick driveway circle, front three-quarter view',
+  'pfister-comet-retro-custom': "Orange Pfister Comet '88 sports car on a sunny lot with palm trees behind it, front three-quarter view",
+  'maibatsu-penumbra': 'White Maibatsu Penumbra coupe in a parking space in front of a concrete building, front three-quarter view',
 };
