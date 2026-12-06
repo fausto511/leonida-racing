@@ -6,7 +6,7 @@
 // from the mockup -> Codex review (DEC-0088). About texts: data/vehicle-copy.ts (Codex).
 import Base from '../../../../layouts/Base.astro';
 import CarCard from '../../../../components/CarCard.astro';
-import { MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, vehicleValues, compareGarageOrder, standoutsByBase, familyMembers, familyName, FAMILY_PAGE_MIN, fastestGellhornLapMs, vehicleStatsAt, COST_METRIC, COST_LABEL, sellValueText, RK_TITLE, hasStandoutPage, standoutHref } from '../../../../data/vehicles';
+import { VEHICLE_NOINDEX, MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, vehicleValues, compareGarageOrder, standoutsByBase, familyMembers, familyName, FAMILY_PAGE_MIN, fastestGellhornLapMs, vehicleStatsAt, COST_METRIC, COST_LABEL, sellValueText, RK_TITLE, hasStandoutPage, standoutHref } from '../../../../data/vehicles';
 import { groupedTitles } from '../../../../data/gta-titles';
 import { speedHtml } from '../../../../data/units';
 import { vehicleCopy } from '../../../../data/vehicle-copy';
@@ -258,7 +258,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   brandSuffix={false}
   description={metaDescription}
   section="garage"
-  noindex={!vehicle.releaseId}
+  noindex={!vehicle.releaseId || VEHICLE_NOINDEX.has(vehicle.id)}
   jsonLd={vehicleJsonLd}
   ogImage={ogCarPath(`v-${vehicle.id}`)}
   ogImageAlt={vehicle.photo ? photoAlt : `${fullName} in GTA 6`}

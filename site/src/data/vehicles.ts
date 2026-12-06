@@ -200,6 +200,9 @@ export function carSellText(id: string): { main: string; sub: string; max: numbe
   const v = standoutSell(id);
   return v == null ? null : { main: usd0(v), sub: 'Recorded sale', max: v, rk: false };
 }
+/** Vehicle pages kept out of search (noindex + not in the sitemap) although released.
+ *  Patriot Mil-Spec: not listed as a regular car in the in-game Progress menu (Fausto 06.12.2026). */
+export const VEHICLE_NOINDEX = new Set<string>(['mammoth-patriot-mil-spec']);
 /** Standout pages without any location (checked spot or the game's area hint) stay noindex and out of the sitemap (DEC-0271). */
 export const standoutNoindexPaths = (): string[] => standoutPages.filter((s) => !s.locationText && !s.locationArea).map((s) => `/${standoutHref(s)}`);
 

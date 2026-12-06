@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { vehicleOptions, vehicleLastmod, standoutNoindexPaths } from './src/data/vehicles.ts';
+import { vehicleOptions, vehicleLastmod, standoutNoindexPaths, VEHICLE_NOINDEX } from './src/data/vehicles.ts';
 import { dataNoindexPaths } from './src/data/rankings.ts';
 import { contentDates } from './scripts/content-dates.mjs';
 import { searchGuideIndex } from './scripts/search-guide-index.mjs';
@@ -12,7 +12,7 @@ const textPhotoDates = contentDates();
 
 // noindex pages that must stay out of the sitemap (RS-0050): vehicles without
 // an official release (leak-only) and the submit form until launch day.
-const noindexVehiclePaths = vehicleOptions.filter((v) => !v.releaseId).map((v) => `/cars/vehicles/${v.id}/`);
+const noindexVehiclePaths = vehicleOptions.filter((v) => !v.releaseId || VEHICLE_NOINDEX.has(v.id)).map((v) => `/cars/vehicles/${v.id}/`);
 // Rankings, New cars and family pages stay out until enough data/copy exists (Fausto 2026-10-08).
 const noindexDataPaths = dataNoindexPaths();
 // Standout pages stay noindex + out of the sitemap until their location is checked in game (DEC-0256, 02.12.2026).
