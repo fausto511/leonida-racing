@@ -254,7 +254,7 @@ const PLAY = '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" 
 function statusCell(verified: boolean) {
   return verified
     ? `<span class="st ok" role="cell" title="Video verified"><i>${CHECK}</i><span class="st-t">Video verified</span></span>`
-    : '<span class="st no" role="cell" title="Not video verified (screenshot only)"><i></i><span class="st-t">Not video verified</span></span>';
+    : '<span class="st no" role="cell" title="Not video verified"><i></i><span class="st-t">Not video verified</span></span>';
 }
 function videoCell(e: LbEntry, sample: boolean) {
   if (e.verified && e.video_url && /^https:\/\//.test(e.video_url)) return `<a class="vd lr-noext" href="${esc(e.video_url)}" target="_blank" rel="noopener" aria-label="Watch ${esc(e.driver)}'s lap">${PLAY}<span class="vd-t">Watch</span></a>`;

@@ -5,27 +5,32 @@
 // hidden until a moderator accepts it (no automatic publishing).
 // Copy: Codex 21.10.2026 (Codex Zuarbeit/Texte-Submit-HowItWorks-Tracks-NewCars-2026-10-21.md), DEC-0088.
 import Base from '../../../layouts/Base.astro';
-import { isLaunched } from '../../../data/launch';
 const base = import.meta.env.BASE_URL;
 
 const steps = [
-  { t: 'Drive your lap', c: 'Put down your best time at Gellhorn International Raceway on PS5.' },
+  { t: 'Drive your lap', c: 'Set your best time in the Gellhorn Raceway Time Trial on PS5.' },
   { t: 'Save your proof', c: 'A results screenshot, a full, uncut lap video on YouTube, or both.' },
-  { t: 'Submit in three steps', c: 'Add your proof, enter your PSN name, car and time, then check and submit.' },
+  { t: 'Submit in three steps', c: 'Add your proof, enter your PSN name, car, nitrous use and time, then check and submit.' },
   { t: 'We check it', c: 'A moderator compares your entry with the proof. If accepted, it can appear on the leaderboard.' },
 ];
 const flow = [
   { t: 'Pending review', c: 'Your lap is awaiting review. You can check it in My laps; it is not public yet.', tone: 'wait' },
-  { t: 'On the leaderboard', c: 'A moderator accepted it. Your best accepted times can appear under All times, with video verification shown separately.', tone: 'ok' },
+  { t: 'On the leaderboard', c: 'A moderator accepted it. Your best time in each car is on the leaderboard; video verification is shown separately.', tone: 'ok' },
   { t: 'Video verified', c: 'A moderator has verified the full, uncut video. The lap is eligible for an official record.', tone: 'top' },
 ];
 const faq = [
   {
-    q: 'What counts as a valid lap?', draft: true,
-    a: [
-      'A lap is expected to count when it’s a single clean run — no crashes, no exploited glitches, no editing or splicing — that matches the vehicle you submitted it under. Anything that looks inconsistent gets flagged for a manual look before it’s accepted.',
-      isLaunched() ? 'We’re testing these rules in the game now. Details may still change.' : 'We haven’t been able to test any of this against real Gellhorn gameplay yet, so the specifics stay in draft until after launch and hands-on testing.',
-    ],
+    // Rules: DEC-0259 (Fausto 26.11.2026), run-up and nitrous wording DEC-0273 (Fausto 06.12.2026); wording Codex 05.12. + Claude, decided by Fausto 06.12.2026.
+    q: 'What counts as a Gellhorn lap?',
+    a: ['Drive the game’s Gellhorn Raceway Time Trial on the Full Loop, in Story Mode on PS5. The lap runs from the start-finish line back to it, and the time that counts is the one the game shows. The pit lane is not part of the track: laps that cut through it are not accepted.'],
+  },
+  {
+    q: 'Can I tune my car or use nitrous?',
+    a: ['Yes. Tuning is free, and laps with nitrous, track-limit violations or removed parts still count. We mark them on the leaderboard, where they can be filtered out. Just tell us if you used nitrous when you submit, and pick the Standout variant if you drove one.'],
+  },
+  {
+    q: 'What proof do I need?',
+    a: ['Submit a results screenshot, a full, uncut YouTube video, or both. Screenshots must be original, full-size PS5 screenshots of the results screen, with your car recognizable and the lap time readable. Records and top-three places require a video showing the full lap and the results screen. A moderator must verify it.'],
   },
   {
     q: 'How do you check a submission?',
@@ -89,9 +94,9 @@ const video = 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 
         <div class="hw-card">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           <h3>Screenshot</h3>
-          <p>The results screen with your PSN name, car and lap time readable.</p>
+          <p>The results screen, with your car recognizable and the lap time readable.</p>
           <ul>
-            <li>Listed under <strong>All times</strong> once accepted</li>
+            <li><strong>On the leaderboard</strong> once accepted</li>
             <li>Marked <strong>Not video verified</strong></li>
             <li>Not eligible for an <strong>official record</strong></li>
           </ul>
@@ -103,7 +108,7 @@ const video = 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 
           <p>The full, uncut lap on YouTube. You only paste the link.</p>
           <ul>
             <li>Marked <strong>Video verified</strong> after a moderator verifies it</li>
-            <li>Eligible for <strong>All times</strong> and <strong>Video verified only</strong> once verified</li>
+            <li>Shown with the <strong>Video verified only</strong> filter once verified</li>
             <li>Eligible for an <strong>official record</strong> once verified</li>
             <li>Video link shown with your time</li>
           </ul>
@@ -127,7 +132,7 @@ const video = 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 
       <div class="hw-faq card">
         {faq.map((f, i) => (
           <details open={i === 0}>
-            <summary><h3>{f.q}{f.draft && <span class="hw-draft">Draft</span>}</h3><span class="hw-i" aria-hidden="true"></span></summary>
+            <summary><h3>{f.q}</h3><span class="hw-i" aria-hidden="true"></span></summary>
             <div class="hw-a">{f.a.map((p) => <p set:html={p} />)}</div>
           </details>
         ))}

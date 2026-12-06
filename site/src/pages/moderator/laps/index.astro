@@ -61,7 +61,7 @@ const subs = [
             <div class="lt-filters">
               <input type="search" id="lt-q" placeholder="Search driver or car" aria-label="Search driver or car" />
               <select id="lt-car" aria-label="Car"><option value="">All cars</option></select>
-              <select id="lt-variant" aria-label="Variant"><option value="">Any variant</option><option value="standard">Standard</option><option value="standout">Standout</option><option value="open">Has standouts, not set</option></select>
+              <select id="lt-variant" aria-label="Variant"><option value="">Any variant</option><option value="standard">Standard</option><option value="standout">Standout</option><option value="open">Standout available; variant not set</option></select>
               <select id="lt-nitro" aria-label="Nitrous"><option value="">Nitrous: all</option><option value="yes">Used</option><option value="no">Not used</option><option value="none">Not given</option></select>
               <select id="lt-video" aria-label="Video"><option value="">Video: all</option><option value="yes">With video</option><option value="no">Without video</option></select>
             </div>
@@ -261,16 +261,17 @@ const subs = [
   // Quick reasons for the decision box (Fausto 27.11.2026). [chip label, text the driver reads].
   // COPY: Claude placeholder 27.11.2026, Codex review pending.
   const QUICK_REASONS: [string, string][] = [
-    ['Not the results screen', 'Your screenshot does not show the results screen. Please upload the results screen with your PSN name, car and lap time readable.'],
+    ['Not the results screen', 'Your screenshot does not show the results screen. Please upload the results screen with your car recognizable and the lap time readable.'],
+    ['Pit lane shortcut', 'Your lap cuts through the pit lane, which is not part of the track. Please submit a lap that stays on the circuit.'],
     ['Car not identifiable', 'The car in your proof cannot be identified clearly. Please send a screenshot or video where the car is clearly visible.'],
     ['Wrong car selected', 'The car in your proof does not match the car you selected. Please pick the car shown in your proof.'],
     ['Time does not match', 'The lap time in your proof does not match the time you entered.'],
-    ['PSN name does not match', 'The PSN name in your proof does not match your submission.'],
+    // 'PSN name does not match' removed 06.12.2026 (Fausto): the Raceway Trial results screen shows no PSN name. Bring back for GTA Online results tables.
     ['Unreadable screenshot', 'Your screenshot is too blurry, too small or cut off to read. Please upload a clear screenshot.'],
     ['Photo of the screen', 'Your proof is a photo of your TV or monitor. We only accept real screenshots taken on your PS5 with the Create button, full size and not cropped. Please upload the original screenshot.'],
     ['Edited screenshot', 'Your screenshot appears to be edited. Please upload the original, unedited screenshot.'],
-    ['Video not a full lap', 'Your video does not show the full, uncut lap.'],
-    ['Video unavailable', 'Your video link does not work or the video is private.'],
+    ['Video not a full lap', 'Your video doesn’t show the full, uncut lap. Please send one that shows the full lap and the results screen.'],
+    ['Video unavailable', 'We can’t open your video link. Please check that it works and that the video is public or unlisted.'],
     ['Duplicate', 'This lap was already submitted.'],
   ];
 
@@ -855,7 +856,7 @@ const subs = [
           <div class="fact-row"><span>Nitrous</span><strong class="nitro-set" id="nitro-set">${nitroButtonsHtml(run.nitro_used)}</strong></div>
           <div class="fact-row"><span>Track limits</span><strong class="nitro-set" id="tl-set">${trackLimitsButtonsHtml(run.track_limits)}</strong></div>
           <div class="fact-row"><span>Body parts</span><strong class="nitro-set" id="bp-set">${bodyPartsButtonsHtml(run.body_parts)}</strong></div>
-          <div class="fact-row"><span>Mode · patch</span><strong>${run.game_mode === 'online' ? 'Online' : 'Story'} · ${patchAt(run.submitted_at ?? run.created_at)}</strong></div>
+          <div class="fact-row"><span>Mode · estimated patch</span><strong>${run.game_mode === 'online' ? 'Online' : 'Story'} · ${patchAt(run.submitted_at ?? run.created_at)}</strong></div>
           <div class="fact-row"><span>Track</span><strong>${run.tracks?.name ?? '—'}</strong></div>
           <div class="fact-row"><span>Platform</span><strong>${platformLabel(run.platform)}</strong></div>
           <div class="fact-row"><span>Game version</span><strong>${releaseLabel(run.game_version)}</strong></div>
@@ -877,7 +878,7 @@ const subs = [
       <div class="review-box decision-box">
         <div class="review-box-head"><h3>Decision</h3><span>Reason required for correction, reject or invalidate</span></div>
         <div class="reason-chips" aria-label="Quick reasons">${QUICK_REASONS.map(([label], i) => `<button type="button" class="reason-chip" data-reason-i="${i}">${label}</button>`).join('')}</div>
-        <textarea id="decision-reason" placeholder="Moderator reason / internal note"></textarea>
+        <textarea id="decision-reason" placeholder="Reason for your decision"></textarea>
         <p class="decision-hint">For “Request Correction” the driver sees this reason in My laps – write it to them, e.g. “The screenshot shows a Pfister Comet, please pick that car.”</p>
         <div class="decision-actions">
           ${!isAccepted ? `<button type="button" class="btn btn-s" data-action="request_correction">Request Correction</button>` : ''}

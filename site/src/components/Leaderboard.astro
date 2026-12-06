@@ -59,7 +59,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
         <label class="lb-filt-opt"><input type="checkbox" data-f="verifiedOnly" /><span><b>Video verified only</b><small>Laps with a checked full-lap video</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideNitro" /><span><b><Fragment set:html={NITRO_ICON} />Hide laps with nitrous</b><small>Shows each driver’s best lap without nitrous</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideTL" /><span><b><Fragment set:html={TL_ICON} />Hide track-limit violations</b><small>Track limits are checked in lap videos</small></span></label>
-        <label class="lb-filt-opt"><input type="checkbox" data-f="hideBP" /><span><b><Fragment set:html={BP_ICON} />Hide laps with parts removed</b><small>Bumpers and doors are checked in lap videos</small></span></label>
+        <label class="lb-filt-opt"><input type="checkbox" data-f="hideBP" /><span><b><Fragment set:html={BP_ICON} />Hide laps with parts removed</b><small>Removable body parts are checked in lap videos</small></span></label>
         <!-- Fausto 30.11.2026: patch as a filter only, by submission date. COPY: Claude placeholder, Codex review pending. -->
         <label class="lb-filt-opt" id="lb-filt-patch" hidden><input type="checkbox" data-f="curPatch" /><span><b>Current patch only</b><small id="lb-patch-note">Laps submitted since the latest game update</small></span></label>
       </div>
@@ -496,7 +496,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   type FKey = 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'hideBP' | 'curPatch';
   const CHECKMARK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   // COPY: Claude placeholder 28.11.2026 (chip labels), Codex review pending.
-  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}No nitrous`], ['hideTL', `${TL_ICON}Within track limits`], ['hideBP', `${BP_ICON}All parts on`], ['curPatch', 'Current patch']];
+  const F_NAME: Record<FKey, string> = { verifiedOnly: 'Video verified only', hideNitro: 'Hide laps with nitrous', hideTL: 'Hide track-limit violations', hideBP: 'Hide laps with parts removed', curPatch: 'Current patch only' };
+  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}Nitrous hidden`], ['hideTL', `${TL_ICON}Violations hidden`], ['hideBP', `${BP_ICON}Parts-off hidden`], ['curPatch', 'Current patch']];
   const filtWrap = $('lb-filt'), filtBtn = $('lb-filt-btn') as HTMLButtonElement, filtPop = $('lb-filt-pop');
   function drawFilter() {
     const n = activeFilters(state);
@@ -506,7 +507,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     filtPop.querySelectorAll<HTMLInputElement>('input[data-f]').forEach((i) => { i.checked = state[i.dataset.f as FKey]; });
     const chips = F_CHIP.filter(([k]) => state[k]);
     $('lb-fchips').hidden = !chips.length;
-    $('lb-fchips').innerHTML = chips.map(([k, l]) => `<button type="button" class="fchip" data-fx="${k}" aria-label="Remove filter">${l}<span class="fchip-x" aria-hidden="true">×</span></button>`).join('');
+    $('lb-fchips').innerHTML = chips.map(([k, l]) => `<button type="button" class="fchip" data-fx="${k}" aria-label="Remove ${F_NAME[k]} filter">${l}<span class="fchip-x" aria-hidden="true">×</span></button>`).join('');
   }
   function openFilt(open: boolean) { filtPop.hidden = !open; filtBtn.setAttribute('aria-expanded', String(open)); }
   filtBtn.addEventListener('click', () => openFilt(filtPop.hidden));
