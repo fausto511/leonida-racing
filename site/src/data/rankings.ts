@@ -135,7 +135,9 @@ export function newCarsResearchCoverage(): number {
 }
 // Manual gate (Fausto 2026-10-09): keep noindex until Fausto has reviewed the page. Reviewed + enabled 2026-10-20 (Fausto).
 export const NEW_CARS_INDEX_ENABLED = true;
-export const newCarsIndexable = () => NEW_CARS_INDEX_ENABLED && newCars().length > 0 && newCarsResearchCoverage() >= NEW_CARS_MIN_COVERAGE;
+// Coverage gate dropped 06.12.2026 (Fausto: all base-game cars are in, the page must be indexed now);
+// NEW_CARS_MIN_COVERAGE stays for reference only.
+export const newCarsIndexable = () => NEW_CARS_INDEX_ENABLED && newCars().length > 0;
 
 // Family pages: from FAMILY_PAGE_MIN models; indexed once the family has its own copy.
 export const familyCopy: Record<string, string[]> = {
