@@ -106,3 +106,9 @@ Zeitstempeln). Abgleich gegen `supabase_migrations.schema_migrations`:
 - Inhalt gegen `schema_migrations.statements` geprüft (MD5 ohne Kommentare und Leerraum): tracker_register_cost und seats_cab stimmen überein. garages_planner wich ab (die Datei hatte sieben zusätzliche `drop … if exists`-Zeilen, live nicht ausgeführt) und enthält jetzt exakt das Live-SQL (MD5 byte-genau, 6178 Bytes).
 - `20261127041000_runs_nitro_mode_game_patches.sql` als Sonderfall eingetragen (s. oben).
 - Keine Änderung an der Datenbank.
+
+## 06.12.2026 – page_live_bundles (RS-0135, DEC-0274, Claude)
+
+- `20261206200655_page_live_bundles.sql`: per Supabase-MCP `apply_migration` angewendet; Datei byte-genau = Live-SQL (MD5 d0cd397c4296e3217ef65af9f008614b, 12454 Bytes).
+- Neue Funktionen (lesen nur, `security invoker`, `search_path` fest, EXECUTE anon/authenticated): `page_vehicle_live`, `page_standout_live`, `page_compare_live`, `page_leaderboard_live`, `page_home_band`; dazu `mod_videos_last_checked()` (security definer, nur Moderatoren).
+- **Pflegehinweis:** Die Funktionen sind `BEGIN ATOMIC` – Postgres kennt ihre Abhängigkeiten. Wer eine dieser Views ändert oder löscht (public_leaderboard_ranks, public_standout_driver_laps, public_vehicle_owner_counts, public_vehicle_ratings, public_icons, public_driver_badges, site_flags, public_leaderboard, public_leaderboard_verified, public_leaderboard_laps, public_crew_roster, crews, game_patches), bekommt eine Fehlermeldung und muss die Funktion in derselben Migration neu anlegen. Neue Spalten, die eine Seite braucht, müssen in der Funktion ergänzt werden (wie vorher im Browser-`select`).

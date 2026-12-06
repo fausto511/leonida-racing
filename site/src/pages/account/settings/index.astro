@@ -140,6 +140,10 @@ import VerifyRequest from '../../../components/VerifyRequest.astro';
 
 <script>
   import { backendConfigured, getSupabase, SUPABASE_URL } from '../../../scripts/supabase-client';
+  import { clearLiveCache } from '../../../scripts/live-cache';
+  // Laps / names may change on this page: drop the 5-minute live cache when leaving it,
+  // so leaderboards and car pages show the change at once (DEC-0274).
+  window.addEventListener('pagehide', () => clearLiveCache());
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const nameEl = $<HTMLInputElement>('display-name-input');
   const psnEl = $<HTMLInputElement>('psn-name-input');

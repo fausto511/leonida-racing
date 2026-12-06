@@ -90,6 +90,7 @@ const subs = [{ key: 'active', label: 'Active' }, { key: 'paused', label: 'Pause
   let me: string | null = null;
   let rows: any[] = [];
   let recent: Record<string, any> = {};
+  let lastRun: string | null = null; // one time per bot run (discord_bot_state 'videos_last_checked')
   const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'not yet');
   const link = (c: any) => c.platform === 'twitch'
     ? `https://www.twitch.tv/${encodeURIComponent(c.external_id ?? String(c.input).replace(/^.*twitch\.tv\//i, ''))}`
@@ -112,7 +113,10 @@ const subs = [{ key: 'active', label: 'Active' }, { key: 'paused', label: 'Pause
     const shown = rows.filter((c) => (subs.current === 'paused' ? !c.is_active : c.is_active));
     $('vc-list').innerHTML = shown.length ? shown.map((c) => {
       const last = recent[c.channel_id];
-      const status = !c.is_active ? 'Paused' : c.last_error ? '' : c.last_checked_at ? `Checked ${esc(when(c.last_checked_at))}` : 'Waiting for the first check (up to 10 min)';
+      // The bot stores one "last checked" time per run (mod_videos_last_checked, DEC-0274) and writes the
+      // channel row only when something changes, so last_checked_at here = first check / last change.
+      const checked = c.last_checked_at || c.primed ? (lastRun && (!c.last_checked_at || Date.parse(lastRun) > Date.parse(c.last_checked_at)) ? lastRun : c.last_checked_at) : null;
+      const status = !c.is_active ? 'Paused' : c.last_error ? '' : checked ? `Checked ${esc(when(checked))}` : 'Waiting for the first check (up to 10 min)';
       return `<article class="vc-card${c.is_active ? '' : ' is-off'}">
         <div>
           <p class="vc-name"><span class="vc-pill">${c.platform === 'twitch' ? 'Twitch' : 'YouTube'}</span>${esc(c.display_name)}</p>
@@ -131,8 +135,9 @@ const subs = [{ key: 'active', label: 'Active' }, { key: 'paused', label: 'Pause
 
   async function load() {
     const sb = getSupabase();
-    const { data, error } = await sb.from('video_channels').select('*').order('display_name');
+    const [{ data, error }, lastRes] = await Promise.all([sb.from('video_channels').select('*').order('display_name'), sb.rpc('mod_videos_last_checked')]);
     if (error) { showError(`Couldn't load channels: ${error.message}`); return; }
+    lastRun = lastRes.error ? null : (lastRes.data as string | null) ?? null;
     rows = data ?? [];
     recent = {};
     if (rows.length) {

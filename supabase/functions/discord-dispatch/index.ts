@@ -1159,16 +1159,29 @@ function videoMessage(ch: any, it: VItem, live: boolean) {
     components: [row(linkButton(live ? "Watch live" : "Watch", it.url), linkButton("Add to your server", INVITE))],
   };
 }
+// Saves Supabase logs (Fausto 06.12.2026, DEC-0274): known items are read in ONE query per run (not one per
+// channel), a channel row is only written when external_id / primed / last_error really change, and the
+// time of the run is stored once in discord_bot_state 'videos_last_checked' (Moderator > Videos reads it).
 async function handleVideos() {
   const { data: chans } = await db.from("video_channels").select("*").eq("is_active", true).order("created_at").limit(200);
   const { data: feeds } = await db.from("discord_feeds").select("*").eq("source", "videos");
   if (!chans?.length) return { channels: 0, posted: 0 };
-  let posted = 0, recorded = 0;
+  const now = () => new Date().toISOString();
+  let posted = 0, recorded = 0, written = 0;
+  /** writes the channel row only if something differs from what is stored */
+  const saveChannel = async (ch: any, patch: Record<string, unknown>) => {
+    const changed = Object.keys(patch).filter((k) => (patch[k] ?? null) !== (ch[k] ?? null));
+    if (!changed.length) return;
+    const upd: Record<string, unknown> = { last_checked_at: now() };
+    for (const k of changed) upd[k] = patch[k];
+    await db.from("video_channels").update(upd).eq("channel_id", ch.channel_id);
+    written++;
+  };
   const twitch = chans.filter((c: any) => c.platform === "twitch");
   const twitchLive = new Map<string, any>();
   if (twitch.length) {
     const token = await twitchToken();
-    if (!token) { for (const c of twitch) await db.from("video_channels").update({ last_error: "Twitch not connected yet (missing TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET)", last_checked_at: new Date().toISOString() }).eq("channel_id", c.channel_id); }
+    if (!token) { for (const c of twitch) await saveChannel(c, { last_error: "Twitch not connected yet (missing TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET)" }); }
     else {
       for (let n = 0; n < twitch.length; n += 100) {
         const logins = twitch.slice(n, n + 100).map((c: any) => (c.external_id ?? String(c.input).replace(/^.*twitch\.tv\//i, "").replace(/[/?#].*$/, "")).toLowerCase());
@@ -1179,10 +1192,12 @@ async function handleVideos() {
       }
     }
   }
+  // 1) fetch the newest items of every channel (YouTube RSS / Twitch), no database writes yet
+  const work: { ch: any; items: VItem[]; patch: Record<string, unknown> }[] = [];
   for (const ch of chans as any[]) {
     let items: VItem[] = [];
     let error: string | null = null;
-    const patch: Record<string, unknown> = { last_checked_at: new Date().toISOString() };
+    const patch: Record<string, unknown> = {};
     if (ch.platform === "youtube") {
       let ext = ch.external_id;
       if (!ext) { ext = await resolveYouTube(ch.input); if (ext) patch.external_id = ext; }
@@ -1196,33 +1211,43 @@ async function handleVideos() {
       if (s) items = [{ item_id: String(s.id), title: String(s.title ?? ""), url: `https://www.twitch.tv/${login}`, published_at: s.started_at ?? null, extra: s.game_name || undefined }];
     }
     patch.last_error = error;
-    if (error) { await db.from("video_channels").update(patch).eq("channel_id", ch.channel_id); continue; }
-    if (items.length) {
-      const { data: known } = await db.from("video_items").select("item_id").eq("platform", ch.platform).in("item_id", items.map((i) => i.item_id));
-      const seen = new Set((known ?? []).map((k: any) => k.item_id));
-      for (const it of items.filter((i) => !seen.has(i.item_id)).reverse()) { // oldest first
-        let reason: string | null = null;
-        if (!ch.primed && ch.platform === "youtube") reason = "already there when the channel was added";
-        else if (it.published_at && Date.now() - new Date(it.published_at).getTime() > 3 * 864e5) reason = "older than 3 days";
-        else if (ch.gta_only && !GTA_RE.test(`${it.title} ${it.extra ?? ""}`)) reason = "not about GTA";
-        else if (ch.cars_only && !CARS_RE.test(it.title)) reason = "not about cars or racing";
-        const { error: insErr } = await db.from("video_items").insert({ platform: ch.platform, item_id: it.item_id, channel_id: ch.channel_id, title: it.title.slice(0, 300), url: it.url, published_at: it.published_at, skipped_reason: reason });
-        if (insErr) continue; // another run got it
-        recorded++;
-        if (reason) continue;
-        for (const f of feeds ?? []) {
-          const r = await discord("POST", `/channels/${f.channel_id}/messages`, videoMessage(ch, it, ch.platform === "twitch"));
-          if (!r.ok) { if (!(await handleGone(f, r))) { await feedError(f, describeFail(r, "post in the channel")); console.log("video post failed", f.feed_id, r.status, r.text.slice(0, 200)); } }
-          else if (f.last_error) await feedError(f, null);
-        }
-        await db.from("video_items").update({ posted_at: new Date().toISOString() }).eq("platform", ch.platform).eq("item_id", it.item_id);
-        posted++;
+    if (error) { await saveChannel(ch, patch); continue; }
+    work.push({ ch, items, patch });
+  }
+  // 2) which of these items are already known: one query for the whole run
+  const allIds = [...new Set(work.flatMap((w) => w.items.map((i) => i.item_id)))];
+  const seen = new Set<string>();
+  if (allIds.length) {
+    const { data: known, error: knownErr } = await db.from("video_items").select("platform,item_id").in("item_id", allIds);
+    if (knownErr) { console.log("video_items lookup failed", knownErr.message); return { channels: chans.length, error: "lookup failed" }; } // try again next run, never post twice
+    for (const k of known ?? []) seen.add(`${k.platform}:${k.item_id}`);
+  }
+  // 3) record / post new items, then save the channel only if something changed
+  for (const { ch, items, patch } of work) {
+    for (const it of items.filter((i) => !seen.has(`${ch.platform}:${i.item_id}`)).reverse()) { // oldest first
+      let reason: string | null = null;
+      if (!ch.primed && ch.platform === "youtube") reason = "already there when the channel was added";
+      else if (it.published_at && Date.now() - new Date(it.published_at).getTime() > 3 * 864e5) reason = "older than 3 days";
+      else if (ch.gta_only && !GTA_RE.test(`${it.title} ${it.extra ?? ""}`)) reason = "not about GTA";
+      else if (ch.cars_only && !CARS_RE.test(it.title)) reason = "not about cars or racing";
+      const { error: insErr } = await db.from("video_items").insert({ platform: ch.platform, item_id: it.item_id, channel_id: ch.channel_id, title: it.title.slice(0, 300), url: it.url, published_at: it.published_at, skipped_reason: reason });
+      if (insErr) continue; // another run got it
+      seen.add(`${ch.platform}:${it.item_id}`);
+      recorded++;
+      if (reason) continue;
+      for (const f of feeds ?? []) {
+        const r = await discord("POST", `/channels/${f.channel_id}/messages`, videoMessage(ch, it, ch.platform === "twitch"));
+        if (!r.ok) { if (!(await handleGone(f, r))) { await feedError(f, describeFail(r, "post in the channel")); console.log("video post failed", f.feed_id, r.status, r.text.slice(0, 200)); } }
+        else if (f.last_error) await feedError(f, null);
       }
+      await db.from("video_items").update({ posted_at: now() }).eq("platform", ch.platform).eq("item_id", it.item_id);
+      posted++;
     }
     if (!ch.primed) patch.primed = true;
-    await db.from("video_channels").update(patch).eq("channel_id", ch.channel_id);
+    await saveChannel(ch, patch);
   }
-  return { channels: chans.length, recorded, posted, feeds: (feeds ?? []).length };
+  await db.from("discord_bot_state").upsert({ key: "videos_last_checked", value: now(), updated_at: now() });
+  return { channels: chans.length, recorded, posted, written, feeds: (feeds ?? []).length };
 }
 
 // ---------- entry ----------

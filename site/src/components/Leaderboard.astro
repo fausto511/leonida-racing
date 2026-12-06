@@ -348,10 +348,12 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 <script>
   import { getSupabase, backendConfigured } from '../scripts/supabase-client';
   import { LEADERBOARD_PLATFORM } from '../data/platforms';
-  import { loadIconIds } from '../scripts/icons';
+  import { iconsFromRows } from '../scripts/icons';
+  import { cachedRpc } from '../scripts/live-cache';
+  import { driverIdFor } from '../scripts/owned';
   import { variantLabel, bestPerCar, activeFilters, currentPatch, onPatch, type GamePatch, NITRO_ICON, TL_ICON, BP_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
   import { buildCrews } from '../data/hub';
-  import { computeBadges, loadBadges, badgesOn, type Badge } from '../data/badge';
+  import { computeBadges, badgesFromRows, badgesOn, type Badge } from '../data/badge';
 
   const TRACK_ID = 'gellhorn-international-raceway';
   const $ = (id: string) => document.getElementById(id)!;
@@ -587,45 +589,43 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     video_verified: boolean; video_url: string | null; variant_name?: string | null;
   }
   /** slug + name for crews (crew filter): build data first, the rest live from published crews. */
-  async function addCrewNames(list: LbCrew[]) {
+  async function addCrewNames(list: LbCrew[], known?: { crew_id: string; slug: string; name: string }[]) {
     const missing = new Set<string>();
     for (const c of list) {
       const b = c.id ? buildCrews.find((x) => x.crew_id === c.id) : null;
       if (b) { c.slug = b.slug; c.name = b.name; } else if (c.id) missing.add(c.id);
     }
     if (!missing.size) return;
-    const { data: rows } = await getSupabase().from('crews').select('crew_id,slug,name').eq('is_published', true).in('crew_id', [...missing]);
+    // known = published crews already delivered by page_leaderboard_live (no extra request)
+    const { data: rows } = known ? { data: known } : await getSupabase().from('crews').select('crew_id,slug,name').eq('is_published', true).in('crew_id', [...missing]);
     const byId = new Map(((rows ?? []) as { crew_id: string; slug: string; name: string }[]).map((r) => [r.crew_id, r]));
     for (const c of list) { const r = c.id ? byId.get(c.id) : null; if (r) { c.slug = r.slug; c.name = r.name; } }
   }
 
-  async function loadLive() {
-    const sb = getSupabase();
-    const cols = 'driver, driver_id, vehicle_id, make, model, manufacturer_logo_slug, lap_time_ms, track_entries, video_verified, video_url, variant_name';
-    const query = (view: string) => sb.from(view).select(cols)
-      .eq('track_id', TRACK_ID)
-      .eq('platform', LEADERBOARD_PLATFORM) // DEC-0073: PS5 board only
-      .order('lap_time_ms', { ascending: true });
-    const patchRes = await sb.from('game_patches').select('version, released_on');
-    const patch = patchRes.error ? null : currentPatch((patchRes.data ?? []) as GamePatch[]);
-    const [allRes, verRes, lapRes] = await Promise.all([query('public_leaderboard'), query('public_leaderboard_verified'),
-      sb.from('public_leaderboard_laps').select(`${cols}, nitro_used, track_limits, body_parts, submitted_at`).eq('track_id', TRACK_ID)
-        .eq('platform', LEADERBOARD_PLATFORM).order('lap_time_ms', { ascending: true })]);
-    const rows = allRes.data;
-    if (allRes.error || !rows || rows.length === 0) return false;
-    const live = rows as LiveRow[];
-    const liveVerified = (verRes.error ? [] : (verRes.data ?? [])) as LiveRow[];
+  type LapRow = LiveRow & { nitro_used: boolean | null; track_limits: 'respected' | 'violated' | null; body_parts: 'intact' | 'removed' | null; submitted_at: string | null };
+  type LbLive = { patches: GamePatch[]; all: LiveRow[]; verified: LiveRow[]; laps: LapRow[];
+    roster: { driver_id: string; crew_id?: string; tag: string; color: string; is_primary?: boolean }[];
+    crews: { crew_id: string; slug: string; name: string }[]; icons: string[]; badges: unknown };
+  /** Everything public in one call (page_leaderboard_live, DEC-0274; DEC-0073: PS5 board only), cached 5 min in this tab. */
+  const lbLive = () => cachedRpc<LbLive>(getSupabase(), `lb:${TRACK_ID}`, 'page_leaderboard_live', { p_track: TRACK_ID, p_platform: LEADERBOARD_PLATFORM });
+
+  async function loadLive(res: LbLive | null) {
+    if (!res) return false;
+    const patch = currentPatch((res.patches ?? []) as GamePatch[]);
+    const rows = res.all;
+    if (!rows || rows.length === 0) return false;
+    const live = rows;
+    const liveVerified = res.verified ?? [];
     // Crew tag (RS-0024): main crew (is_primary) of active members of published crews.
     const tags = new Map<string, LbCrew>();
     const ids = [...new Set([...live, ...liveVerified].map((r) => r.driver_id).filter(Boolean))];
     if (ids.length) {
-      const roster = await sb.from('public_crew_roster').select('*').in('driver_id', ids.slice(0, 300));
-      for (const r of (roster.data ?? []) as { driver_id: string; crew_id?: string; tag: string; color: string; is_primary?: boolean }[]) {
+      for (const r of res.roster ?? []) {
         if (!tags.has(r.driver_id) || r.is_primary) tags.set(r.driver_id, { tag: r.tag, color: r.color, id: r.crew_id });
       }
-      await addCrewNames([...tags.values()]);
+      await addCrewNames([...tags.values()], res.crews ?? []);
     }
-    const icons = await loadIconIds(ids); // ICON badge (DEC-0215)
+    const icons = iconsFromRows(res.icons); // ICON badge (DEC-0215)
     const toEntry = (r: LiveRow): LbEntry => ({
       driver: r.driver, driver_id: r.driver_id, crew: tags.get(r.driver_id) ?? null, icon: icons.has(r.driver_id),
       vehicle_id: r.vehicle_id, make: r.make, model: r.model, variant: variantLabel(r.variant_name, r.model), logo: r.manufacturer_logo_slug,
@@ -635,7 +635,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     data = live.map(toEntry);
     verifiedData = liveVerified.map(toEntry);
     // Without the laps view (not deployed yet / error) the board keeps working without the nitrous / track-limit filters.
-    laps = lapRes.error || !lapRes.data ? null : (lapRes.data as (LiveRow & { nitro_used: boolean | null; track_limits: 'respected' | 'violated' | null; body_parts: 'intact' | 'removed' | null; submitted_at: string | null })[])
+    laps = !Array.isArray(res.laps) ? null : res.laps
       .map((r) => ({ ...toEntry(r), nitro: r.nitro_used, tl: r.track_limits, bp: r.body_parts, curPatch: onPatch(r.submitted_at, patch) }));
     // Patch filter only with the laps view and a known patch (Fausto 30.11.2026).
     const patchOpt = $('lb-filt-patch');
@@ -654,15 +654,15 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   guestTile();
   if (backendConfigured) {
     (async () => {
-      liveBadges = await loadBadges(getSupabase()).catch(() => null);
-      const hasLive = await loadLive().catch(() => false);
+      const res = await lbLive().catch(() => null);
+      liveBadges = res ? badgesFromRows(res.badges) : null;
+      const hasLive = await loadLive(res).catch(() => false);
       if (hasLive || badgesOn()) guestTile();
       draw(); // replaces the loading rows: live laps, or the real empty state
       const sb = getSupabase();
       const { data: s } = await sb.auth.getSession();
       if (!s?.session) return;
-      const own = await sb.from('drivers').select('driver_id').eq('auth_user_id', s.session.user.id).maybeSingle();
-      const me = own.data?.driver_id ?? null;
+      const me = await driverIdFor(s.session.user.id).catch(() => null);
       if (!me) return;
       state.me = me;
       // Own active crews for the crew picker

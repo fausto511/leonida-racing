@@ -226,6 +226,10 @@ const carsByMake = makes.map((m) => ({ make: m, cars: vehicleOptions.filter((v) 
 
 <script>
   import { getSupabase, backendConfigured, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../../scripts/supabase-client';
+  import { clearLiveCache } from '../../../scripts/live-cache';
+  // Laps / names may change on this page: drop the 5-minute live cache when leaving it,
+  // so leaderboards and car pages show the change at once (DEC-0274).
+  window.addEventListener('pagehide', () => clearLiveCache());
   import { normalizeLapTime, parseLapTimeToMs, fmtLapMs, prepareImage, safeName } from '../../../scripts/lap-input';
 
   // No separate env var -- withdraw-run lives at the standard Supabase

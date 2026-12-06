@@ -8,6 +8,7 @@
 // shown only while site_flags 'driver_badge' is on (switch by SQL, no push). computeBadges stays for sample data.
 // COPY STATUS: tooltip texts are placeholders until the Codex review (DEC-0088).
 import { vehicleOptions } from './vehicles';
+import { cached, FLAG_TTL } from '../scripts/live-cache';
 
 /** Emergency off in the code (one-line change + push). The normal switch is the database flag below. */
 export const BADGE_ENABLED = true;
@@ -23,10 +24,22 @@ type Sb = { from: (t: string) => any };
 let flagP: Promise<boolean> | null = null;
 /** Reads the database flag once per page. */
 export function loadBadgeFlag(sb: Sb): Promise<boolean> {
-  if (!flagP) flagP = Promise.resolve(sb.from('site_flags').select('enabled').eq('key', 'driver_badge').maybeSingle())
-    .then((r: any) => { runtimeOn = Boolean(r?.data?.enabled); return badgesOn(); })
+  // Cached for 30 minutes in this tab (DEC-0274); a failed read is not cached.
+  if (!flagP) flagP = cached<boolean | null>('flag:driver_badge', FLAG_TTL, async () => {
+    const r: any = await sb.from('site_flags').select('enabled').eq('key', 'driver_badge').maybeSingle();
+    return r?.error ? null : Boolean(r?.data?.enabled);
+  }, (v) => v != null)
+    .then((on) => { runtimeOn = Boolean(on); return badgesOn(); })
     .catch(() => { runtimeOn = false; return false; });
   return flagP;
+}
+/** Badges as delivered by the page_*_live functions (null = flag off). Also switches badgesOn() on. */
+export function badgesFromRows(rows: unknown): Map<string, Badge> | null {
+  if (!Array.isArray(rows)) return null;
+  runtimeOn = true;
+  if (!badgesOn()) return null;
+  return new Map((rows as { driver_id: string; n: number; tier: BadgeTier; ahead_pct: number | null }[])
+    .map((r) => [r.driver_id, { n: r.n, tier: r.tier, top: r.ahead_pct ?? undefined }]));
 }
 /** Live badges from the database (null while the flag is off). ids = only these drivers; empty = all. */
 export async function loadBadges(sb: Sb, ids: (string | null | undefined)[] = []): Promise<Map<string, Badge> | null> {

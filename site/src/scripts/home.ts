@@ -4,7 +4,9 @@
 import { backendConfigured, getSupabase } from './supabase-client';
 import { fetchLiveCrews, fetchLiveEvents, pickFeaturedCrews } from './hub-live';
 import { loadIconIds } from './icons';
-import { loadBadges } from '../data/badge';
+import { loadBadges, badgesFromRows, type Badge } from '../data/badge';
+import { iconsFromRows } from './icons';
+import { cachedRpc } from './live-cache';
 import { createEventRsvp } from './event-rsvp';
 import { createCrewMembership } from './crew-membership';
 import { isSelected, toggleSelected } from './compare';
@@ -134,9 +136,16 @@ async function crewTags(ids: string[]) {
 }
 const ranks = () => getSupabase().from('public_leaderboard_ranks').select(RANK_COLS).eq('track_id', TRACK).eq('platform', LEADERBOARD_PLATFORM);
 
-async function renderBand(rows: RankRow[], title: string, me: string | null) {
+type BandExtras = { tags: Map<string, { tag: string; color: string }>; icons: Set<string>; bm: Map<string, Badge> | null };
+async function renderBand(rows: RankRow[], title: string, me: string | null, pre?: BandExtras) {
   const ids = [...new Set(rows.map((r) => r.driver_id))];
-  const [tags, icons, bm] = await Promise.all([crewTags(ids), loadIconIds(ids), loadBadges(getSupabase(), ids).catch(() => null)]);
+  let ex: BandExtras;
+  if (pre) ex = pre;
+  else {
+    const [t, i, b] = await Promise.all([crewTags(ids), loadIconIds(ids), loadBadges(getSupabase(), ids).catch(() => null)]);
+    ex = { tags: t, icons: i, bm: b };
+  }
+  const { tags, icons, bm } = ex;
   let prev = 0;
   const html = rows.map((r) => {
     const row: TRow = { rank: r.rank, driver: r.driver, icon: icons.has(r.driver_id), badge: bm?.get(r.driver_id), crew: tags.get(r.driver_id) ?? null, car: `${r.make} ${r.model}`, ms: r.lap_time_ms, me: r.driver_id === me, gapBefore: prev > 0 && r.rank > prev + 1 };
@@ -148,11 +157,14 @@ async function renderBand(rows: RankRow[], title: string, me: string | null) {
   $('tband-flag')!.hidden = true;
 }
 
-/** Guest / new driver: Top 5 overall. */
+/** Guest / new driver: Top 5 overall, crew tags, ICONs and badges in one call (page_home_band, DEC-0274), cached 5 min. */
 async function bandOverall() {
-  const { data, error } = await ranks().eq('scope', 'overall').lte('rank', 5).order('rank');
-  if (error || !data?.length) return;
-  await renderBand(data as RankRow[], 'Top 5 · overall', null);
+  type Band = { rows: RankRow[]; roster: { driver_id: string; tag: string; color: string; is_primary?: boolean }[]; icons: string[]; badges: unknown };
+  const band = await cachedRpc<Band>(getSupabase(), 'home:band', 'page_home_band', { p_track: TRACK, p_platform: LEADERBOARD_PLATFORM });
+  if (!band?.rows?.length) return;
+  const tags = new Map<string, { tag: string; color: string }>();
+  for (const r of band.roster ?? []) if (!tags.has(r.driver_id) || r.is_primary) tags.set(r.driver_id, { tag: r.tag, color: r.color });
+  await renderBand(band.rows, 'Top 5 · overall', null, { tags, icons: iconsFromRows(band.icons), bm: badgesFromRows(band.badges) });
 }
 
 /** Active driver: Top 3 of ONE class + the driver ahead, own row, the driver behind.

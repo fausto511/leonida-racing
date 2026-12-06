@@ -9,8 +9,11 @@ import { bubble, hideBubble } from './bubble';
 import { STAR_SVG } from '../data/site';
 import { LEADERBOARD_PLATFORM } from '../data/platforms';
 import { classRowsHtml, driverRowHtml, openRowHtml, GELLHORN_ROWS } from '../data/vehicle-page';
-import { loadIconIds } from './icons';
-import { loadBadges } from '../data/badge';
+import { iconsFromRows } from './icons';
+import { badgesFromRows } from '../data/badge';
+import { cachedRpc, clearLiveCache } from './live-cache';
+
+const TRACK = 'gellhorn-international-raceway';
 
 const base = import.meta.env.BASE_URL;
 const MAX_COMPARE = 4;
@@ -116,16 +119,21 @@ function init(root: HTMLElement) {
     else act = '<button type="button" class="vr-act" data-rate-hint>rate it</button>';
     sub.innerHTML = mine != null && !saved ? act : `${base1} · ${act}`;
   }
-  async function loadRatingSummary() {
-    const { data } = await getSupabase().from('public_vehicle_ratings').select('rating_avg, rating_count').eq('vehicle_id', id).maybeSingle();
+  function setRatingSummary(data: { rating_avg?: number | null; rating_count?: number | null } | null) {
     count = Number(data?.rating_count ?? 0);
     avg = count >= 3 && data?.rating_avg != null ? Number(data.rating_avg) : null;
+  }
+  // only after an own rating; the first load comes from page_standout_live
+  async function loadRatingSummary() {
+    const { data } = await getSupabase().from('public_vehicle_ratings').select('rating_avg, rating_count').eq('vehicle_id', id).maybeSingle();
+    setRatingSummary(data);
   }
   async function rate(n: number, anchor: HTMLElement) {
     if (!me) { pendingLogin = ''; bubble(anchor, `Log in to rate this car.${loginBtn()}`, 6000); return; }
     if (!open()) { bubble(anchor, 'Ratings are not open yet.'); return; }
     const { error } = await getSupabase().from('vehicle_ratings').upsert({ driver_id: me, vehicle_id: id, stars: n, updated_at: new Date().toISOString() }, { onConflict: 'driver_id,vehicle_id' });
     if (error) { bubble(anchor, 'Could not save your rating. Please try again.'); return; }
+    clearLiveCache(); // own rating: show the new average at once (DEC-0274)
     mine = n;
     paintRating(true);
     window.setTimeout(() => { loadRatingSummary().then(() => paintRating()); }, 1500);
@@ -157,21 +165,16 @@ function init(root: HTMLElement) {
 
   // ---- Gellhorn: fastest drivers in this standout only (Fausto 03.12.2026) ----
   type SoLap = { rank: number; driver_id: string; driver: string; lap_time_ms: number };
-  async function loadDrivers() {
+  // All public live data of this page in one call (page_standout_live, DEC-0274), cached 5 min in this tab.
+  type Live = { best: { scope_key: string; lap_time_ms: number }[]; top: SoLap[]; own: SoLap | null; owner_count: number;
+    rating: { rating_avg: number | null; rating_count: number } | null; icons: string[]; badges: unknown };
+  async function loadDrivers(live: Live) {
     const box = document.getElementById('vg-drivers');
     if (!box) return;
-    const laps = () => getSupabase().from('public_standout_driver_laps').select('rank,driver_id,driver,lap_time_ms')
-      .eq('track_id', 'gellhorn-international-raceway').eq('platform', LEADERBOARD_PLATFORM).eq('vehicle_id', id);
-    const [{ data: top, error }, own] = await Promise.all([
-      laps().lte('rank', GELLHORN_ROWS).order('rank'),
-      me ? laps().eq('driver_id', me).maybeSingle() : Promise.resolve({ data: null }),
-    ]);
-    if (error) return;
-    const rows = (top ?? []) as SoLap[];
+    const rows = (live.top ?? []).slice(0, GELLHORN_ROWS);
     if (!rows.length) return; // keep the "No laps yet" tile
-    const myRow = (own as { data: SoLap | null }).data;
-    const ids = [...rows.map((r) => r.driver_id), myRow?.driver_id];
-    const [icons, bm] = await Promise.all([loadIconIds(ids), loadBadges(getSupabase(), ids).catch(() => null)]);
+    const myRow = me ? live.own : null;
+    const icons = iconsFromRows(live.icons), bm = badgesFromRows(live.badges);
     let html = rows.map((r) => driverRowHtml({ rank: r.rank, driver: r.driver, ms: r.lap_time_ms, me: r.driver_id === me, icon: icons.has(r.driver_id), badge: bm?.get(r.driver_id) })).join('');
     if (myRow && myRow.rank > GELLHORN_ROWS) html += driverRowHtml({ rank: myRow.rank, driver: myRow.driver, ms: myRow.lap_time_ms, me: true, icon: icons.has(myRow.driver_id), badge: bm?.get(myRow.driver_id) });
     else if (!myRow) html += openRowHtml();
@@ -182,15 +185,14 @@ function init(root: HTMLElement) {
   }
 
   // ---- Gellhorn: the base car's class table, base row highlighted (Fausto 03.12.2026) ----
-  async function loadClass() {
+  async function loadClass(live: Live) {
     const box = document.getElementById('vg-class');
     const baseId = root.dataset.base;
     if (!box || !baseId) return;
     const ids = (box.dataset.classIds ?? '').split(' ').filter(Boolean);
-    const { data, error } = await getSupabase().from('public_leaderboard_ranks').select('scope_key,lap_time_ms')
-      .eq('track_id', 'gellhorn-international-raceway').eq('platform', LEADERBOARD_PLATFORM).eq('scope', 'vehicle').eq('rank', 1);
-    if (error || !data?.length) return;
-    const bestBy = new Map((data as { scope_key: string; lap_time_ms: number }[]).map((r) => [r.scope_key, r.lap_time_ms]));
+    const data = live.best;
+    if (!data?.length) return;
+    const bestBy = new Map(data.map((r) => [r.scope_key, r.lap_time_ms]));
     const rows = ids.map((cid) => ({ id: cid, ms: bestBy.get(cid) ?? null }));
     box.innerHTML = classRowsHtml(rows, baseId, box.dataset.more);
     const timed = rows.filter((r) => r.ms != null).length;
@@ -209,12 +211,14 @@ function init(root: HTMLElement) {
     const pendingOwn = url.searchParams.get('own') === '1', pendingWish = url.searchParams.get('wish') === '1';
     if (pendingOwn || pendingWish) { url.searchParams.delete('own'); url.searchParams.delete('wish'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
     const sb = getSupabase();
-    loadClass().catch(() => { /* keep the build-time table */ });
-    loadDrivers().catch(() => { /* keep the start tile */ });
-    await Promise.all([
-      loadRatingSummary().catch(() => { /* keep "not enough ratings" */ }),
-      sb.from('public_vehicle_owner_counts').select('owner_count').eq('vehicle_id', id).maybeSingle().then(({ data }) => { ownerCount = Number(data?.owner_count ?? 0); }),
-    ]);
+    const live = await cachedRpc<Live>(sb, `so:${id}:${me ?? ''}`, 'page_standout_live',
+      { p_standout: id, p_track: TRACK, p_platform: LEADERBOARD_PLATFORM, p_rows: GELLHORN_ROWS, p_driver: me }).catch(() => null);
+    if (live) {
+      loadClass(live).catch(() => { /* keep the build-time table */ });
+      loadDrivers(live).catch(() => { /* keep the start tile */ });
+      setRatingSummary(live.rating);
+      ownerCount = Number(live.owner_count ?? 0);
+    }
     paintOwners();
     if (!me) { paintRating(); return; }
     const [o, w, r] = await Promise.all([fetchOwned(), fetchWishList(), sb.from('vehicle_ratings').select('stars').eq('driver_id', me).eq('vehicle_id', id).maybeSingle()]);

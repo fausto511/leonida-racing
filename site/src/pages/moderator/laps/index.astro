@@ -250,6 +250,10 @@ const subs = [
 
 <script>
   import { getSupabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../../scripts/supabase-client';
+  import { clearLiveCache } from '../../../scripts/live-cache';
+  // Laps / names may change on this page: drop the 5-minute live cache when leaving it,
+  // so leaderboards and car pages show the change at once (DEC-0274).
+  window.addEventListener('pagehide', () => clearLiveCache());
   import { initModSubs } from '../../../scripts/mod-shell';
 
   // Derived from the project URL like every other function URL on the site. The old

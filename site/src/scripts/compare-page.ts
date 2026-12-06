@@ -4,6 +4,7 @@
 // COPY STATUS: all texts are Claude placeholders from the mockup -> Codex (DEC-0088).
 import { backendConfigured, getSupabase } from './supabase-client';
 import { currentDriverId, fetchOwned, setOwned } from './owned';
+import { cachedRpc } from './live-cache';
 import { getSelected, setSelectedList } from './compare';
 import { bubble, hideBubble } from './bubble';
 import { LEADERBOARD_PLATFORM } from '../data/platforms';
@@ -404,26 +405,25 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
   (async () => {
     const sb = getSupabase();
     me = await currentDriverId();
-    const ranks = () => sb.from('public_leaderboard_ranks').select('scope_key,rank,driver_id,lap_time_ms').eq('track_id', TRACK).eq('platform', LEADERBOARD_PLATFORM).eq('scope', 'vehicle');
-    // Standouts: their laps sit under the base car in public_leaderboard_ranks, so read them per standout
-    // from public_standout_driver_laps (same source as the standout page), Fausto 04.12.2026.
-    const soLaps = () => sb.from('public_standout_driver_laps').select('vehicle_id,rank,lap_time_ms').eq('track_id', TRACK).eq('platform', LEADERBOARD_PLATFORM);
-    const [best, own, cnt, rat, ownSet, soBest, soOwn] = await Promise.all([
-      ranks().eq('rank', 1),
-      me ? ranks().eq('driver_id', me) : Promise.resolve({ data: [] }),
-      sb.from('public_vehicle_owner_counts').select('vehicle_id, owner_count'),
-      sb.from('public_vehicle_ratings').select('vehicle_id, rating_avg, rating_count'),
+    // All public live data in one call (page_compare_live, DEC-0274), cached 5 min in this tab.
+    // Standouts: their laps sit under the base car in public_leaderboard_ranks, so the function also reads them
+    // per standout from public_standout_driver_laps (same source as the standout page), Fausto 04.12.2026.
+    type Live = {
+      best: { scope_key: string; lap_time_ms: number }[]; own: { scope_key: string; lap_time_ms: number; rank: number }[];
+      so_best: { vehicle_id: string; lap_time_ms: number }[]; so_own: { vehicle_id: string; lap_time_ms: number; rank: number }[];
+      owners: { vehicle_id: string; owner_count: number }[]; ratings: { vehicle_id: string; rating_avg: number; rating_count: number }[];
+    };
+    const [live, ownSet] = await Promise.all([
+      cachedRpc<Live>(sb, `cmp:${me ?? ''}`, 'page_compare_live', { p_track: TRACK, p_platform: LEADERBOARD_PLATFORM, p_driver: me }).catch(() => null),
       me ? fetchOwned() : Promise.resolve(new Set<string>()),
-      soLaps().eq('rank', 1),
-      me ? soLaps().eq('driver_id', me) : Promise.resolve({ data: [] }),
     ]);
-    ok.best = !(best as any).error; ok.own = !(own as any).error; ok.cnt = !(cnt as any).error;
-    for (const r of ((best as { data: { scope_key: string; lap_time_ms: number }[] | null }).data ?? [])) community.set(r.scope_key, r.lap_time_ms);
-    for (const r of ((own as { data: { scope_key: string; lap_time_ms: number; rank: number }[] | null }).data ?? [])) mine.set(r.scope_key, { ms: r.lap_time_ms, rank: r.rank });
-    for (const r of ((soBest as { data: { vehicle_id: string; lap_time_ms: number }[] | null }).data ?? [])) community.set(r.vehicle_id, r.lap_time_ms);
-    for (const r of ((soOwn as { data: { vehicle_id: string; lap_time_ms: number; rank: number }[] | null }).data ?? [])) mine.set(r.vehicle_id, { ms: r.lap_time_ms, rank: r.rank });
-    for (const r of ((cnt as { data: { vehicle_id: string; owner_count: number }[] | null }).data ?? [])) owners.set(r.vehicle_id, Number(r.owner_count));
-    for (const r of ((rat as { data: { vehicle_id: string; rating_avg: number; rating_count: number }[] | null }).data ?? [])) ratings.set(r.vehicle_id, { avg: Number(r.rating_avg), count: Number(r.rating_count) });
+    ok.best = ok.own = ok.cnt = Boolean(live);
+    for (const r of live?.best ?? []) community.set(r.scope_key, r.lap_time_ms);
+    for (const r of live?.own ?? []) mine.set(r.scope_key, { ms: r.lap_time_ms, rank: r.rank });
+    for (const r of live?.so_best ?? []) community.set(r.vehicle_id, r.lap_time_ms);
+    for (const r of live?.so_own ?? []) mine.set(r.vehicle_id, { ms: r.lap_time_ms, rank: r.rank });
+    for (const r of live?.owners ?? []) owners.set(r.vehicle_id, Number(r.owner_count));
+    for (const r of live?.ratings ?? []) ratings.set(r.vehicle_id, { avg: Number(r.rating_avg), count: Number(r.rating_count) });
     owned = ownSet as Set<string>;
     render();
   })().catch(() => { /* keep the static values */ });

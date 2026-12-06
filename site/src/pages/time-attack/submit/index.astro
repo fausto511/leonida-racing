@@ -419,6 +419,10 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
 
 <script>
   import { getSupabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../../scripts/supabase-client';
+  import { clearLiveCache } from '../../../scripts/live-cache';
+  // Laps / names may change on this page: drop the 5-minute live cache when leaving it,
+  // so leaderboards and car pages show the change at once (DEC-0274).
+  window.addEventListener('pagehide', () => clearLiveCache());
 
   const SUBMIT_LAP_URL = import.meta.env.PUBLIC_SUBMIT_LAP_URL ?? '';
   const backendConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && SUBMIT_LAP_URL);

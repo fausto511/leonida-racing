@@ -7,8 +7,9 @@ import { currentDriverId, fetchOwned, setOwned, fetchWishList, setWished } from 
 import { getSelected, toggleSelected, onCompareChange, kindClash } from './compare';
 import { bubble, hideBubble } from './bubble';
 import { LEADERBOARD_PLATFORM } from '../data/platforms';
-import { loadIconIds } from './icons';
-import { loadBadges } from '../data/badge';
+import { iconsFromRows } from './icons';
+import { badgesFromRows } from '../data/badge';
+import { cachedRpc, clearLiveCache } from './live-cache';
 import { lapTime } from '../data/leaderboard';
 import { STAR_SVG } from '../data/site';
 import { classRowsHtml, driverRowHtml, openRowHtml, startTileHtml, rivalsFromClass, rivalHtml, sortClass, GELLHORN_ROWS, type ClassRow } from '../data/vehicle-page';
@@ -198,16 +199,21 @@ function init(root: HTMLElement) {
     if (!open()) { bubble(anchor, 'Ratings open at launch. Come back on Nov 19 and give it 1 to 5 stars.'); return; }
     const { error } = await getSupabase().from('vehicle_ratings').upsert({ driver_id: me, vehicle_id: id, stars: n, updated_at: new Date().toISOString() }, { onConflict: 'driver_id,vehicle_id' });
     if (error) { bubble(anchor, 'Could not save your rating. Please try again.'); return; }
+    clearLiveCache(); // own rating: show the new average at once (DEC-0274)
     mine = n;
     paintRating(true);
     window.setTimeout(() => { loadRatingSummary().then(() => paintRating()); }, 1500);
   }
   stars.forEach((s) => s.addEventListener('click', (e) => { e.stopPropagation(); rate(Number(s.dataset.star), s); }));
-  async function loadRatingSummary() {
-    const { data } = await getSupabase().from('public_vehicle_ratings').select('rating_avg, rating_count').eq('vehicle_id', id).maybeSingle();
+  function setRatingSummary(data: { rating_avg?: number | null; rating_count?: number | null } | null) {
     const c = Number(data?.rating_count ?? 0);
     count = c;
     avg = c >= 3 && data?.rating_avg != null ? Number(data.rating_avg) : null;
+  }
+  // only after an own rating; the first load comes from page_vehicle_live
+  async function loadRatingSummary() {
+    const { data } = await getSupabase().from('public_vehicle_ratings').select('rating_avg, rating_count').eq('vehicle_id', id).maybeSingle();
+    setRatingSummary(data);
   }
 
   // ---- clicks ----------------------------------------------------------------
@@ -250,11 +256,13 @@ function init(root: HTMLElement) {
 
   // ---- live Gellhorn ---------------------------------------------------------
   type RankRow = { scope_key: string; rank: number; driver_id: string; driver: string; lap_time_ms: number };
-  const ranks = () => getSupabase().from('public_leaderboard_ranks').select('scope_key,rank,driver_id,driver,lap_time_ms').eq('track_id', TRACK).eq('platform', LEADERBOARD_PLATFORM).eq('scope', 'vehicle');
-  async function loadGellhorn() {
-    const { data: best, error } = await ranks().eq('rank', 1);
-    if (error || !best?.length) return; // no real lap anywhere yet -> keep the sample
-    const bestBy = new Map((best as RankRow[]).map((r) => [r.scope_key, r.lap_time_ms]));
+  // All public live data of this page in one call (page_vehicle_live, DEC-0274), cached 5 min in this tab.
+  type Live = { best: { scope_key: string; lap_time_ms: number }[]; top: RankRow[]; own: RankRow | null; owner_count: number;
+    rating: { rating_avg: number | null; rating_count: number } | null; icons: string[]; badges: unknown };
+  async function loadGellhorn(live: Live) {
+    const best = live.best;
+    if (!best?.length) return; // no real lap anywhere yet -> keep the sample
+    const bestBy = new Map(best.map((r) => [r.scope_key, r.lap_time_ms]));
     classRows = classIds.map((cid) => ({ id: cid, ms: bestBy.get(cid) ?? null }));
     $('vg-flag')!.hidden = true;
     $('vg-class')!.innerHTML = classRowsHtml(classRows, id, $('vg-class')!.dataset.more);
@@ -275,12 +283,8 @@ function init(root: HTMLElement) {
     const rv = rivalsFromClass(classRows, id);
     if (rv) { $('vh2h-list') && ($('vh2h-list')!.innerHTML = rv.map((r) => rivalHtml(r.id, r.note, id)).join('')); $('vh2h-sub') && ($('vh2h-sub')!.textContent = 'Closest matches at Gellhorn'); }
     // drivers in this car
-    const [{ data: top }, own] = await Promise.all([
-      ranks().eq('scope_key', id).lte('rank', GELLHORN_ROWS).order('rank'),
-      me ? ranks().eq('scope_key', id).eq('driver_id', me).maybeSingle() : Promise.resolve({ data: null }),
-    ]);
-    const rows = (top ?? []) as RankRow[];
-    const myRow = (own as { data: RankRow | null }).data;
+    const rows = (live.top ?? []).slice(0, GELLHORN_ROWS);
+    const myRow = me ? live.own : null;
     const box = $('vg-drivers')!;
     const has = rows.length > 0;
     ($('vg-dhead') as HTMLElement).hidden = !has;
@@ -288,8 +292,7 @@ function init(root: HTMLElement) {
     ($('vg-lb') as HTMLElement).hidden = !has;
     ($('vg-how') as HTMLElement).hidden = has;
     if (!has) { box.innerHTML = startTileHtml(model, `${base}time-attack/submit/`); return; }
-    const dIds = [...rows.map((r) => r.driver_id), myRow?.driver_id];
-    const [icons, bm] = await Promise.all([loadIconIds(dIds), loadBadges(getSupabase(), dIds).catch(() => null)]); // ICON (DEC-0215) + Driver Badge (DEC-0230)
+    const icons = iconsFromRows(live.icons), bm = badgesFromRows(live.badges); // ICON (DEC-0215) + Driver Badge (DEC-0230)
     let html = rows.map((r) => driverRowHtml({ rank: r.rank, driver: r.driver, ms: r.lap_time_ms, me: r.driver_id === me, icon: icons.has(r.driver_id), badge: bm?.get(r.driver_id) })).join('');
     if (myRow && myRow.rank > GELLHORN_ROWS) html += driverRowHtml({ rank: myRow.rank, driver: myRow.driver, ms: myRow.lap_time_ms, me: true, icon: icons.has(myRow.driver_id), badge: bm?.get(myRow.driver_id) });
     else if (!myRow) html += openRowHtml();
@@ -318,22 +321,24 @@ function init(root: HTMLElement) {
   if (!backendConfigured) return;
   (async () => {
     me = await currentDriverId();
-    loadGellhorn().catch(() => { /* keep the sample */ });
+    const sb = getSupabase();
+    const liveP = cachedRpc<Live>(sb, `veh:${id}:${me ?? ''}`, 'page_vehicle_live',
+      { p_vehicle: id, p_track: TRACK, p_platform: LEADERBOARD_PLATFORM, p_rows: GELLHORN_ROWS, p_driver: me });
+    liveP.then((live) => { if (live) return loadGellhorn(live); }).catch(() => { /* keep the sample */ });
     const url = new URL(location.href);
     const pendingOwn = url.searchParams.get('own') === '1';
     const pendingWish = url.searchParams.get('wish') === '1';
     if (pendingOwn || pendingWish) { url.searchParams.delete('own'); url.searchParams.delete('wish'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
-    const sb = getSupabase();
-    const [ownedSet, countRes, mineRes, , wishList] = await Promise.all([
+    const [ownedSet, live, mineRes, wishList] = await Promise.all([
       me ? fetchOwned() : Promise.resolve(new Set<string>()),
-      sb.from('public_vehicle_owner_counts').select('owner_count').eq('vehicle_id', id).maybeSingle(),
+      liveP.catch(() => null),
       me ? sb.from('vehicle_ratings').select('stars').eq('driver_id', me).eq('vehicle_id', id).maybeSingle() : Promise.resolve({ data: null }),
-      loadRatingSummary(),
       me ? fetchWishList() : Promise.resolve([] as string[]),
     ]);
     owned = ownedSet;
     wished = new Set(wishList as string[]);
-    ownerCount = Number((countRes as { data: { owner_count?: number } | null }).data?.owner_count ?? 0);
+    setRatingSummary(live?.rating ?? null);
+    ownerCount = Number(live?.owner_count ?? 0);
     mine = (mineRes as { data: { stars?: number } | null }).data?.stars ?? null;
     paintGarage();
     paintWish();

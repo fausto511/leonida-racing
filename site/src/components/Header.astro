@@ -271,6 +271,8 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
   import { loadBadges, badgeHtml, badgeTitle } from '../data/badge';
   import { loadNotices, areaCount, totalCount } from '../scripts/notices';
   import { loadModOverview, todoTotal } from '../scripts/mod-overview';
+  import { cacheGet, cacheSet, clearLiveCache, ME_TTL } from '../scripts/live-cache';
+  import { driverIdFor } from '../scripts/owned';
 
   const root = document.documentElement;
 
@@ -368,9 +370,14 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
       lapsLinkEl.textContent = 'My laps';
       dotEl.hidden = true;
       menuCount = 0;
-      // `moderators` is only readable by moderators themselves (RLS).
-      const { data, error } = await supabase.from('moderators').select('driver_id').limit(1);
-      const isMod = !error && Array.isArray(data) && data.length > 0;
+      // `moderators` is only readable by moderators themselves (RLS). Kept 30 min in this tab (DEC-0274).
+      const modKey = `me:mod:${session.user.id}`;
+      let isMod = cacheGet<boolean>(modKey);
+      if (isMod === undefined) {
+        const { data, error } = await supabase.from('moderators').select('driver_id').limit(1);
+        isMod = !error && Array.isArray(data) && data.length > 0;
+        if (!error) cacheSet(modKey, isMod, ME_TTL);
+      }
       moderatorLinkEl.hidden = !isMod;
       if (isMod) {
         // All open reviews incl. laps, from mod_overview() (RS-0102); the link goes to the moderator overview
@@ -378,8 +385,7 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
         const count = ov ? todoTotal(ov.todo) : 0;
         if (count) moderatorLinkEl.textContent = `Moderator (${count} to do)`;
       }
-      const own = await supabase.from('drivers').select('driver_id').eq('auth_user_id', session.user.id).maybeSingle();
-      const me = own.data?.driver_id;
+      const me = await driverIdFor(session.user.id).catch(() => null);
       if (!me) return;
       // Own Driver Badge at the top of the menu (DEC-0230 stage 2); hidden while the database flag is off
       loadBadges(supabase, [me]).then((bm) => {
@@ -474,6 +480,7 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
     logoutBtnEl.addEventListener('click', async () => {
       closeDropdown();
       try { localStorage.removeItem('lr-dash-cache'); } catch { /* ignore */ }
+      clearLiveCache(true); // own driver id / moderator flag too (DEC-0274)
       await supabase.auth.signOut();
     });
   }

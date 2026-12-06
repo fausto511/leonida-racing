@@ -1,6 +1,7 @@
 // "My Garage" (RS-0032, DEC-0074): which vehicles the signed-in driver owns.
 // Private -- RLS only returns the driver's own rows (table owned_vehicles).
 import { backendConfigured, getSupabase } from './supabase-client';
+import { cacheGet, cacheSet, clearLiveCache, ME_TTL } from './live-cache';
 
 export async function currentDriverId(): Promise<string | null> {
   if (!backendConfigured) return null;
@@ -8,8 +9,17 @@ export async function currentDriverId(): Promise<string | null> {
   const { data } = await sb.auth.getSession();
   const uid = data?.session?.user?.id;
   if (!uid) return null;
-  const own = await sb.from('drivers').select('driver_id').eq('auth_user_id', uid).maybeSingle();
-  return (own.data?.driver_id as string) ?? null;
+  return driverIdFor(uid);
+}
+
+/** Own driver id for a login, kept 30 minutes in this tab (DEC-0274; it never changes for a login). */
+export async function driverIdFor(uid: string): Promise<string | null> {
+  const hit = cacheGet<string>(`me:driver:${uid}`);
+  if (hit) return hit;
+  const own = await getSupabase().from('drivers').select('driver_id').eq('auth_user_id', uid).maybeSingle();
+  const id = (own.data?.driver_id as string) ?? null;
+  if (id) cacheSet(`me:driver:${uid}`, id, ME_TTL);
+  return id;
 }
 
 /** owned vehicle ids, oldest first (= the order the driver added them) */
@@ -31,6 +41,7 @@ export async function setOwned(driverId: string, vehicleId: string, owned: boole
     ? await sb.from('owned_vehicles').upsert({ driver_id: driverId, vehicle_id: vehicleId }, { onConflict: 'driver_id,vehicle_id', ignoreDuplicates: true })
     : await sb.from('owned_vehicles').delete().eq('driver_id', driverId).eq('vehicle_id', vehicleId);
   if (error) throw error;
+  clearLiveCache(); // owner counts changed: show the new number at once (DEC-0274)
   return owned;
 }
 
