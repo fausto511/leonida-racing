@@ -115,7 +115,7 @@ const metaTitle = firstFit([
   `${s.model} in GTA 6: Stats & Value`,
   `${s.model} in GTA 6`,
 ], TITLE_MAX);
-const descHead = `${s.model} is a one-off standout version of the ${baseName} in GTA 6`;
+const descHead = `${s.model} is a standout version of the ${baseName} in GTA 6`;
 const descCost = price != null ? `costs ${money(price)} to register` : null;
 const descSell = sell != null ? `sells for ${money(sell)}` : null;
 const joinBits = (bits: (string | null)[]) => bits.filter(Boolean).join(', ');
@@ -139,13 +139,13 @@ const speedS = statRows[0];
 const faqs: Faq[] = ([
   hasLoc && { q: `Where do you find ${s.model} in GTA 6?`, a: loc ?? `According to the game's vehicle menu: ${area}.` },
   speedS.value != null && speedS.stock != null && { q: `Is ${s.model} faster than the normal ${baseCar.model}?`,
-    a: speedS.diff! > 0 ? `Yes. ${s.model} has a speed stat of ${speedS.value.toFixed(1)}, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
-      : speedS.diff! < 0 ? `No. ${s.model} has a speed stat of ${speedS.value.toFixed(1)}, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
-      : `No, both have a speed stat of ${speedS.value.toFixed(1)}.` },
+    a: speedS.diff! > 0 ? `By the in-game Speed stat, yes: ${speedS.value.toFixed(1)} for ${s.model}, ${speedS.stock.toFixed(1)} for the stock ${baseCar.model}.`
+      : speedS.diff! < 0 ? `By the in-game Speed stat, no: ${speedS.value.toFixed(1)} for ${s.model}, ${speedS.stock.toFixed(1)} for the stock ${baseCar.model}.`
+      : `Both have the same Speed stat, ${speedS.value.toFixed(1)}.` },
   price != null && { q: `How much does it cost to register ${s.model}?`, a: `Registering ${s.model} costs ${money(price)}, as shown in the in-game scanner.`, link: [`${base}guide/#theft`, 'How registering works'] },
-  sell != null && { q: `How much does ${s.model} sell for?`, a: `${s.model} sold for ${money(sell)} in our test.` },
-  s.tracker && { q: `Do you need a Key Cloner for ${s.model}?`,
-    a: `${s.keyCloner ? 'Yes, you need a Key Cloner to steal it' : 'No, you don\'t need a Key Cloner'}. ${s.tracker === 'None' ? 'It has no tracker' : `It has a ${s.tracker} tracker`}.`, link: [`${base}guide/#theft`, 'Trackers and selling'] },
+  sell != null && { q: `How much does ${s.model} sell for?`, a: `In our in-game scan, ${s.model} was worth ${money(sell)}.` },
+  s.keyCloner != null && { q: `Do you need a Key Cloner for ${s.model}?`,
+    a: `${s.keyCloner ? 'Yes, you need a Key Cloner to steal it' : 'No, you don\'t need a Key Cloner'}.${s.tracker ? ` ${s.tracker === 'None' ? 'It has no tracker' : `It has a ${s.tracker} tracker`}.` : ''}`, link: [`${base}guide/#theft`, 'Trackers and selling'] },
 ].filter(Boolean) as Faq[]);
 if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
@@ -214,7 +214,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
           <div class="vt">
             <span class="vt-l">Sell value</span>
             <b class:list={['vt-v tnum', { 'is-tba': sell == null }]}>{sell != null ? money(sell) : 'TBA'}</b>
-            <span class="vt-s">{sell != null ? 'Recorded sale' : notRecorded}</span>
+            <span class="vt-s">{sell != null ? 'Recorded value' : notRecorded}</span>
           </div>
           {ratingTiles.map((r) => (
             <div class="vt">
@@ -339,7 +339,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
       <section class="wrap vsec" id="about">
         <div class="va-about so-about">
           <p class="eyebrow">About</p>
-          <h2 class="lr-h2 vsec-title display">The {s.model}</h2>
+          <h2 class="lr-h2 vsec-title display">{/'s\b|’s\b/.test(s.model) ? s.model : `The ${s.model}`}</h2>
           {standoutCopy[s.id].map((p) => <p class="va-p">{p}</p>)}
         </div>
       </section>

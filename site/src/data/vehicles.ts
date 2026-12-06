@@ -194,11 +194,11 @@ export const standoutCarById: Record<string, StandoutCar> = Object.fromEntries(s
 export const carPath = (id: string) => { const s = standoutCarById[id]; return s ? `cars/vehicles/${s.baseId}/${s.id}/` : `cars/vehicles/${id}/`; };
 /** Values of any car id: regular cars from vehicleValues, standouts from standoutValues. */
 export const carValues = (id: string) => vehicleValues[id] ?? standoutValues[id] ?? {};
-/** Sell text for any car id (standouts: recorded sale, never RK$). */
+/** Sell text for any car id (standouts: recorded value, never RK$). */
 export function carSellText(id: string): { main: string; sub: string; max: number; rk: boolean } | null {
   if (!standoutCarById[id]) return sellValueText(id);
   const v = standoutSell(id);
-  return v == null ? null : { main: usd0(v), sub: 'Recorded sale', max: v, rk: false };
+  return v == null ? null : { main: usd0(v), sub: 'Recorded value', max: v, rk: false };
 }
 /** Vehicle pages kept out of search (noindex + not in the sitemap) although released.
  *  Patriot Mil-Spec: not listed as a regular car in the in-game Progress menu (Fausto 06.12.2026). */

@@ -505,7 +505,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
       {standouts.length > 0 && (
         <div class="vmore-card" id="v-standouts">
           <div class="vmore-main">
-            <p class="vmore-t"><b>Standouts of the {vehicle.model}</b><span>{' · '}{standouts.length} one-off {standouts.length === 1 ? 'version' : 'versions'} in GTA VI</span></p>
+            <p class="vmore-t"><b>Standouts of the {vehicle.model}</b><span>{' · '}{standouts.length} rare {standouts.length === 1 ? 'version' : 'versions'} in GTA VI</span></p>
             <div class="vmore-chips">{standouts.map((s) => hasStandoutPage(s) ? <a class="chip" href={`${base}${standoutHref(s)}`}>{s.model}</a> : <span class="chip">{s.model}</span>)}</div>
           </div>
         </div>
