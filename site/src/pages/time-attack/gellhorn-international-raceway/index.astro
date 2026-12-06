@@ -21,7 +21,7 @@ const recLead = st.rec ? `Track record: ${lapTime(st.rec.lap_time_ms)} by ${st.r
 const recCar = st.rec ? ` in the ${st.rec.make} ${st.rec.model}` : '';
 const pageDesc = !st.rec
   ? 'Track the fastest GTA 6 laps in the Gellhorn Raceway Time Trial. Compare drivers and cars on the Time Attack leaderboard and submit your own lap.'
-  : [`${recLead}${recCar}. ${descTail}`, `${recLead}. ${descTail}`].find((d) => d.length <= 160) ?? `${recLead}. Fastest GTA 6 laps at Gellhorn.`;
+  : [`${recLead}${recCar}. ${descTail}`, `${recLead}. ${descTail}`].find((d) => d.length <= 160) ?? 'See the fastest Gellhorn laps in GTA 6. Compare Time Trial results on the leaderboard and submit your lap.';
 const fmt = (n: number) => n.toLocaleString('en-US');
 const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>';
 // Time Trial: Fausto 27./28.11.2026 (solo, Full Loop, any car, no entry fee, start by crossing the start-finish line);
@@ -33,13 +33,13 @@ const GUIDE_GP = `${base}guide/gellhorn-motorsports-park/`;
 const faq = [
   { q: 'What is the Gellhorn Raceway Time Trial?', a: 'A free solo lap against the clock on the Full Loop of Gellhorn International Raceway, in any car. Drive across the start-finish line to begin, and earn a medal for your time. Our Time Attack leaderboard uses this event.' },
   { q: 'What is the fastest lap at Gellhorn in GTA 6?', a: 'The current record is shown at the top of this page and on the leaderboard. Only laps with a full, uncut video that a moderator has verified can set an official record.' },
-  { q: 'What time do you need for gold in the Gellhorn Time Trial?', a: 'Gold needs a lap of 3:15 or faster. The fastest laps on our leaderboard are well under three minutes.' },
-  { q: 'What cars are best for Gellhorn?', a: 'Check the Gellhorn lap rankings to compare cars, and the Time Attack leaderboard to see driver results. Compare the same tuning category and read the test notes before treating two times as equivalent. A Gellhorn lap is not a guarantee of your own result.',
-    aHtml: `Check the <a href="${base}cars/rankings/gellhorn-lap/">Gellhorn lap rankings</a> to compare cars, and the <a href="#leaderboard">Time Attack leaderboard</a> to see driver results. Compare the same tuning category and read the test notes before treating two times as equivalent. A Gellhorn lap is not a guarantee of your own result.` },
+  { q: 'What time do you need for gold in the Gellhorn Time Trial?', a: 'Gold needs 3:15. The leaderboard shows how far under that the fastest drivers go.' },
+  { q: 'What cars are best for Gellhorn?', a: 'Use the Gellhorn lap rankings to compare the best submitted time for each car, and the Time Attack leaderboard to see driver results.',
+    aHtml: `Use the <a href="${base}cars/rankings/gellhorn-lap/">Gellhorn lap rankings</a> to compare the best submitted time for each car, and the <a href="#leaderboard">Time Attack leaderboard</a> to see driver results.` },
   { q: 'How do I submit a Gellhorn lap?', a: 'Use Submit a lap and follow the Time Attack rules for your entry and evidence. Video verification is shown separately from acceptance onto the leaderboard.',
     aHtml: `Use <a href="${base}time-attack/submit/">Submit a lap</a> and follow the <a href="${base}time-attack/how-it-works/#rules">Time Attack rules</a> for your entry and evidence. Video verification is shown separately from acceptance onto the leaderboard.` },
-  { q: 'Where can I find all races at Gellhorn?', a: 'Our Gellhorn Motorsports Park guide lists every race series with buy-ins, rentals, ratings, and prizes, plus the layouts and the real corners behind the track.',
-    aHtml: `Our <a href="${GUIDE_GP}">Gellhorn Motorsports Park guide</a> lists every race series with buy-ins, rentals, ratings, and prizes, plus the layouts and the real corners behind the track.` },
+  { q: 'Where can I find all races at Gellhorn?', a: 'Our Gellhorn Motorsports Park guide lists every race series with buy-ins, rentals, ratings, and prizes, plus the layouts and eight corners compared with real race tracks.',
+    aHtml: `Our <a href="${GUIDE_GP}">Gellhorn Motorsports Park guide</a> lists every race series with buy-ins, rentals, ratings, and prizes, plus the layouts and eight corners compared with real race tracks.` },
   { q: 'Is Leonida Racing’s leaderboard an official Rockstar ranking?', a: 'No. It is a community leaderboard run by Leonida Racing. Our submission rules and verification labels describe our own competition.' },
 ];
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];

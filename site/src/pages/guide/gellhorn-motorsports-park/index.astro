@@ -17,12 +17,12 @@ import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-11-29';
-const updatedLabel = 'November 29, 2026';
+const UPDATED = '2026-12-06';
+const updatedLabel = 'December 6, 2026';
 const path = 'guide/gellhorn-motorsports-park/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'Gellhorn Raceway in GTA 6 — All Races, Rentals & Prizes';
-const description = 'Every race at the Gellhorn Motorsports Park in GTA 6: Keep It PG, Supercars and Superbikes with buy-ins, rentals, ratings, prizes, and the real corners.';
+const description = 'Gellhorn Raceway in GTA 6: race series, entry fees, rentals, ratings and prizes, plus layouts, time trials and real-world corner comparisons.';
 const img = (key: string, w = 1280) => `${base}images/guide/${key}-${w}.webp`;
 const car = (id: string, name: string) => ({ id, name });
 const ta = `${base}time-attack/gellhorn-international-raceway/`;
@@ -32,15 +32,15 @@ const facts: [string, string][] = [
   ['Race series', 'Keep It PG, Supercars, Superbikes'],
   ['Races', '11 at the track'],
   ['Layouts', '11, incl. Rallycross'],
-  ['Grid', '16 cars (Rallycross: 10)'],
+  ['Grid', '16 racers (Rallycross: 10)'],
   ['Mod shop', 'Whisler Motorsport'],
 ];
 
 const places = [
-  { t: 'Gellhorn International Raceway', s: 'The circuit', p: 'A permanent road course with five loops, from the short Basic Loop to the Full Loop, most of them in both directions, plus a Rallycross Loop. Home of the race series and the Time Trial.', img: 'gellhorn-park-aerial' },
+  { t: 'Gellhorn International Raceway', s: 'The circuit', p: 'A permanent road course with five loops, from the short Basic Loop to the Full Loop, each in both directions, plus a Rallycross Loop. Home of the race series and the Time Trial.', img: 'gellhorn-park-aerial' },
   { t: 'Paddock', s: 'Sign-up and rentals', p: 'Sign up for races at the tents in the paddock. Race-prepared rental cars wait next to them if your own car doesn’t fit the rating.', img: 'gellhorn-rental-lineup' },
   { t: 'Gellhorn Dragway', s: 'Drag strip', p: 'A straight drag strip with grandstands on the northwest side of the park. Its time trial needs 11 seconds or less for gold.', img: 'gellhorn-dragway' },
-  { t: 'Whisler Motorsport', s: 'Mod shop', p: 'A mod shop for track builds at the park entrance. It sells Track, Drag, Performance, Sport, Vintage, and Rally tires, but no track suspension.', img: 'whisler-motorsport' },
+  { t: 'Whisler Motorsport', s: 'Mod shop', p: 'A mod shop for track builds at the park entrance, with track tires on the shelf.', img: 'whisler-motorsport' },
 ];
 
 const layouts: [string, string, string][] = [
@@ -54,7 +54,7 @@ const layouts: [string, string, string][] = [
   ['Long Loop CCW', 'Counterclockwise', 'Superbikes (2 laps)'],
   ['Full Loop', 'Clockwise, the longest route', 'Supercars (2 laps), Time Trial'],
   ['Full Loop CCW', 'Counterclockwise', 'Superbikes (2 laps)'],
-  ['Rallycross Loop', 'Tarmac and dirt', 'Keep It PG (3 laps)'],
+  ['Rallycross Loop', 'Asphalt and dirt', 'Keep It PG (3 laps)'],
 ];
 
 const corners: [string, string, string, string, string][] = [
@@ -109,10 +109,10 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Can you race your own car or bike at Gellhorn?', a: 'Yes, if its rating fits the race: 500–780 in Keep It PG, 700–999 in Supercars, and 700–999 for motorcycles in Superbikes. If it doesn’t, rent a race-prepared car or bike in the paddock.' },
   { q: 'How much does a race at Gellhorn cost?', a: 'Keep It PG has a $500 buy-in, Supercars and Superbikes an $800 buy-in. A rental adds at least $300 in Keep It PG and $600 in the other two series, depending on the race and the vehicle. Only the top three get paid, up to $7,500 in Keep It PG and $12,000 in Supercars and Superbikes.' },
   { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and Superbikes (three counterclockwise races, bikes rated 700–999). There is also a free Time Trial on the Full Loop and a drag time trial at the Gellhorn Dragway.' },
-  { q: 'Do AI racers rubber-band at Gellhorn?', a: 'Yes, and it’s very noticeable. Rivals slow sharply when you fall behind and catch up quickly when you pull away. In corners, stay on the inside: on the outside, AI drivers tend to push you wide.' },
-  { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The start-finish area, pit building, paddock, and final corner resemble Sebring, but the full track is not a copy. From the air, we matched eight corners to real tracks, including Suzuka’s 130R, the Nürburgring’s Karussell, and the Corkscrew at Laguna Seca. Rockstar has not confirmed any of these.' },
+  { q: 'Do AI racers rubber-band at Gellhorn?', a: 'Yes, in our races it was very noticeable: rivals slowed when we fell behind and caught up fast when we pulled away. In corners, stay on the inside: on the outside, AI drivers tend to push you wide.' },
+  { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The start-finish area, pit building, paddock, and final corner resemble Sebring, but the full track is not a copy. From the air, we matched eight corners to real tracks, the Porsche Curves less certainly than the rest, including Suzuka’s 130R, the Nürburgring’s Karussell, and the Corkscrew at Laguna Seca. Rockstar has not confirmed any of these.' },
   { q: 'What time do you need for gold at the Gellhorn Dragway?', a: 'Reach the finish of the drag strip in 11 seconds or less. The run is free and open to any vehicle, and there’s no prize money: the gold medal only shows your progress. The Gellhorn Raceway Time Trial on the circuit needs 3:15 for gold.' },
-  { q: 'Where can you tune a car for Gellhorn?', a: 'Whisler Motorsport, at the entrance to the Gellhorn Motorsports Park, is a mod shop for track builds. It sells track tires, but no track suspension.' },
+  { q: 'Where can you tune a car for Gellhorn?', a: 'Whisler Motorsport, at the entrance to the Gellhorn Motorsports Park, is a mod shop for track builds. It sells track tires; check the shop menu for the other parts your car can take.' },
 ];
 
 const sources = [
@@ -153,8 +153,8 @@ const jsonLd = [
         <img src={img('gellhorn-park-aerial', 1280)} srcset={`${img('gellhorn-park-aerial', 640)} 640w, ${img('gellhorn-park-aerial', 1280)} 1280w, ${img('gellhorn-park-aerial', 1920)} 1920w`} sizes="(max-width: 1000px) 100vw, 55vw" alt="Aerial view of the Gellhorn Motorsports Park with the circuit, the pit building, and the sea, in GTA VI." width="1920" height="1080" fetchpriority="high" />
       </div>
       <div class="gp-top-txt">
-        <p class="gp-lead">GTA VI’s first permanent road course. Gellhorn International Raceway sits south of Port Gellhorn, and the park around it has races, rentals, time trials, a drag strip, and a mod shop.</p>
-        <p class="gp-body">This guide lists every race with buy-ins, rentals, ratings, and prizes, shows the eight corners borrowed from real race tracks, and explains how to get started. For lap times, see the <a href={ta}>Gellhorn Time Trial leaderboard</a>.</p>
+        <p class="gp-lead">Gellhorn International Raceway is a permanent road course south of Port Gellhorn, with races, rentals, time trials, a drag strip, and a mod shop around it.</p>
+        <p class="gp-body">This guide lists every race with buy-ins, rentals, ratings, and prizes, compares eight corners with real race tracks, and explains how to get started. For lap times, see the <a href={ta}>Gellhorn Time Trial leaderboard</a>.</p>
         <dl class="gp-facts">
           {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
@@ -180,8 +180,8 @@ const jsonLd = [
   <!-- ===== The track ===== -->
   <section class="wrap gp-sec" id="track">
     <p class="eyebrow">The track</p>
-    <h2 class="lr-h2 display">Layouts and real corners</h2>
-    <p class="gp-intro">The races use eleven layouts: five loops, most of them in both directions, plus a Rallycross Loop that mixes tarmac and dirt. The Full Loop is the longest route and the one the Time Trial uses.</p>
+    <h2 class="lr-h2 display">Layouts and real-world comparisons</h2>
+    <p class="gp-intro">The races use eleven layouts: five loops, each in both directions, plus a Rallycross Loop that mixes asphalt and dirt. The Full Loop is the longest route and the one the Time Trial uses.</p>
     <div class="gp-two">
       <table class="gp-table">
         <caption>Gellhorn layouts and the races that use them</caption>
@@ -194,8 +194,8 @@ const jsonLd = [
       </figure>
     </div>
 
-    <h3 class="gp-h3" id="corners">8 corners from real race tracks</h3>
-    <p class="gp-intro">We flew over the track and drove it, then matched these corners to real circuits. The start-finish area, pit building, and paddock resemble Sebring in Florida. Rockstar hasn’t confirmed any of these. Rockstar has its own link to racing: Rockstar Racing, a team of Rockstar North developers, won its class at the 2022 Nürburgring 24 Hours, and Knockhill is less than an hour from the studio in Edinburgh.</p>
+    <h3 class="gp-h3" id="corners">8 corners that resemble real race tracks</h3>
+    <p class="gp-intro">We flew over the track and drove it, then matched these corners to real circuits. The start-finish area, pit building, and paddock resemble Sebring in Florida. Most matches are close; the Porsche Curves are the least certain. Rockstar hasn’t confirmed any of these. Rockstar has its own link to racing: Rockstar Racing, a team of Rockstar North developers, won its class at the 2022 Nürburgring 24 Hours, and Knockhill is less than an hour from the studio in Edinburgh.</p>
     <div class="gp-corners">
       {corners.map(([n, name, where, desc, key]) => (
         <figure class="gp-corner">
@@ -210,7 +210,7 @@ const jsonLd = [
   <section class="wrap gp-sec" id="races">
     <p class="eyebrow">Races</p>
     <h2 class="lr-h2 display">Races at Gellhorn</h2>
-    <p class="gp-intro">Your first event, the introduction race, unlocks Keep It PG. Placing there opens up more, for 11 races at the track. Each series has a buy-in and a rating range: bring your own car if it fits, or rent one in the paddock. Only the top three get paid; the table shows the maximum payout for a win. A rental that finishes fourth or lower loses money. The AI uses heavy rubber-banding, and drivers on the outside line get pushed wide.</p>
+    <p class="gp-intro">Your first event, the introduction race, unlocks Keep It PG. Placing there opens up more, for 11 races at the track. Each series has a buy-in and a rating range: bring your own car if it fits, or rent one in the paddock. Only the top three get paid; the table shows the maximum payout for a win. A rental that finishes fourth or lower loses money. In our races, the AI caught up fast whenever we pulled away, and drivers on the outside line got pushed wide.</p>
     <div class="gp-series">
       {series.map((s) => (
         <article class="gp-card">
@@ -222,7 +222,7 @@ const jsonLd = [
             <p class="gp-small">{s.note}</p>
             <table class="gp-table gp-races">
               <caption class="sr-only">{s.name} races at Gellhorn</caption>
-              <thead><tr><th scope="col">Race</th><th scope="col">Laps</th><th scope="col">Racers</th><th scope="col">1st</th></tr></thead>
+              <thead><tr><th scope="col">Race</th><th scope="col">Laps</th><th scope="col">Racers</th><th scope="col">1st prize</th></tr></thead>
               <tbody>{s.races.map(([r, l, n, w, d]) => <tr><th scope="row">{r}<small>{d}</small></th><td>{l}</td><td>{n}</td><td class="pay">{w}</td></tr>)}</tbody>
             </table>
             {s.rent.map(([lbl, cars]) => (
@@ -232,7 +232,7 @@ const jsonLd = [
         </article>
       ))}
     </div>
-    <p class="gp-small gp-foot">Rental prices depend on the race and the car, so we list the cheapest. Prices and payouts as of November 28, 2026, checked in the game (PS5). Patches can change them.</p>
+    <p class="gp-small gp-foot">Rental prices depend on the race and the car, so we list the cheapest. Prices and payouts as of November 28–29, 2026, checked in the game (PS5). Patches can change them.</p>
   </section>
 
   <!-- ===== Time trials ===== -->
