@@ -37,8 +37,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     </div>
     <label class="ctl lb-q">
       <Fragment set:html={search} />
-      <span class="sr-only">Search driver</span>
-      <input type="search" id="lb-q-driver" placeholder="Search driver" autocomplete="off" />
+      <span class="sr-only">Search driver, car or manufacturer</span>
+      <input type="search" id="lb-q-driver" placeholder="Search driver, car or manufacturer" autocomplete="off" />
     </label>
     <div class="lb-crew" id="lb-crew">
       <button type="button" class="ctl lb-crew-btn" id="lb-crew-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="lb-crew-pop"><Fragment set:html={people} /><span class="lb-crew-l">Crew</span></button>
@@ -66,6 +66,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     </div>
   </div>
   <div class="lb-fchips" id="lb-fchips" hidden></div>
+  <!-- Search suggestions (Fausto 07.12.2026): cars and manufacturers matching the search field -->
+  <div class="lb-sg" id="lb-sg" hidden></div>
 
   <div class="lb-pick" id="lb-pick-make" hidden>
     <label class="sel"><span class="sr-only">Manufacturer</span><select class="ui-select" id="lb-make" set:html={makeSelectHtml(initialState)}></select></label>
@@ -128,6 +130,14 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   .lb-q { flex: 1 1 220px; max-width: 360px; }
   .lb-q input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; color: var(--lr-text); font: inherit; font-size: 14px; }
   .lb-q input::placeholder { color: var(--lr-muted); }
+  .lb-sg { margin-top: 12px; }
+  .lb-sg :global(.lb-sg-h) { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--lr-muted); }
+  .lb-sg :global(.lb-sg-l) { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lb-sg :global(.lb-sg-i) { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 12px; border: 1px solid var(--lr-line-strong); background: transparent; color: var(--lr-text); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+  .lb-sg :global(.lb-sg-i:hover) { border-color: var(--lr-line-hover); }
+  .lb-sg :global(.lb-sg-i span) { display: flex; flex-direction: column; line-height: 1.25; }
+  .lb-sg :global(.lb-sg-i small) { font-size: 12px; color: var(--lr-muted); }
+  .lb-sg :global(.lb-sg-i.is-none b) { color: var(--lr-muted); font-weight: 500; }
   .lb-q:focus-within { border-color: var(--lr-field-focus); }
   /* Crew filter (Fausto 06.11.): own button next to the search, works with every segment */
   .lb-crew { position: relative; display: inline-flex; flex: none; }
@@ -351,6 +361,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   import { iconsFromRows } from '../scripts/icons';
   import { cachedRpc } from '../scripts/live-cache';
   import { driverIdFor } from '../scripts/owned';
+  import { searchHits, searchSuggestHtml } from '../data/leaderboard';
   import { variantLabel, bestPerCar, activeFilters, currentPatch, onPatch, type GamePatch, NITRO_ICON, TL_ICON, BP_ICON, buildBoard, initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, trackStats, recordWhoHtml, lapTime, lbClasses, lbMakes, crewsWithLaps, crewInfo, crewTagHtml, type LbEntry, type LbState, type LbMode, type LbCrew } from '../data/leaderboard';
   import { buildCrews } from '../data/hub';
   import { computeBadges, badgesFromRows, badgesOn, type Badge } from '../data/badge';
@@ -417,6 +428,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     vehicleSel.innerHTML = vehicleSelectHtml(current(), state); vehicleSel.value = state.vehicle ?? '';
     makeSel.innerHTML = makeSelectHtml(state); makeSel.value = state.make ?? '';
     $('lb-chips').innerHTML = classChipsHtml(state);
+    const sg = searchSuggestHtml(searchHits(current(), state), state);
+    $('lb-sg').innerHTML = sg; $('lb-sg').hidden = !sg;
     $('lb-chips').hidden = state.mode === 'car';
     $('lb-pick-make').hidden = state.mode !== 'make';
     $('lb-pick-car').hidden = state.mode !== 'car';
@@ -473,7 +486,30 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 
   const qDriver = $('lb-q-driver') as HTMLInputElement;
   qDriver.value = state.qDriver;
+  // Longest placeholder that fits the field (narrow layouts get a shorter one; the search still finds manufacturers).
+  const PH = ['Search driver, car or manufacturer', 'Search driver or car', 'Driver or car'];
+  const phCtx = document.createElement('canvas').getContext('2d');
+  const setPh = () => {
+    const w = qDriver.clientWidth;
+    if (!phCtx || !w) return;
+    const cs = getComputedStyle(qDriver);
+    phCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    qDriver.placeholder = PH.find((t) => phCtx.measureText(t).width <= w - 4) ?? PH[PH.length - 1];
+  };
+  setPh();
+  if ('ResizeObserver' in window) new ResizeObserver(setPh).observe(qDriver);
+  document.fonts?.ready.then(setPh).catch(() => {});
   qDriver.addEventListener('input', () => { state.qDriver = qDriver.value; draw(); });
+  // A car / manufacturer suggestion opens its board and clears the search (it was a car name, not a driver).
+  $('lb-sg').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sg-car],[data-sg-make]');
+    if (!b) return;
+    state.qDriver = ''; qDriver.value = ''; state.showAll = false;
+    if (b.dataset.sgCar) { state.mode = 'car'; state.vehicle = b.dataset.sgCar; state.cls = null; state.make = null; }
+    else { state.mode = 'make'; state.make = b.dataset.sgMake!; state.vehicle = null; state.cls = null; }
+    draw();
+    $('lb-context').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
     const m = b.dataset.mode as LbMode;
     state.mode = m; state.showAll = false;

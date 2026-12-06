@@ -10,7 +10,7 @@
 // only garage vehicles are used so every vehicle link resolves. Crews are the house
 // crews BCRW/LOWN/VCSR (data/hub.ts HOUSE_CREW_TAGS). Always shown with the
 // visible "Sample data" flag.
-import { vehicleOptions, shortModelName } from './vehicles';
+import { vehicleOptions, standoutOptions, shortModelName } from './vehicles';
 import { makeHref, classHref, classSlug } from './garage-taxonomy';
 import { taxonomyCopy } from './taxonomy-copy';
 import { buildCrews, esc } from './hub';
@@ -315,6 +315,53 @@ export function makeSelectHtml(s: LbState): string {
   return `<option value=""${s.make ? '' : ' selected'}>Choose a manufacturer</option>` + lbMakes.map(([slug, name]) => `<option value="${esc(slug)}"${s.make === slug ? ' selected' : ''}>${esc(name)}</option>`).join('');
 }
 
+/** Search field (Fausto 07.12.2026): besides driver names it finds cars (make, model, other names, standout
+ *  names) and manufacturers and offers their boards as suggestions; cars without a lap say so instead of
+ *  leaving an empty result. Runs on the data already loaded (no extra request). */
+export interface LbSearchHits { makes: { slug: string; name: string; drivers: number }[]; cars: { id: string; name: string; drivers: number; via?: string }[] }
+const SG_MAKES = 3, SG_CARS = 6;
+export function searchHits(all: LbEntry[], s: LbState): LbSearchHits {
+  const q = norm(s.qDriver);
+  if (q.length < 2) return { makes: [], cars: [] };
+  const words = q.split(/\s+/).filter(Boolean);
+  const hit = (t: string) => { const n = norm(t); return words.every((w) => n.includes(w)); };
+  const driversBy = (key: (e: LbEntry) => string | null) => {
+    const m = new Map<string, Set<string>>();
+    for (const e of all) { const k = key(e); if (k) (m.get(k) ?? m.set(k, new Set()).get(k)!).add(e.driver_id); }
+    return m;
+  };
+  const byMake = driversBy((e) => e.logo), byCar = driversBy((e) => e.vehicle_id);
+  const makes = lbMakes.filter(([, name]) => hit(name))
+    .map(([slug, name]) => ({ slug, name, drivers: byMake.get(slug)?.size ?? 0 }))
+    .sort((a, b) => b.drivers - a.drivers || a.name.localeCompare(b.name)).slice(0, SG_MAKES);
+  const cars = new Map<string, { id: string; name: string; drivers: number; via?: string }>();
+  for (const v of vehicleOptions) {
+    if (hit(`${v.make} ${v.model} ${(v.otherNames ?? []).join(' ')}`)) cars.set(v.id, { id: v.id, name: `${v.make} ${v.model}`, drivers: byCar.get(v.id)?.size ?? 0 });
+  }
+  // standouts: their laps sit under the base car (DEC-0256), so the suggestion opens the base car's board
+  for (const so of standoutOptions) {
+    const b = vById.get(so.baseId);
+    if (!b || cars.has(b.id) || !hit(so.model)) continue;
+    cars.set(b.id, { id: b.id, name: `${b.make} ${b.model}`, drivers: byCar.get(b.id)?.size ?? 0, via: so.model });
+  }
+  // Cars without a lap only when no matching car has one ("furia" -> say so; "albany" -> just the cars with laps)
+  let list = [...cars.values()];
+  if (list.some((c) => c.drivers)) list = list.filter((c) => c.drivers);
+  return { makes, cars: list.sort((a, b) => b.drivers - a.drivers || a.name.localeCompare(b.name)).slice(0, SG_CARS) };
+}
+/** Suggestion chips under the search field (empty string = nothing to suggest). */
+export function searchSuggestHtml(h: LbSearchHits, s: LbState): string {
+  if (!h.makes.length && !h.cars.length) return '';
+  const n = (d: number) => `${d} driver${d === 1 ? '' : 's'}`;
+  const make = (m: LbSearchHits['makes'][number]) => m.drivers
+    ? `<button type="button" class="lb-sg-i" data-sg-make="${esc(m.slug)}">${logoChip({ logo: m.slug })}<span><b>All ${esc(m.name)} cars</b><small>${n(m.drivers)}</small></span></button>` : '';
+  const car = (c: LbSearchHits['cars'][number]) => c.drivers
+    ? (s.mode === 'car' && s.vehicle === c.id ? '' : `<button type="button" class="lb-sg-i" data-sg-car="${esc(c.id)}">${logoChip({ logo: vById.get(c.id)?.logoSlug ?? null })}<span><b>${esc(c.name)}</b><small>${c.via ? `${esc(c.via)} · ` : ''}${n(c.drivers)}</small></span></button>`)
+    : `<a class="lb-sg-i is-none" href="${base}time-attack/submit/">${logoChip({ logo: vById.get(c.id)?.logoSlug ?? null })}<span><b>${esc(c.name)}</b><small>No laps yet · Be the first →</small></span></a>`;
+  const items = [...h.makes.map(make), ...h.cars.map(car)].filter(Boolean).join('');
+  return items ? `<p class="lb-sg-h">Cars and manufacturers</p><div class="lb-sg-l">${items}</div>` : '';
+}
+
 export interface Rendered { body: string; context: string; more: string; meta: string; hasMe: boolean }
 
 type Ranked = { e: LbEntry; rank: number; ov?: number }[];
@@ -386,7 +433,7 @@ export function render(all: LbEntry[], s: LbState, sample: boolean, badges?: Map
       const gp = e.lap_time_ms === best ? '' : `+${((e.lap_time_ms - best) / 1000).toFixed(3)}`;
       return `<div class="${cls}" role="row"${me ? ' id="lb-me"' : ''}><span class="rk" role="cell">${rank}${ov ? `<small title="#${ov} overall">#${ov}</small>` : ''}</span><span class="dr" role="cell">${badgeHtml(badges?.get(e.driver_id))}<span class="n">${esc(e.driver)}</span>${iconTagHtml(e.icon)}${crewTag(e.crew)}${me ? '<span class="you">YOU</span>' : ''}</span>${carCol ? carCell(e, s.cls) : ''}<span class="mt"><span class="gp" role="cell">${gp}</span>${statusCell(e.verified)}${videoCell(e, sample)}</span><span class="tm" role="cell">${lapFlags(e)}${lapTime(e.lap_time_ms)}</span></div>`;
     }).join('')
-    : empty(ranked.length ? 'No driver matches your search.' : s.crew ? `No ${vf}times from this crew in this selection yet.` : s.vehicle || s.cls || s.make ? `No ${vf}times in this selection yet. <a href="${base}time-attack/submit/">Be the first — submit a lap</a>.` : `No ${vf}times yet.`);
+    : empty(ranked.length ? (searchHits(all, s).cars.length || searchHits(all, s).makes.length ? 'No driver with that name. Pick a car or manufacturer above.' : 'No driver, car or manufacturer matches your search.') : s.crew ? `No ${vf}times from this crew in this selection yet.` : s.vehicle || s.cls || s.make ? `No ${vf}times in this selection yet. <a href="${base}time-attack/submit/">Be the first — submit a lap</a>.` : `No ${vf}times yet.`);
   const shownCount = list.length;
   const more = !qd && !s.showAll && shownCount < rows.length ? `<button type="button" class="btn btn-s lb-more-btn" data-lb-more>Show all ${rows.length} ${vf}drivers</button>` : '';
   return { body, context, more, meta, hasMe };
