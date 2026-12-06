@@ -124,7 +124,9 @@ const hasFacts = vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage !
 const showAvg = statRows.some((r) => r.avg != null);
 const statVals = [...STAT_ROWS.map((r) => r.key), 'rating_road', 'rating_offroad'].map((k) => (vals as any)[k]).filter(Boolean);
 const statsPlatform: string | null = statVals.find((v: any) => v.platform)?.platform ?? null;
-const statsSource = `Read in game${statsPlatform ? ` on ${statsPlatform.toUpperCase()}` : ''}`;
+// Community values (two matching outside sources, Fausto 06.12.2026) must not read as our own in-game reading. COPY: Claude placeholder -> Codex.
+const statsCommunity = statVals.length > 0 && statVals.every((v: any) => v.source_type === 'community');
+const statsSource = statsCommunity ? 'Community values, confirmed by two matching sources' : `Read in game${statsPlatform ? ` on ${statsPlatform.toUpperCase()}` : ''}`;
 
 // Real Gellhorn laps known at build time (empty before launch); the browser refreshes them.
 const realBest = (id: string) => fastestGellhornLapMs(id);
