@@ -80,6 +80,9 @@ const stepAt = stepList.findIndex((v) => v.id === vehicle.id);
 const prevCar = stepList.length > 1 && stepAt >= 0 ? stepList[(stepAt - 1 + stepList.length) % stepList.length] : null;
 const nextCar = stepList.length > 1 && stepAt >= 0 ? stepList[(stepAt + 1) % stepList.length] : null;
 
+// Stats chart link (RS-0137, Fausto 07.12.2026): this car highlighted among all cars
+import { chartHref } from '../../../../data/stats-chart';
+const statsChartHref = chartHref(base, { cars: [vehicle.id] });
 // ---- values -----------------------------------------------------------------
 const vals = vehicleValues[vehicle.id] ?? {};
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
@@ -394,6 +397,11 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
               <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
             </dl>
+            <a class="vst-chart lr-hcard" href={statsChartHref}>
+              <span class="vst-chart-eb">Stats chart</span>
+              <b>Where the {vehicle.model} sits among all cars</b>
+              <span class="arrow">See it on a chart →</span>
+            </a>
           </div>
         </div>
         <p class="vst-src">{statsSource}. <a href={`${base}cars/how-we-measure/`}>How we measure</a></p>
@@ -792,6 +800,10 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-rt { padding: 16px 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
   .vst-rt .vt-v { font-size: 32px; line-height: 1.2; }
   .vst-facts { margin: 0; padding: 4px 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
+  .vst-chart { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; padding: 14px 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); color: var(--lr-text); text-decoration: none; }
+  .vst-chart-eb { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); }
+  .vst-chart b { font-size: 16px; line-height: 1.3; }
+  .vst-chart .arrow { margin-top: 2px; font-size: 14px; }
   .vst-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 15px; }
   .vst-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
   .vst-facts dt { color: var(--lr-soft); white-space: nowrap; }

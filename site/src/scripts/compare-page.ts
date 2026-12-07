@@ -5,6 +5,7 @@
 import { backendConfigured, getSupabase } from './supabase-client';
 import { currentDriverId, fetchOwned, setOwned } from './owned';
 import { cachedRpc } from './live-cache';
+import { chartHref } from '../data/stats-chart';
 import { getSelected, setSelectedList } from './compare';
 import { bubble, hideBubble } from './bubble';
 import { LEADERBOARD_PLATFORM } from '../data/platforms';
@@ -343,7 +344,9 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
       : f
         ? `<div class="lock"><div class="lock-m"><h3>No cheaper alternative</h3><p>No ${esc(cls)} car comes close to the ${esc(f.model)}'s ${MODE_LABEL[m].toLowerCase()} and is clearly cheaper to register.</p></div><a class="btn btn-s" href="${base}cars/?class=${encodeURIComponent(cls)}">All ${esc(cls)} cars</a></div>`
         : `<div class="lock"><div class="lock-m"><h3>Not enough data for suggestions yet</h3><p>Suggestions need a ${MODE_LABEL[m].toLowerCase()} and a cost to register for your pick. Until then, browse the class.</p></div><a class="btn btn-s" href="${base}cars/?class=${encodeURIComponent(cls)}">All ${esc(cls)} cars</a></div>`;
-    box.innerHTML = `<div class="cp-bot-h">${seg}</div><div><p class="cp-eb">Cheaper alternatives</p>${left}</div><div><p class="cp-eb">Value map</p><div class="vmap"><div class="vmap-h"><span>${esc(cls)} · cost to register vs. ${MODE_LABEL[m].toLowerCase()} (stock)</span><span>Higher = better</span></div>${mapSvg(cls, m, list, alts.map((a) => a.car))}</div></div>`;
+    // Stats chart link (RS-0137, Fausto 07.12.2026): same two values, all cars, the compared ones highlighted
+    const chart = chartHref(base, { x: 'cost', y: m === 'offroad' ? 'offrating' : 'road', cars: ids });
+    box.innerHTML = `<div class="cp-bot-h">${seg}</div><div><p class="cp-eb">Cheaper alternatives</p>${left}</div><div><p class="cp-eb">Value map</p><div class="vmap"><div class="vmap-h"><span>${esc(cls)} · cost to register vs. ${MODE_LABEL[m].toLowerCase()} (stock)</span><span>Higher = better</span></div>${mapSvg(cls, m, list, alts.map((a) => a.car))}</div><a class="arrow cp-chart" href="${chart}">See all cars on a chart →</a></div>`;
   }
 
   // units switch in the footer (DEC-0197): the sentence in "Our take" is plain text, so redraw

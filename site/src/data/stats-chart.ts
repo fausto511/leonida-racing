@@ -7,6 +7,15 @@
 
 export const STATS_CHART_INDEXABLE = false;
 export const STATS_CHART_PATH = 'cars/rankings/stats-chart/';
+/** Link into the chart (RS-0137, Fausto 07.12.2026: vehicle page, compare page). */
+export function chartHref(base: string, o: { x?: AxisKey; y?: AxisKey; cls?: string | null; cars?: string[] } = {}): string {
+  const q = new URLSearchParams();
+  if (o.x && o.y && !(o.x === 'speed' && o.y === 'accel')) { q.set('x', o.x); q.set('y', o.y); }
+  if (o.cls) q.set('class', o.cls);
+  if (o.cars?.length) q.set('cars', o.cars.slice(0, 4).join(','));
+  const qs = q.toString();
+  return `${base}${STATS_CHART_PATH}${qs ? `?${qs}` : ''}`;
+}
 
 export type AxisKey = 'speed' | 'accel' | 'handling' | 'offroad' | 'road' | 'offrating' | 'cost' | 'sell' | 'lap';
 /** lap: lower is better AND the axis is flipped, so faster is always up / right. Strength left out (07.12.2026):
