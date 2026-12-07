@@ -666,8 +666,7 @@ export const guideSections: GuideSection[] = [
     sources: [
       { label: 'Rockstar Games — The Music of GTA VI', url: MUSIC, note: 'Official station previews and in-game podcasts; announcement dated October 8, 2026 in Newswire.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'Checked by December 3, 2026: car meets at race starts, such as a gas station, with locals standing around their tuned cars; no interaction or reward found.' },
-      { label: 'Beebom — How to Use Photo Mode in GTA 6', url: 'https://beebom.com/gta-6-photo-mode/', note: 'Photo Studio in the pause menu; camera angles, depth of field, filters, lighting, hiding the character; time of day and weather cannot be changed. Checked November 25, 2026.' },
-      { label: 'TechRadar — GTA 6 players hail the game’s photo mode', url: 'https://www.techradar.com/gaming/gta-6-players-hail-the-games-photo-mode-as-a-cinematography-simulator-pro-lighting-tools-help-capture-its-graphically-beautiful-world', note: 'Photo Studio controls include a vehicle’s headlights and turn signals. Checked November 25, 2026.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'December 7, 2026: Photo Studio in the pause menu.' },
     ],
   },
   {
