@@ -12,6 +12,7 @@ import { classPages, manufacturerPages, classSlug, type TaxonomyPage } from '../
 import { lapTime } from '../data/leaderboard';
 import { speedHtml } from '../data/units';
 import { taxonomyCopy } from '../data/taxonomy-copy';
+import { fillCopy } from '../data/copy-values';
 import { trackVehicleClasses } from '../data/tracks';
 import { LAUNCH_DATE, LAUNCH_AT } from '../data/launch';
 import { collectionTitle, collectionDescription } from '../data/seo-meta';
@@ -180,7 +181,7 @@ const chartIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
         </nav>
         <p class="eyebrow">{isClass ? 'GTA VI Vehicle Class' : 'GTA VI Manufacturer'}</p>
         <h1 class="display lr-t2 tb-title">{!isClass && <img class="tb-logo" src={`${base}images/logos/${page.slug}-gta-6-logo.svg`} alt="" width="56" height="56" />}{heading}</h1>
-        <p class="lr-lede">{copy?.band ?? page.intro[0]}</p>
+        <p class="lr-lede">{fillCopy(copy?.band ?? page.intro[0], page.slug)}</p>
       </div>
       )}
       {custom?.garageTile ? (
@@ -275,7 +276,7 @@ const chartIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
       {!custom && copy && (
         <section class="wrap tabout" aria-labelledby="tabout-h">
           <h2 class="lr-h2 tabout-h" id="tabout-h">{copy.aboutTitle}</h2>
-          {copy.about.map((p) => <p>{p}</p>)}
+          {copy.about.map((p) => <p>{fillCopy(p, page.slug)}</p>)}
         </section>
       )}
       <section class:list={["wrap tlinks", { "has-race": Boolean(trackClass) }]}>

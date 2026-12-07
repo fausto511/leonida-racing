@@ -10,6 +10,7 @@ import { VEHICLE_NOINDEX, MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, ve
 import { groupedTitles } from '../../../../data/gta-titles';
 import { speedHtml } from '../../../../data/units';
 import { vehicleCopy } from '../../../../data/vehicle-copy';
+import { fillCopy } from '../../../../data/copy-values';
 import { vehicleSources } from '../../../../data/vehicle-sources';
 import { isLaunched } from '../../../../data/launch';
 import { vehicleSeeAlso } from '../../../../data/vehicle-see-also';
@@ -461,7 +462,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
       <div class="va-about">
         <p class="eyebrow">About</p>
         <h2 class="lr-h2 vsec-title display">The {fullName}</h2>
-        {copy ? copy.map((p) => <p class="va-p">{p}</p>) : <p class="va-p is-tba">A description of this car follows soon.</p>}
+        {copy ? copy.map((p) => <p class="va-p">{fillCopy(p, vehicle.id)}</p>) : <p class="va-p is-tba">A description of this car follows soon.</p>}
         {seeAlso && <p class="va-p va-see">{seeAlso.before}<a href={`${base}cars/vehicles/${seeAlso.id}/`}>{seeAlso.linkText}</a>{seeAlso.after}</p>}
         {sources.length > 0 && <p class="va-sources">Sources: {sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} target="_blank" rel="noopener">{x.label}</a></>)}</p>}
       </div>
