@@ -4,7 +4,9 @@ name: Check database migrations
 # Read-only: never changes the database. A difference turns the run red; GitHub then sends an e-mail.
 # Runs on every push to main that touches supabase/, once a day (catches changes made in the database
 # without a file, e.g. via the SQL editor) and by hand (Actions > Check database migrations > Run workflow).
-# Uses the existing secret SUPABASE_ACCESS_TOKEN (same as deploy-bot.yml). Does not block any deploy.
+# Secret SUPABASE_MIGRATIONS_TOKEN: own Supabase access token that may only read the migration list
+# (permission database_migrations_read). The bot token SUPABASE_ACCESS_TOKEN lacks it (403, 07.12.2026)
+# and stays as it is. Does not block any deploy.
 
 on:
   push:
@@ -34,6 +36,6 @@ jobs:
           node-version: '22'
       - name: Compare live history with files
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_MIGRATIONS_TOKEN }}
           PROJECT_REF: pprzkexqltudeuqjnsqa
         run: node scripts/check-migrations.mjs

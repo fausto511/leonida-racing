@@ -11,7 +11,7 @@ let live;
 if (process.env.MIGRATIONS_JSON) live = JSON.parse(readFileSync(process.env.MIGRATIONS_JSON, 'utf8'));
 else {
   const token = process.env.SUPABASE_ACCESS_TOKEN;
-  if (!token) { console.error('SUPABASE_ACCESS_TOKEN missing'); process.exit(2); }
+  if (!token) { console.error('Token missing: add the GitHub secret SUPABASE_MIGRATIONS_TOKEN (Supabase access token with database_migrations_read).'); process.exit(2); }
   const res = await fetch(`https://api.supabase.com/v1/projects/${REF}/database/migrations`, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) { console.error(`Supabase API ${res.status}: ${(await res.text()).slice(0, 300)}`); process.exit(2); }
   live = await res.json();

@@ -17,7 +17,7 @@ Stand: 2026-11-07 (Abgleich Claude), vorher 2026-10-17 (RS-0075, DEC-0133). Live
 
 ## Automatische Kontrolle (seit 07.12.2026)
 
-GitHub-Workflow `.github/workflows/check-migrations.yml` (Skript `scripts/check-migrations.mjs`) vergleicht die Live-Historie mit diesem Ordner: bei jedem Push auf `main`, der `supabase/` berührt, täglich um 05:23 UTC und von Hand. Er liest nur (Supabase-API) und ändert nichts. Bei einer Abweichung wird der Lauf rot und GitHub schickt eine E-Mail; die Liste der Abweichungen steht in der Zusammenfassung des Laufs. Dateien, die hier unter „Sonderfälle“ stehen, gelten als in Ordnung.
+GitHub-Workflow `.github/workflows/check-migrations.yml` (Skript `scripts/check-migrations.mjs`) vergleicht die Live-Historie mit diesem Ordner: bei jedem Push auf `main`, der `supabase/` berührt, täglich um 05:23 UTC und von Hand. Er liest nur (Supabase-API, eigener Schlüssel `SUPABASE_MIGRATIONS_TOKEN` mit nur `database_migrations_read`) und ändert nichts. Bei einer Abweichung wird der Lauf rot und GitHub schickt eine E-Mail; die Liste der Abweichungen steht in der Zusammenfassung des Laufs. Dateien, die hier unter „Sonderfälle“ stehen, gelten als in Ordnung.
 
 ## Sonderfälle: Dateien ohne Eintrag in der Live-Historie
 
