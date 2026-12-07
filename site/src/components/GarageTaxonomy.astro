@@ -140,6 +140,10 @@ const more = custom
       { ico: ico.timer, eb: 'Time Attack', t: `${page.name} leaderboard at Gellhorn`, s: 'Recorded driver laps at Gellhorn for this manufacturer.', a: 'Open leaderboard', href: `${base}time-attack/gellhorn-international-raceway/?make=${encodeURIComponent(page.slug)}#leaderboard` },
       { ico: ico.plus, eb: 'Compare', t: `Compare ${heading}`, s: 'Pick up to four cars and compare their available specs and lap times.', a: 'Start comparing', href: `${base}cars/compare/` },
     ];
+// Stats chart strip (RS-0137, Fausto 07.12.2026)
+import { chartHref } from '../data/stats-chart';
+const chartLink = isClass ? chartHref(base, { cls: page.name }) : chartHref(base, { make: page.slug });
+const chartIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="18.5" cy="5.5" r=".5" fill="currentColor"/><circle cx="11.5" cy="11.5" r=".5" fill="currentColor"/><circle cx="7.5" cy="16.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="14.5" r=".5" fill="currentColor"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/></svg>';
 ---
 <Base
   title={custom?.metaTitle ?? metaTitle}
@@ -253,6 +257,14 @@ const more = custom
             </a>
           ))}
         </div>
+        {!custom && (
+          <a class="tm chart-strip lr-hcard" href={chartLink}>
+            <span class="chart-strip-eb"><Fragment set:html={chartIco} />Stats chart</span>
+            <b class="chart-strip-t">{heading} on a chart</b>
+            <span class="chart-strip-s">Every car on two stats of your choice. See where these ones sit among all GTA VI cars.</span>
+            <span class="arrow">Open the chart →</span>
+          </a>
+        )}
       </section>
       {custom?.about && (
         <section class="wrap tabout" aria-labelledby="tabout-h">
@@ -413,6 +425,18 @@ const more = custom
   .tm-t { font-size: 19px; font-weight: 700; line-height: 1.25; }
   .tm-s { font-size: 15px; line-height: 1.45; color: var(--lr-soft); }
   .tm-a { margin-top: 6px; }
+  /* Stats chart strip (RS-0137, Fausto 07.12.2026): full width under the cards */
+  .chart-strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; margin-top: 20px; padding: 18px 20px; color: var(--lr-text); text-decoration: none; }
+  .chart-strip-eb { display: inline-flex; align-items: center; gap: 8px; grid-row: span 2; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); white-space: nowrap; }
+  .chart-strip-eb :global(.ico) { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chart-strip-t { font-size: 19px; font-weight: 700; line-height: 1.25; }
+  .chart-strip-s { grid-column: 2; font-size: 15px; line-height: 1.45; color: var(--lr-soft); }
+  .chart-strip .arrow { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .chart-strip { grid-template-columns: 1fr; margin-top: 12px; gap: 6px; }
+    .chart-strip-eb, .chart-strip-s, .chart-strip .arrow { grid-row: auto; grid-column: auto; }
+    .chart-strip-s { display: none; }
+  }
   /* About (DEC-0191, Fausto 28.10.): full width; divider line with 32px above and below = 64px section gap (DEC-0179) */
   .tabout { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--lr-line); }
   .tabout-h { margin: 0 0 12px; }

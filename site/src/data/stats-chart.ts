@@ -7,11 +7,12 @@
 
 export const STATS_CHART_INDEXABLE = false;
 export const STATS_CHART_PATH = 'cars/rankings/stats-chart/';
-/** Link into the chart (RS-0137, Fausto 07.12.2026: vehicle page, compare page). */
-export function chartHref(base: string, o: { x?: AxisKey; y?: AxisKey; cls?: string | null; cars?: string[] } = {}): string {
+/** Link into the chart (RS-0137, Fausto 07.12.2026: vehicle page, compare page, ranking / class / maker strip). */
+export function chartHref(base: string, o: { x?: AxisKey; y?: AxisKey; cls?: string | null; make?: string | null; cars?: string[] } = {}): string {
   const q = new URLSearchParams();
   if (o.x && o.y && !(o.x === 'speed' && o.y === 'accel')) { q.set('x', o.x); q.set('y', o.y); }
   if (o.cls) q.set('class', o.cls);
+  if (o.make) q.set('make', o.make);
   if (o.cars?.length) q.set('cars', o.cars.slice(0, 4).join(','));
   const qs = q.toString();
   return `${base}${STATS_CHART_PATH}${qs ? `?${qs}` : ''}`;
@@ -46,7 +47,10 @@ export const PRESETS: { x: AxisKey; y: AxisKey; label: string }[] = [
 export const DEFAULT_VIEW = { x: 'speed' as AxisKey, y: 'accel' as AxisKey };
 
 export interface ChartCar { id: string; make: string; model: string; cls: string; logo: string; v: Partial<Record<AxisKey, number>> }
-export interface ChartState { x: AxisKey; y: AxisKey; cls: string | null; hl: string[]; sort?: { col: 'x' | 'y' | 'name'; dir: 1 | -1 } }
+export interface ChartState { x: AxisKey; y: AxisKey; cls: string | null; make?: string | null; hl: string[]; sort?: { col: 'x' | 'y' | 'name'; dir: 1 | -1 } }
+/** class / manufacturer focus (other cars stay as faint context) */
+export const isOn = (c: ChartCar, s: ChartState) => (!s.cls || c.cls === s.cls) && (!s.make || c.logo === s.make);
+const focused = (s: ChartState) => Boolean(s.cls || s.make);
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const carName = (c: ChartCar) => `${c.make} ${c.model}`;
@@ -63,7 +67,7 @@ const better = (a: Axis, p: number, q: number) => (a.lowerBetter ? p < q : p > q
 
 /** cars that have both values; class filter does NOT remove cars (other classes stay as faint context) */
 export const plotted = (cars: ChartCar[], s: ChartState) => cars.filter((c) => c.v[s.x] != null && c.v[s.y] != null);
-const inFocus = (cars: ChartCar[], s: ChartState) => plotted(cars, s).filter((c) => !s.cls || c.cls === s.cls);
+const inFocus = (cars: ChartCar[], s: ChartState) => plotted(cars, s).filter((c) => isOn(c, s));
 
 // ---------------------------------------------------------------------------------------------- chart
 function niceRange(vals: number[], a: Axis): [number, number] {
@@ -118,16 +122,16 @@ export function chartSvg(cars: ChartCar[], s: ChartState, base: string, w = 960,
   const topped = [...fr, ...[...focus].sort((a, b) => score(b) - score(a)).filter((c) => !fr.includes(c))].slice(0, nLab);
   const hl = new Set(s.hl), front = new Set(topped.map((c) => c.id));
   const r = narrow ? 5 : 5.5;
-  const order = (o: (typeof pos)[number]) => (hl.has(o.c.id) ? 3 : !s.cls || o.c.cls === s.cls ? 2 : 1);
+  const order = (o: (typeof pos)[number]) => (hl.has(o.c.id) ? 3 : isOn(o.c, s) ? 2 : 1);
   const dots = [...pos].sort((a, b) => order(a) - order(b)).map(({ c, px, py }) => {
-    const on = !s.cls || c.cls === s.cls, isHl = hl.has(c.id);
-    const fill = isHl ? '#F24B9D' : on ? (s.cls ? '#FF955A' : '#B4B4C2') : '#3A3A4E';
+    const on = isOn(c, s), isHl = hl.has(c.id);
+    const fill = isHl ? '#F24B9D' : on ? (focused(s) ? '#FF955A' : '#B4B4C2') : '#3A3A4E';
     const label = `${carName(c)}: ${ax.short} ${fmt(ax, c.v[s.x]!)}, ${ay.short} ${fmt(ay, c.v[s.y]!)}`;
     return `<a href="${base}cars/vehicles/${c.id}/" class="sc-dot${on ? '' : ' is-off'}${isHl ? ' is-hl' : ''}" data-id="${c.id}" aria-label="${esc(label)}"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isHl ? r + 1.5 : r}" fill="${fill}"${on || isHl ? '' : ' fill-opacity=".9"'}/><title>${esc(label)}</title></a>`;
   }).join('');
   // direct labels: highlighted cars + the best cars on both stats (frontier)
   // labels without overlaps: picks first, then the top cars; each tries four spots around its dot, else it is left out
-  const labelled = pos.filter((o) => hl.has(o.c.id) || (front.has(o.c.id) && (!s.cls || o.c.cls === s.cls)))
+  const labelled = pos.filter((o) => hl.has(o.c.id) || (front.has(o.c.id) && isOn(o.c, s)))
     .sort((a, b) => Number(hl.has(b.c.id)) - Number(hl.has(a.c.id)) || topped.findIndex((c) => c.id === a.c.id) - topped.findIndex((c) => c.id === b.c.id));
   const boxes: [number, number, number, number][] = [];
   const hit = (b: [number, number, number, number]) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
@@ -173,7 +177,7 @@ const listOf = (items: string[]) => items.length <= 1 ? items.join('') : `${item
 /** 2-4 data sentences about the current view ("What stands out"). */
 export function insightsHtml(cars: ChartCar[], s: ChartState, base: string, clsLabel?: string): string {
   const ax = axisBy(s.x), ay = axisBy(s.y), list = inFocus(cars, s);
-  const scope = s.cls ? (clsLabel ?? s.cls) : 'GTA VI cars';
+  const scope = clsLabel ?? (s.cls ? `${s.cls} cars` : 'GTA VI cars');
   if (list.length < 3) return `<li>Not enough ${esc(scope)} have both values yet.</li>`;
   const out: string[] = [];
   const best = (a: Axis, k: AxisKey) => [...list].sort((p, q) => (better(a, p.v[k]!, q.v[k]!) ? -1 : 1))[0];

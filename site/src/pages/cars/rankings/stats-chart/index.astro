@@ -92,7 +92,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
       <div class="sc-tip" id="sc-tip" role="status" hidden></div>
     </div>
     <p class="sc-read" id="sc-read">{readHint(state)}</p>
-    <p class="sc-legend"><span><i class="d d-all"></i>Car</span><span><i class="d d-cls"></i>Selected class</span><span><i class="d d-hl"></i>Your picks</span><span class="sc-hint">Hover or tap a dot to see the car, click to open it.</span></p>
+    <p class="sc-legend"><span><i class="d d-all"></i>Car</span><span><i class="d d-cls"></i>In your filter</span><span><i class="d d-hl"></i>Your picks</span><span class="sc-hint">Hover or tap a dot to see the car, click to open it.</span></p>
 
     <section class="sc-sec" aria-labelledby="sc-ins-h">
       <h2 class="lr-h2 sc-h2" id="sc-ins-h">What stands out</h2>
@@ -127,7 +127,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
 </Base>
 
 <script>
-  import { chartSvg, insightsHtml, tableHtml, readHint, axisBy, carName, fmt, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
+  import { chartSvg, insightsHtml, tableHtml, readHint, isOn, axisBy, carName, fmt, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
   const root = document.getElementById('sc');
   if (root) {
     const { cars, axes, base } = JSON.parse(document.getElementById('sc-data')!.textContent || '{}') as { cars: ChartCar[]; axes: AxisKey[]; base: string };
@@ -139,29 +139,32 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
     const s: ChartState = {
       x: ok(p.get('x')) ? (p.get('x') as AxisKey) : 'speed', y: ok(p.get('y')) ? (p.get('y') as AxisKey) : 'accel',
       cls: p.get('class') || null, hl: (p.get('cars') ?? '').split(',').filter((id) => byId.has(id)).slice(0, 4),
+      make: cars.some((c) => c.logo === p.get('make')) ? p.get('make') : null, // manufacturer focus, only via links
     };
+    const makeName = (slug: string) => cars.find((c) => c.logo === slug)?.make ?? slug;
     let showAll = false;
     const plot = $('sc-plot'), tip = $('sc-tip');
     const sync = () => {
       const u = new URL(location.href);
       const set = (k: string, v: string | null) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
       set('x', s.x === 'speed' && s.y === 'accel' ? null : s.x); set('y', s.x === 'speed' && s.y === 'accel' ? null : s.y);
-      set('class', s.cls); set('cars', s.hl.length ? s.hl.join(',') : null);
+      set('class', s.cls); set('make', s.make ?? null); set('cars', s.hl.length ? s.hl.join(',') : null);
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     };
     function draw() {
       const w = Math.max(300, Math.round(plot.clientWidth)), h = Math.round(w < 560 ? w * 0.95 : Math.min(560, w * 0.56));
       plot.innerHTML = chartSvg(cars, s, base, w, h);
       $('sc-read').textContent = readHint(s);
-      $('sc-ins').innerHTML = insightsHtml(cars, s, base, s.cls ? `${s.cls} cars` : undefined);
+      const scope = [s.cls, s.make ? makeName(s.make) : null].filter(Boolean).join(' ');
+      $('sc-ins').innerHTML = insightsHtml(cars, s, base, scope ? `${s.make && s.cls ? `${makeName(s.make)} ${s.cls}` : scope} cars` : undefined);
       $('sc-table').innerHTML = tableHtml(cars, s, base, showAll);
-      const n = plotted(cars, s).filter((c) => !s.cls || c.cls === s.cls).length;
+      const n = plotted(cars, s).filter((c) => isOn(c, s)).length;
       $('sc-all').hidden = showAll || n <= TABLE_SHOW;
       ($('sc-x') as HTMLSelectElement).value = s.x; ($('sc-y') as HTMLSelectElement).value = s.y; ($('sc-cls') as HTMLSelectElement).value = s.cls ?? '';
       document.querySelectorAll<HTMLButtonElement>('.sc-pre').forEach((b) => b.classList.toggle('on', b.dataset.x === s.x && b.dataset.y === s.y));
       const hlBox = $('sc-hl');
-      hlBox.hidden = !s.hl.length;
-      hlBox.innerHTML = s.hl.map((id) => `<button type="button" class="sc-chip" data-unhl="${id}" aria-label="Remove ${carName(byId.get(id)!)}">${carName(byId.get(id)!)} <span aria-hidden="true">×</span></button>`).join('');
+      hlBox.hidden = !s.hl.length && !s.make;
+      hlBox.innerHTML = (s.make ? `<button type="button" class="sc-chip is-make" data-unmake="1" aria-label="Show all manufacturers">All ${makeName(s.make)} cars <span aria-hidden="true">×</span></button>` : '') + s.hl.map((id) => `<button type="button" class="sc-chip" data-unhl="${id}" aria-label="Remove ${carName(byId.get(id)!)}">${carName(byId.get(id)!)} <span aria-hidden="true">×</span></button>`).join('');
       const cmp = $('sc-cmp') as HTMLAnchorElement;
       cmp.hidden = s.hl.length < 2; cmp.href = `${base}cars/compare/?cars=${s.hl.join(',')}`;
       tip.hidden = true;
@@ -184,6 +187,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
     find.addEventListener('change', pick);
     find.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); pick(); } });
     $('sc-hl').addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-unmake]')) { s.make = null; draw(); return; }
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-unhl]');
       if (b) { s.hl = s.hl.filter((id) => id !== b.dataset.unhl); draw(); }
     });
@@ -259,6 +263,8 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
   .sc-hl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .sc-hl :global(.sc-chip) { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--lr-pink-border); background: var(--lr-pink-fill); color: var(--lr-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
   .sc-hl :global(.sc-chip span) { color: var(--lr-pink); margin-left: 4px; }
+  .sc-hl :global(.sc-chip.is-make) { border-color: rgba(255,149,90,.5); background: rgba(255,149,90,.12); }
+  .sc-hl :global(.sc-chip.is-make span) { color: var(--lr-orange); }
 
   .sc-card { position: relative; margin-top: 18px; padding: 12px 12px 6px; overflow: visible; }
   .sc-plot { width: 100%; }

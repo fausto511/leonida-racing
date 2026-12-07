@@ -98,6 +98,9 @@ const jsonLd = entries.length ? [{
 }] : undefined;
 const logo = (v: VehicleOption) => `${base}images/logos/${v.logoSlug}-gta-6-logo.svg`;
 const source = (e: (typeof entries)[number]) => isLap ? 'Time Attack' : `${valueSourceLabels[e.value.source_type]}${e.value.game_release_id && releaseById[e.value.game_release_id] ? ` · ${releaseById[e.value.game_release_id].name}` : ''}`;
+// Stats chart strip (RS-0137, Fausto 07.12.2026)
+import { chartHref } from '../../../data/stats-chart';
+const chartLink = chartHref(base, { cls: cls?.name ?? null });
 ---
 <Base title={r.title} description={r.description} section="garage" noindex={!indexable} jsonLd={jsonLd}
   ogImage={isLap ? 'og/site/gellhorn.jpg' : ogCarPath(rankingKey(r.slug))}
@@ -218,6 +221,12 @@ const source = (e: (typeof entries)[number]) => isLap ? 'Time Attack' : `${value
           </a>
         ))}
       </div>
+      <a class="card chart-strip lr-hcard" href={chartLink}>
+        <span class="chart-strip-eb">Stats chart</span>
+        <b class="chart-strip-t">{cls ? `${cls.name} on a chart` : 'All cars on a chart'}</b>
+        <span class="chart-strip-s">Every car on two stats of your choice. See where these ones sit among all GTA VI cars.</span>
+        <span class="arrow">Open the chart →</span>
+      </a>
     </section>
   </div>
 
@@ -302,6 +311,17 @@ const source = (e: (typeof entries)[number]) => isLap ? 'Time Attack' : `${value
   .rk-mcard-t { font-size: 19px; font-weight: 700; line-height: 1.25; }
   .rk-mcard-s { font-size: 15px; line-height: 1.45; color: var(--lr-soft); }
   .rk-mcard .arrow { margin-top: 6px; }
+  /* Stats chart strip (RS-0137, Fausto 07.12.2026): full width under the cards */
+  .chart-strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; margin-top: 20px; padding: 18px 20px; color: var(--lr-text); text-decoration: none; }
+  .chart-strip-eb { display: inline-flex; align-items: center; gap: 8px; grid-row: span 2; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); white-space: nowrap; }
+  .chart-strip-t { font-size: 19px; font-weight: 700; line-height: 1.25; }
+  .chart-strip-s { grid-column: 2; font-size: 15px; line-height: 1.45; color: var(--lr-soft); }
+  .chart-strip .arrow { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .chart-strip { grid-template-columns: 1fr; margin-top: 12px; gap: 6px; }
+    .chart-strip-eb, .chart-strip-s, .chart-strip .arrow { grid-row: auto; grid-column: auto; }
+    .chart-strip-s { display: none; }
+  }
 
   @media (max-width: 1100px) {
     .rb-inner { flex-direction: column; align-items: stretch; gap: 20px; }
