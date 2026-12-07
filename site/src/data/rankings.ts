@@ -82,6 +82,19 @@ export const rankings: RankingDef[] = [
       'Compare the Acceleration stat shown for stock cars in GTA VI’s vehicle menu, from highest to lowest. The scale runs from 0 to 10.'],
     (label, lower) => [`Quickest ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock Acceleration stat (0–10) from the vehicle menu.`,
       `Compare stock ${mid(lower)} by the Acceleration stat shown in GTA VI’s vehicle menu, from highest to lowest.`]),
+  // Asphalt handling + off-road handling (Fausto 07.12.2026): neither is the same as the two ratings
+  // (the ratings mix several stats). Strength left out on purpose: almost every stock car has 3.0.
+  // COPY: titles, descriptions + intros = Claude placeholders 07.12.2026 -> Codex (DEC-0088).
+  ...grouped('best-handling', 'stat_handling_asphalt', 'Handling',
+    ['Best Handling Cars in GTA 6', 'GTA 6 cars ranked by their stock Asphalt Handling stat (0–10) from the in-game vehicle menu, highest first.',
+      'Compare the Asphalt Handling stat shown for stock cars in GTA VI’s vehicle menu, from highest to lowest. The scale runs from 0 to 10.'],
+    (label, lower) => [`Best Handling ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock Asphalt Handling stat (0–10) from the vehicle menu.`,
+      `Compare stock ${mid(lower)} by the Asphalt Handling stat shown in GTA VI’s vehicle menu, from highest to lowest.`]),
+  ...grouped('best-off-road-handling', 'stat_handling_offroad', 'Off-road handling',
+    ['Best Off-Road Handling Cars in GTA 6', 'GTA 6 cars ranked by their stock Off-road Handling stat (0–10) from the in-game vehicle menu, highest first.',
+      'Compare the Off-road Handling stat shown for stock cars in GTA VI’s vehicle menu, from highest to lowest. Unlike the off-road rating, this is the handling stat alone.'],
+    (label, lower, cs) => [cs === 'off-road' ? 'Off-Road Vehicles: Best Off-Road Handling in GTA 6' : `Best Off-Road Handling ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock Off-road Handling stat (0–10) from the vehicle menu.`,
+      `Compare stock ${mid(lower)} by the Off-road Handling stat shown in GTA VI’s vehicle menu, from highest to lowest.`]),
   def('most-valuable', 'Most Valuable Cars to Sell in GTA 6', 'GTA 6 cars ranked by what they typically sell for after you steal them, from our in-game scans.',
     'sell_price_gtad', 'desc', 'Sell value', 'GTA VI cars ranked by their highest qualifying regular sell value, from highest to lowest: what a stolen car usually brings in when you sell it. Every value is read in the game.', vehicleOptions),
   // URLs and titles stay (search terms), the value is the in-game cost to register (Fausto 23.11.2026, DEC-0247).

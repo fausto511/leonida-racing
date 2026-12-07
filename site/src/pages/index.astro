@@ -42,11 +42,14 @@ const TA_CHIPS = ['Super', 'Sports', 'Muscle', 'Coupes', 'Off-Road'];
 // Rotation per page load in scripts/home.ts: never two tiles with the same #1 car at once.
 // Gellhorn reference lap joins as a tile once that ranking has 3 cars.
 // COPY STATUS: titles/sublines = Claude 27.11.2026, approved by Fausto in the mockup; Codex review open (DEC-0088).
+// Handling + off-road handling tiles added 07.12.2026 (Fausto), copy = Claude placeholders -> Codex.
 const RANK_TILES: { slug: string; title: string; sub: string; icon: string; cta: string }[] = [
   { slug: 'best', title: 'Best road rating', sub: 'In-game, stock', icon: 'road', cta: 'All road ratings' },
   { slug: 'best-off-road', title: 'Best off-road', sub: 'Off-road rating · in-game, stock', icon: 'off', cta: 'All off-road ratings' },
   { slug: 'fastest', title: 'Highest speed', sub: 'Speed stat · in-game, stock', icon: 'speed', cta: 'All speed stats' },
   { slug: 'quickest', title: 'Best acceleration', sub: 'Acceleration stat · in-game, stock', icon: 'acc', cta: 'All acceleration stats' },
+  { slug: 'best-handling', title: 'Best handling', sub: 'Asphalt handling · in-game, stock', icon: 'handling', cta: 'All handling stats' },
+  { slug: 'best-off-road-handling', title: 'Best off-road handling', sub: 'Off-road handling · in-game, stock', icon: 'offhandling', cta: 'All off-road handling stats' },
   { slug: 'most-expensive', title: 'Most expensive', sub: 'Cost to register', icon: 'gem', cta: 'All prices' },
   { slug: 'cheapest', title: 'Cheapest', sub: 'Cost to register', icon: 'sale', cta: 'All prices' },
   { slug: 'most-valuable', title: 'Best sell value', sub: 'Typical sell value', icon: 'dollar', cta: 'All sell values' },
@@ -61,6 +64,9 @@ const RANK_ICON: Record<string, string> = {
   gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6" /><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /><path d="M2 9h20" />',
   sale: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /><path d="m15 9-6 6" /><path d="M9 9h.01" /><path d="M15 15h.01" />',
   dollar: '<path d="M12 3v18" /><path d="M17 5H9.5a1 1 0 000 7h5a1 1 0 010 7H6" />',
+  // handling = Lucide route, offhandling = Lucide mountain-snow (Fausto 07.12.2026)
+  handling: '<circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" />',
+  offhandling: '<path d="m8 3 4 8 5-5 5 15H2L8 3z" /><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19" />',
   lap: '<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />',
 };
 const rankTiles = RANK_TILES.flatMap((t) => {

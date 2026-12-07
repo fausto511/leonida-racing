@@ -47,6 +47,8 @@ export const SEARCH_INTENTS: { q: string[]; h: string }[] = [
   { q: ['best car', 'best cars', 'best road car', 'best race car', 'best racing car', 'road rating'], h: 'cars/rankings/best/' },
   { q: ['best off road', 'best offroad', 'off road rating', 'offroad rating', 'best off road car'], h: 'cars/rankings/best-off-road/' },
   { q: ['quickest', 'quickest car', 'best acceleration', 'acceleration'], h: 'cars/rankings/quickest/' },
+  { q: ['best handling', 'best handling car', 'best handling cars', 'handling', 'asphalt handling'], h: 'cars/rankings/best-handling/' },
+  { q: ['off road handling', 'offroad handling', 'best off road handling'], h: 'cars/rankings/best-off-road-handling/' },
   { q: ['most expensive', 'most expensive car', 'expensive cars'], h: 'cars/rankings/most-expensive/' },
   { q: ['cheapest', 'cheapest car', 'cheap cars', 'price', 'prices', 'cost to register'], h: 'cars/rankings/cheapest/' },
   { q: ['sell value', 'sell', 'selling cars', 'make money', 'money', 'most valuable', 'best car to sell'], h: 'cars/rankings/most-valuable/' },

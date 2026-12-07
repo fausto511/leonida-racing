@@ -44,12 +44,14 @@ const metricChips = [
   { name: 'Off-road rating', slug: 'best-off-road', on: r.group === 'best-off-road' },
   { name: 'Speed', slug: 'fastest', on: r.group === 'fastest' },
   { name: 'Acceleration', slug: 'quickest', on: r.group === 'quickest' },
+  { name: 'Handling', slug: 'best-handling', on: r.group === 'best-handling' },
+  { name: 'Off-road handling', slug: 'best-off-road-handling', on: r.group === 'best-off-road-handling' },
   { name: 'Most expensive', slug: 'most-expensive', on: r.slug === 'most-expensive' },
   { name: 'Cheapest', slug: 'cheapest', on: r.slug === 'cheapest' },
   { name: 'Sell value', slug: 'most-valuable', on: isSell },
   { name: 'Gellhorn lap', slug: 'gellhorn-lap', on: isLap },
 ];
-// class chips for the groups with per-class pages (fastest, best, best-off-road, quickest)
+// class chips for the groups with per-class pages (fastest, best, best-off-road, quickest, best-handling, best-off-road-handling)
 const groupAll = rankings.find((x) => x.slug === r.group);
 const groupClasses = rankings.filter((x) => x.classSlug && x.group === r.group);
 const classChips = groupAll && groupClasses.length
