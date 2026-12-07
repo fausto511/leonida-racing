@@ -1,0 +1,332 @@
+---
+// Stats chart (RS-0137, Fausto 07.12.2026): every regular car on two stats of your choice.
+// Built at every build from the database values (stock); the default view is in the HTML (chart, insights, table),
+// the browser re-renders on every change. URL: ?x=&y=&class=&cars=id,id (shareable, links from other pages later).
+// Standalone for now: noindex, out of the sitemap, no links from other pages until Fausto approves (STATS_CHART_INDEXABLE).
+// COPY STATUS: all texts = Claude placeholders 07.12.2026 -> Codex review (DEC-0088).
+import Base from '../../../../layouts/Base.astro';
+import DiscordBand from '../../../../components/DiscordBand.astro';
+import { vehicleOptions, vehicleValues, typicalSellValue, VEHICLE_NOINDEX } from '../../../../data/vehicles';
+import { AXES, PRESETS, DEFAULT_VIEW, STATS_CHART_INDEXABLE, STATS_CHART_PATH, chartSvg, insightsHtml, tableHtml, frontier, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
+
+const base = import.meta.env.BASE_URL;
+const METRIC: Record<Exclude<AxisKey, 'sell'>, string> = {
+  speed: 'stat_speed', accel: 'stat_acceleration', handling: 'stat_handling_asphalt', offroad: 'stat_handling_offroad',
+  strength: 'stat_strength', road: 'rating_road', offrating: 'rating_offroad', cost: 'register_cost_gtad',
+};
+const cars: ChartCar[] = vehicleOptions
+  .filter((v) => v.releaseId && !VEHICLE_NOINDEX.has(v.id))
+  .map((v) => {
+    const vals: ChartCar['v'] = {};
+    for (const [k, m] of Object.entries(METRIC)) { const n = (vehicleValues[v.id] as any)?.[m]?.value; if (n != null) vals[k as AxisKey] = Number(n); }
+    const sell = typicalSellValue(v.id); if (sell != null) vals.sell = sell;
+    return { id: v.id, make: v.make, model: v.model, cls: v.classes[0] ?? 'Other', logo: v.logoSlug, v: vals };
+  })
+  .filter((c) => Object.keys(c.v).length > 0);
+const total = vehicleOptions.filter((v) => v.releaseId && !VEHICLE_NOINDEX.has(v.id)).length;
+const CLASS_ORDER = ['Super', 'Sports', 'Muscle', 'Coupes', 'Sedans', 'SUVs', 'Off-Road', 'Pickups', 'Vans'];
+const classes = [...CLASS_ORDER.filter((c) => cars.some((x) => x.cls === c)), ...[...new Set(cars.map((c) => c.cls))].filter((c) => !CLASS_ORDER.includes(c)).sort()];
+
+const state: ChartState = { ...DEFAULT_VIEW, cls: null, hl: [] };
+const onChart = plotted(cars, state).length;
+const leader = frontier(cars, state)[0];
+const bandCar = [leader, ...frontier(cars, state)].map((c) => c && vehicleOptions.find((v) => v.id === c.id)).find((v) => v?.photo) ?? null;
+const title = 'GTA 6 Car Stats Chart: Every Car on Two Stats';
+const description = 'Plot every GTA 6 car on two stats: speed, acceleration, handling, ratings, cost to register or sell value. Filter by class and find your car.';
+const faqs = [
+  { q: 'Where do the values come from?', a: `Speed, acceleration, handling, off-road handling, strength and the two ratings come from the in-game vehicle menu, stock (no upgrades). Cost to register and sell value come from the in-game scanner. <a href="${base}cars/how-we-measure/">How we measure</a>` },
+  { q: 'Why are some cars missing?', a: 'A car only shows up when it has both values you picked. Cost to register and sell value are still missing for some cars; the chart fills up as we record them.' },
+  { q: 'Are standout versions on the chart?', a: 'No. Standouts are pre-tuned versions of a base car, so their values aren’t comparable with stock cars. Each standout has its own page.' },
+  { q: 'What does “no other car beats them on both” mean?', a: 'For those cars, no other car is better on both stats at once. They mark the outer edge of the chart, the best trade-offs between the two values.' },
+];
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) }];
+const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
+---
+<Base title={title} description={description} section="garage" noindex={!STATS_CHART_INDEXABLE} jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Cars', path: 'cars/' }, { name: 'Rankings', path: 'cars/rankings/fastest/' }, { name: 'Stats chart', path: STATS_CHART_PATH }]}>
+  <section class="rb">
+    {bandCar
+      ? <img class="rb-bg" src={`${base}images/vehicles/${bandCar.id}-1280.webp`} srcset={`${base}images/vehicles/${bandCar.id}-640.webp 640w, ${base}images/vehicles/${bandCar.id}-1280.webp 1280w, ${base}images/vehicles/${bandCar.id}-1920.webp 1920w`} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" />
+      : <img class="rb-bg rb-ph" src={`${base}images/garage/garage-hero-placeholder-1080.webp`} alt="" width="1080" height="608" fetchpriority="high" />}
+    <span class="lr-shade is-open" aria-hidden="true"></span>
+    <div class="wrap rb-inner lr-band-in is-compact">
+      <div class="rb-copy">
+        <nav class="lr-crumb" aria-label="Breadcrumb">
+          <a href={`${base}cars/`}>Cars</a><span aria-hidden="true">/</span><span>Rankings</span><span aria-hidden="true">/</span><span aria-current="page">Stats chart</span>
+        </nav>
+        <p class="eyebrow">GTA VI Rankings</p>
+        <h1 class="display lr-t2">Car stats chart</h1>
+        <p class="lr-lede">Every GTA VI car on two stats of your choice. Spot the cars that are strong on both, the outliers and where your car lands.</p>
+      </div>
+      <div class="glance">
+        <p class="glance-eb">At a glance</p>
+        <div class="gl-row"><span>Cars with stats</span><b class="tnum">{onChart} of {total}</b></div>
+        <div class="gl-row"><span>Best on speed + acceleration</span>{leader ? <b><a href={`${base}cars/vehicles/${leader.id}/`}>{leader.model}</a></b> : <b class="is-tba">No data yet</b>}</div>
+        <div class="gl-row"><span>Values</span><b>Stock, in-game</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap sc" id="sc">
+    <div class="sc-ctl" role="group" aria-label="Chart settings">
+      <label class="sc-f"><span>Across (x)</span>
+        <select class="ui-select" id="sc-x">{AXES.map((a) => <option value={a.key} selected={a.key === state.x}>{a.label}</option>)}</select></label>
+      <button type="button" class="sc-swap" id="sc-swap" aria-label="Swap the two stats" title="Swap the two stats">⇄</button>
+      <label class="sc-f"><span>Up (y)</span>
+        <select class="ui-select" id="sc-y">{AXES.map((a) => <option value={a.key} selected={a.key === state.y}>{a.label}</option>)}</select></label>
+      <label class="sc-f"><span>Class</span>
+        <select class="ui-select" id="sc-cls"><option value="">All classes</option>{classes.map((c) => <option value={c}>{c}</option>)}</select></label>
+      <label class="sc-f sc-find"><span>Find a car</span>
+        <input type="search" id="sc-find" list="sc-cars" placeholder="Type a car name" autocomplete="off" />
+        <datalist id="sc-cars">{cars.map((c) => <option value={`${c.make} ${c.model}`} />)}</datalist></label>
+    </div>
+    <div class="sc-presets" aria-label="Ready-made views">
+      <span class="sc-try">Try</span>
+      {PRESETS.map((p) => <button type="button" class:list={['sc-pre', { on: p.x === state.x && p.y === state.y }]} data-x={p.x} data-y={p.y}>{p.label}</button>)}
+    </div>
+    <div class="sc-hl" id="sc-hl" hidden></div>
+
+    <div class="card sc-card">
+      <div class="sc-plot" id="sc-plot" set:html={chartSvg(cars, state, base)} />
+      <div class="sc-tip" id="sc-tip" role="status" hidden></div>
+    </div>
+    <p class="sc-legend"><span><i class="d d-all"></i>Car</span><span><i class="d d-cls"></i>Selected class</span><span><i class="d d-hl"></i>Your picks</span><span class="sc-hint">Hover or tap a dot to see the car, click to open it.</span></p>
+
+    <section class="sc-sec" aria-labelledby="sc-ins-h">
+      <h2 class="lr-h2 sc-h2" id="sc-ins-h">What stands out</h2>
+      <ul class="sc-ins" id="sc-ins" set:html={insightsHtml(cars, state, base)} />
+    </section>
+
+    <section class="sc-sec" aria-labelledby="sc-tbl-h">
+      <div class="sc-sec-head">
+        <h2 class="lr-h2 sc-h2" id="sc-tbl-h">All values</h2>
+        <a class="arrow" id="sc-cmp" href={`${base}cars/compare/`} hidden>Compare your picks →</a>
+      </div>
+      <div class="card sc-twrap"><table class="sc-table" id="sc-table" set:html={tableHtml(cars, state, base)} /></div>
+      <button type="button" class="btn btn-s btn-md sc-all" id="sc-all" hidden={plotted(cars, state).length <= TABLE_SHOW}>Show all cars</button>
+    </section>
+
+    <section class="sc-sec sc-faq" aria-labelledby="sc-faq-h">
+      <h2 class="lr-h2 sc-h2" id="sc-faq-h">Questions</h2>
+      {faqs.map((f) => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}
+    </section>
+
+    <section class="sc-sec sc-more" aria-labelledby="sc-more-h">
+      <p class="sc-eb" id="sc-more-h">More in Cars</p>
+      <div class="sc-more-grid">
+        <a class="card sc-mcard lr-hcard" href={`${base}cars/rankings/fastest/`}><span class="sc-mcard-eb">Rankings</span><span class="sc-mcard-t">Fastest cars in GTA VI</span><span class="arrow">See the ranking →</span></a>
+        <a class="card sc-mcard lr-hcard" href={`${base}cars/compare/`}><span class="sc-mcard-eb">Compare</span><span class="sc-mcard-t">Compare up to four cars</span><span class="arrow">Start comparing →</span></a>
+        <a class="card sc-mcard lr-hcard" href={`${base}cars/`}><span class="sc-mcard-eb">Cars</span><span class="sc-mcard-t">All GTA VI cars</span><span class="arrow">Browse cars →</span></a>
+      </div>
+    </section>
+  </div>
+  <script type="application/json" id="sc-data" set:html={data} />
+  <DiscordBand />
+</Base>
+
+<script>
+  import { chartSvg, insightsHtml, tableHtml, axisBy, carName, fmt, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
+  const root = document.getElementById('sc');
+  if (root) {
+    const { cars, axes, base } = JSON.parse(document.getElementById('sc-data')!.textContent || '{}') as { cars: ChartCar[]; axes: AxisKey[]; base: string };
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const byId = new Map(cars.map((c) => [c.id, c]));
+    const byName = new Map(cars.map((c) => [carName(c).toLowerCase(), c]));
+    const ok = (k: string | null): k is AxisKey => Boolean(k && axes.includes(k as AxisKey));
+    const p = new URLSearchParams(location.search);
+    const s: ChartState = {
+      x: ok(p.get('x')) ? (p.get('x') as AxisKey) : 'speed', y: ok(p.get('y')) ? (p.get('y') as AxisKey) : 'accel',
+      cls: p.get('class') || null, hl: (p.get('cars') ?? '').split(',').filter((id) => byId.has(id)).slice(0, 4),
+    };
+    let showAll = false;
+    const plot = $('sc-plot'), tip = $('sc-tip');
+    const sync = () => {
+      const u = new URL(location.href);
+      const set = (k: string, v: string | null) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+      set('x', s.x === 'speed' && s.y === 'accel' ? null : s.x); set('y', s.x === 'speed' && s.y === 'accel' ? null : s.y);
+      set('class', s.cls); set('cars', s.hl.length ? s.hl.join(',') : null);
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    };
+    function draw() {
+      const w = Math.max(300, Math.round(plot.clientWidth)), h = Math.round(w < 560 ? w * 0.95 : Math.min(560, w * 0.56));
+      plot.innerHTML = chartSvg(cars, s, base, w, h);
+      $('sc-ins').innerHTML = insightsHtml(cars, s, base, s.cls ? `${s.cls} cars` : undefined);
+      $('sc-table').innerHTML = tableHtml(cars, s, base, showAll);
+      const n = plotted(cars, s).filter((c) => !s.cls || c.cls === s.cls).length;
+      $('sc-all').hidden = showAll || n <= TABLE_SHOW;
+      ($('sc-x') as HTMLSelectElement).value = s.x; ($('sc-y') as HTMLSelectElement).value = s.y; ($('sc-cls') as HTMLSelectElement).value = s.cls ?? '';
+      document.querySelectorAll<HTMLButtonElement>('.sc-pre').forEach((b) => b.classList.toggle('on', b.dataset.x === s.x && b.dataset.y === s.y));
+      const hlBox = $('sc-hl');
+      hlBox.hidden = !s.hl.length;
+      hlBox.innerHTML = s.hl.map((id) => `<button type="button" class="sc-chip" data-unhl="${id}" aria-label="Remove ${carName(byId.get(id)!)}">${carName(byId.get(id)!)} <span aria-hidden="true">×</span></button>`).join('');
+      const cmp = $('sc-cmp') as HTMLAnchorElement;
+      cmp.hidden = s.hl.length < 2; cmp.href = `${base}cars/compare/?cars=${s.hl.join(',')}`;
+      tip.hidden = true;
+      sync();
+    }
+    const setAxes = (x: AxisKey, y: AxisKey) => { s.x = x; s.y = y === x ? (AXES_ALT(x)) : y; draw(); };
+    const AXES_ALT = (x: AxisKey): AxisKey => (x === 'accel' ? 'speed' : 'accel');
+    $('sc-x').addEventListener('change', (e) => setAxes((e.target as HTMLSelectElement).value as AxisKey, s.y));
+    $('sc-y').addEventListener('change', (e) => { const y = (e.target as HTMLSelectElement).value as AxisKey; s.y = y; if (s.x === y) s.x = AXES_ALT(y); draw(); });
+    $('sc-swap').addEventListener('click', () => setAxes(s.y, s.x));
+    $('sc-cls').addEventListener('change', (e) => { s.cls = (e.target as HTMLSelectElement).value || null; draw(); });
+    document.querySelectorAll<HTMLButtonElement>('.sc-pre').forEach((b) => b.addEventListener('click', () => setAxes(b.dataset.x as AxisKey, b.dataset.y as AxisKey)));
+    const find = $('sc-find') as HTMLInputElement;
+    const pick = () => {
+      const c = byName.get(find.value.trim().toLowerCase());
+      if (!c) return;
+      if (!s.hl.includes(c.id)) s.hl = [...s.hl, c.id].slice(-4);
+      find.value = ''; draw();
+    };
+    find.addEventListener('change', pick);
+    find.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); pick(); } });
+    $('sc-hl').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-unhl]');
+      if (b) { s.hl = s.hl.filter((id) => id !== b.dataset.unhl); draw(); }
+    });
+    $('sc-all').addEventListener('click', () => { showAll = true; draw(); });
+    $('sc-table').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sort]');
+      if (!b) return;
+      const col = b.dataset.sort as 'name' | 'x' | 'y';
+      const cur = s.sort ?? { col: 'y', dir: -1 };
+      s.sort = { col, dir: cur.col === col ? (cur.dir === 1 ? -1 : 1) : col === 'name' ? 1 : -1 };
+      draw();
+    });
+    // tooltip: hover / focus on desktop; on touch the first tap shows it, the link inside opens the car
+    let touch = matchMedia('(pointer: coarse)').matches; // updated by every pointerdown (touch vs mouse)
+    let tapFor: string | null = null; // car whose tooltip a tap opened (second tap on it opens the car)
+    plot.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+    function showTip(a: SVGAElement) {
+      const c = byId.get(a.dataset.id!); if (!c) return;
+      const ax = axisBy(s.x), ay = axisBy(s.y);
+      tip.innerHTML = `<b>${carName(c)}</b><span>${c.cls}</span><span>${ax.short}: <b>${fmt(ax, c.v[s.x]!)}</b> · ${ay.short}: <b>${fmt(ay, c.v[s.y]!)}</b></span>${touch ? `<a class="arrow" href="${base}cars/vehicles/${c.id}/">Open the car →</a>` : ''}`;
+      tip.hidden = false;
+      const box = plot.getBoundingClientRect(), dot = a.getBoundingClientRect();
+      const left = Math.min(Math.max(8, dot.left - box.left + 14), box.width - tip.offsetWidth - 8);
+      const top = dot.top - box.top - tip.offsetHeight - 10;
+      tip.style.left = `${left}px`; tip.style.top = `${top < 4 ? dot.top - box.top + 18 : top}px`;
+    }
+    plot.addEventListener('pointerover', (e) => { const a = (e.target as Element).closest<SVGAElement>('.sc-dot'); if (a && e.pointerType === 'mouse') { touch = false; showTip(a); } });
+    plot.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse' && (e.target as Element).closest('.sc-dot')) tip.hidden = true; });
+    plot.addEventListener('focusin', (e) => { const a = (e.target as Element).closest<SVGAElement>('.sc-dot'); if (a) showTip(a); });
+    plot.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<SVGAElement>('.sc-dot');
+      if (!a) { tip.hidden = true; tapFor = null; return; }
+      if (touch && tapFor !== a.dataset.id) { e.preventDefault(); showTip(a); tapFor = a.dataset.id ?? null; }
+    });
+    let rt = 0;
+    new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(draw, 120); }).observe(plot);
+    draw();
+  }
+</script>
+
+<style>
+  .tnum { font-variant-numeric: tabular-nums; }
+  .rb { position: relative; overflow: hidden; border-bottom: 1px solid var(--lr-line); }
+  .rb-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; max-width: none; }
+  .rb-ph { filter: grayscale(.5); }
+  .rb-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 48px; }
+  @media (min-width: 1101px) { .rb-inner > .glance { align-self: flex-end; margin-top: 0; } }
+  .rb-copy { min-width: 0; max-width: 700px; }
+  .glance { flex: none; width: 380px; margin-top: 30px; padding: 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: rgba(20,20,31,.88); backdrop-filter: blur(6px); }
+  .glance-eb { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-orange); }
+  .gl-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--lr-line); font-size: 15px; color: var(--lr-soft); }
+  .gl-row:first-of-type { border-top: 0; }
+  .gl-row b { color: var(--lr-text); font-weight: 600; text-align: right; }
+  .gl-row b.is-tba { color: var(--lr-muted); font-weight: 500; }
+  .gl-row b a { color: var(--lr-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--lr-white-underline); }
+  .gl-row b a:hover { color: var(--lr-pink); }
+
+  .sc { padding-top: var(--lr-gap-head); padding-bottom: var(--lr-gap-sec); }
+  .sc-ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+  .sc-f { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
+  .sc-f .ui-select { min-width: 190px; }
+  .sc-find { flex: 1 1 220px; }
+  .sc-find input { height: var(--lr-field-h); padding: 0 14px; border-radius: 8px; border: 1px solid var(--lr-line-strong); background: transparent; color: var(--lr-text); font: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+  .sc-find input:focus { outline: 0; border-color: var(--lr-field-focus); }
+  .sc-find input::placeholder { color: var(--lr-muted); }
+  .sc-swap { height: var(--lr-field-h); width: 44px; border-radius: 8px; border: 1px solid var(--lr-line-strong); background: transparent; color: var(--lr-text); font-size: 18px; cursor: pointer; }
+  .sc-swap:hover { border-color: var(--lr-line-hover); }
+  .sc-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+  .sc-try { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); margin-right: 4px; }
+  .sc-pre { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--lr-line-strong); background: transparent; color: var(--lr-text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .sc-pre:hover:not(.on) { border-color: var(--lr-line-hover); }
+  .sc-pre.on { background: var(--lr-text); border-color: var(--lr-text); color: var(--lr-card); font-weight: 600; }
+  .sc-hl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .sc-hl :global(.sc-chip) { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--lr-pink-border); background: var(--lr-pink-fill); color: var(--lr-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .sc-hl :global(.sc-chip span) { color: var(--lr-pink); margin-left: 4px; }
+
+  .sc-card { position: relative; margin-top: 18px; padding: 12px 12px 6px; overflow: visible; }
+  .sc-plot { width: 100%; }
+  .sc-plot :global(svg) { display: block; width: 100%; height: auto; }
+  .sc-plot :global(.sc-dot) { cursor: pointer; }
+  .sc-plot :global(.sc-dot circle) { transition: r .1s; }
+  .sc-plot :global(.sc-dot:hover circle), .sc-plot :global(.sc-dot:focus circle) { stroke: #FBF7EA; stroke-width: 2; }
+  .sc-plot :global(.sc-dot:focus) { outline: none; }
+  .sc-plot :global(.sc-lab) { pointer-events: none; paint-order: stroke; stroke: #14141F; stroke-width: 3px; }
+  .sc-tip { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 2px; max-width: 260px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--lr-line-strong); background: var(--lr-raised); box-shadow: 0 8px 24px var(--lr-shadow); font-size: 13px; color: var(--lr-soft); pointer-events: auto; }
+  .sc-tip[hidden] { display: none; }
+  .sc-tip :global(b) { color: var(--lr-text); }
+  .sc-tip :global(.arrow) { margin-top: 4px; }
+  .sc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 12px 0 0; font-size: 13px; color: var(--lr-soft); }
+  .sc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sc-legend .d { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .d-all { background: #B4B4C2; } .d-cls { background: #FF955A; } .d-hl { background: #F24B9D; }
+  .sc-hint { color: var(--lr-muted); }
+
+  .sc-sec { padding-top: 40px; }
+  .sc-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sc-h2 { margin: 0 0 14px; }
+  .sc-sec-head .sc-h2 { margin: 0; }
+  .sc-ins { margin: 0; padding-left: 20px; max-width: 760px; font-size: 16px; line-height: 1.6; color: var(--lr-soft); }
+  .sc-ins :global(li) { margin: 0 0 8px; }
+  .sc-ins :global(a) { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .sc-ins :global(a:hover) { color: var(--lr-orange); }
+  .sc-twrap { padding: 0; overflow-x: auto; }
+  .sc-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sc-table :global(th) { padding: 10px 16px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-muted); border-bottom: 1px solid var(--lr-line); white-space: nowrap; }
+  .sc-table :global(th button) { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+  .sc-table :global(th button:hover) { color: var(--lr-text); }
+  .sc-table :global(td) { padding: 8px 16px; border-bottom: 1px solid var(--lr-line); color: var(--lr-soft); white-space: nowrap; }
+  .sc-table :global(tr:last-child td) { border-bottom: 0; }
+  .sc-table :global(.num) { text-align: right; font-variant-numeric: tabular-nums; }
+  .sc-table :global(td.num) { color: var(--lr-text); font-weight: 600; }
+  .sc-table :global(tr.sc-more) { display: none; }
+  .sc-table :global(tr.is-hl td) { background: var(--lr-pink-tint); }
+  .sc-table :global(.sc-car) { display: inline-flex; align-items: center; gap: 10px; color: var(--lr-text); text-decoration: none; }
+  .sc-table :global(.sc-car img) { width: 24px; height: 24px; object-fit: contain; filter: var(--lr-logo-filter); }
+  .sc-table :global(.sc-car:hover b) { text-decoration: underline; text-decoration-color: var(--lr-pink); text-underline-offset: 3px; }
+  .sc-all { margin-top: 14px; }
+  .sc-all[hidden] { display: none; }
+  .sc-faq details { max-width: 760px; border-top: 1px solid var(--lr-line); padding: 14px 0; }
+  .sc-faq details:last-of-type { border-bottom: 1px solid var(--lr-line); }
+  .sc-faq summary { cursor: pointer; font-size: 16px; font-weight: 600; color: var(--lr-text); }
+  .sc-faq p { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--lr-soft); }
+  .sc-faq p :global(a) { color: var(--lr-orange); }
+  .sc-more { padding-top: var(--lr-gap-sec); }
+  .sc-eb { margin: 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); }
+  .sc-more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .sc-mcard { display: flex; flex-direction: column; gap: 6px; padding: 20px; color: var(--lr-text); text-decoration: none; }
+  .sc-mcard-eb { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); }
+  .sc-mcard-t { font-size: 19px; font-weight: 700; line-height: 1.25; }
+
+  @media (max-width: 1100px) {
+    .rb-inner { flex-direction: column; align-items: stretch; gap: 20px; }
+    .glance { width: 100%; max-width: 560px; margin-top: 0; }
+    .sc-more-grid { grid-template-columns: 1fr; gap: 12px; }
+  }
+  @media (max-width: 760px) {
+    .sc-ctl { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 10px; }
+    .sc-f .ui-select { min-width: 0; width: 100%; }
+    .sc-ctl > .sc-f:nth-of-type(3), .sc-find { grid-column: 1 / -1; }
+    .sc-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .sc-presets::-webkit-scrollbar { display: none; }
+    .sc-pre { flex: none; }
+    .sc-card { padding: 8px 4px 4px; }
+    .sc-table { font-size: 14px; }
+    .sc-table :global(th), .sc-table :global(td) { padding-left: 10px; padding-right: 10px; }
+    .sc-table :global(.sc-cls) { display: none; }
+    .sc-sec { padding-top: 28px; }
+  }
+</style>
