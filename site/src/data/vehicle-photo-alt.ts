@@ -24,7 +24,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'invetero-coquette': 'Silver Invetero Coquette with the roof panel off, parked in a parking lot, front three-quarter view',
   // Added 2026-11-26 evening (Claude, from Fausto's in-game photos):
   'declasse-granger-3600lx': "Red Declasse Granger 3600LX parked in front of a shop, front three-quarter view",
-  'benefactor-schafter-v12': 'Green Benefactor Schafter V12 parked in a parking lot, front three-quarter view',
+  'benefactor-schafter-v12': 'Red Benefactor Schafter V12 parked in a parking lot, front three-quarter view',
   'declasse-bobcat-xl-84': "Black Declasse Bobcat XL '84 pickup with a bull bar, parked in a parking lot, front three-quarter view",
   'albany-primo': 'Brown Albany Primo sedan parked in a parking lot, front three-quarter view',
   'willard-grouse-92': "Gray Willard Grouse '92 sedan at a gas station, front three-quarter view",
@@ -65,7 +65,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'black-widow-emerus': 'Black Black Widow Emerus standout hypercar with sponsor livery and gold wheels at the Port Vice City container docks, front three-quarter view',
   'seaspray-emerus': 'Seaspray Emerus standout hypercar in light blue and orange with sponsor livery, orange wheels and a big rear wing, parked in front of a garage door, front three-quarter view',
   'reynolds-kit-car': 'Close-up of the pale green Reynolds Kit Car front with round headlight, R badge and wire wheel',
-  'pegassi-infernus-classic': "Dark grey Pegassi Infernus '96 parked in front of a villa, front three-quarter view",
+  'pegassi-infernus-classic': "Copper-orange Pegassi Infernus '96 parked on a sidewalk in front of a closed roller shutter, front three-quarter view",
   'vapid-marshall': 'Black Vapid Marshall monster truck with sponsor decals and huge tires on a dirt road, front three-quarter view',
   'devils-rope-gauntlet': "Devil's Rope Gauntlet standout muscle car with a dark rope-pattern wrap, front three-quarter view",
   'springtime-sungrazer': 'Cream and teal Springtime Sungrazer standout sedan in front of a coffee house, front three-quarter view',
@@ -90,6 +90,11 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'declasse-impaler-80': "White Declasse Impaler '80 sedan parked in front of a row of shops, front three-quarter view",
   'dundreary-landstalker-xl': 'Champagne-colored Dundreary Landstalker XL SUV in a parking lot with palm trees behind it, front three-quarter view',
   'benefactor-xls': 'Grey Benefactor XLS SUV in a sunny parking lot, front three-quarter view',
-  'vapid-montagne-xl': 'Black Vapid Montagne XL SUV in a parking space next to a modern building, front three-quarter view',
+  'vapid-montagne-xl': 'Blue Vapid Montagne XL SUV parked in front of a building entrance, front three-quarter view',
   'progen-emerus': 'Red Progen Emerus hypercar with a black roof and a large rear wing in a parking lot, front three-quarter view',
+  // Added 2026-12-07 (Claude, from Fausto's Visual/Cars/Garage photos):
+  'vapid-dominator': 'Blue Vapid Dominator parked on a sunny driveway in front of a hedge, front three-quarter view',
+  'gallivanter-baller-st-d': 'Dark gray Gallivanter Baller ST-D SUV with silver side trim in a parking lot behind a chain-link fence, front three-quarter view',
+  'vapid-reclaimer': 'Red Vapid Reclaimer pickup at a Globe Oil gas station, front three-quarter view',
+  'bareback-cypher': 'Red-orange Bareback Cypher standout coupe with an exposed engine and a rear wing, parked in front of a roller door, front three-quarter view',
 };
