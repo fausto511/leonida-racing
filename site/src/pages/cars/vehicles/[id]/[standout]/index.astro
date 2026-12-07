@@ -139,9 +139,9 @@ const speedS = statRows[0];
 const faqs: Faq[] = ([
   hasLoc && { q: `Where do you find ${s.model} in GTA 6?`, a: loc ?? `According to the game's vehicle menu: ${area}.` },
   speedS.value != null && speedS.stock != null && { q: `Is ${s.model} faster than the normal ${baseCar.model}?`,
-    a: speedS.diff! > 0 ? `By the in-game Speed stat, yes: ${speedS.value.toFixed(1)} for ${s.model}, ${speedS.stock.toFixed(1)} for the stock ${baseCar.model}.`
-      : speedS.diff! < 0 ? `By the in-game Speed stat, no: ${speedS.value.toFixed(1)} for ${s.model}, ${speedS.stock.toFixed(1)} for the stock ${baseCar.model}.`
-      : `Both have the same Speed stat, ${speedS.value.toFixed(1)}.` },
+    a: speedS.diff! > 0 ? `Yes. ${s.model} has ${speedS.value.toFixed(1)} Speed, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
+      : speedS.diff! < 0 ? `No. ${s.model} has ${speedS.value.toFixed(1)} Speed, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
+      : `No, both have ${speedS.value.toFixed(1)} Speed.` },
   price != null && { q: `How much does it cost to register ${s.model}?`, a: `Registering ${s.model} costs ${money(price)}, as shown in the in-game scanner.`, link: [`${base}guide/#theft`, 'How registering works'] },
   sell != null && { q: `How much does ${s.model} sell for?`, a: `In our in-game scan, ${s.model} was worth ${money(sell)}.` },
   s.keyCloner != null && { q: `Do you need a Key Cloner for ${s.model}?`,
