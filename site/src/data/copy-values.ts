@@ -8,7 +8,7 @@ import checks from './copy-checks.json';
 
 const KEY: Record<string, string> = {
   speed: 'stat_speed', acceleration: 'stat_acceleration', asphalt: 'stat_handling_asphalt', offroad: 'stat_handling_offroad',
-  strength: 'stat_strength', road: 'rating_road', offroadRating: 'rating_offroad',
+  strength: 'stat_strength', road: 'rating_road', offroadRating: 'rating_offroad', register: 'register_cost_gtad',
 };
 const baseOf: Record<string, string> = Object.fromEntries(standoutOptions.map((s) => [s.id, s.baseId]));
 const TOKEN = /\{([a-z0-9-]+)\.([a-zA-Z]+)\}/g;
@@ -19,7 +19,9 @@ export function copyValue(id: string, metric: string): number | null {
   const row = standoutValues[id]?.[key] ?? vehicleValues[id]?.[key];
   return row?.value == null ? null : Number(row.value);
 }
-const fmt = (metric: string, n: number) => (metric === 'road' || metric === 'offroadRating' ? String(Math.round(n)) : n.toFixed(1));
+const fmt = (metric: string, n: number) =>
+  metric === 'register' ? `$${Math.round(n).toLocaleString('en-US')}`
+  : metric === 'road' || metric === 'offroadRating' ? String(Math.round(n)) : n.toFixed(1);
 
 /** Replaces {self.x}, {base.x} and {<id>.x} with the current database value. selfId = the vehicle the text belongs to. */
 export function fillCopy(text: string, selfId: string, baseId?: string): string {
