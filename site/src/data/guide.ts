@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-05';
+export const GUIDE_UPDATED = '2026-12-07';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -658,8 +658,8 @@ export const guideSections: GuideSection[] = [
       // Post-launch rewrite, Claude 03.12.2026 from Fausto's in-game observation, approved.
       `Car culture shows up around Leonida’s races. Some race starts double as car meets: at a gas station, for example, a group of locals hangs out around their tuned cars while you line up. So far, those meets are scenery. We haven’t found a way to show your own car, get judged, or earn anything there.`,
       `Want a real meet with other drivers? Check our <a href="{base}community/events/">community events</a>.`,
-      // Photo Studio paragraph: Codex review 05.12., hide character + headlights/turn signals confirmed by Fausto 06.12.2026; media gallery dropped (unchecked)
-      `GTA VI has a built-in photo mode called <strong>Photo Studio</strong>. Open it from the pause menu (Options on PS5, Menu on Xbox Series X|S). You can move the camera, set the depth of field, add lights and filters, and hide your character for a clean car shot. You can also switch a vehicle’s headlights and turn signals on or off. Time of day and weather can’t be changed, so plan the shot around the light you want.`,
+      // Photo Studio paragraph: shortened to one sentence by Fausto 07.12.2026 (details not relevant for a racing site)
+      `GTA VI has a built-in photo mode called <strong>Photo Studio</strong>, in the pause menu.`,
       `A good drive needs something on the radio, too. The stations range from Latin and country to metal, pop and southern hip-hop, and Rockstar’s music page also lists in-game podcasts.`,
     ],
     cta: { label: 'Find Community Events', href: 'community/events/' },
