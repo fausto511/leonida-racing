@@ -8,18 +8,20 @@
 export const STATS_CHART_INDEXABLE = false;
 export const STATS_CHART_PATH = 'cars/rankings/stats-chart/';
 
-export type AxisKey = 'speed' | 'accel' | 'handling' | 'offroad' | 'strength' | 'road' | 'offrating' | 'cost' | 'sell';
-export interface Axis { key: AxisKey; label: string; short: string; money?: boolean; lowerBetter?: boolean; max?: number }
+export type AxisKey = 'speed' | 'accel' | 'handling' | 'offroad' | 'road' | 'offrating' | 'cost' | 'sell' | 'lap';
+/** lap: lower is better AND the axis is flipped, so faster is always up / right. Strength left out (07.12.2026):
+ *  almost every car has 3.0, the chart would be a line. */
+export interface Axis { key: AxisKey; label: string; short: string; money?: boolean; lap?: boolean; lowerBetter?: boolean; max?: number }
 export const AXES: Axis[] = [
   { key: 'speed', label: 'Speed', short: 'Speed', max: 10 },
   { key: 'accel', label: 'Acceleration', short: 'Acceleration', max: 10 },
   { key: 'handling', label: 'Handling', short: 'Handling', max: 10 },
   { key: 'offroad', label: 'Off-road handling', short: 'Off-road', max: 10 },
-  { key: 'strength', label: 'Strength', short: 'Strength', max: 10 },
   { key: 'road', label: 'Road rating', short: 'Road rating', max: 1000 },
   { key: 'offrating', label: 'Off-road rating', short: 'Off-road rating', max: 1000 },
   { key: 'cost', label: 'Cost to register', short: 'Cost', money: true, lowerBetter: true },
   { key: 'sell', label: 'Sell value', short: 'Sell value', money: true },
+  { key: 'lap', label: 'Gellhorn lap', short: 'Gellhorn lap', lap: true, lowerBetter: true },
 ];
 export const axisBy = (k: string): Axis => AXES.find((a) => a.key === k) ?? AXES[0];
 
@@ -30,6 +32,7 @@ export const PRESETS: { x: AxisKey; y: AxisKey; label: string }[] = [
   { x: 'speed', y: 'handling', label: 'Speed vs handling' },
   { x: 'road', y: 'offrating', label: 'Road vs off-road' },
   { x: 'cost', y: 'sell', label: 'Cost vs sell value' },
+  { x: 'speed', y: 'lap', label: 'Speed vs Gellhorn lap' },
 ];
 export const DEFAULT_VIEW = { x: 'speed' as AxisKey, y: 'accel' as AxisKey };
 
@@ -38,7 +41,12 @@ export interface ChartState { x: AxisKey; y: AxisKey; cls: string | null; hl: st
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const carName = (c: ChartCar) => `${c.make} ${c.model}`;
+export const lapText = (ms: number, short = false) => {
+  const m = Math.floor(ms / 60000), sec = (ms % 60000) / 1000;
+  return short ? `${m}:${String(Math.round(sec)).padStart(2, '0')}` : `${m}:${sec.toFixed(3).padStart(6, '0')}`;
+};
 export function fmt(a: Axis, n: number, short = false): string {
+  if (a.lap) return lapText(n, short);
   if (a.money) return short && n >= 1000 ? `$${Math.round(n / 100) / 10}k`.replace('.0k', 'k') : `$${Math.round(n).toLocaleString('en-US')}`;
   return a.max === 10 ? n.toFixed(1) : String(Math.round(n));
 }
@@ -76,13 +84,14 @@ export function chartSvg(cars: ChartCar[], s: ChartState, base: string, w = 960,
   const L = narrow ? 44 : 60, R = 16, T = 16, B = narrow ? 40 : 48;
   if (pts.length < 2) return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Not enough data"><text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="#9C9CAB" font-size="14">Not enough cars with both values yet</text></svg>`;
   const [x0, x1] = niceRange(pts.map((c) => c.v[s.x]!), ax), [y0, y1] = niceRange(pts.map((c) => c.v[s.y]!), ay);
-  const X = (v: number) => L + ((v - x0) / (x1 - x0 || 1)) * (w - L - R);
-  const Y = (v: number) => h - B - ((v - y0) / (y1 - y0 || 1)) * (h - T - B);
+  const fx = (v: number) => (ax.lap ? x1 - v + x0 : v), fy = (v: number) => (ay.lap ? y1 - v + y0 : v); // lap: faster = right / up
+  const X = (v: number) => L + ((fx(v) - x0) / (x1 - x0 || 1)) * (w - L - R);
+  const Y = (v: number) => h - B - ((fy(v) - y0) / (y1 - y0 || 1)) * (h - T - B);
   const grid = ticks(x0, x1, ax).map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${h - B}" stroke="rgba(200,200,222,.10)"/><text x="${X(t)}" y="${h - B + 18}" text-anchor="middle" fill="#9C9CAB" font-size="12">${fmt(ax, t, true)}</text>`).join('')
     + ticks(y0, y1, ay).map((t) => `<line x1="${L}" x2="${w - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(200,200,222,.10)"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" fill="#9C9CAB" font-size="12">${fmt(ay, t, true)}</text>`).join('');
   const axes = `<line x1="${L}" x2="${w - R}" y1="${h - B}" y2="${h - B}" stroke="rgba(200,200,222,.28)"/><line x1="${L}" x2="${L}" y1="${T}" y2="${h - B}" stroke="rgba(200,200,222,.28)"/>`
-    + `<text x="${w - R}" y="${h - 6}" text-anchor="end" fill="#B4B4C2" font-size="13">${esc(ax.label)}${ax.lowerBetter ? ' (lower is cheaper)' : ''} →</text>`
-    + `<text x="${L + 8}" y="${T + 14}" fill="#B4B4C2" font-size="13">↑ ${esc(ay.label)}</text>`;
+    + `<text x="${w - R}" y="${h - 6}" text-anchor="end" fill="#B4B4C2" font-size="13">${esc(ax.label)}${ax.lap ? ' (faster →)' : ax.money && ax.lowerBetter ? ' (lower is cheaper)' : ''}${ax.lap ? '' : ' →'}</text>`
+    + `<text x="${L + 8}" y="${T + 14}" fill="#B4B4C2" font-size="13">↑ ${esc(ay.label)}${ay.lap ? ' (faster ↑)' : ''}</text>`;
   // identical positions: spread a little so every car stays clickable
   const seen = new Map<string, number>();
   const pos = pts.map((c) => {
@@ -128,6 +137,18 @@ export function chartSvg(cars: ChartCar[], s: ChartState, base: string, w = 960,
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(`${ay.label} against ${ax.label} for ${pts.length} GTA VI cars`)}">${grid}${axes}${dots}${labels}</svg>`;
 }
 
+/** One line under the chart: which corner is the good one in this view. */
+export function readHint(s: ChartState): string {
+  const ax = axisBy(s.x), ay = axisBy(s.y);
+  const cheapX = Boolean(ax.money && ax.lowerBetter), cheapY = Boolean(ay.money && ay.lowerBetter);
+  const corner = `${cheapY ? 'Bottom' : 'Top'} ${cheapX ? 'left' : 'right'}`;
+  const good = (a: Axis) => (a.lap ? 'fast Gellhorn laps' : `high ${a1(a)}`);
+  if (cheapX && cheapY) return `${corner}: cheapest on both.`;
+  if (cheapX) return `${corner}: ${good(ay)} for little money.`;
+  if (cheapY) return `${corner}: ${good(ax)} for little money.`;
+  return `${corner}: ${good(ax)} and ${good(ay)}.`;
+}
+
 // ---------------------------------------------------------------------------------------------- insights
 /** Cars no other car beats on both axes (in focus = class filter), best x first. */
 export function frontier(cars: ChartCar[], s: ChartState): ChartCar[] {
@@ -148,18 +169,35 @@ export function insightsHtml(cars: ChartCar[], s: ChartState, base: string, clsL
   const out: string[] = [];
   const best = (a: Axis, k: AxisKey) => [...list].sort((p, q) => (better(a, p.v[k]!, q.v[k]!) ? -1 : 1))[0];
   const bx = best(ax, s.x), by = best(ay, s.y);
-  const top = (a: Axis) => (a.lowerBetter ? `lowest ${a1(a)}` : `highest ${a1(a)}`);
+  const top = (a: Axis) => (a.lap ? 'fastest Gellhorn lap' : a.lowerBetter ? `lowest ${a1(a)}` : `highest ${a1(a)}`);
   out.push(bx.id === by.id
     ? `The ${link(bx, base)} is best on both: ${top(ax)} (${fmt(ax, bx.v[s.x]!)}) and ${top(ay)} (${fmt(ay, bx.v[s.y]!)}).`
     : `${cap(top(ax))}: the ${link(bx, base)} (${fmt(ax, bx.v[s.x]!)}). ${cap(top(ay))}: the ${link(by, base)} (${fmt(ay, by.v[s.y]!)}).`);
   const fr = frontier(cars, s);
   if (fr.length >= 2 && fr.length <= 6) out.push(`No other car beats ${listOf(fr.map((c) => `the ${link(c, base)}`))} on both ${a1(ax)} and ${a1(ay)}.`);
   // relation between the two values
-  const n = list.length, mx = list.reduce((t, c) => t + c.v[s.x]!, 0) / n, my = list.reduce((t, c) => t + c.v[s.y]!, 0) / n;
+  // lap times count "faster = more", so the sentences read the same way as for the stats
+  const vx = (c: ChartCar) => (ax.lap ? -c.v[s.x]! : c.v[s.x]!), vy = (c: ChartCar) => (ay.lap ? -c.v[s.y]! : c.v[s.y]!);
+  const n = list.length, mx = list.reduce((t, c) => t + vx(c), 0) / n, my = list.reduce((t, c) => t + vy(c), 0) / n;
   let sxy = 0, sxx = 0, syy = 0;
-  for (const c of list) { const dx = c.v[s.x]! - mx, dy = c.v[s.y]! - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+  for (const c of list) { const dx = vx(c) - mx, dy = vy(c) - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
   const r = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
-  if (n >= 8) {
+  const lapView = ax.lap || ay.lap, other = ax.lap ? ay : ax;
+  if (n >= 8 && lapView) {
+    const usual = Math.abs(r) >= 0.8 ? 'usually' : Math.abs(r) >= 0.5 ? 'often' : null;
+    out.push(usual && r > 0
+      ? `Among ${esc(scope)} with a Gellhorn lap, more ${a1(other)} ${usual} means a faster lap.`
+      : usual ? `Among ${esc(scope)} with a Gellhorn lap, more ${a1(other)} ${usual} comes with a slower lap: the stat alone doesn’t predict the lap.`
+      : `Among ${esc(scope)} with a Gellhorn lap, ${a1(other)} says little about the lap time: the dots spread widely.`);
+    if (Math.abs(r) >= 0.5 && sxx) {
+      const slope = sxy / sxx, icpt = my - slope * mx;
+      const res = list.map((c) => ({ c, d: vy(c) - (icpt + slope * vx(c)) })).sort((a, b) => b.d - a.d);
+      const above = res[0];
+      if (above && above.d > 0) out.push(ay.lap
+        ? `Fastest at Gellhorn for its ${a1(ax)}: the ${link(above.c, base)}.`
+        : `Most ${a1(ay)} for its Gellhorn lap: the ${link(above.c, base)}.`);
+    }
+  } else if (n >= 8) {
     const rel = Math.abs(r) >= 0.8 ? 'closely' : Math.abs(r) >= 0.5 ? 'loosely' : null;
     if (rel) out.push(r > 0
       ? `Among ${esc(scope)}, ${a1(ax)} and ${a1(ay)} go ${rel} together: a higher value on one ${rel === 'closely' ? 'usually' : 'often'} comes with a higher value on the other.`
@@ -168,20 +206,24 @@ export function insightsHtml(cars: ChartCar[], s: ChartState, base: string, clsL
     // biggest outlier above the trend (only if the trend means something)
     if (Math.abs(r) >= 0.5 && sxx) {
       const slope = sxy / sxx, icpt = my - slope * mx;
-      const res = list.map((c) => ({ c, d: (c.v[s.y]! - (icpt + slope * c.v[s.x]!)) * (ay.lowerBetter ? -1 : 1) })).sort((a, b) => b.d - a.d);
+      const res = list.map((c) => ({ c, d: (vy(c) - (icpt + slope * vx(c))) * (ay.lowerBetter && !ay.lap ? -1 : 1) })).sort((a, b) => b.d - a.d);
       const above = res[0];
-      if (above && above.d > 0) out.push(`Most above the trend: the ${link(above.c, base)}, with more ${a1(ay)} than its ${a1(ax)} would suggest.`);
+      if (above && above.d > 0) out.push(ay.money && ay.lowerBetter
+        ? `Best deal for its ${a1(ax)}: the ${link(above.c, base)} costs less to register than its ${a1(ax)} would suggest.`
+        : `Most above the trend: the ${link(above.c, base)}, with more ${a1(ay)} than its ${a1(ax)} would suggest.`);
     }
   }
   return out.map((t) => `<li>${t}</li>`).join('');
 }
-const a1 = (a: Axis) => a.label.toLowerCase();
+const a1 = (a: Axis) => (a.lap ? a.label : a.label.toLowerCase());
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 // ---------------------------------------------------------------------------------------------- table
 export const TABLE_SHOW = 20;
+/** default: best first by the up value (highest stat, cheapest cost, fastest lap) */
+const defaultSort = (s: ChartState) => ({ col: 'y' as const, dir: (axisBy(s.y).lowerBetter ? 1 : -1) as 1 | -1 });
 export function tableRows(cars: ChartCar[], s: ChartState): ChartCar[] {
-  const sort = s.sort ?? { col: 'y', dir: -1 };
+  const sort = s.sort ?? defaultSort(s);
   const list = inFocus(cars, s);
   const key = (c: ChartCar) => (sort.col === 'name' ? carName(c) : c.v[sort.col === 'x' ? s.x : s.y]!);
   return [...list].sort((a, b) => {
@@ -190,12 +232,12 @@ export function tableRows(cars: ChartCar[], s: ChartState): ChartCar[] {
   });
 }
 export function tableHtml(cars: ChartCar[], s: ChartState, base: string, all = false): string {
-  const ax = axisBy(s.x), ay = axisBy(s.y), rows = tableRows(cars, s), sort = s.sort ?? { col: 'y', dir: -1 };
+  const ax = axisBy(s.x), ay = axisBy(s.y), rows = tableRows(cars, s), sort = s.sort ?? defaultSort(s);
   const th = (col: 'name' | 'x' | 'y', label: string, cls = '') => {
     const on = sort.col === col;
     return `<th class="${cls}" aria-sort="${on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${col}">${esc(label)}${on ? (sort.dir === 1 ? ' ↑' : ' ↓') : ''}</button></th>`;
   };
   const hl = new Set(s.hl);
-  const body = rows.map((c, i) => `<tr class="${i >= TABLE_SHOW && !all ? 'sc-more' : ''}${hl.has(c.id) ? ' is-hl' : ''}"><td><a class="sc-car" href="${base}cars/vehicles/${c.id}/"><img src="${base}images/logos/${c.logo}-gta-6-logo.svg" alt="" width="24" height="24" loading="lazy" /><b>${esc(carName(c))}</b></a></td><td class="sc-cls">${esc(c.cls)}</td><td class="num">${fmt(ax, c.v[s.x]!)}</td><td class="num">${fmt(ay, c.v[s.y]!)}</td></tr>`).join('');
-  return `<thead><tr>${th('name', 'Car')}<th class="sc-cls">Class</th>${th('x', ax.short, 'num')}${th('y', ay.short, 'num')}</tr></thead><tbody>${body}</tbody>`;
+  const body = rows.map((c, i) => `<tr class="${i >= TABLE_SHOW && !all ? 'sc-more' : ''}${hl.has(c.id) ? ' is-hl' : ''}"><td class="sc-rk">${i + 1}</td><td><a class="sc-car" href="${base}cars/vehicles/${c.id}/"><img src="${base}images/logos/${c.logo}-gta-6-logo.svg" alt="" width="24" height="24" loading="lazy" /><b>${esc(carName(c))}</b></a></td><td class="sc-cls">${esc(c.cls)}</td><td class="num">${fmt(ax, c.v[s.x]!)}</td><td class="num">${fmt(ay, c.v[s.y]!)}</td></tr>`).join('');
+  return `<thead><tr><th class="sc-rk">#</th>${th('name', 'Car')}<th class="sc-cls">Class</th>${th('x', ax.short, 'num')}${th('y', ay.short, 'num')}</tr></thead><tbody>${body}</tbody>`;
 }

@@ -6,13 +6,13 @@
 // COPY STATUS: all texts = Claude placeholders 07.12.2026 -> Codex review (DEC-0088).
 import Base from '../../../../layouts/Base.astro';
 import DiscordBand from '../../../../components/DiscordBand.astro';
-import { vehicleOptions, vehicleValues, typicalSellValue, VEHICLE_NOINDEX } from '../../../../data/vehicles';
-import { AXES, PRESETS, DEFAULT_VIEW, STATS_CHART_INDEXABLE, STATS_CHART_PATH, chartSvg, insightsHtml, tableHtml, frontier, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
+import { vehicleOptions, vehicleValues, typicalSellValue, fastestGellhornLapMs, VEHICLE_NOINDEX } from '../../../../data/vehicles';
+import { AXES, PRESETS, DEFAULT_VIEW, STATS_CHART_INDEXABLE, STATS_CHART_PATH, chartSvg, insightsHtml, tableHtml, readHint, frontier, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
 
 const base = import.meta.env.BASE_URL;
-const METRIC: Record<Exclude<AxisKey, 'sell'>, string> = {
+const METRIC: Record<Exclude<AxisKey, 'sell' | 'lap'>, string> = {
   speed: 'stat_speed', accel: 'stat_acceleration', handling: 'stat_handling_asphalt', offroad: 'stat_handling_offroad',
-  strength: 'stat_strength', road: 'rating_road', offrating: 'rating_offroad', cost: 'register_cost_gtad',
+  road: 'rating_road', offrating: 'rating_offroad', cost: 'register_cost_gtad',
 };
 const cars: ChartCar[] = vehicleOptions
   .filter((v) => v.releaseId && !VEHICLE_NOINDEX.has(v.id))
@@ -20,6 +20,7 @@ const cars: ChartCar[] = vehicleOptions
     const vals: ChartCar['v'] = {};
     for (const [k, m] of Object.entries(METRIC)) { const n = (vehicleValues[v.id] as any)?.[m]?.value; if (n != null) vals[k as AxisKey] = Number(n); }
     const sell = typicalSellValue(v.id); if (sell != null) vals.sell = sell;
+    const lap = fastestGellhornLapMs(v.id); if (lap != null) vals.lap = lap; // fastest published Time Attack lap (all variants)
     return { id: v.id, make: v.make, model: v.model, cls: v.classes[0] ?? 'Other', logo: v.logoSlug, v: vals };
   })
   .filter((c) => Object.keys(c.v).length > 0);
@@ -34,8 +35,8 @@ const bandCar = [leader, ...frontier(cars, state)].map((c) => c && vehicleOption
 const title = 'GTA 6 Car Stats Chart: Every Car on Two Stats';
 const description = 'Plot every GTA 6 car on two stats: speed, acceleration, handling, ratings, cost to register or sell value. Filter by class and find your car.';
 const faqs = [
-  { q: 'Where do the values come from?', a: `Speed, acceleration, handling, off-road handling, strength and the two ratings come from the in-game vehicle menu, stock (no upgrades). Cost to register and sell value come from the in-game scanner. <a href="${base}cars/how-we-measure/">How we measure</a>` },
-  { q: 'Why are some cars missing?', a: 'A car only shows up when it has both values you picked. Cost to register and sell value are still missing for some cars; the chart fills up as we record them.' },
+  { q: 'Where do the values come from?', a: `Speed, acceleration, handling, off-road handling and the two ratings come from the in-game vehicle menu, stock (no upgrades). Cost to register and sell value come from the in-game scanner. The Gellhorn lap is the fastest published lap in each car on our <a href="${base}time-attack/gellhorn-international-raceway/">Time Attack leaderboard</a>, driven by the community with any upgrades. <a href="${base}cars/how-we-measure/">How we measure</a>` },
+  { q: 'Why are some cars missing?', a: 'A car only shows up when it has both values you picked. Cost to register and sell value are still missing for some cars, and only cars with a published lap have a Gellhorn lap. The chart fills up as values and laps come in.' },
   { q: 'Are standout versions on the chart?', a: 'No. Standouts are pre-tuned versions of a base car, so their values aren’t comparable with stock cars. Each standout has its own page.' },
   { q: 'What does “no other car beats them on both” mean?', a: 'For those cars, no other car is better on both stats at once. They mark the outer edge of the chart, the best trade-offs between the two values.' },
 ];
@@ -90,6 +91,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
       <div class="sc-plot" id="sc-plot" set:html={chartSvg(cars, state, base)} />
       <div class="sc-tip" id="sc-tip" role="status" hidden></div>
     </div>
+    <p class="sc-read" id="sc-read">{readHint(state)}</p>
     <p class="sc-legend"><span><i class="d d-all"></i>Car</span><span><i class="d d-cls"></i>Selected class</span><span><i class="d d-hl"></i>Your picks</span><span class="sc-hint">Hover or tap a dot to see the car, click to open it.</span></p>
 
     <section class="sc-sec" aria-labelledby="sc-ins-h">
@@ -125,7 +127,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
 </Base>
 
 <script>
-  import { chartSvg, insightsHtml, tableHtml, axisBy, carName, fmt, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
+  import { chartSvg, insightsHtml, tableHtml, readHint, axisBy, carName, fmt, plotted, TABLE_SHOW, type ChartCar, type ChartState, type AxisKey } from '../../../../data/stats-chart';
   const root = document.getElementById('sc');
   if (root) {
     const { cars, axes, base } = JSON.parse(document.getElementById('sc-data')!.textContent || '{}') as { cars: ChartCar[]; axes: AxisKey[]; base: string };
@@ -150,6 +152,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
     function draw() {
       const w = Math.max(300, Math.round(plot.clientWidth)), h = Math.round(w < 560 ? w * 0.95 : Math.min(560, w * 0.56));
       plot.innerHTML = chartSvg(cars, s, base, w, h);
+      $('sc-read').textContent = readHint(s);
       $('sc-ins').innerHTML = insightsHtml(cars, s, base, s.cls ? `${s.cls} cars` : undefined);
       $('sc-table').innerHTML = tableHtml(cars, s, base, showAll);
       const n = plotted(cars, s).filter((c) => !s.cls || c.cls === s.cls).length;
@@ -164,10 +167,10 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
       tip.hidden = true;
       sync();
     }
-    const setAxes = (x: AxisKey, y: AxisKey) => { s.x = x; s.y = y === x ? (AXES_ALT(x)) : y; draw(); };
+    const setAxes = (x: AxisKey, y: AxisKey) => { s.x = x; s.y = y === x ? (AXES_ALT(x)) : y; s.sort = undefined; draw(); };
     const AXES_ALT = (x: AxisKey): AxisKey => (x === 'accel' ? 'speed' : 'accel');
     $('sc-x').addEventListener('change', (e) => setAxes((e.target as HTMLSelectElement).value as AxisKey, s.y));
-    $('sc-y').addEventListener('change', (e) => { const y = (e.target as HTMLSelectElement).value as AxisKey; s.y = y; if (s.x === y) s.x = AXES_ALT(y); draw(); });
+    $('sc-y').addEventListener('change', (e) => { const y = (e.target as HTMLSelectElement).value as AxisKey; s.y = y; if (s.x === y) s.x = AXES_ALT(y); s.sort = undefined; draw(); });
     $('sc-swap').addEventListener('click', () => setAxes(s.y, s.x));
     $('sc-cls').addEventListener('change', (e) => { s.cls = (e.target as HTMLSelectElement).value || null; draw(); });
     document.querySelectorAll<HTMLButtonElement>('.sc-pre').forEach((b) => b.addEventListener('click', () => setAxes(b.dataset.x as AxisKey, b.dataset.y as AxisKey)));
@@ -189,7 +192,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sort]');
       if (!b) return;
       const col = b.dataset.sort as 'name' | 'x' | 'y';
-      const cur = s.sort ?? { col: 'y', dir: -1 };
+      const cur = s.sort ?? { col: 'y', dir: axisBy(s.y).lowerBetter ? 1 : -1 };
       s.sort = { col, dir: cur.col === col ? (cur.dir === 1 ? -1 : 1) : col === 'name' ? 1 : -1 };
       draw();
     });
@@ -269,7 +272,8 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
   .sc-tip[hidden] { display: none; }
   .sc-tip :global(b) { color: var(--lr-text); }
   .sc-tip :global(.arrow) { margin-top: 4px; }
-  .sc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 12px 0 0; font-size: 13px; color: var(--lr-soft); }
+  .sc-read { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--lr-text); }
+  .sc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 6px 0 0; font-size: 13px; color: var(--lr-soft); }
   .sc-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .sc-legend .d { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .d-all { background: #B4B4C2; } .d-cls { background: #FF955A; } .d-hl { background: #F24B9D; }
@@ -292,6 +296,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
   .sc-table :global(tr:last-child td) { border-bottom: 0; }
   .sc-table :global(.num) { text-align: right; font-variant-numeric: tabular-nums; }
   .sc-table :global(td.num) { color: var(--lr-text); font-weight: 600; }
+  .sc-table :global(.sc-rk) { width: 1%; padding-right: 0; color: var(--lr-muted); font-variant-numeric: tabular-nums; }
   .sc-table :global(tr.sc-more) { display: none; }
   .sc-table :global(tr.is-hl td) { background: var(--lr-pink-tint); }
   .sc-table :global(.sc-car) { display: inline-flex; align-items: center; gap: 10px; color: var(--lr-text); text-decoration: none; }
@@ -321,12 +326,16 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
     .sc-f .ui-select { min-width: 0; width: 100%; }
     .sc-ctl > .sc-f:nth-of-type(3), .sc-find { grid-column: 1 / -1; }
     .sc-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .sc-try { display: none; }
     .sc-presets::-webkit-scrollbar { display: none; }
     .sc-pre { flex: none; }
     .sc-card { padding: 8px 4px 4px; }
     .sc-table { font-size: 14px; }
     .sc-table :global(th), .sc-table :global(td) { padding-left: 10px; padding-right: 10px; }
     .sc-table :global(.sc-cls) { display: none; }
+    .sc-table :global(td:nth-child(2)) { white-space: normal; }
+    .sc-table :global(.sc-car) { gap: 8px; }
+    .sc-table :global(.sc-car img) { width: 20px; height: 20px; flex: none; }
     .sc-sec { padding-top: 28px; }
   }
 </style>
