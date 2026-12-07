@@ -1,7 +1,7 @@
 ---
-// New cars in GTA VI (Fausto 2026-10-08): officially revealed vehicles with no
-// earlier GTA title of the same model name (vehicles.previous_games = '{}').
-// noindex until the research covers most revealed cars (data/rankings.ts).
+// New cars in GTA VI (Fausto 2026-10-08): released cars with no earlier GTA appearance of the same model or
+// generation (vehicles.previous_games = '{}'; confirmed renamings count as returning, Fausto 07.12.2026).
+// Indexable and in the sitemap since b54c30e (06.12.2026). Copy: Codex 07.12. + Claude, approved by Fausto 07.12.2026.
 // Redesign 20.10.2026 (DEC-0147): same layout as class / manufacturer pages (GarageTaxonomy, kind "custom"),
 // band photo Sirius (Fausto). COPY: About = Codex 2026-10-08 (approved 09.10.); band/glance labels = Codex 21.10.2026.
 import GarageTaxonomy from '../../../components/GarageTaxonomy.astro';
@@ -21,9 +21,9 @@ const page = { slug: 'new-cars', name: 'New cars', intro: [], copyStatus: 'appro
   breadcrumbs: [{ name: 'Cars', path: 'cars/' }, { name: 'New Cars', path: 'cars/new-cars/' }],
   eyebrow: 'GTA VI Vehicle Database',
   heading: 'New cars',
-  lede: 'Revealed GTA VI cars with no identified counterpart in earlier GTA games or GTA Online, from new models to distinct variants of familiar families.',
+  lede: 'Cars making their GTA debut in GTA VI, from new models to distinct generations of familiar families.',
   metaTitle: 'New Cars in GTA 6',
-  metaDescription: 'The list of officially revealed GTA 6 cars with no identified earlier GTA model counterpart, including new models and distinct variants of familiar families.',
+  metaDescription: 'Explore the new cars in GTA 6, including new models and distinct generations of familiar favorites. Browse by class or manufacturer.',
   noindex: !newCarsIndexable(),
   band: { id: 'sirius-transgressor-67', pos: '50% 50%' },
   garageTile: true,
@@ -31,11 +31,11 @@ const page = { slug: 'new-cars', name: 'New cars', intro: [], copyStatus: 'appro
   countLabel: 'New cars listed',
   glance: [
     { k: 'Manufacturers', v: String(makes.length) },
-    { k: 'History reviewed', v: pct >= 100 ? 'All listed revealed cars' : `<span class="is-tba">${pct}% of listed revealed cars</span>` },
+    { k: 'History reviewed', v: pct >= 100 ? 'All listed cars' : `<span class="is-tba">${pct}% of listed cars</span>` },
   ],
   about: { title: 'What counts as a new car', paras: [
-    'Officially revealed GTA VI cars with no identified counterpart in an earlier GTA game, expansion or GTA Online. A familiar family name does not make every model a returning car. Confirmed renamings are treated as returning models.',
-    ...(pct < 100 ? [`Earlier GTA appearances reviewed for ${pct}% of officially revealed vehicles. The remaining models are still being checked.`] : []),
+    'GTA VI cars with no counterpart in an earlier GTA game, expansion or GTA Online. A familiar family name does not make every model a returning car. Confirmed renamings are treated as returning models.',
+    ...(pct < 100 ? [`Earlier GTA appearances checked for ${pct}% of listed cars. The rest are still being checked.`] : []),
   ] },
   links: [
     { title: 'New cars by class', items: classes.map((c) => ({ name: c, href: classPages.some((p) => p.slug === classSlug(c)) ? `${base}cars/classes/${classSlug(c)}/` : `${base}cars/`, count: list.filter((v) => v.classes.includes(c)).length })), all: { name: 'All classes', href: `${base}cars/classes/` } },
