@@ -85,4 +85,11 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'pfister-astron': 'Dark brown Pfister Astron SUV on a red brick driveway circle, front three-quarter view',
   'pfister-comet-retro-custom': "Orange Pfister Comet '88 sports car on a sunny lot with palm trees behind it, front three-quarter view",
   'maibatsu-penumbra': 'White Maibatsu Penumbra coupe in a parking space in front of a concrete building, front three-quarter view',
+  'chameleon-elegy': 'Purple Chameleon Elegy standout coupe with gold mesh wheels in a shaded parking lot, front three-quarter view',
+  'vapid-dominator-gt': 'Silver Vapid Dominator GT convertible with the top down in a parking space in front of a building, front three-quarter view',
+  'declasse-impaler-80': "White Declasse Impaler '80 sedan parked in front of a row of shops, front three-quarter view",
+  'dundreary-landstalker-xl': 'Champagne-colored Dundreary Landstalker XL SUV in a parking lot with palm trees behind it, front three-quarter view',
+  'benefactor-xls': 'Grey Benefactor XLS SUV in a sunny parking lot, front three-quarter view',
+  'vapid-montagne-xl': 'Black Vapid Montagne XL SUV in a parking space next to a modern building, front three-quarter view',
+  'progen-emerus': 'Red Progen Emerus hypercar with a black roof and a large rear wing in a parking lot, front three-quarter view',
 };
