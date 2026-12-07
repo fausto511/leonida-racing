@@ -52,6 +52,9 @@ Vor Beginn der Historie (Einrichtung September 2026):
 - 20261119074700_vehicle_game_info_nitrous.sql (Fausto 19.11. ~07:47 UTC im SQL-Editor, weil die Supabase-Bestätigung bei ihm nicht erscheint; Spalten `vehicles.storage/era/game_type/nitrous_available` und Kennzahlen `boost_speed/boost_acceleration` am 19.11. live geprüft)
 - 20261127041000_runs_nitro_mode_game_patches.sql (Claude 27.11. ~05:20 per `execute_sql` statt `apply_migration`, DEC-0259; deshalb kein Eintrag in der Live-Historie, Grund für den Weg über `execute_sql` nicht festgehalten; Spalten `runs.nitro_used`/`runs.game_mode`, Tabelle `game_patches` und Funktion `game_patch_at(timestamptz)` am 30.11. live geprüft)
 
+Über `execute_sql` eingespielt (Dezember 2026):
+- 20261201200500_leaderboard_standouts_under_base.sql (Claude 01.12. ~20:05 UTC per `execute_sql`, weil die `apply_migration`-Bestätigung bei Fausto nicht erscheint; DEC-0256; Spalten `variant_id`/`variant_name` in `public_leaderboard`, `public_leaderboard_verified` und `public_leaderboard_laps` am 07.12. live geprüft; Zeitstempel = Einspielzeit, nur zur Einordnung)
+
 Achtung: `supabase db push` mit der Supabase-CLI würde diese Dateien für
 „ausstehend“ halten und erneut ausführen wollen. Die CLI wird für dieses
 Projekt nicht zum Einspielen benutzt. Falls doch einmal nötig: vorher
@@ -112,3 +115,12 @@ Zeitstempeln). Abgleich gegen `supabase_migrations.schema_migrations`:
 - `20261206200655_page_live_bundles.sql`: per Supabase-MCP `apply_migration` angewendet; Datei byte-genau = Live-SQL (MD5 d0cd397c4296e3217ef65af9f008614b, 12454 Bytes).
 - Neue Funktionen (lesen nur, `security invoker`, `search_path` fest, EXECUTE anon/authenticated): `page_vehicle_live`, `page_standout_live`, `page_compare_live`, `page_leaderboard_live`, `page_home_band`; dazu `mod_videos_last_checked()` (security definer, nur Moderatoren).
 - **Pflegehinweis:** Die Funktionen sind `BEGIN ATOMIC` – Postgres kennt ihre Abhängigkeiten. Wer eine dieser Views ändert oder löscht (public_leaderboard_ranks, public_standout_driver_laps, public_vehicle_owner_counts, public_vehicle_ratings, public_icons, public_driver_badges, site_flags, public_leaderboard, public_leaderboard_verified, public_leaderboard_laps, public_crew_roster, crews, game_patches), bekommt eine Fehlermeldung und muss die Funktion in derselben Migration neu anlegen. Neue Spalten, die eine Seite braucht, müssen in der Funktion ergänzt werden (wie vorher im Browser-`select`).
+
+## Abgleich 07.12.2026 (RS-0075, Claude)
+
+- Vier Dateien trugen einen selbst gewählten Zeitstempel und heißen jetzt wie die Live-Version: `20261203111500` → `20261203111416` (vehicle_ratings_allow_standouts), `20261203113500` → `20261203113221` (public_standout_driver_laps), `20261203150500` → `20261203150119` (standout_location_needs_and_map), `20261204034000` → `20261204033812` (runs_body_parts).
+- Inhalt gegen `schema_migrations.statements` geprüft (MD5 ohne Kommentare und Leerraum): vehicle_ratings_allow_standouts (55d11c8b86ff32dc8cfa667b729f5109), public_standout_driver_laps (6db1531c618f4322ba1c51e025554e25) und standout_location_needs_and_map (aaa2563cb255b00166a8b740036234e2) stimmen überein, nur der Zeilenumbruch am Dateiende fehlt live; Inhalt unverändert gelassen. runs_body_parts wich ab: Die Datei (856 Bytes) enthielt nur die Spalte `runs.body_parts` mit Check und Kommentar, live wurde zusätzlich die View `public_leaderboard_laps` mit `body_parts` neu angelegt. Datei enthält jetzt exakt das Live-SQL (MD5 byte-genau f07dff532e0632cfffeecf916fc6d766, 2170 Bytes).
+- Zwei Live-Migrationen hatten keine Datei und sind aus `schema_migrations.statements` wiederhergestellt (MD5 byte-genau): `20261202022102_vehicles_style_location_area.sql` (5d38b81d4b70fb6a6514c2dca64db8ae, 579 Bytes), `20261204113034_vehicle_knowledge_internal.sql` (de643b1e302ff642b30f34b57b12e414, 2359 Bytes).
+- `20261201200500_leaderboard_standouts_under_base.sql` als Sonderfall eingetragen (s. oben), nicht umbenannt.
+- Ergebnis: 126 Live-Zeilen, jede hat genau eine Datei `<version>_<name>.sql`; jede übrige Datei steht unter Sonderfälle.
+- Keine Änderung an der Datenbank.
