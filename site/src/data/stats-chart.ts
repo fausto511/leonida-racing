@@ -3,9 +3,9 @@
 // default view into the HTML (crawlable chart, insights, table), the browser re-renders on every change.
 // Base cars only (no standouts, DEC-0260), stock values from the in-game vehicle menu / scanner.
 // COPY STATUS: all texts = Claude placeholders 07.12.2026 -> Codex review (DEC-0088).
-// INDEXING: noindex + out of the sitemap until Fausto approves the page (STATS_CHART_INDEXABLE).
+// INDEXING: approved by Fausto 07.12.2026 (indexed, in the sitemap). Set to false to take it out again.
 
-export const STATS_CHART_INDEXABLE = false;
+export const STATS_CHART_INDEXABLE = true;
 export const STATS_CHART_PATH = 'cars/rankings/stats-chart/';
 /** Link into the chart (RS-0137, Fausto 07.12.2026: vehicle page, compare page, ranking / class / maker strip). */
 export function chartHref(base: string, o: { x?: AxisKey; y?: AxisKey; cls?: string | null; make?: string | null; cars?: string[] } = {}): string {
