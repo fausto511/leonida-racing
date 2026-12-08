@@ -1,0 +1,95 @@
+---
+// Lap Analyzer (Fausto 08.12.2026): test page, noindex, out of the sitemap, no links until approved.
+// Compare a Gellhorn lap video with the world record sector by sector. Runs in the browser, nothing is uploaded.
+// COPY: all texts = Claude placeholders -> Codex (DEC-0088).
+import Base from '../../../layouts/Base.astro';
+import { LAP_ANALYZER_INDEXABLE, WORLD_RECORD as WR } from '../../../data/lap-analyzer';
+const base = import.meta.env.BASE_URL;
+const wrTime = `${Math.floor(WR.lapMs / 60000)}:${((WR.lapMs % 60000) / 1000).toFixed(3).padStart(6, '0')}`;
+---
+<Base
+  title="Gellhorn Lap Analyzer: Your Sectors vs the World Record"
+  description="Pick your Gellhorn Time Trial video and see all 26 sectors against the world record. Runs in your browser, nothing is uploaded."
+  section="time-attack"
+  noindex={!LAP_ANALYZER_INDEXABLE}
+  breadcrumbs={[{ name: 'Time Attack', path: 'time-attack/gellhorn-international-raceway/' }, { name: 'Lap Analyzer', path: 'time-attack/lap-analyzer/' }]}
+>
+  <section class="lr-band-plain">
+    <div class="wrap lr-band-in">
+      <div>
+        <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}time-attack/gellhorn-international-raceway/`}>Time Attack</a><span aria-hidden="true">/</span><span aria-current="page">Lap Analyzer</span></nav>
+        <p class="eyebrow">Gellhorn International Raceway</p>
+        <h1 class="display lr-t2">Lap Analyzer</h1>
+        <p class="lr-lede">Pick the video of your Gellhorn lap and see all 26 sectors against the world record ({wrTime} by {WR.driver}). Find the corners where you lose time and watch how the record lap does it.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap la">
+    <div class="la-in card">
+      <label class="la-drop" for="la-file">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /><path d="m10 9 5 3-5 3Z" /></svg>
+        <strong>Choose your lap video</strong>
+        <span>One full Gellhorn Time Trial lap, 720p or higher, with the race HUD on.</span>
+        <input id="la-file" type="file" accept="video/*" />
+      </label>
+      <div class="la-opt">
+        <label for="la-lap">Your lap time <span>(optional, e.g. 2:49.373)</span></label>
+        <input id="la-lap" type="text" inputmode="decimal" placeholder="m:ss.000" autocomplete="off" />
+      </div>
+      <p class="la-priv">Your video stays on your device. Nothing is uploaded.</p>
+      <div class="la-prog" id="la-prog" hidden><span id="la-bar"></span></div>
+      <p class="la-status" id="la-status" role="status" aria-live="polite"></p>
+    </div>
+    <div id="la-out" class="la-out" hidden></div>
+    <video id="la-player" class="la-player" controls playsinline hidden></video>
+  </div>
+</Base>
+
+<script>
+  import { initLapAnalyzer } from '../../../scripts/lap-analyzer';
+  initLapAnalyzer();
+</script>
+
+<style>
+  .la { display: flex; flex-direction: column; gap: 24px; padding-top: 32px; padding-bottom: 64px; }
+  .la-in { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+  .la-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 20px; border: 2px dashed var(--lr-line); border-radius: 10px; text-align: center; cursor: pointer; color: var(--lr-soft); }
+  .la-drop:hover { border-color: var(--lr-orange); }
+  .la-drop strong { color: var(--lr-text); font-size: 18px; }
+  .la-drop input { margin-top: 10px; color: var(--lr-soft); max-width: 100%; }
+  .la-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 15px; }
+  .la-opt span { color: var(--lr-soft); }
+  .la-opt input { width: 140px; padding: 8px 10px; border: 1px solid var(--lr-line); border-radius: 6px; background: var(--lr-bg, transparent); color: var(--lr-text); font: inherit; }
+  .la-priv { margin: 0; font-size: 14px; color: var(--lr-soft); }
+  .la-prog { height: 6px; border-radius: 3px; background: var(--lr-line); overflow: hidden; }
+  .la-prog span { display: block; height: 100%; width: 0; background: var(--lr-orange); transition: width .2s; }
+  .la-status { margin: 0; min-height: 1.4em; font-size: 15px; }
+  .la-out { display: flex; flex-direction: column; gap: 20px; }
+  .la-out :global(.la-sum) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px 24px; }
+  .la-out :global(.la-sum div), .la-out :global(.la-w) { display: flex; flex-direction: column; gap: 4px; }
+  .la-out :global(.la-k) { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); }
+  .la-out :global(.la-sum strong) { font-size: 26px; }
+  .la-out :global(.la-s) { font-size: 14px; color: var(--lr-soft); }
+  .la-out :global(.la-ok), .la-out :global(.la-warn), .la-out :global(.la-note) { margin: 0; font-size: 15px; }
+  .la-out :global(.la-warn) { color: var(--lr-orange); }
+  .la-out :global(.la-note) { color: var(--lr-soft); }
+  .la-out :global(.la-worst) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .la-out :global(.la-w) { padding: 18px 20px; }
+  .la-out :global(.la-w strong) { font-size: 24px; }
+  .la-out :global(.la-btns) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .la-out :global(.is-slow) { color: #ff6b6b; }
+  .la-out :global(.is-fast) { color: #5bd38a; }
+  .la-out :global(.la-table) { padding: 4px 0; overflow-x: auto; }
+  .la-out :global(table) { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .la-out :global(th), .la-out :global(td) { padding: 9px 16px; text-align: right; border-bottom: 1px solid var(--lr-line-soft, var(--lr-line)); }
+  .la-out :global(th:first-child), .la-out :global(td:first-child) { text-align: left; color: var(--lr-soft); }
+  .la-out :global(th) { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-soft); font-weight: 600; }
+  .la-out :global(.la-gap) { color: var(--lr-soft); }
+  .la-out :global(td .la-jump) { padding: 4px 10px; border: 1px solid var(--lr-line); border-radius: 6px; background: none; color: var(--lr-text); font: inherit; font-size: 13px; cursor: pointer; }
+  .la-player, .la-out :global(.la-player) { width: 100%; max-height: 70vh; border-radius: 10px; background: #000; }
+  @media (max-width: 760px) {
+    .la-out :global(.la-sum), .la-out :global(.la-worst) { grid-template-columns: 1fr; }
+    .la-out :global(th), .la-out :global(td) { padding: 8px 8px; }
+  }
+</style>

@@ -1,0 +1,209 @@
+// Lap Analyzer core (Fausto 08.12.2026): reads the Gellhorn Time Trial HUD from a lap video in the browser.
+// Mirrors the reference implementation Gellhorn Labs/sektoren-test/skript/hud.py + pipe.py:
+//  - countdown (top centre) jumps by +10 s at every checkpoint -> checkpoint frames
+//  - race clock (bottom right) = game time -> split at each checkpoint
+// Digits are read by template matching (the HUD font is fixed; two HUD styles seen, both in the templates).
+import TPL from '../data/lap-analyzer-templates.json';
+
+const TW = 12, TH = 18;
+export const W = 1280, H = 720;
+// regions in 1280x720 coordinates
+export const RA = { x: 540, y: 50, w: 200, h: 80 };   // countdown
+export const RB = { x: 1000, y: 596, w: 280, h: 104 }; // race clock
+
+type Tpl = { label: Int8Array; data: Float32Array[] };
+function loadTpl(rows: [number, string][]): Tpl {
+  return { label: Int8Array.from(rows.map((r) => r[0])), data: rows.map((r) => Float32Array.from(r[1], (c) => Number(c) / 9)) };
+}
+const T_CLK = loadTpl((TPL as any).clk), T_CD = loadTpl((TPL as any).cd);
+
+/** gray values of a region of the 1280x720 canvas */
+export function grayRegion(img: ImageData, r: { x: number; y: number; w: number; h: number }): Uint8Array {
+  const out = new Uint8Array(r.w * r.h), d = img.data, iw = img.width;
+  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
+    const p = ((r.y + y) * iw + r.x + x) * 4;
+    out[y * r.w + x] = (d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000;
+  }
+  return out;
+}
+
+type Comp = [number, number, number, number, number]; // x0, y0, w, h, label
+function comps(b: Uint8Array, w: number, h: number): { cs: Comp[]; lab: Int32Array } {
+  const lab = new Int32Array(w * h); const cs: Comp[] = []; let cur = 0; const st: number[] = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (!b[i] || lab[i]) continue;
+    cur++; lab[i] = cur; st.push(i); let x0 = x, x1 = x, y0 = y, y1 = y;
+    while (st.length) {
+      const p = st.pop()!; const py = (p / w) | 0, px = p - py * w;
+      if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      if (py + 1 < h && b[p + w] && !lab[p + w]) { lab[p + w] = cur; st.push(p + w); }
+      if (py > 0 && b[p - w] && !lab[p - w]) { lab[p - w] = cur; st.push(p - w); }
+      if (px + 1 < w && b[p + 1] && !lab[p + 1]) { lab[p + 1] = cur; st.push(p + 1); }
+      if (px > 0 && b[p - 1] && !lab[p - 1]) { lab[p - 1] = cur; st.push(p - 1); }
+    }
+    cs.push([x0, y0, x1 - x0 + 1, y1 - y0 + 1, cur]);
+  }
+  return { cs, lab };
+}
+
+function glyph(lab: Int32Array, w: number, c: Comp): Float32Array {
+  const [x0, y0, cw, ch, l] = c;
+  const bw = Math.max(cw, Math.round(0.7 * ch)); const pad = Math.floor((bw - cw) / 2);
+  const v = new Float32Array(TW * TH);
+  for (let ty = 0; ty < TH; ty++) {
+    const ya = Math.floor((ty * ch) / TH), yb = Math.max(ya + 1, Math.floor(((ty + 1) * ch) / TH));
+    for (let tx = 0; tx < TW; tx++) {
+      const xa = Math.floor((tx * bw) / TW), xb = Math.max(xa + 1, Math.floor(((tx + 1) * bw) / TW));
+      let s = 0, n = 0;
+      for (let yy = ya; yy < yb; yy++) for (let xx = xa; xx < xb; xx++) {
+        n++; const sx = xx - pad;
+        if (sx >= 0 && sx < cw && lab[(y0 + yy) * w + x0 + sx] === l) s++;
+      }
+      v[ty * TW + tx] = s / n;
+    }
+  }
+  return v;
+}
+
+function lines(g: Uint8Array, w: number, h: number, thr: number) {
+  const b = new Uint8Array(w * h); for (let i = 0; i < b.length; i++) b[i] = g[i] > thr ? 1 : 0;
+  const { cs: all, lab } = comps(b, w, h);
+  const cs = all.filter((c) => c[0] > 0 && c[1] > 0 && c[0] + c[2] < w && c[1] + c[3] < h && c[3] >= 8 && c[2] <= c[3] * 1.2)
+    .sort((a, b2) => b2[3] - a[3]);
+  const used = new Set<number>(); const L: Comp[][] = [];
+  cs.forEach((c, i) => {
+    if (used.has(i)) return;
+    const cy = c[1] + c[3] / 2; const grp: Comp[] = [c]; used.add(i);
+    cs.forEach((d, j) => {
+      if (used.has(j)) return;
+      if (Math.abs(d[3] - c[3]) <= 0.25 * c[3] && Math.abs(d[1] + d[3] / 2 - cy) <= 0.3 * c[3]) { grp.push(d); used.add(j); }
+    });
+    grp.sort((a, b2) => a[0] - b2[0]);
+    let cur: Comp[] = [grp[0]];
+    for (const d of grp.slice(1)) {
+      const last = cur[cur.length - 1];
+      if (d[0] - (last[0] + last[2]) > 1.2 * c[3]) { L.push(cur); cur = [d]; } else cur.push(d);
+    }
+    L.push(cur);
+  });
+  return { L, lab };
+}
+
+function pct(arr: Uint8Array, p: number): number {
+  const s = Array.from(arr).sort((a, b) => a - b); const k = (s.length - 1) * p; const f = Math.floor(k);
+  return s[f] + (s[Math.min(s.length - 1, f + 1)] - s[f]) * (k - f);
+}
+
+function readLine(g: Uint8Array, w: number, h: number, thr: number, nd: number, local: boolean): Float32Array[] | null {
+  const { L, lab } = lines(g, w, h, thr);
+  const c = L.filter((l) => l.length === nd); if (!c.length) return null;
+  const l = c.reduce((a, b) => (b[0][3] > a[0][3] ? b : a));
+  if (!local) return l.map((cc) => glyph(lab, w, cc));
+  // countdown sits on a dark box: re-threshold the line between box and text
+  const x0 = Math.max(0, l[0][0] - 2), x1 = Math.min(w, l[l.length - 1][0] + l[l.length - 1][2] + 2);
+  const y0 = Math.max(0, Math.min(...l.map((q) => q[1])) - 2), y1 = Math.min(h, Math.max(...l.map((q) => q[1] + q[3])) + 2);
+  const pw = x1 - x0 + 2, ph = y1 - y0 + 2; const patch = new Uint8Array(pw * ph); const inner = new Uint8Array((x1 - x0) * (y1 - y0));
+  let k = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const v = g[y * w + x]; patch[(y - y0 + 1) * pw + (x - x0 + 1)] = v; inner[k++] = v; }
+  const t2 = (pct(inner, 0.95) + pct(inner, 0.5)) / 2;
+  const r2 = lines(patch, pw, ph, t2); const c2 = r2.L.filter((q) => q.length === nd);
+  if (!c2.length) return l.map((cc) => glyph(lab, w, cc));
+  const l2 = c2.reduce((a, b) => (b[0][3] > a[0][3] ? b : a));
+  return l2.map((cc) => glyph(r2.lab, pw, cc));
+}
+
+function classify(v: Float32Array, T: Tpl): number | null {
+  let best = 1e9, bl = -1; const per = new Float64Array(10).fill(1e9);
+  T.data.forEach((t, i) => {
+    let e = 0; for (let j = 0; j < t.length; j++) { const d = t[j] - v[j]; e += d * d; }
+    const lb = T.label[i]; if (e < per[lb]) per[lb] = e;
+    if (e < best) { best = e; bl = lb; }
+  });
+  let second = 1e9; per.forEach((e, lb) => { if (lb !== bl && e < second) second = e; });
+  return best <= 60 && second - best >= 3 ? bl : null;
+}
+
+/** race clock in seconds, or null */
+export function readClock(img: ImageData, P: number): number | null {
+  const g = grayRegion(img, RB); const gl = readLine(g, RB.w, RB.h, 0.76 * P, 7, false); if (!gl) return null;
+  const d = gl.map((v) => classify(v, T_CLK)); if (d.some((x) => x === null)) return null;
+  const [m1, m2, s1, s2, a, b, c] = d as number[]; const ss = s1 * 10 + s2; if (ss > 59) return null;
+  return (m1 * 10 + m2) * 60 + ss + (a * 100 + b * 10 + c) / 1000;
+}
+/** checkpoint countdown in seconds, or null */
+export function readCountdown(img: ImageData, P: number): number | null {
+  const g = grayRegion(img, RA); const gl = readLine(g, RA.w, RA.h, 0.8 * P, 4, true); if (!gl) return null;
+  const d = gl.map((v) => classify(v, T_CD)); if (d.some((x) => x === null)) return null;
+  const [m1, m2, s1, s2] = d as number[]; const ss = s1 * 10 + s2; if (ss > 59) return null;
+  return (m1 * 10 + m2) * 60 + ss;
+}
+/** binary mask of the countdown region (for the exact frame of a jump) */
+export function countdownMask(img: ImageData, P: number): Uint8Array {
+  const g = grayRegion(img, RA); const m = new Uint8Array(g.length); const t = 0.8 * P;
+  for (let i = 0; i < g.length; i++) m[i] = g[i] > t ? 1 : 0; return m;
+}
+export function brightness(img: ImageData): number { return pct(grayRegion(img, RB), 0.99); }
+
+const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
+export { median };
+
+export type Sample = { t: number; cd: number | null; clk: number | null };
+
+/** video-minus-game offsets that agree with their neighbours */
+export function offsets(samples: Sample[]): [number, number][] {
+  let off = samples.filter((s) => s.clk !== null).map((s) => [s.t, s.t - (s.clk as number)] as [number, number]);
+  if (!off.length) return [];
+  const m0 = median(off.map((o) => o[1])); off = off.filter((o) => Math.abs(o[1] - m0) < 1);
+  return off.filter((o, k) => {
+    const win = off.slice(Math.max(0, k - 10), k + 11).map((q) => q[1]);
+    return Math.abs(o[1] - median(win)) < 0.04;
+  });
+}
+
+/** coarse checkpoint windows from the countdown: [time of last old-level read, time of first new-level read, new level] */
+export function jumps(samples: Sample[]): [number, number, number][] {
+  const g = samples.filter((s) => s.cd !== null);
+  const b = g.map((s) => (s.cd as number) + s.t); const t = g.map((s) => s.t);
+  const mb = b.map((_, k) => median(b.slice(Math.max(0, k - 2), k + 3)));
+  const out: [number, number, number][] = []; if (!b.length) return out;
+  let level = mb[0], low = 0, high = 0;
+  for (let k = 1; k < b.length; k++) {
+    const d = mb[k] - level;
+    if (d > 7 && d < 13) {
+      let m = Math.max(1, k - 2); while (m < b.length - 1 && Math.abs(b[m] - mb[k]) >= 1.5) m++;
+      let p = m - 1; while (p > 0 && Math.abs(b[p] - level) >= 1.5 && t[m] - t[p] < 3) p--;
+      if (!out.length || t[p] - out[out.length - 1][1] > 2) out.push([t[p], t[m], mb[k]]);
+      level = mb[k]; low = high = 0;
+    } else if (Math.abs(d) <= 2) { level = mb[k]; low = high = 0; }
+    else {
+      low = d < 0 ? low + 1 : 0; high = d >= 13 ? high + 1 : 0;
+      if (low >= 6 || high >= 6) { level = mb[k]; low = high = 0; }
+    }
+  }
+  return out;
+}
+
+/** offset (video - game) around a video time */
+export function offsetAt(off: [number, number][], t: number): number | null {
+  const w = off.filter((o) => Math.abs(o[0] - t) <= 2).map((o) => o[1]);
+  if (w.length >= 3) return median(w);
+  const w2 = off.filter((o) => Math.abs(o[0] - t) <= 6).map((o) => o[1]);
+  return w2.length ? median(w2) : null;
+}
+
+/** lap time: the clock stops at the finish and stays on that value. Only values right after the last running
+ *  clock read count (after the finish the HUD can show other 7-digit times, e.g. the target time). */
+export function finishTime(samples: Sample[], off: [number, number][], lastSplit: number): number | null {
+  if (!off.length) return null;
+  const lastRun = off[off.length - 1]; const cLast = lastRun[0] - lastRun[1];
+  if (cLast < lastSplit) return null;
+  // usually the last running read already is the final time: the clock stops there and the HUD fades out
+  const same = samples.filter((s) => s.clk !== null && Math.abs((s.clk as number) - cLast) < 0.0005).length;
+  // the last sector at Gellhorn takes about 3.5-4 s: a running clock that stops in that range is the finish
+  if ((same >= 2 || samples[samples.length - 1].t - lastRun[0] > 0.5) && cLast - lastSplit > 2.5 && cLast - lastSplit < 6) return Math.round(cLast * 1000) / 1000;
+  const after = samples.filter((s) => s.t > lastRun[0] && s.clk !== null && (s.clk as number) >= cLast && (s.clk as number) <= cLast + 0.3);
+  const cnt = new Map<number, number>(); after.forEach((s) => cnt.set(s.clk as number, (cnt.get(s.clk as number) ?? 0) + 1));
+  let best: number | null = null, bc = 0; cnt.forEach((c, v) => { if (c > bc) { bc = c; best = v; } });
+  return bc >= 3 ? best : null;
+}

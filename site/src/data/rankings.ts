@@ -6,6 +6,7 @@
 // (vehicles.previous_games) for NEW_CARS_MIN_COVERAGE of revealed cars; a family
 // page needs its own copy (familyCopy). Values: stock only (measure stock first).
 // COPY STATUS: Codex texts (2026-10-08), approved by Fausto 2026-10-09.
+import { LAP_ANALYZER_INDEXABLE, LAP_ANALYZER_PATH } from './lap-analyzer';
 import { STATS_CHART_INDEXABLE, STATS_CHART_PATH } from './stats-chart';
 import { vehicleOptions, vehicleValues, vehicleSellValues, typicalSell, fastestGellhornLapMs, COST_METRIC, familySlugs, familyMembers, FAMILY_PAGE_MIN, type VehicleOption, type VehicleValue } from './vehicles';
 import { classPages, vehiclesInClass } from './garage-taxonomy';
@@ -173,6 +174,7 @@ export function dataNoindexPaths(): string[] {
     ...rankings.filter((r) => !rankingIndexable(r)).map((r) => `/${r.path}`),
     ...(newCarsIndexable() ? [] : ['/cars/new-cars/']),
     ...(STATS_CHART_INDEXABLE ? [] : [`/${STATS_CHART_PATH}`]), // stats chart: out of the sitemap until approved (RS-0137)
+    ...(LAP_ANALYZER_INDEXABLE ? [] : [`/${LAP_ANALYZER_PATH}`]), // lap analyzer test page (Fausto 08.12.2026)
     ...familyPageSlugs().filter((f) => !familyIndexable(f)).map((f) => `/cars/families/${f}/`),
   ];
 }
