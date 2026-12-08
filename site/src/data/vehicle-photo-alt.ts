@@ -97,4 +97,9 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'gallivanter-baller-st-d': 'Dark gray Gallivanter Baller ST-D SUV with silver side trim in a parking lot behind a chain-link fence, front three-quarter view',
   'vapid-reclaimer': 'Red Vapid Reclaimer pickup at a Globe Oil gas station, front three-quarter view',
   'bareback-cypher': 'Red-orange Bareback Cypher standout coupe with an exposed engine and a rear wing, parked in front of a roller door, front three-quarter view',
+  // Added 2026-12-08 (Claude, from Fausto's photos):
+  'bravado-bison-1800': 'Champagne Bravado Bison 1800 crew-cab pickup in a parking lot in front of a repair shop, front three-quarter view',
+  'bravado-bison-3800': 'Gray Bravado Bison 3800 heavy-duty crew-cab pickup outside an auto parts shop, front three-quarter view',
+  'karin-rebel': "Tan Karin Rebel '84 4x4 pickup inside a car wash, front three-quarter view",
+  'bravado-sojourn': 'Silver Bravado Sojourn minivan in a parking space, front three-quarter view',
 };
