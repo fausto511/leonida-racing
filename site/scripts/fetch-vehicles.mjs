@@ -57,6 +57,9 @@ if (!Array.isArray(vehicles) || vehicles.length === 0) throw new Error('fetch-ve
 // `standouts` (name + base model) for the variant picker on Time Attack. Their values stay out too:
 // a standout's numbers must never show up on its base model (DEC-0260).
 const isStandout = (v) => Boolean(v.base_vehicle_id || v.standout_set);
+// Hidden for now (Fausto 08.12.2026): not among the regular vehicles in the game menu. Row and data stay in the
+// database; the old URLs forward (src/pages/cars/vehicles/<id>/). Remove the id here to show the car again.
+const HIDDEN = new Set(['mammoth-patriot-mil-spec']);
 // Standout pages (DEC-0256, Fausto 02.12.2026): the standout entries now carry the fields their own
 // subpage needs (/cars/vehicles/<base>/<standout>/); their values go into `standoutValues`, never `values`.
 const standouts = vehicles.filter(isStandout).map((v) => ({
@@ -67,7 +70,7 @@ const standouts = vehicles.filter(isStandout).map((v) => ({
   location_text: v.location_text, location_video_url: v.location_video_url, location_area: v.location_area, location_needs: v.location_needs ?? null, has_location_map: Boolean(v.has_location_map), updated_at: v.updated_at,
 }));
 const standoutIds = new Set(standouts.map((v) => v.vehicle_id));
-const regular = vehicles.filter((v) => !isStandout(v)).map(({ base_vehicle_id, standout_set, ...v }) => v);
+const regular = vehicles.filter((v) => !isStandout(v) && !HIDDEN.has(v.vehicle_id)).map(({ base_vehicle_id, standout_set, ...v }) => v);
 const regularValues = values.filter((r) => !standoutIds.has(r.vehicle_id));
 const regularPrevious = previous.filter((r) => !standoutIds.has(r.vehicle_id));
 const standoutValues = values.filter((r) => standoutIds.has(r.vehicle_id));
