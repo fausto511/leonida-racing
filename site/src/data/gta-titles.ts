@@ -1,8 +1,8 @@
 // Earlier GTA titles for "New vs Returning" (Fausto 2026-10-08). Same slugs as
 // the DB check vehicles_previous_games_check. Order = release order.
-// Rule: a vehicle counts as returning when an earlier title had a vehicle with
-// the same model name (design may differ). A missing manufacturer in old titles
-// does not count as a different one (e.g. Banshee in GTA III).
+// Rule (DEC-0273, Fausto 07.12.2026): look and model decide, not the name. An earlier
+// title only counts when it had the same model; same-named older designs do not.
+// Without a real-life model: same name + type + layout counts as returning.
 export const gtaTitles: { slug: string; short: string; name: string }[] = [
   { slug: 'gta1', short: 'GTA 1', name: 'Grand Theft Auto (1997)' },
   { slug: 'gta-london-1969', short: 'London 1969', name: 'GTA: London 1969' },
