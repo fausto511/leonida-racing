@@ -131,9 +131,12 @@ export function initLapAnalyzer() {
   function render(sp: number[], lap: number | null, finish: number | null, typed: number | null, starts: number[]) {
     const ends = lap !== null ? [...sp, lap] : sp;
     const sec = ends.map((e, i) => (i === 0 ? e : e - ends[i - 1]));
-    const rows = sec.map((s, i) => ({ n: i + 1, you: s, wr: WR.sectors[i], d: s - WR.sectors[i], start: starts[i] }));
+    // split = race clock when the sector ends (checkpoint n, or the finish for sector 26); "Watch" in the table
+    // jumps to just before that moment so the split can be checked against the clock in the video
+    const endVideo = (i: number) => (i + 1 < starts.length ? starts[i + 1] : starts[0] + (lap ?? 0));
+    const rows = sec.map((s, i) => ({ n: i + 1, you: s, wr: WR.sectors[i], d: s - WR.sectors[i], start: starts[i], split: ends[i], end: endVideo(i) }));
     let gap = 0;
-    const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}</td><td class="tnum">${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.start}">Watch</button></td></tr>`; }).join('');
+    const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}</td><td class="tnum la-split">${fmt(r.split)}<span>${r.n < 26 ? `CP ${r.n}` : 'Finish'}</span></td><td class="tnum">${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.end}" title="Jump to just before ${r.n < 26 ? `checkpoint ${r.n}` : 'the finish'}">Watch</button></td></tr>`; }).join('');
     const worst = [...rows].sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 3);
     const yt = (n: number) => `https://www.youtube.com/watch?v=${WR.youtubeId}&t=${Math.max(0, Math.floor(WR.videoStart[n - 1] - 1))}s`;
     const check = finish === null
@@ -154,7 +157,7 @@ export function initLapAnalyzer() {
           <span class="la-btns"><button type="button" class="btn la-jump" data-t="${r.start}">Watch your lap</button><a class="btn btn-ghost" href="${yt(r.n)}" target="_blank" rel="noopener">Watch the record ↗</a></span></div>`).join('')}</div>` : ''}
       <div class="la-player-wrap" id="la-player-slot"></div>
       <h2 class="lr-h2 lr-h2-s">All 26 sectors</h2>
-      <div class="la-table card"><table><thead><tr><th>#</th><th>You</th><th>Record</th><th>Diff</th><th>Total</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
+      <div class="la-table card"><table><thead><tr><th>Sector</th><th>Split</th><th>You</th><th>Record</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
     $('la-player-slot').appendChild(player); player.hidden = false;
     out.hidden = false;
     out.querySelectorAll<HTMLButtonElement>('.la-jump').forEach((b) => b.addEventListener('click', () => {
