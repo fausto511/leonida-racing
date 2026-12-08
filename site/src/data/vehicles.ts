@@ -136,13 +136,17 @@ type GeneratedStandout = {
 };
 export const standoutOptions: StandoutOption[] = ((generated as { standouts?: GeneratedStandout[] }).standouts ?? [])
   .filter((s) => s.base_vehicle_id)
-  .map((s) => ({
+  .map((s) => {
+    // Era, seats and storage are the base model's unless the standout has its own value (Fausto 08.12.2026).
+    const b = vehicleOptions.find((v) => v.id === s.base_vehicle_id);
+    return {
     id: s.vehicle_id, make: s.make, model: s.model, baseId: s.base_vehicle_id as string, set: s.standout_set ?? null,
-    logoSlug: s.manufacturer_logo_slug, classes: s.classes, seats: s.seats ?? null, storage: s.storage ?? null, gameType: s.game_type ?? null,
-    era: s.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null,
+    logoSlug: s.manufacturer_logo_slug, classes: s.classes, seats: s.seats ?? (b?.seats || null), storage: s.storage ?? b?.storage ?? null, gameType: s.game_type ?? null,
+    era: s.era ?? b?.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null,
     photo: Boolean(s.has_photo), locationText: s.location_text ?? null, locationVideoUrl: s.location_video_url ?? null, updatedAt: s.updated_at ?? null, locationArea: s.location_area ?? null,
     locationNeeds: s.location_needs ?? [], locationMap: Boolean(s.has_location_map),
-  }))
+  };
+  })
   .sort((a, b) => a.model.localeCompare(b.model));
 /** base vehicle id -> its standouts, for the variant picker */
 export const standoutsByBase: Record<string, StandoutOption[]> = {};
