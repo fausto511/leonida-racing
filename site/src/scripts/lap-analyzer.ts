@@ -1,7 +1,7 @@
 // Lap Analyzer page script (Fausto 08.12.2026, test page). Everything runs locally: the chosen video is
 // opened with an object URL, frames are drawn to a canvas and read with lap-analyzer-core.ts.
 // COPY: all texts are Claude placeholders -> Codex (DEC-0088).
-import { W, H, readClock, readCountdown, countdownMask, brightness, offsets, jumps, offsetAt, finishTime, median, type Sample } from './lap-analyzer-core';
+import { W, H, RA, readClock, cdFrame, digitDist, tensBox, countdownMask, brightness, offsets, jumps, offsetAt, finishTime, median, type Sample } from './lap-analyzer-core';
 import { WORLD_RECORD as WR, GELLHORN_CHECKPOINTS } from '../data/lap-analyzer';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -51,7 +51,7 @@ export function initLapAnalyzer() {
         const cb = (_n: number, meta: { mediaTime: number }) => {
           if (done) return;
           ctx.drawImage(work, 0, 0, W, H); const img = ctx.getImageData(0, 0, W, H);
-          samples.push({ t: meta.mediaTime, cd: readCountdown(img, P), clk: readClock(img, P) });
+          const cf = cdFrame(img, P); samples.push({ t: meta.mediaTime, cd: cf.v, clk: readClock(img, P), g16: samples.length % 3 === 0 ? cf.g16 : null });
           if (samples.length % 15 === 0) setStatus('Reading your lap…', (meta.mediaTime / dur) * 0.8);
           if (!work.ended) (work as any).requestVideoFrameCallback(cb); else { done = true; res(); }
         };
@@ -65,7 +65,7 @@ export function initLapAnalyzer() {
     if (samples.length < dur * 2) {
       samples.length = 0;
       for (let t = 0; t < dur; t += 0.2) {
-        const img = await seek(t); samples.push({ t, cd: readCountdown(img, P), clk: readClock(img, P) });
+        const img = await seek(t); const cf = cdFrame(img, P); samples.push({ t, cd: cf.v, clk: readClock(img, P), g16: cf.g16 });
         if (samples.length % 10 === 0) setStatus('Reading your lap…', (t / dur) * 0.8);
       }
     }
@@ -75,43 +75,82 @@ export function initLapAnalyzer() {
       setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found). Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
       prog.hidden = true; return;
     }
-    // 3) exact frame of each checkpoint. Read the countdown on every frame between the two coarse reads:
-    //    the last frame that still shows the old level and the first that shows the new one (+10 s) frame the
-    //    jump; the regular 1-second ticks keep the level and can't be mistaken for it. Fade-in frames in between
-    //    are resolved by the digit mask. A checkpoint without a clean old/new pair is marked uncertain.
+    // 3) exact frame of each checkpoint (Gellhorn Labs/sektoren-test/skript/proto.py, tested against a
+    //    reference from three methods). a) learn this video's countdown font from coarse reads that match the
+    //    value expected from their level; b) around each jump read every frame and decide "old level or new
+    //    level (+10 s)"; c) frames the digits can't be read in: watch only the tens digit (a jump changes it,
+    //    a regular 1-second tick changes the units digit).
+    const own: (Float32Array | null)[] = Array(10).fill(null);
+    {
+      const acc: Float32Array[][] = Array.from({ length: 10 }, () => []);
+      const bounds = [0, ...J.map(([a, b]) => (a + b) / 2), dur];
+      for (let i = 0; i + 1 < bounds.length; i++) {
+        const seg = samples.filter((q) => q.cd !== null && q.t > bounds[i] + 0.3 && q.t < bounds[i + 1] - 0.3);
+        if (seg.length < 5) continue;
+        const bs = seg.map((q) => (q.cd as number) + q.t); const lvl = median(bs);
+        const near = bs.filter((x) => Math.abs(x - lvl) < 1.2).sort((x, y) => x - y); if (near.length < 3) continue;
+        const E = near[Math.floor(near.length * 0.1)];
+        for (const q of seg) {
+          if (!q.g16 || q.g16.length !== 4) continue;
+          const x = E - q.t; const c = Math.ceil(x); const fr = c - x;
+          if (fr <= 0.06 || fr >= 0.94 || q.cd !== c) continue;
+          const dg = [Math.floor(c / 600), Math.floor(c / 60) % 10, Math.floor((c % 60) / 10), c % 10];
+          dg.forEach((d, j) => acc[d].push(q.g16![j]));
+        }
+      }
+      acc.forEach((l, d) => { if (l.length >= 3) { const m = new Float32Array(l[0].length); l.forEach((v) => v.forEach((x, j) => (m[j] += x / l.length))); own[d] = m; } });
+    }
     const fps = 60; const cps: number[] = []; const unsure = new Set<number>();
     const xr = (m1: Uint8Array, m2: Uint8Array) => { let s2 = 0; for (let j = 0; j < m1.length; j++) s2 += m1[j] ^ m2[j]; return s2; };
     for (let k = 0; k < J.length; k++) {
-      const [a, b, lvl] = J[k]; const oldLvl = lvl - 10;
-      const fr: { t: number; v: number | null; m: Uint8Array }[] = [];
-      const grab = async (t: number) => { const img = await seek(t + 0.25 / fps); fr.push({ t, v: readCountdown(img, P), m: countdownMask(img, P) }); };
-      for (let t = a - 3 / fps; t <= b + 3 / fps + 1e-6; t += 1 / fps) await grab(t);
-      const isOld = (q: { t: number; v: number | null }) => q.v !== null && Math.abs(q.v + q.t - oldLvl) < 1.6;
-      const isNew = (q: { t: number; v: number | null }) => q.v !== null && Math.abs(q.v + q.t - lvl) < 1.6;
-      // the new level only counts if it holds: at least 80 % of the next 6 readable frames show it. Misreads
-      // (0 <-> 9 in some HUD fonts) can repeat over a few frames and even fool the coarse pass, so keep reading
-      // up to 0.6 s past the coarse window until the jump is confirmed.
-      const confirmed = (i: number) => {
-        const nx = fr.slice(i + 1).filter((z) => z.v !== null).slice(0, 6);
-        return nx.length >= 4 && nx.filter(isNew).length >= 0.8 * nx.length;
+      const [a, b, lvl] = J[k];
+      type F = { t: number; lab: 0 | 1 | null; gray: Uint8Array; mask: Uint8Array };
+      const fr: F[] = [];
+      const label = (g: Float32Array[] | null, t: number): 0 | 1 | null => {
+        if (!g || g.length !== 4) return null;
+        const dg = g.map((v) => { let bd = 0, be = 1e9; for (let d = 0; d < 10; d++) { const e = digitDist(d, v, own); if (e < be) { be = e; bd = d; } } return bd; });
+        const sec = dg[2] * 10 + dg[3]; if (sec > 59) return null;
+        // minutes from the context: a misread minute digit must not throw the frame away
+        let best = 1e9, lb: 0 | 1 = 0;
+        for (let m = 0; m < 4; m++) for (const [L, l] of [[lvl, 1], [lvl - 10, 0]] as [number, 0 | 1][]) { const e = Math.abs(m * 60 + sec + t - L); if (e < best) { best = e; lb = l; } }
+        return best < 3 ? lb : null;
       };
-      let firstNew = fr.findIndex((q, i) => isNew(q) && confirmed(i));
-      for (let t = fr[fr.length - 1].t + 1 / fps; firstNew < 0 && t <= b + 0.6; t += 1 / fps) {
-        await grab(t); firstNew = fr.findIndex((q, i) => isNew(q) && confirmed(i));
+      const findJump = () => {
+        const rd = fr.filter((q) => q.lab !== null);
+        for (let i = 0; i < rd.length; i++) {
+          if (rd[i].lab !== 1) continue;
+          const nx = rd.slice(i + 1, i + 19); // the digit "pop" after a jump can look old for a few frames
+          if (nx.length >= 6 && nx.filter((q) => q.lab === 1).length >= 0.6 * nx.length) return rd[i];
+        }
+        return null;
+      };
+      let hit: F | null = null;
+      for (let t = a - 0.1; t <= b + 0.6; t += 1 / fps) {
+        const img = await seek(t + 0.25 / fps); const cf = cdFrame(img, P);
+        fr.push({ t, lab: label(cf.g16, t), gray: cf.gray, mask: countdownMask(img, P) });
+        hit = findJump();
+        if (hit && fr.filter((q) => q.t > hit!.t && q.lab !== null).length >= 18) break;
       }
-      let lastOld = -1; for (let i = 0; i < (firstNew < 0 ? fr.length : firstNew); i++) if (isOld(fr[i])) lastOld = i;
-      let best: number;
-      if (firstNew > 0 && lastOld >= 0) {
-        best = firstNew;
-        const D = xr(fr[lastOld].m, fr[firstNew].m);
-        for (let i = lastOld + 1; i < firstNew; i++) if (xr(fr[i].m, fr[lastOld].m) >= 0.5 * D) { best = i; break; }
-        if (fr[firstNew].t - fr[lastOld].t > 0.12) unsure.add(k); // too many unreadable frames in between
+      hit = findJump();
+      if (!hit) {
+        const D = xr(fr[0].mask, fr[fr.length - 1].mask);
+        const i = fr.findIndex((q) => xr(q.mask, fr[0].mask) >= 0.5 * D);
+        cps.push(fr[Math.max(0, i)].t); unsure.add(k);
       } else {
-        const D = xr(fr[0].m, fr[fr.length - 1].m);
-        best = fr.findIndex((q) => xr(q.m, fr[0].m) >= 0.5 * D); if (best < 0) best = fr.length - 1;
-        unsure.add(k);
+        let tj = hit.t;
+        const olds = fr.filter((q) => q.t < hit!.t && q.lab === 0); const lo = olds[olds.length - 1];
+        if (lo && tj - lo.t > 0.05) {
+          const box = tensBox(lo.gray, P);
+          if (box) {
+            const [bx, by, bw, bh] = box; const t8 = 0.8 * P;
+            const reg = (g: Uint8Array) => { const m = new Uint8Array(bw * bh); for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const yy = by + y, xx = bx + x; if (yy < RA.h && xx < RA.w) m[y * bw + x] = g[yy * RA.w + xx] > t8 ? 1 : 0; } return m; };
+            const r0 = reg(lo.gray), D = xr(r0, reg(hit.gray));
+            const z = fr.find((q) => q.t > lo.t && q.t <= hit!.t && xr(reg(q.gray), r0) >= 0.5 * D); if (z) tj = z.t;
+          } else unsure.add(k);
+        }
+        cps.push(tj);
       }
-      cps.push(fr[best].t); setStatus('Finding the checkpoints…', 0.8 + (0.2 * (k + 1)) / J.length);
+      setStatus('Finding the checkpoints…', 0.8 + (0.2 * (k + 1)) / J.length);
     }
     // 4) splits in game time
     // keep only checkpoints inside the timed lap (a video can show a restart, the countdown before the start

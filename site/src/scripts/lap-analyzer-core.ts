@@ -16,6 +16,8 @@ function loadTpl(rows: [number, string][]): Tpl {
   return { label: Int8Array.from(rows.map((r) => r[0])), data: rows.map((r) => Float32Array.from(r[1], (c) => Number(c) / 9)) };
 }
 const T_CLK = loadTpl((TPL as any).clk), T_CD = loadTpl((TPL as any).cd);
+// countdown digits at a higher resolution (16x24) for the fine search: 0 and 9 are too close at 12x18 in some HUD fonts
+export const G16 = { w: 16, h: 24 }; const T_CD16 = loadTpl((TPL as any).cd16);
 
 /** gray values of a region of the 1280x720 canvas */
 export function grayRegion(img: ImageData, r: { x: number; y: number; w: number; h: number }): Uint8Array {
@@ -47,7 +49,7 @@ function comps(b: Uint8Array, w: number, h: number): { cs: Comp[]; lab: Int32Arr
   return { cs, lab };
 }
 
-function glyph(lab: Int32Array, w: number, c: Comp): Float32Array {
+function glyph(lab: Int32Array, w: number, c: Comp, TW = 12, TH = 18): Float32Array {
   const [x0, y0, cw, ch, l] = c;
   const bw = Math.max(cw, Math.round(0.7 * ch)); const pad = Math.floor((bw - cw) / 2);
   const v = new Float32Array(TW * TH);
@@ -95,11 +97,12 @@ function pct(arr: Uint8Array, p: number): number {
   return s[f] + (s[Math.min(s.length - 1, f + 1)] - s[f]) * (k - f);
 }
 
-function readLine(g: Uint8Array, w: number, h: number, thr: number, nd: number, local: boolean): Float32Array[] | null {
+type LineHit = { lab: Int32Array; w: number; l: Comp[] };
+function readLineComps(g: Uint8Array, w: number, h: number, thr: number, nd: number, local: boolean): LineHit | null {
   const { L, lab } = lines(g, w, h, thr);
   const c = L.filter((l) => l.length === nd); if (!c.length) return null;
   const l = c.reduce((a, b) => (b[0][3] > a[0][3] ? b : a));
-  if (!local) return l.map((cc) => glyph(lab, w, cc));
+  if (!local) return { lab, w, l };
   // countdown sits on a dark box: re-threshold the line between box and text
   const x0 = Math.max(0, l[0][0] - 2), x1 = Math.min(w, l[l.length - 1][0] + l[l.length - 1][2] + 2);
   const y0 = Math.max(0, Math.min(...l.map((q) => q[1])) - 2), y1 = Math.min(h, Math.max(...l.map((q) => q[1] + q[3])) + 2);
@@ -108,9 +111,11 @@ function readLine(g: Uint8Array, w: number, h: number, thr: number, nd: number, 
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const v = g[y * w + x]; patch[(y - y0 + 1) * pw + (x - x0 + 1)] = v; inner[k++] = v; }
   const t2 = (pct(inner, 0.95) + pct(inner, 0.5)) / 2;
   const r2 = lines(patch, pw, ph, t2); const c2 = r2.L.filter((q) => q.length === nd);
-  if (!c2.length) return l.map((cc) => glyph(lab, w, cc));
-  const l2 = c2.reduce((a, b) => (b[0][3] > a[0][3] ? b : a));
-  return l2.map((cc) => glyph(r2.lab, pw, cc));
+  if (!c2.length) return { lab, w, l };
+  return { lab: r2.lab, w: pw, l: c2.reduce((a, b) => (b[0][3] > a[0][3] ? b : a)) };
+}
+function readLine(g: Uint8Array, w: number, h: number, thr: number, nd: number, local: boolean): Float32Array[] | null {
+  const r = readLineComps(g, w, h, thr, nd, local); return r ? r.l.map((cc) => glyph(r.lab, r.w, cc)) : null;
 }
 
 function classify(v: Float32Array, T: Tpl, minMargin = 3): number | null {
@@ -149,7 +154,7 @@ export function brightness(img: ImageData): number { return pct(grayRegion(img, 
 const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
 export { median };
 
-export type Sample = { t: number; cd: number | null; clk: number | null };
+export type Sample = { t: number; cd: number | null; clk: number | null; g16?: Float32Array[] | null };
 
 /** video-minus-game offsets that agree with their neighbours */
 export function offsets(samples: Sample[]): [number, number][] {
@@ -207,4 +212,28 @@ export function finishTime(samples: Sample[], off: [number, number][], lastSplit
   const cnt = new Map<number, number>(); after.forEach((s) => cnt.set(s.clk as number, (cnt.get(s.clk as number) ?? 0) + 1));
   let best: number | null = null, bc = 0; cnt.forEach((c, v) => { if (c > bc) { bc = c; best = v; } });
   return bc >= 3 ? best : null;
+}
+
+/** one countdown frame: gray region, value (fixed templates) and 16x24 glyphs for the per-video font */
+export type CdFrame = { gray: Uint8Array; v: number | null; g16: Float32Array[] | null };
+export function cdFrame(img: ImageData, P: number): CdFrame {
+  const gray = grayRegion(img, RA); const r = readLineComps(gray, RA.w, RA.h, 0.8 * P, 4, true);
+  if (!r) return { gray, v: null, g16: null };
+  const d = r.l.map((cc) => classify(glyph(r.lab, r.w, cc), T_CD, 6));
+  let v: number | null = null;
+  if (!d.some((x) => x === null)) { const [m1, m2, s1, s2] = d as number[]; const ss = s1 * 10 + s2; if (ss <= 59) v = (m1 * 10 + m2) * 60 + ss; }
+  return { gray, v, g16: r.l.map((cc) => glyph(r.lab, r.w, cc, G16.w, G16.h)) };
+}
+/** distance of a 16x24 glyph to digit d: best of the shipped templates and this video's own template */
+export function digitDist(d: number, v: Float32Array, own: (Float32Array | null)[]): number {
+  let best = 1e9;
+  T_CD16.data.forEach((t, i) => { if (T_CD16.label[i] !== d) return; let e = 0; for (let j = 0; j < t.length; j++) { const q = t[j] - v[j]; e += q * q; } if (e < best) best = e; });
+  const o = own[d]; if (o) { let e = 0; for (let j = 0; j < o.length; j++) { const q = o[j] - v[j]; e += q * q; } if (e < best) best = e; }
+  return best;
+}
+/** box of the tens-of-seconds digit of the countdown (global threshold), in region coordinates */
+export function tensBox(gray: Uint8Array, P: number): [number, number, number, number] | null {
+  const { L } = lines(gray, RA.w, RA.h, 0.8 * P); const c = L.filter((l) => l.length === 4); if (!c.length) return null;
+  const l = c.reduce((a, b) => (b[0][3] > a[0][3] ? b : a)); const t = l[2];
+  return [Math.max(0, t[0] - 2), Math.max(0, t[1] - 2), t[2] + 4, t[3] + 4];
 }
