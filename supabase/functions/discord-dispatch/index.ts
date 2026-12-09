@@ -222,9 +222,14 @@ async function housekeeping() {
     }
   }
   const removalsRetried = await retryRemovals();
-  const roleCatchUps = await roleCatchUp();
   const feedErrorsNotified = await feedErrorNotices();
-  return { guilds: byGuild.size, guildsRemoved, feedsRemoved, removalsRetried, roleCatchUps, feedErrorsNotified, ...(await retention()) };
+  return { guilds: byGuild.size, guildsRemoved, feedsRemoved, removalsRetried, feedErrorsNotified };
+}
+// Second daily run (Fausto 09.12.2026): the single housekeeping call needed 51.7 of its 55 s, so role catch-up and
+// retention cleanup run 15 minutes later in their own call (body {"housekeeping": "cleanup"}, cron "discord-housekeeping-cleanup").
+async function housekeepingCleanup() {
+  const roleCatchUps = await roleCatchUp();
+  return { roleCatchUps, ...(await retention()) };
 }
 // Feed error notices (Fausto 09.12.2026, bot review): a feed that has failed for more than a day gets ONE notice.
 // First try a short hint in the feed's own channel (works when e.g. only "Create Events" is missing); if the bot
@@ -1292,6 +1297,7 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   try { await refreshEventImages(); } catch (err) { console.error("event images", err); }
   if (body?.housekeeping === true) return json(await housekeeping());
+  if (body?.housekeeping === "cleanup") return json(await housekeepingCleanup());
   if (body?.videos === true) return json(await handleVideos());
   if (body?.channels === true) {
     const r = await discord("GET", `/guilds/${ROLE_GUILD}/channels`);
