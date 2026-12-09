@@ -68,9 +68,27 @@ function glyph(lab: Int32Array, w: number, c: Comp, TW = 12, TH = 18): Float32Ar
   return v;
 }
 
-function lines(g: Uint8Array, w: number, h: number, thr: number) {
+function lines(g: Uint8Array, w: number, h: number, thr: number, merge = false) {
   const b = new Uint8Array(w * h); for (let i = 0; i < b.length; i++) b[i] = g[i] > thr ? 1 : 0;
-  const { cs: all, lab } = comps(b, w, h);
+  const { cs: all0, lab } = comps(b, w, h);
+  // countdown only: a thin stroke can fall under the threshold and split a digit into a top and a bottom part
+  // (a "3" on a dark background, RD Thrax 09.12.): merge parts stacked on top of each other into one component.
+  // Not for the race clock: tested on 2 videos, it never helped there and cost a few reads
+  const all = merge ? all0.filter((c) => c[3] >= 3).sort((p, q) => p[0] - q[0]) : all0; const gone = new Set<number>();
+  for (let i = 0; merge && i < all.length; i++) {
+    if (gone.has(i)) continue; const a = all[i];
+    for (let j = i + 1; j < all.length && all[j][0] <= a[0] + a[2]; j++) {
+      if (gone.has(j)) continue; const c = all[j];
+      const ox = Math.min(a[0] + a[2], c[0] + c[2]) - Math.max(a[0], c[0]);
+      const gap = Math.max(a[1], c[1]) - Math.min(a[1] + a[3], c[1] + c[3]);
+      if (ox < 0.6 * Math.min(a[2], c[2]) || gap < -2 || gap > 0.25 * Math.max(a[3], c[3]) + 1 || Math.min(a[3], c[3]) < 0.3 * Math.max(a[3], c[3])
+        || Math.max(a[2], c[2]) > 1.5 * Math.min(a[2], c[2])) continue; // only parts on top of each other, of similar width
+      for (let y = c[1]; y < c[1] + c[3]; y++) for (let x = c[0]; x < c[0] + c[2]; x++) if (lab[y * w + x] === c[4]) lab[y * w + x] = a[4];
+      const x0 = Math.min(a[0], c[0]), y0 = Math.min(a[1], c[1]);
+      a[2] = Math.max(a[0] + a[2], c[0] + c[2]) - x0; a[3] = Math.max(a[1] + a[3], c[1] + c[3]) - y0; a[0] = x0; a[1] = y0; gone.add(j);
+    }
+  }
+  for (let i = all.length - 1; i >= 0; i--) if (gone.has(i)) all.splice(i, 1);
   const cs = all.filter((c) => c[0] > 0 && c[1] > 0 && c[0] + c[2] < w && c[1] + c[3] < h && c[3] >= 8 && c[2] <= c[3] * 1.2)
     .sort((a, b2) => b2[3] - a[3]);
   const used = new Set<number>(); const L: Comp[][] = [];
@@ -99,7 +117,7 @@ function pct(arr: Uint8Array, p: number): number {
 
 type LineHit = { lab: Int32Array; w: number; l: Comp[] };
 function readLineComps(g: Uint8Array, w: number, h: number, thr: number, nd: number, local: boolean): LineHit | null {
-  const { L, lab } = lines(g, w, h, thr);
+  const { L, lab } = lines(g, w, h, thr, local);
   const c = L.filter((l) => l.length === nd); if (!c.length) return null;
   const l = c.reduce((a, b) => (b[0][3] > a[0][3] ? b : a));
   if (!local) return { lab, w, l };
@@ -110,7 +128,7 @@ function readLineComps(g: Uint8Array, w: number, h: number, thr: number, nd: num
   let k = 0;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const v = g[y * w + x]; patch[(y - y0 + 1) * pw + (x - x0 + 1)] = v; inner[k++] = v; }
   const t2 = (pct(inner, 0.95) + pct(inner, 0.5)) / 2;
-  const r2 = lines(patch, pw, ph, t2); const c2 = r2.L.filter((q) => q.length === nd);
+  const r2 = lines(patch, pw, ph, t2, true); const c2 = r2.L.filter((q) => q.length === nd);
   if (!c2.length) return { lab, w, l };
   return { lab: r2.lab, w: pw, l: c2.reduce((a, b) => (b[0][3] > a[0][3] ? b : a)) };
 }
@@ -179,7 +197,16 @@ export function jumps(samples: Sample[]): [number, number, number][] {
     if (d > 7 && d < 13) {
       let m = Math.max(1, k - 2); while (m < b.length - 1 && Math.abs(b[m] - mb[k]) >= 1.5) m++;
       let p = m - 1; while (p > 0 && Math.abs(b[p] - level) >= 1.5 && t[m] - t[p] < 3) p--;
-      if (!out.length || t[p] - out[out.length - 1][1] > 2) out.push([t[p], t[m], mb[k]]);
+      // the same jump found twice (after a misread run) is skipped; a jump right after a long unread stretch is not
+      const prev = out[out.length - 1];
+      if (!prev || t[p] - prev[1] > 2 || Math.abs(mb[k] - prev[2]) > 5) out.push([t[p], t[m], mb[k]]);
+      level = mb[k]; low = high = 0;
+    } else if (d > 17 && d < 23) {
+      // two checkpoints inside a stretch the countdown couldn't be read in: one window for each, the fine
+      // search reads every frame in it
+      let m = Math.max(1, k - 2); while (m < b.length - 1 && Math.abs(b[m] - mb[k]) >= 1.5) m++;
+      let p = m - 1; while (p > 0 && Math.abs(b[p] - level) >= 1.5) p--;
+      if (t[m] - t[p] < 16) { out.push([t[p], t[m], mb[k] - 10]); out.push([t[p], t[m], mb[k]]); }
       level = mb[k]; low = high = 0;
     } else if (Math.abs(d) <= 2) { level = mb[k]; low = high = 0; }
     else {
@@ -233,7 +260,7 @@ export function digitDist(d: number, v: Float32Array, own: (Float32Array | null)
 }
 /** box of the tens-of-seconds digit of the countdown (global threshold), in region coordinates */
 export function tensBox(gray: Uint8Array, P: number): [number, number, number, number] | null {
-  const { L } = lines(gray, RA.w, RA.h, 0.8 * P); const c = L.filter((l) => l.length === 4); if (!c.length) return null;
+  const { L } = lines(gray, RA.w, RA.h, 0.8 * P, true); const c = L.filter((l) => l.length === 4); if (!c.length) return null;
   const l = c.reduce((a, b) => (b[0][3] > a[0][3] ? b : a)); const t = l[2];
   return [Math.max(0, t[0] - 2), Math.max(0, t[1] - 2), t[2] + 4, t[3] + 4];
 }

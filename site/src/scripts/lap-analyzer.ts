@@ -71,6 +71,8 @@ export function initLapAnalyzer() {
     }
     samples.sort((a, b) => a.t - b.t);
     const off = offsets(samples); const J = jumps(samples);
+    // diagnosis for testers' videos (read in the browser console): coarse countdown reads and checkpoint windows
+    (window as any).__laDebug = { n: samples.length, dur, J: J.map((j) => [...j]), cd: samples.map((q) => [Math.round(q.t * 1000) / 1000, q.cd]) };
     if (off.length < 50 || J.length < GELLHORN_CHECKPOINTS - 3) {
       setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found). Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
       prog.hidden = true; return;
@@ -81,6 +83,8 @@ export function initLapAnalyzer() {
     //    level (+10 s)"; c) frames the digits can't be read in: watch only the tens digit (a jump changes it,
     //    a regular 1-second tick changes the units digit).
     const own: (Float32Array | null)[] = Array(10).fill(null);
+    // Es[i]: countdown phase of segment i (countdown = ceil(Es[i] - t)); segment i lies before jump i
+    const Es: (number | null)[] = Array(J.length + 1).fill(null);
     {
       const acc: Float32Array[][] = Array.from({ length: 10 }, () => []);
       const bounds = [0, ...J.map(([a, b]) => (a + b) / 2), dur];
@@ -90,6 +94,9 @@ export function initLapAnalyzer() {
         const bs = seg.map((q) => (q.cd as number) + q.t); const lvl = median(bs);
         const near = bs.filter((x) => Math.abs(x - lvl) < 1.2).sort((x, y) => x - y); if (near.length < 3) continue;
         const E = near[Math.floor(near.length * 0.1)];
+        // cd + t lies in [phase, phase + 1): the middle of the 20th and the 80th percentile minus 1 is unbiased and
+        // robust against a few misread coarse values
+        Es[i] = (near[Math.floor(near.length * 0.2)] + near[Math.floor(near.length * 0.8)] - 1) / 2;
         for (const q of seg) {
           if (!q.g16 || q.g16.length !== 4) continue;
           const x = E - q.t; const c = Math.ceil(x); const fr = c - x;
@@ -104,10 +111,31 @@ export function initLapAnalyzer() {
     const xr = (m1: Uint8Array, m2: Uint8Array) => { let s2 = 0; for (let j = 0; j < m1.length; j++) s2 += m1[j] ^ m2[j]; return s2; };
     for (let k = 0; k < J.length; k++) {
       const [a, b, lvl] = J[k];
-      type F = { t: number; lab: 0 | 1 | null; gray: Uint8Array; mask: Uint8Array };
+      // phase from the segment before the jump and the one after it (-10 s). They agree within about ±0.2 s on
+      // the test laps. The first segment also holds the start countdown: for the first checkpoint only the segment
+      // after it counts; if the two disagree, the last segment (finish) is the less reliable one
+      const eB = Es[k], eA = Es[k + 1] !== null ? (Es[k + 1] as number) - 10 : null;
+      const Eo = k === 0 && eA !== null ? eA : eB === null ? eA : eA === null ? eB : Math.abs(eB - eA) <= 0.5 ? (eB + eA) / 2 : k === J.length - 1 ? eB : null;
+      // lab: 0 old level, 1 new level, 2 new level only if the phase estimate is a little off (old+9 / old+11, seen
+      // when a checkpoint falls on a 1-second tick, NOISY 09.12.) - also what a misread units digit looks like
+      type F = { t: number; lab: 0 | 1 | 2 | null; gray: Uint8Array; mask: Uint8Array };
       const fr: F[] = [];
-      const label = (g: Float32Array[] | null, t: number): 0 | 1 | null => {
+      const label = (g: Float32Array[] | null, t: number): 0 | 1 | 2 | null => {
         if (!g || g.length !== 4) return null;
+        // phase known: at time t only one old and one new value are possible (two near a 1-second tick). Compare
+        // the frame with exactly these values instead of reading digits freely: old and new always differ in the
+        // tens digit, so a units digit the font makes ambiguous (0/9 at night xI-GHOS, 6/8 in daylight iknmui,
+        // 09.12.) can't decide it. Distances on test frames: right class 30-90, wrong class +110 or more
+        if (Eo !== null) {
+          const x = Eo - t; const c = Math.ceil(x); const fr = c - x;
+          const ok = fr < 0.15 ? [c, c + 1] : fr > 0.85 ? [c, c - 1] : [c];
+          const dist = (v: number) => { if (v < 0) return 1e9; const d = [Math.floor(v / 600), Math.floor(v / 60) % 10, Math.floor((v % 60) / 10), v % 10]; return d.reduce((s2, dd, j) => s2 + digitDist(dd, g[j], own), 0); };
+          const b0 = Math.min(...ok.map(dist)), b1 = Math.min(...ok.map((v) => dist(v + 10)));
+          const b2 = Math.min(...ok.flatMap((v) => [v + 9, v + 11]).filter((v) => !ok.includes(v - 10)).map(dist));
+          const bn = Math.min(b1, b2);
+          if (Math.min(b0, bn) > 150 || Math.abs(b0 - bn) < 40) return null;
+          return b0 < bn ? 0 : b1 <= b2 ? 1 : 2;
+        }
         const dg = g.map((v) => { let bd = 0, be = 1e9; for (let d = 0; d < 10; d++) { const e = digitDist(d, v, own); if (e < be) { be = e; bd = d; } } return bd; });
         const sec = dg[2] * 10 + dg[3]; if (sec > 59) return null;
         // minutes from the context: a misread minute digit must not throw the frame away
@@ -115,23 +143,35 @@ export function initLapAnalyzer() {
         for (let m = 0; m < 4; m++) for (const [L, l] of [[lvl, 1], [lvl - 10, 0]] as [number, 0 | 1][]) { const e = Math.abs(m * 60 + sec + t - L); if (e < best) { best = e; lb = l; } }
         return best < 3 ? lb : null;
       };
-      const findJump = () => {
+      const isNew = (q: F) => q.lab === 1 || q.lab === 2;
+      // returns the jump frame, or "wait" while a candidate made of uncertain (2) reads still needs the next second
+      const findJump = (final: boolean): F | null | 'wait' => {
         const rd = fr.filter((q) => q.lab !== null);
         for (let i = 0; i < rd.length; i++) {
-          if (rd[i].lab !== 1) continue;
+          if (!isNew(rd[i])) continue;
           const nx = rd.slice(i + 1, i + 19); // the digit "pop" after a jump can look old for a few frames
-          if (nx.length >= 6 && nx.filter((q) => q.lab === 1).length >= 0.6 * nx.length) return rd[i];
+          if (!(nx.length >= 6 && nx.filter(isNew).length >= 0.6 * nx.length)) continue;
+          if (nx.filter((q) => q.lab === 1).length >= 3) return rd[i];
+          // only uncertain reads: a real jump shows clear new-level values after the next tick, a misread digit
+          // falls back to the old level
+          const t0 = rd[i].t; const later = rd.filter((q) => q.t > t0 + 0.35 && q.t <= t0 + 1.2);
+          const n1 = later.filter((q) => q.lab === 1).length, n0 = later.filter((q) => q.lab === 0).length;
+          if (n1 >= 3 && n1 > n0) return rd[i];
+          if (!final && fr[fr.length - 1].t < t0 + 1.2) return 'wait';
         }
         return null;
       };
       let hit: F | null = null;
-      for (let t = a - 0.1; t <= b + 0.6; t += 1 / fps) {
+      for (let t = a - 0.1; ; t += 1 / fps) {
         const img = await seek(t + 0.25 / fps); const cf = cdFrame(img, P);
         fr.push({ t, lab: label(cf.g16, t), gray: cf.gray, mask: countdownMask(img, P) });
-        hit = findJump();
-        if (hit && fr.filter((q) => q.t > hit!.t && q.lab !== null).length >= 18) break;
+        const h = findJump(false);
+        if (h && h !== 'wait' && fr.filter((q) => q.t > h.t && q.lab !== null).length >= 18) break;
+        if (t > b + 0.6 && h !== 'wait') break;
+        if (t > b + 2) break;
       }
-      hit = findJump();
+      { const h = findJump(true); hit = h === 'wait' ? null : h; }
+      ((window as any).__laDebug.fine ??= []).push({ k, Eo, fr: fr.map((q) => [Math.round(q.t * 1000) / 1000, q.lab]) });
       if (!hit) {
         const D = xr(fr[0].mask, fr[fr.length - 1].mask);
         const i = fr.findIndex((q) => xr(q.mask, fr[0].mask) >= 0.5 * D);
@@ -166,6 +206,7 @@ export function initLapAnalyzer() {
       const pick = wrCum.map((w) => keep.reduce((b, c) => (Math.abs((c.s as number) - w * scale) < Math.abs((b.s as number) - w * scale) ? c : b)));
       keep.length = 0; [...new Set(pick)].forEach((c) => keep.push(c));
     }
+    (window as any).__laDebug.cps = cps.slice(); (window as any).__laDebug.keep = keep.map((c) => [c.t, c.s]);
     cps.length = 0; keep.forEach((c) => cps.push(c.t));
     const unsureCp = keep.map((c, i) => (c.u ? i : -1)).filter((i) => i >= 0);
     const splits = keep.map((c) => c.s);
