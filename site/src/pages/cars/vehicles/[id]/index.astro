@@ -132,7 +132,8 @@ const hasStats = statRows.some((r) => r.value != null) || ratingTiles.some((r) =
 // Drive / Seats / Storage come from the info page and show even before any stat is read (Fausto 21.11.2026).
 // Pickups: "6 (4 + 2 in the bed)" -- the bed seats only count when it is empty (DEC-0258).
 const seatsText = !vehicle.seats ? notRecorded : vehicle.seatsCab ? `${vehicle.seats} (${vehicle.seatsCab} + ${vehicle.seats - vehicle.seatsCab} in the bed)` : String(vehicle.seats);
-const hasFacts = qm != null || vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage != null;
+// Top speed and quarter mile only show when measured (Fausto 09.12.2026), no "Not recorded yet" row.
+const hasFacts = speed != null || qm != null || vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage != null;
 const showAvg = statRows.some((r) => r.avg != null);
 const statVals = [...STAT_ROWS.map((r) => r.key), 'rating_road', 'rating_offroad'].map((k) => (vals as any)[k]).filter(Boolean);
 const statsPlatform: string | null = statVals.find((v: any) => v.platform)?.platform ?? null;
@@ -401,8 +402,8 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           </div>
           <div class="vst-side">
             <dl class="vst-facts">
-              <div><dt>Top speed</dt><dd class:list={{ 'is-tba': speed == null }}>{speed != null ? <><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</> : notRecorded}</dd></div>
-              <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd class:list={{ 'is-tba': qm == null }}>{qm != null ? <>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</> : notRecorded}</dd></div>
+              {speed != null && <div><dt>Top speed</dt><dd><><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</></dd></div>}
+              {qm != null && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd><>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</></dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
               <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
@@ -426,8 +427,8 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           </div>
         </div>
         <dl class="vst-facts is-solo">
-          <div><dt>Top speed</dt><dd class:list={{ 'is-tba': speed == null }}>{speed != null ? <><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</> : notRecorded}</dd></div>
-          <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd class:list={{ 'is-tba': qm == null }}>{qm != null ? <>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</> : notRecorded}</dd></div>
+          {speed != null && <div><dt>Top speed</dt><dd><><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</></dd></div>}
+          {qm != null && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd><>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</></dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
           <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
           <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
