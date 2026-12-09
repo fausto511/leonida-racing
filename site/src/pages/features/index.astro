@@ -110,7 +110,11 @@ const open = [
   { t: 'Classes, manufacturers & families', c: 'Browse every car by class, manufacturer or model family.', href: 'cars/classes/' },
   { t: 'New cars', c: 'Officially revealed GTA VI cars with no counterpart in an earlier GTA game.', href: 'cars/new-cars/' },
   { t: 'Community tracks', c: 'Race jobs by type, layout, vehicle class and lobby size.', href: 'community/tracks/' },
-  { t: 'Racing guide', c: 'What is confirmed about racing in GTA VI, and what is still open.', href: 'guide/' },
+  // Added 09.12.2026 (Fausto): mod shop finder, Gellhorn guide, real-life cars; "Racing guide" -> "Guide". Claude placeholders -> Codex.
+  { t: 'Mod shop finder', c: 'Type a car and see its specialist shop, what other shops offer it, and what upgrades really do.', href: 'guide/mod-shops/' },
+  { t: 'Gellhorn guide', c: 'Every race at the track with buy-ins, rentals, ratings, and prizes.', href: 'guide/gellhorn-motorsports-park/' },
+  { t: 'Real-life cars', c: 'Which real car each GTA VI car is modeled on.', href: 'cars/real-life-cars/' },
+  { t: 'Guide', c: 'Sourced overview of GTA VI cars, tuning, garages, and racing.', href: 'guide/' },
 ];
 
 const jump = [...sections.map((s) => ({ id: s.id, h: s.h })), { id: 'faq', h: 'FAQ' }, { id: 'open', h: 'No account needed' }];

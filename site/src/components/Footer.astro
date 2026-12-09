@@ -28,10 +28,14 @@ const columns: { head: string; href?: string; links: { label: string; href: stri
     { label: 'Crews', href: `${base}community/crews/` },
     { label: 'Discord server', href: `${base}discord/` },
   ] },
+  // Guide column (Fausto 09.12.2026): the guide's sub-pages; labels = Claude placeholders -> Codex.
+  { head: 'Guide', href: `${base}guide/`, links: [
+    { label: 'Mod shops', href: `${base}guide/mod-shops/` },
+    { label: 'Gellhorn Motorsports Park', href: `${base}guide/gellhorn-motorsports-park/` },
+    { label: 'How we measure', href: `${base}cars/how-we-measure/` }, // DEC-0251
+  ] },
   { head: 'More', links: [
     { label: 'Features', href: `${base}features/` }, // RS-0127 (Fausto 15.11.)
-    { label: 'Guide', href: `${base}guide/` },
-    { label: 'How we measure', href: `${base}cars/how-we-measure/` }, // DEC-0251
     { label: 'About', href: `${base}about/` },
     { label: 'Contact', href: `${base}legal/#contact` },
     { label: 'Report a time', href: `${base}report/` },
