@@ -561,6 +561,43 @@ function recordDigest(items: RecItem[]) {
 const renderRecords = (items: RecItem[]) => (items.length === 1 ? recordCard(items[0]) : recordDigest(items));
 const recordSort = (a: any, b: any) => (SCOPE_ORDER[a.records[0].scope] - SCOPE_ORDER[b.records[0].scope]) || (a.lap_time_ms - b.lap_time_ms);
 
+// Weekly records recap (Fausto 09.12.2026): every Monday, each Gellhorn record feed gets ONE post with the records
+// set in its feed over the last 7 days (fastest lap per record), plus a link to the leaderboard. No post in a quiet
+// week, no extra feed, no mentions. Cron "discord-weekly-records", body {"weekly": "records"}. COPY: Claude placeholder.
+const WEEKLY_MAX_LINES = 25;
+async function weeklyRecords(): Promise<number> {
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const { data: feeds } = await db.from("discord_feeds").select("*").eq("source", "gellhorn");
+  let n = 0;
+  for (const f of feeds ?? []) {
+    const { data: posts } = await db.from("discord_record_posts").select("run_id,info").eq("feed_id", f.feed_id).gte("created_at", since);
+    if (!posts?.length) continue;
+    const best = new Map<string, { rec: any; info: any; run_id: string }>();
+    for (const p of posts as any[]) for (const r of (p.info?.records ?? []) as any[]) {
+      const k = r.scope === "vehicle" ? `vehicle:${p.info.vehicle_id}` : `${r.scope}:${r.key ?? ""}`;
+      const cur = best.get(k);
+      if (!cur || p.info.lap_time_ms < cur.info.lap_time_ms) best.set(k, { rec: r, info: p.info, run_id: p.run_id });
+    }
+    if (!best.size) continue;
+    const list = [...best.values()].sort((a, b) => (SCOPE_ORDER[a.rec.scope] - SCOPE_ORDER[b.rec.scope])
+      || String(a.rec.key ?? carName(a.info)).localeCompare(String(b.rec.key ?? carName(b.info))));
+    const names = await driverNames([...new Set(list.map((x) => x.run_id))]);
+    const lines = list.slice(0, WEEKLY_MAX_LINES).map((x) =>
+      `• **${recordName(x.rec, x.info)}** · ${lapTime(x.info.lap_time_ms)} · ${esc(names[x.run_id] ?? "Deleted driver")} · ${esc(carName(x.info))}`);
+    if (list.length > WEEKLY_MAX_LINES) lines.push(`…and ${list.length - WEEKLY_MAX_LINES} more`);
+    const r = await discord("POST", `/channels/${f.channel_id}/messages`, {
+      allowed_mentions: { parse: [] },
+      embeds: [{ author: { name: "Gellhorn International Raceway" }, title: list.length === 1 ? "1 new record this week" : `${list.length} new records this week`,
+        url: TRACK_URL, color: ORANGE, description: clip(lines.join("\n"), 4000), footer: { text: "Leonida Racing · weekly recap · video-verified laps" } }],
+      components: [row(linkButton("All times", TRACK_URL), linkButton("Add to your server", INVITE))],
+    });
+    if (r.ok) { n++; if (f.last_error) await feedError(f, null); continue; }
+    if (await handleGone(f, r)) continue;
+    await feedError(f, describeFail(r, "post in the channel"));
+  }
+  return n;
+}
+
 async function driverNames(runIds: string[]): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   if (!runIds.length) return out;
@@ -672,6 +709,8 @@ async function handleRecords(): Promise<number> {
 // ---------- card ----------
 function card(e: any, going: number) {
   const cancelled = e.status === "cancelled";
+  // Ended cards (Fausto 09.12.2026): grey, no sign-up buttons, no image; Details stays. COPY: Claude placeholder.
+  const ended = !cancelled && endOf(e).getTime() < Date.now();
   const hostDiscord = e.discord_url ?? e.host?.discord_url ?? null;
   // Host PSN name links to the PSN profile (friend request from the PlayStation app / browser).
   const psnLink = !cancelled && e.host_name ? `[${e.host_name}](https://profile.playstation.com/${encodeURIComponent(e.host_name)})` : null;
@@ -683,24 +722,25 @@ function card(e: any, going: number) {
     { name: "Going", value: goingValue(e, going, !cancelled && e.registration === "closed"), inline: true },
   ];
   const embed: Record<string, unknown> = {
-    author: { name: typeLine(e) }, title: clip(`${cancelled ? "Cancelled: " : ""}${e.title}${e._round ? ` \u00b7 Round ${e._round.no} of ${e._round.total}` : ""}`, 256), url: eventUrl(e),
-    color: cancelled ? CORAL : ORANGE, fields,
+    author: { name: typeLine(e) }, title: clip(`${cancelled ? "Cancelled: " : ended ? "Ended: " : ""}${e.title}${e._round ? ` \u00b7 Round ${e._round.no} of ${e._round.total}` : ""}`, 256), url: eventUrl(e),
+    color: cancelled ? CORAL : ended ? GREY : ORANGE, fields,
     footer: { text: e.members_only ? "Crew members only · Leonida Racing · times shown in your time zone" : "Leonida Racing · times shown in your time zone" },
   };
   if (cancelled) embed.description = "This event has been cancelled.";
+  else if (ended) embed.description = "This event has ended.";
   else if (e.description) embed.description = clip(String(e.description), 300);
-  if (!cancelled) embed.image = { url: `${SITE}/images/hub/${IMG[e.event_type] ?? "hub-events"}-1672.jpg` };
+  if (!cancelled && !ended) embed.image = { url: `${SITE}/images/hub/${IMG[e.event_type] ?? "hub-events"}-1672.jpg` };
   // Package 4: I'm in / Withdraw (handled by discord-interactions, rpc discord_rsvp).
   const full = !!e.max_participants && going >= e.max_participants;
   const buttons: Record<string, unknown>[] = [];
-  if (!cancelled) {
+  if (!cancelled && !ended) {
     const season = e.series?.kind === "league";
     buttons.push({ type: 2, style: 3, label: full ? "Full" : e.registration === "closed" ? "Sign-ups closed" : season ? "Join championship" : "I'm in", custom_id: `rsvp:in:${e.event_id}`, disabled: full || e.registration === "closed" });
     buttons.push({ type: 2, style: 2, label: season ? "Leave championship" : "Withdraw", custom_id: `rsvp:out:${e.event_id}` });
   }
   buttons.push(linkButton("Details", eventUrl(e)));
-  if (!cancelled && hostDiscord) buttons.push(linkButton("Host Discord", hostDiscord));
-  if (!cancelled) buttons.push(linkButton("Add to your server", INVITE));
+  if (!cancelled && !ended && hostDiscord) buttons.push(linkButton("Host Discord", hostDiscord));
+  if (!cancelled && !ended) buttons.push(linkButton("Add to your server", INVITE));
   return { embeds: [embed], components: [row(...buttons)], allowed_mentions: { parse: [] } };
 }
 // Cover image for server events: Discord wants a data URI (shown cropped to
@@ -853,12 +893,22 @@ async function sync(f: any, eventId: string, e: any | null, going: number, depth
       else { await feedError(f, describeFail(s, "create server events")); console.log("event create failed", s.status, s.text.slice(0, 300)); }
     }
   }
-  await db.from("discord_messages").update({ scheduled_event_id: sched, state: cancelled ? "cancelled" : "live", updated_at: new Date().toISOString() })
+  await db.from("discord_messages").update({ scheduled_event_id: sched, state: cancelled ? "cancelled" : endOf(e).getTime() < now ? "ended" : "live", updated_at: new Date().toISOString() })
     .eq("feed_id", f.feed_id).eq("event_id", eventId);
   if (r.ok && (sched || !f.native_events || !future || cancelled)) await feedError(f, null); // REMOVED counts as fine
 }
 
 // ---------- outbox handlers ----------
+// Ended events (Fausto 09.12.2026): re-render live cards once their event is over (cron condition discord_cards_ended_pending).
+async function handleEndedCards(): Promise<number> {
+  const { data: refs } = await db.from("discord_messages").select("event_id").eq("state", "live").not("message_id", "is", null).limit(500);
+  const ids = [...new Set((refs ?? []).map((r: any) => r.event_id as string))];
+  if (!ids.length) return 0;
+  const { data: evs } = await db.from("hub_events").select("event_id,starts_at,ends_at").in("event_id", ids);
+  const ended = (evs ?? []).filter((e: any) => endOf(e).getTime() < Date.now()).slice(0, 10);
+  for (const e of ended) await handleEvent(e.event_id);
+  return ended.length;
+}
 async function handleEvent(eventId: string, series = false) {
   const e = await loadEvent(eventId);
   const going = e ? await goingCount(eventId) : 0;
@@ -1298,6 +1348,7 @@ Deno.serve(async (req) => {
   try { await refreshEventImages(); } catch (err) { console.error("event images", err); }
   if (body?.housekeeping === true) return json(await housekeeping());
   if (body?.housekeeping === "cleanup") return json(await housekeepingCleanup());
+  if (body?.weekly === "records") return json({ posted: await weeklyRecords() });
   if (body?.videos === true) return json(await handleVideos());
   if (body?.channels === true) {
     const r = await discord("GET", `/guilds/${ROLE_GUILD}/channels`);
@@ -1314,6 +1365,7 @@ Deno.serve(async (req) => {
   try { done += await handleLfg(); } catch (err) { failed++; console.error("lfg", err); }
   try { done += await handleModAlerts(); } catch (err) { failed++; console.error("mod alerts", err); }
   try { done += await handleRecords(); } catch (err) { failed++; console.error("records", err); }
+  try { done += await handleEndedCards(); } catch (err) { failed++; console.error("ended cards", err); }
   while (Date.now() - started < TIME_BUDGET_MS) {
     const { data: rows, error } = await db.rpc("discord_claim_outbox", { p_limit: 10 });
     if (error) { console.error(error); break; }

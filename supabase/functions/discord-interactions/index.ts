@@ -687,6 +687,37 @@ function cmdHelp(i: any) {
   return ephemeral(lines.join("\n"), [row(linkButton("Bot guide", BOT_GUIDE), addButton)]);
 }
 
+// ---------- welcome after an install (Fausto 09.12.2026) ----------
+// APPLICATION_AUTHORIZED for a server install with the bot scope: one short setup guide in the server's system
+// channel (where Discord posts its own join messages). No system channel or no permission there -> nothing is posted.
+// Events and crews are left out until GTA Online (launch rule). COPY: Claude placeholder, Codex review pending.
+const WELCOME = {
+  allowed_mentions: { parse: [] },
+  embeds: [{ color: ORANGE, title: "Thanks for adding Leonida Racing",
+    description: [
+      "GTA VI car data and Gellhorn lap records, right here in Discord.",
+      "",
+      "**Set up feeds** (needs Manage Server), each in the channel you choose:",
+      "\u2022 `/leonida feed gellhorn`: new lap records at Gellhorn International Raceway",
+      "\u2022 `/leonida feed vehicles`: new cars and new stats",
+      "\u2022 `/leonida feed videos`: new GTA videos and live streams from creators we follow",
+      "",
+      "**For everyone:** `/car`, `/compare` and `/leaderboard`. `/help` lists everything.",
+    ].join("\n"),
+    footer: { text: "Leonida Racing \u00b7 leonidaracing.com" } }],
+  components: [row(linkButton("Bot guide", BOT_GUIDE))],
+};
+async function onWebhookEvent(ev: any) {
+  if (ev?.type !== "APPLICATION_AUTHORIZED") return;
+  const d = ev.data ?? {};
+  if (d.integration_type !== 0 || !d.guild?.id || !(d.scopes ?? []).includes("bot")) return;
+  const channel = d.guild.system_channel_id;
+  if (!channel) { console.log("welcome: no system channel", d.guild.id); return; }
+  await new Promise((res) => setTimeout(res, 3000)); // let the bot member finish joining
+  const r = await api(`/channels/${channel}/messages`, { method: "POST", body: JSON.stringify(WELCOME) });
+  console.log("welcome", d.guild.id, r.status, r.ok ? "" : (await r.text()).slice(0, 200));
+}
+
 function cmdCreateEvent() {
   return ephemeral("Create your event on Leonida Racing. A moderator reviews your first events before they go live. After that, servers that follow your crew or the calendar show it automatically.",
     [row(linkButton("Create Event", `${SITE}/account/events/`))]);
@@ -1299,6 +1330,11 @@ Deno.serve(async (req) => {
   const body = await req.text();
   if (!(await verify(req, body))) return new Response("invalid request signature", { status: 401 });
   const i = JSON.parse(body);
+
+  // Discord Webhook Events (Fausto 09.12.2026): same endpoint, set under Developer Portal > Webhooks.
+  // type 0 = webhook PING, type 1 + event = an event. Interactions never use type 0 and never carry "event".
+  if (i.type === 0) return new Response(null, { status: 204 });
+  if (i.type === 1 && i.event) { bg(onWebhookEvent(i.event)); return new Response(null, { status: 204 }); }
 
   if (i.type === 1) { // PING (Discord verifies the endpoint) -> also refresh the command list
     bg(registerCommands());
