@@ -1,0 +1,17 @@
+setup,run,time_s,counted
+intact,1,10.364,yes
+intact,2,10.297,yes
+intact,3,10.291,yes
+intact,4,10.357,yes
+intact,5,10.258,yes
+intact,6,10.426,no
+no_doors,1,10.157,yes
+no_doors,2,10.190,yes
+no_doors,3,10.223,yes
+no_doors,4,10.190,yes
+no_doors,5,10.190,yes
+no_doors_no_front_fenders,1,10.132,yes
+no_doors_no_front_fenders,2,10.063,yes
+no_doors_no_front_fenders,3,10.097,yes
+no_doors_no_front_fenders,4,10.099,yes
+no_doors_no_front_fenders,5,10.134,yes

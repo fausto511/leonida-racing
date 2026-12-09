@@ -49,6 +49,8 @@ ${STATUS}
 
 - [The Guide](${u('guide/')}): sourced overview of GTA VI cars, driving physics, car theft, customization and mod shops, garages, racing, and car culture, with confirmed facts kept separate from open questions
 - [Gellhorn Motorsports Park guide](${u('guide/gellhorn-motorsports-park/')}): GTA VI’s race track and the park around it: every race series with buy-ins, rentals, ratings and prizes, the layouts, the Time Trial, Whisler Motorsport, and the eight corners modeled on real race tracks
+- [Leonida Labs](${u('labs/')}): controlled GTA VI car tests with method, raw data and limits
+- [Weight reduction test](${u('labs/weight-reduction/')}): Labs Test 001, 15 timed dragstrip runs of a Progen Emerus intact, without doors, and without doors and front fenders; all runs without parts were faster, no overlap
 
 ## Data
 

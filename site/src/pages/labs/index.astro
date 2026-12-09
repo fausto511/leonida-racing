@@ -1,0 +1,73 @@
+---
+// Leonida Labs overview (Fausto 09.12.2026): list of published test reports. Only tests we can fully
+// back up with recordings go here. Linked from the footer only (no main-menu item for now).
+// COPY STATUS: Claude placeholders 09.12.2026 -> Codex review (DEC-0088).
+import Base from '../../layouts/Base.astro';
+import { LAB_TESTS, fmtDate } from '../../data/labs';
+const base = import.meta.env.BASE_URL;
+const tests = [...LAB_TESTS].sort((a, b) => b.no.localeCompare(a.no));
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Leonida Labs: GTA 6 car tests',
+  url: new URL(`${base}labs/`, Astro.site).href,
+  about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
+  hasPart: tests.map((t) => ({ '@type': 'TechArticle', headline: t.title, url: new URL(`${base}labs/${t.slug}/`, Astro.site).href, datePublished: t.published })),
+}];
+---
+<Base
+  title="Leonida Labs: GTA 6 Car Tests"
+  description="Controlled GTA 6 car tests by Leonida Racing. Every report shows the method, the raw data and what the test doesn't prove."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }]}
+  jsonLd={jsonLd}
+>
+  <section class="lb-band lr-band-plain">
+    <div class="wrap lr-band-in lb-band-in">
+      <p class="eyebrow">Leonida Labs</p>
+      <h1 class="display lr-t2">GTA VI car tests</h1>
+      <p class="lr-lede">We test what the game doesn’t tell you. Every report shows how we tested, all the raw numbers and what the test doesn’t prove. We only publish what we can back up with recordings.</p>
+    </div>
+  </section>
+
+  <div class="wrap lb">
+    <ul class="lb-list">
+      {tests.map((t) => (
+        <li>
+          <a class="lb-card card" href={`${base}labs/${t.slug}/`}>
+            <img src={`${base}${t.image}`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+            <div class="lb-card-b">
+              <p class="lb-meta"><span class="lb-no">Test {t.no}</span><span>{t.kind}</span><span>{fmtDate(t.date)}</span></p>
+              <h2 class="lb-title">{t.title}</h2>
+              <p class="lb-q">{t.question}</p>
+              <p class="lb-r"><strong>Result:</strong> {t.result}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="lb-note">How we read car stats for the rest of the site: <a href={`${base}cars/how-we-measure/`}>How we measure</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .lb-band-in.lr-band-in { min-height: 0; padding-bottom: 32px; }
+  .lb { padding-top: var(--lr-gap-head); }
+  .lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; max-width: 980px; }
+  .lb-card { display: grid; grid-template-columns: 340px 1fr; gap: 0; overflow: hidden; color: inherit; text-decoration: none; transition: border-color .15s; }
+  .lb-card:hover { border-color: var(--lr-line-hover); }
+  .lb-card img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; background: var(--lr-raised); }
+  .lb-card-b { padding: 20px 24px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .lb-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--lr-muted); }
+  .lb-no { color: var(--lr-orange); font-weight: 700; letter-spacing: .04em; }
+  .lb-title { margin: 0; font-size: 22px; line-height: 1.25; }
+  .lb-card:hover .lb-title { color: var(--lr-orange); }
+  .lb-q { margin: 0; font-size: 15px; line-height: 1.5; color: var(--lr-text); }
+  .lb-r { margin: 0; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .lb-r strong { color: var(--lr-text); }
+  .lb-note { margin: 28px 0 0; font-size: 15px; color: var(--lr-soft); }
+  .lb-note a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  @media (max-width: 760px) {
+    .lb-card { grid-template-columns: 1fr; }
+    .lb-card img { height: auto; }
+    .lb-card-b { padding: 16px; }
+    .lb-title { font-size: 19px; }
+  }
+</style>

@@ -1,0 +1,226 @@
+---
+// Leonida Labs Test 001: weight reduction on the Gellhorn dragstrip (test Fausto 05.12.2026, report 09.12.2026).
+// Data: TESTPROTOKOLL-Standouts-Karosserie-2026-12-04.md (T5). Only claims backed by the recordings.
+// COPY STATUS: Claude placeholders 09.12.2026 -> Codex review (DEC-0088).
+import Base from '../../../layouts/Base.astro';
+import { LAB_TESTS, fmtDate } from '../../../data/labs';
+const base = import.meta.env.BASE_URL;
+const t = LAB_TESTS.find((x) => x.slug === 'weight-reduction')!;
+const VIDEO_URL = 'https://www.youtube.com/watch?v=gRIkoJBa2U4';
+const CSV = `${base}labs/weight-reduction/leonida-labs-test-001-runs.csv`;
+const pageUrl = new URL(`${base}labs/weight-reduction/`, Astro.site).href;
+
+// Runs in the order they were driven (seconds, dragstrip timer).
+const setups = [
+  { key: 'Intact', runs: [10.364, 10.297, 10.291, 10.357, 10.258] },
+  { key: 'No doors', runs: [10.157, 10.190, 10.223, 10.190, 10.190] },
+  { key: 'No doors + front fenders', runs: [10.132, 10.063, 10.097, 10.099, 10.134] },
+];
+const avg = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+const base0 = avg(setups[0].runs);
+const rows = setups.map((s) => {
+  const a = avg(s.runs);
+  return { ...s, avg: a, best: Math.min(...s.runs), slowest: Math.max(...s.runs), diff: a - base0, pct: ((a - base0) / base0) * 100 };
+});
+const f3 = (n: number) => n.toFixed(3);
+const sgn = (n: number, d = 3) => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(d)}`;
+
+const build = [
+  { k: 'Car', v: 'Progen Emerus' },
+  { k: 'Engine', v: 'Stage 4 (highest)' },
+  { k: 'Induction', v: 'Stage 3 (highest)' },
+  { k: 'Transmission', v: 'Stage 3 (highest)' },
+  { k: 'Exhaust', v: 'Non-stock exhaust' },
+  { k: 'Wheels and tires', v: 'Track Racing Setup with track tires' },
+  { k: 'Road rating', v: '906' },
+  { k: 'Boost', v: 'Fitted, not used in any run' },
+];
+const conditions = [
+  { k: 'Test date', v: fmtDate(t.date) },
+  { k: 'Game version', v: '01.003.000 (current on the test date)' },
+  { k: 'Platform', v: 'PS5 Pro, story mode' },
+  { k: 'Place', v: 'Gellhorn dragstrip, Dragway Trial' },
+  { k: 'Timing', v: 'The game’s own dragstrip timer' },
+];
+const method = [
+  'Before each setup we fully repaired the car, so the only difference was the parts we removed on purpose.',
+  'Every run started with the front splitter right on the start line. We only pressed the throttle when the timer said “Go”.',
+  'Five timed runs per setup, all recorded on video, times read from the result screen.',
+  'Doors: opened and hit once with another car, which knocked both off. The rest of the car stayed undamaged.',
+  'Front fenders: one hit into a wall at an angle. We checked that the wheels were still straight and the suspension was fine. The front splitter stayed on, so the start position didn’t change.',
+];
+const shows = [
+  'On this car and build, the dragstrip times dropped when the doors were missing, and again when the front fenders were missing as well.',
+  'There is no overlap: the slowest run without doors (10.223 s) beat the best run with doors (10.258 s), and the slowest run without doors and fenders (10.134 s) beat the best run without doors (10.157 s).',
+  'The game’s stat panel shows the same values with or without these parts.',
+];
+const notShown = [
+  'Why the car is faster. Lower weight is the obvious explanation, but this test doesn’t prove it.',
+  'Top speed. A dragstrip run measures acceleration only.',
+  'Other cars. We tested one car.',
+  'How much time this saves on a full Gellhorn lap.',
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'TechArticle',
+    headline: 'GTA 6 weight reduction test: doors and fenders off', url: pageUrl,
+    datePublished: t.published, dateModified: t.published,
+    author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
+    publisher: { '@type': 'Organization', name: 'Leonida Racing' },
+    image: new URL(`${base}images/labs/weight-reduction-og.jpg`, Astro.site).href,
+    about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'Dataset',
+    name: 'Leonida Labs Test 001: GTA 6 dragstrip runs with and without body parts',
+    description: 'Fifteen timed dragstrip runs of a fully upgraded Progen Emerus in GTA VI: five intact, five without doors, five without doors and front fenders.',
+    url: pageUrl, temporalCoverage: t.date, license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@type': 'Organization', name: 'Leonida Racing' },
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: new URL(CSV, Astro.site).href }],
+  },
+];
+---
+<Base
+  title="GTA 6 Weight Reduction Test: Doors & Fenders Off"
+  description="Does removing doors and fenders make a GTA 6 car faster? 15 timed dragstrip runs with a Progen Emerus, all raw times, method and limits."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Weight reduction', path: 'labs/weight-reduction/' }]}
+  ogImage="images/labs/weight-reduction-og.jpg"
+  ogImageAlt={t.imageAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  jsonLd={jsonLd}
+>
+  <section class="wr-band lr-band-plain">
+    <div class="wrap lr-band-in wr-band-in">
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Weight reduction</span></nav>
+      <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
+      <h1 class="display lr-t2">Weight reduction test</h1>
+      <p class="lr-lede">{t.result}</p>
+    </div>
+  </section>
+
+  <div class="wrap wr">
+    <section class="wr-top">
+      <a class="wr-video lr-noext" href={VIDEO_URL} target="_blank" rel="noopener" aria-label="Watch the test video on YouTube">
+        <img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" />
+        <span class="wr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg></span>
+        <span class="wr-play-l" aria-hidden="true">Watch on YouTube</span>
+      </a>
+      <dl class="wr-facts card">
+        {conditions.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-q-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
+      <p class="wr-p">Some drivers knock the doors off their car before a fast Gellhorn lap, and some take the front fenders too. Their lap times seemed better. On a full lap that’s hard to prove, because one cleaner corner changes the time. On the dragstrip almost nothing else can vary, so we tested it there.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-res-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-res-h">Results</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl">
+          <thead>
+            <tr><th scope="col">Run</th>{rows.map((r) => <th scope="col">{r.key}</th>)}</tr>
+          </thead>
+          <tbody>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <tr><th scope="row">{i + 1}</th>{rows.map((r) => <td class:list={{ 'is-best': r.runs[i] === r.best, 'is-slow': r.runs[i] === r.slowest }}>{f3(r.runs[i])}</td>)}</tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Average</th>{rows.map((r) => <td>{f3(r.avg)}</td>)}</tr>
+            <tr><th scope="row">vs. intact</th>{rows.map((r, i) => <td>{i === 0 ? '–' : <><span class="wr-d">{sgn(r.diff)} s</span><span class="wr-d">{sgn(r.pct, 1)}%</span></>}</td>)}</tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="wr-cap">Times in seconds from the dragstrip timer, in the order they were driven. <span class="wr-key is-best">best</span> <span class="wr-key is-slow">slowest</span> of each setup. We drove one extra run with the intact car (10.426 s). It isn’t counted, so each setup has five runs; it was the slowest run of the whole test and doesn’t change the result.</p>
+      <p class="wr-dl"><a class="btn btn-s" href={CSV} download>Download all runs (CSV)</a></p>
+    </section>
+
+    <section class="wr-sec wr-two" aria-label="What the test shows and what it doesn't">
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What the test shows</h2>
+        <ul class="wr-ul">{shows.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What it doesn’t show</h2>
+        <ul class="wr-ul is-open">{notShown.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-m-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-m-h">How we tested</h2>
+      <ol class="wr-ol">{method.map((s) => <li>{s}</li>)}</ol>
+      <h3 class="wr-h3">Test car</h3>
+      <dl class="wr-facts card wr-build">{build.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-lb-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-lb-h">On the Gellhorn leaderboard</h2>
+      <p class="wr-p">Removing parts is allowed in Time Attack. Laps with removed parts are marked with a wrench, and you can hide them with the filter. <a href={`${base}time-attack/gellhorn-international-raceway/`}>See the leaderboard</a></p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-c-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
+      <p class="wr-cite card">Leonida Labs, Test {t.no}: Weight reduction. Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
+      <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published. If a game update changes the result, we test again and note it here.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wr-band-in.lr-band-in { min-height: 0; padding-bottom: 32px; }
+  .wr { padding-top: var(--lr-gap-head); }
+  .wr > section { max-width: 980px; }
+  .wr-sec { padding-top: var(--lr-gap-sec); }
+  .wr-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+  .wr-video { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .wr-video img { display: block; width: 100%; height: auto; }
+  /* link only, no embed (no YouTube cookies), Fausto 04.12.2026 */
+  .wr-video::after { content: ''; position: absolute; inset: 0; background: rgba(11,11,20,.28); transition: background .15s; }
+  .wr-video:hover::after { background: rgba(11,11,20,.12); }
+  .wr-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(11,11,20,.78); border: 2px solid rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; }
+  .wr-play svg { width: 26px; height: 26px; margin-left: 4px; fill: #fff; }
+  .wr-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: rgba(11,11,20,.78); color: #fff; font-size: 13px; font-weight: 600; }
+  .wr-facts { margin: 0; padding: 4px 18px; }
+  .wr-facts > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 11px 0; }
+  .wr-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
+  .wr-facts dt { font-size: 14px; color: var(--lr-muted); }
+  .wr-facts dd { margin: 0; font-size: 15px; color: var(--lr-text); }
+  .wr-build { margin-top: 12px; max-width: 620px; }
+  .wr-build > div { grid-template-columns: 160px 1fr; }
+  .wr-p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--lr-soft); max-width: 760px; }
+  .wr-p a, .wr-cap a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .wr-tbl-wrap { margin: 16px 0 0; overflow-x: auto; border: 1px solid var(--lr-line); border-radius: 8px; }
+  .wr-tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .wr-tbl th, .wr-tbl td { padding: 11px 16px; text-align: right; border-top: 1px solid var(--lr-line-soft); white-space: nowrap; }
+  .wr-tbl th:first-child { text-align: left; }
+  .wr-tbl thead th { border-top: 0; color: var(--lr-muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--lr-card); white-space: normal; }
+  .wr-tbl tbody th { font-weight: 600; color: var(--lr-muted); }
+  .wr-tbl td { color: var(--lr-text); }
+  .wr-tbl tfoot th, .wr-tbl tfoot td { border-top: 1px solid var(--lr-line); font-weight: 700; background: var(--lr-card); }
+  .wr-tbl tfoot tr + tr th, .wr-tbl tfoot tr + tr td { font-weight: 600; color: var(--lr-soft); border-top-color: var(--lr-line-soft); }
+  .wr-tbl td.is-best, .wr-key.is-best { color: var(--lr-lime); }
+  .wr-tbl td.is-slow, .wr-key.is-slow { color: var(--lr-coral); }
+  .wr-key { font-weight: 600; }
+  .wr-d { display: block; }
+  .wr-cap { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lr-muted); max-width: 760px; }
+  .wr-dl { margin: 16px 0 0; }
+  .wr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .wr-ul, .wr-ol { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .wr-ul li::marker { color: var(--lr-lime); }
+  .wr-ul.is-open li::marker { color: var(--lr-muted); }
+  .wr-ol { max-width: 760px; }
+  .wr-ol li::marker { color: var(--lr-orange); font-weight: 700; }
+  .wr-h3 { margin: 28px 0 0; font-size: 16px; }
+  .wr-cite { margin: 14px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.55; color: var(--lr-text); overflow-wrap: anywhere; }
+  @media (max-width: 860px) {
+    .wr-top, .wr-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wr-tbl th, .wr-tbl td { padding: 9px 8px; font-size: 14px; }
+    .wr-tbl thead th { font-size: 11px; letter-spacing: .03em; }
+    .wr-facts > div, .wr-build > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
