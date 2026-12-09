@@ -60,7 +60,7 @@ export const modShops: ModShop[] = [
   { slug: 'vice-vinyl', name: 'Vice Vinyl', kind: 'car', specialty: 'Wraps and liveries', area: 'South Stockyard', county: 'Vice-Dale County', photo: true,
     photoAlt: 'Vice Vinyl, a workshop painted with a colorful wrap pattern, in GTA VI.',
     only: ['36 curated wraps'],
-    text: 'Wraps for any car: 36 curated designs that no other shop sells.' },
+    text: 'Wraps for any car: 36 curated designs that no other shop sells. It has no full kits or wheel kits.' },
   { slug: 'whisler-motorsport', name: 'Whisler Motorsport', kind: 'car', specialty: 'Racing', area: 'Port Gellhorn, at the Gellhorn Motorsports Park', county: 'Kelly County', photo: true,
     photoAlt: 'Whisler Motorsport, a gray workshop with race cars parked out front, at the Gellhorn Motorsports Park in GTA VI.',
     wheelKits: ['Track Racing Setup'],
