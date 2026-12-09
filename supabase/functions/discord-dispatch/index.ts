@@ -65,6 +65,8 @@ const INVITE = `https://discord.com/oauth2/authorize?client_id=${APP_ID}&scope=b
 const ORANGE = 0xff955a, CORAL = 0xff8a8a, GREY = 0x55556a;
 const TOKEN = Deno.env.get("DISCORD_BOT_TOKEN") ?? "";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+// Hidden on the website (fetch-vehicles HIDDEN, Fausto 09.12.2026): never offered by the bot either.
+const HIDDEN_VEHICLES = "(mammoth-patriot-mil-spec)";
 
 const EVENT_TYPES: Record<string, string> = { race: "Race", "time-attack": "Time Attack", league: "League", "car-meet": "Car Meet", cruise: "Cruise", other: "Other" };
 const PLATFORMS: Record<string, string> = { ps5: "PS5", xbox: "Xbox Series X|S" };
@@ -299,7 +301,7 @@ async function retention() {
 // ---------- new vehicles (DEC-0106) ----------
 const VEHICLE_COLS = "vehicle_id,make,model,classes,drive,seats,real_life_inspiration,first_seen_in,has_photo,release_id";
 const VEHICLE_DIGEST_FROM = 4;          // 4+ vehicles ready at once -> one summary post
-const VEHICLE_WAIT_MAX_ATTEMPTS = 96;   // re-check every 30 min, give up after ~48 h
+const VEHICLE_WAIT_MAX_ATTEMPTS = 144;  // re-check every 30 min, give up after ~72 h (deploys are not daily, Claude 09.12.2026)
 const vehicleUrl = (v: any) => `${SITE}/cars/vehicles/${v.vehicle_id}/`;
 const vehicleImg = (v: any) => `${SITE}/images/vehicles/${v.vehicle_id}-1280.webp`;
 async function live(url: string) { try { const r = await fetch(url, { method: "HEAD" }); return r.ok; } catch { return false; } }
@@ -341,7 +343,7 @@ async function handleVehicles(): Promise<number> {
   if (error) { console.error(error); return 0; }
   if (!rows?.length) return 0;
   const ids = [...new Set((rows as any[]).map((r) => r.vehicle_id))];
-  const { data: vs } = await db.from("vehicles").select(VEHICLE_COLS).in("vehicle_id", ids).not("release_id", "is", null);
+  const { data: vs } = await db.from("vehicles").select(VEHICLE_COLS).in("vehicle_id", ids).not("release_id", "is", null).not("vehicle_id", "in", HIDDEN_VEHICLES);
   const byId = new Map((vs ?? []).map((v: any) => [v.vehicle_id, v]));
   const ready: any[] = [];
   for (const r of rows as any[]) {
@@ -392,7 +394,7 @@ const METRIC_LABEL: Record<string, string> = {
 };
 // order of the stats in a post: top speed and cost to register first (DEC-0247)
 const METRIC_ORDER = ["top_speed_mph", "register_cost_gtad", ...Object.keys(METRIC_LABEL).filter((k) => k !== "top_speed_mph" && k !== "register_cost_gtad")];
-const VALUES_WAIT_MAX_ATTEMPTS = 24;    // re-check every 30 min, give up after ~12 h
+const VALUES_WAIT_MAX_ATTEMPTS = 144;   // re-check every 30 min, give up after ~72 h (20 posts lost on 02.12. after a 12 h wait, Claude 09.12.2026)
 function fmtStat(metric: string, value: number): string {
   if (metric.startsWith("stat_")) return `${value.toFixed(1)} / 10`;
   if (metric.startsWith("boost_")) return `+${value.toFixed(1)}`;
@@ -440,7 +442,7 @@ async function handleValues(): Promise<number> {
   if (!rows?.length) return 0;
   const ids = [...new Set((rows as any[]).map((r) => r.vehicle_id))];
   const [{ data: vs }, { data: vals }] = await Promise.all([
-    db.from("vehicles").select(VEHICLE_COLS).in("vehicle_id", ids).not("release_id", "is", null),
+    db.from("vehicles").select(VEHICLE_COLS).in("vehicle_id", ids).not("release_id", "is", null).not("vehicle_id", "in", HIDDEN_VEHICLES),
     db.from("vehicle_values").select("vehicle_id,metric,tuning,value,created_at,condition").in("vehicle_id", ids).eq("status", "current"),
   ]);
   const byId = new Map((vs ?? []).map((v: any) => [v.vehicle_id, v]));

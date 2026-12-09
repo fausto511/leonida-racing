@@ -62,6 +62,8 @@ const INVITE = `https://discord.com/oauth2/authorize?client_id=${APP_ID}&scope=b
 const ORANGE = 0xff955a;
 const DISCORD_BOT_TOKEN = Deno.env.get("DISCORD_BOT_TOKEN") ?? "";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+// Hidden on the website (fetch-vehicles HIDDEN, Fausto 09.12.2026): never offered by the bot either.
+const HIDDEN_VEHICLES = "(mammoth-patriot-mil-spec)";
 
 const EVENT_TYPES: Record<string, string> = { race: "Race", "time-attack": "Time Attack", league: "League", "car-meet": "Car Meet", cruise: "Cruise", other: "Other" };
 const PLATFORMS: Record<string, string> = { ps5: "PS5", xbox: "Xbox Series X|S" };
@@ -462,7 +464,7 @@ async function rateSelect(i: any) {
 
 async function cmdCar(i: any) {
   const id = String(opt(i, "vehicle") ?? "");
-  const { data: v } = await db.from("vehicles").select(CAR_COLS).eq("vehicle_id", id).not("release_id", "is", null).maybeSingle();
+  const { data: v } = await db.from("vehicles").select(CAR_COLS).eq("vehicle_id", id).not("release_id", "is", null).not("vehicle_id", "in", HIDDEN_VEHICLES).maybeSingle();
   if (!v) return ephemeral("I couldn't find that vehicle. Pick one from the suggestions while typing.");
   const [rt, cv] = await Promise.all([carRating(v.vehicle_id), carValues(v)]);
   return reply(carMessage(v, rt?.rating_avg ?? null, rt?.rating_count ?? null, "c", cv));
@@ -501,7 +503,7 @@ async function cmdLeaderboard(i: any) {
   const mk = (opt(i, "manufacturer") as string | undefined) || null;
   let car: any = null;
   if (carId) {
-    const { data } = await db.from("vehicles").select("vehicle_id,make,model,classes").eq("vehicle_id", carId).not("release_id", "is", null).maybeSingle();
+    const { data } = await db.from("vehicles").select("vehicle_id,make,model,classes").eq("vehicle_id", carId).not("release_id", "is", null).not("vehicle_id", "in", HIDDEN_VEHICLES).maybeSingle();
     if (!data) return { content: "Car not found. Pick one from the list." };
     if (cls && !(data.classes ?? []).includes(cls)) return { content: "That car isn't in this class." };
     car = data;
@@ -568,7 +570,7 @@ const lapTime = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((
 async function cmdCompare(i: any) {
   const ids = [...new Set([1, 2, 3, 4].map((n) => String(opt(i, `car${n}`) ?? "").trim()).filter(Boolean))];
   if (ids.length < 2) return ephemeral("Pick at least two different cars.");
-  const { data } = await db.from("vehicles").select("vehicle_id,make,model,classes,drive,seats,acquisition,real_life_inspiration,has_photo").in("vehicle_id", ids).not("release_id", "is", null);
+  const { data } = await db.from("vehicles").select("vehicle_id,make,model,classes,drive,seats,acquisition,real_life_inspiration,has_photo").in("vehicle_id", ids).not("release_id", "is", null).not("vehicle_id", "in", HIDDEN_VEHICLES);
   const byId = new Map((data ?? []).map((v: any) => [v.vehicle_id, v]));
   const cars = ids.map((id) => byId.get(id)).filter(Boolean) as any[];
   if (cars.length < 2) return ephemeral("I couldn't find those cars. Pick them from the suggestions while typing.");
@@ -843,14 +845,14 @@ async function autocomplete(i: any) {
     choices = (data ?? []).map((c: any) => ({ name: clip(`${c.name} [${c.tag}]`, 100), value: c.crew_id }));
   } else if (i.data?.name === "leaderboard" && focused?.name === "manufacturer") {
     const t = term.replace(/[,()%]/g, "");
-    let q = db.from("vehicles").select("make,manufacturer_logo_slug").not("release_id", "is", null).not("manufacturer_logo_slug", "is", null).order("make").limit(1000);
+    let q = db.from("vehicles").select("make,manufacturer_logo_slug").not("release_id", "is", null).not("vehicle_id", "in", HIDDEN_VEHICLES).not("manufacturer_logo_slug", "is", null).order("make").limit(1000);
     if (t) q = q.ilike("make", `%${t}%`);
     const { data } = await q;
     const seen = new Map<string, string>();
     for (const v of (data ?? []) as any[]) if (!seen.has(v.manufacturer_logo_slug)) seen.set(v.manufacturer_logo_slug, v.make);
     choices = [...seen].slice(0, 25).map(([slug, make]) => ({ name: clip(make, 100), value: slug }));
   } else if (i.data?.name === "car" || i.data?.name === "compare" || i.data?.name === "leaderboard") {
-    let q = db.from("vehicles").select("vehicle_id,make,model").not("release_id", "is", null).order("make").order("model").limit(25); // officially shown only
+    let q = db.from("vehicles").select("vehicle_id,make,model").not("release_id", "is", null).not("vehicle_id", "in", HIDDEN_VEHICLES).order("make").order("model").limit(25); // officially shown only
     if (term) q = q.or(`model.ilike.%${term.replace(/[,()%]/g, "")}%,make.ilike.%${term.replace(/[,()%]/g, "")}%`);
     const { data } = await q;
     choices = (data ?? []).map((v: any) => ({ name: clip(`${v.make} ${v.model}`, 100), value: v.vehicle_id }));

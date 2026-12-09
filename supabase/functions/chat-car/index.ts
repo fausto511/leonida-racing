@@ -21,7 +21,7 @@ async function rest(path: string) {
 }
 async function cars(): Promise<Car[]> {
   if (cache && Date.now() - cache.at < 10 * 60e3) return cache.cars;
-  const list = await rest("vehicles?release_id=not.is.null&select=vehicle_id,make,model,classes,real_life_inspiration,other_names");
+  const list = await rest("vehicles?release_id=not.is.null&vehicle_id=not.in.(mammoth-patriot-mil-spec)&select=vehicle_id,make,model,classes,real_life_inspiration,other_names");
   cache = { at: Date.now(), cars: list };
   return list;
 }
