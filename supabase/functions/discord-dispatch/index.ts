@@ -388,6 +388,7 @@ const METRIC_LABEL: Record<string, string> = {
   stat_strength: "Strength", rating_road: "Road rating", rating_offroad: "Off-road rating",
   // Claude placeholder 23.11.2026 (Codex review open); same names as statLabels on the website
   register_cost_gtad: "Cost to register", boost_speed: "Boost speed", boost_acceleration: "Boost acceleration",
+  quarter_mile_s: "Quarter mile", // DEC-0277, Fausto 09.12.2026
 };
 // order of the stats in a post: top speed and cost to register first (DEC-0247)
 const METRIC_ORDER = ["top_speed_mph", "register_cost_gtad", ...Object.keys(METRIC_LABEL).filter((k) => k !== "top_speed_mph" && k !== "register_cost_gtad")];
@@ -398,6 +399,7 @@ function fmtStat(metric: string, value: number): string {
   if (metric.startsWith("rating_")) return String(Math.round(value));
   if (metric.endsWith("_gtad")) return `$${Math.round(value).toLocaleString("en-US")}`;
   if (metric === "top_speed_mph") return `${value.toFixed(1)} mph (${(value * 1.609344).toFixed(1)} km/h)`;
+  if (metric === "quarter_mile_s") return `${value.toFixed(1)} s`;
   const ms = Math.round(value), m = Math.floor(ms / 60000), s = (ms % 60000) / 1000;
   return `${m}:${s.toFixed(3).padStart(6, "0")}`;
 }
