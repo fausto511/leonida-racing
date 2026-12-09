@@ -63,7 +63,7 @@ export const modShops: ModShop[] = [
     text: 'Wraps for any car: 36 curated designs that no other shop sells. It has no full kits or wheel kits.' },
   { slug: 'whisler-motorsport', name: 'Whisler Motorsport', kind: 'car', specialty: 'Racing', area: 'Port Gellhorn, at the Gellhorn Motorsports Park', county: 'Kelly County', photo: true,
     photoAlt: 'Whisler Motorsport, a gray workshop with race cars parked out front, at the Gellhorn Motorsports Park in GTA VI.',
-    wheelKits: ['Track Racing Setup'],
+    fullKit: 'Racing Build', wheelKits: ['Track Racing Setup'],
     only: ['Track Racing Setup', 'Track, Drag, Performance, Sport, Vintage, and Rally tires'],
     text: 'Right at the entrance to the Gellhorn Motorsports Park. Like Euroform, it sells the Track Racing Setup.' },
   { slug: 'wasteland-off-road', name: 'Wasteland Off-Road', kind: 'car', specialty: 'Off-road', specialist: 'Off-Road', area: 'North of Port Gellhorn', county: 'Kelly County', photo: true,
@@ -92,7 +92,7 @@ export const SPECIALIST_SLUGS: Record<string, string[]> = {
 
 // What each shop offers to a car from another specialist (finder: "Also worth a trip").
 export const ALSO: Record<string, string> = {
-  'whisler-motorsport': 'Track Racing Setup, track tires',
+  'whisler-motorsport': 'Racing Build, Track Racing Setup, track tires',
   'euroform-automotive': 'Luxury Build, Track Racing Setup',
   'coastal-auto-care': 'Retro Build',
   'lowballers-customs': 'Lowrider Build, glitter paints, lowrider wheels',
