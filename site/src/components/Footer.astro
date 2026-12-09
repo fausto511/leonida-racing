@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
 const DISCORD_INVITE_URL = 'https://discord.gg/hPGuBwXRqT';
 const YOUTUBE_URL = 'https://www.youtube.com/@LeonidaRacingSociety';
 
-const columns: { head: string; href?: string; links: { label: string; href: string; consent?: boolean }[] }[] = [
+const columns: { head: string; href?: string; links: { label: string; href: string; consent?: boolean; badge?: string }[] }[] = [
   { head: 'Cars', href: `${base}cars/`, links: [
     { label: 'All cars', href: `${base}cars/` },
     { label: 'New cars', href: `${base}cars/new-cars/` },
@@ -22,6 +22,7 @@ const columns: { head: string; href?: string; links: { label: string; href: stri
   { head: 'Time Attack', href: `${base}time-attack/gellhorn-international-raceway/`, links: [
     { label: 'Submit a lap', href: `${base}time-attack/submit/` },
     { label: 'How it works', href: `${base}time-attack/how-it-works/` },
+    { label: 'Lap Analyzer', href: `${base}time-attack/lap-analyzer/`, badge: 'Beta' }, // Fausto 09.12.2026: linked as beta, page stays noindex for now
   ] },
   { head: 'Community', href: `${base}community/`, links: [
     { label: 'Events', href: `${base}community/events/` },
@@ -67,7 +68,7 @@ const columns: { head: string; href?: string; links: { label: string; href: stri
       {columns.map((c) => (
         <div class="foot-col">
           {c.href ? <a class="foot-h" href={c.href}>{c.head}</a> : <span class="foot-h">{c.head}</span>}
-          {c.links.map((l) => <a href={l.href}>{l.label}</a>)}
+          {c.links.map((l) => <a href={l.href}>{l.label}{l.badge && <span class="foot-badge">{l.badge}</span>}</a>)}
         </div>
       ))}
     </nav>
@@ -101,6 +102,7 @@ const columns: { head: string; href?: string; links: { label: string; href: stri
   .foot-col a { color: var(--lr-muted); text-decoration: none; }
   .foot-col .foot-h { margin-bottom: 3px; color: var(--lr-text); font-weight: 600; }
   .foot-col a:hover, .foot-col a.foot-h:hover { color: var(--lr-orange); }
+  .foot-badge { margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: var(--lr-orange-fill); color: var(--lr-orange); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: 1px; }
   .foot-legal-bar { border-top: 1px solid var(--lr-line-soft); }
   .foot-legal { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 16px; padding-bottom: 18px; font-size: 12px; color: var(--lr-muted); }
   .foot-legal-links { display: flex; gap: 20px; }
