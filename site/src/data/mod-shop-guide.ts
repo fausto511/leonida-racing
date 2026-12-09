@@ -34,7 +34,7 @@ export const modShops: ModShop[] = [
     text: 'Muscle car country. The Raked Drag Stance adds the most Speed of any wheel kit we’ve tested, but it lowers the road rating. The Muscle Build Elite is the cheapest Elite kit we’ve seen, because it leaves out induction: you can add about 22 road rating on top.' },
   { slug: 'stockyard-speedshop', name: 'Stockyard Speedshop', kind: 'car', specialty: 'Hot rods', specialist: 'Hot Rods', area: 'North Stockyard', county: 'Vice-Dale County', photo: true,
     photoAlt: 'Stockyard Speedshop, a graffiti-covered workshop with a big Stockyard Speedshop sign on the roof, in GTA VI.',
-    fullKit: 'Hot Rod Build',
+    fullKit: 'Hot Rod Build', wheelKits: ['Classic Muscle Setup', 'Raked Drag Stance'],
     only: ['Drag-style full kits with wide rear tires', 'Drag, Muscle, and Vintage tires'],
     text: 'The hot-rod specialist. Its Hot Rod Build turns a car into a drag build with wide rear tires, and it fits cars without a specialist too: we put one on a Vivanite van.' },
   { slug: 'vice-auto-customs', name: 'Vice Auto Customs', kind: 'car', specialty: 'Tuners', specialist: 'Tuner', area: 'Southeast Balsero', county: 'Vice-Dale County', photo: true,
