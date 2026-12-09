@@ -76,7 +76,7 @@ export type InGameMetric = 'stat_speed' | 'stat_acceleration' | 'stat_handling_a
   // Nitrous boost per car: the blue plus in the tuning preview, not part of the ratings (19.11.2026).
   | 'boost_speed' | 'boost_acceleration';
 export interface VehicleValue {
-  vehicle_id: string; metric: 'price_gtad' | 'sell_price_gtad' | 'register_cost_gtad' | 'top_speed_mph' | 'gellhorn_reference_lap_ms' | InGameMetric; value: number;
+  vehicle_id: string; metric: 'price_gtad' | 'sell_price_gtad' | 'register_cost_gtad' | 'top_speed_mph' | 'gellhorn_reference_lap_ms' | 'quarter_mile_s' | InGameMetric; value: number;
   /** 'stock' (default) or 'tuned' (Fausto 2026-10-08: measure stock first, tuned later). */
   tuning?: 'stock' | 'tuned';
   source_type: 'in_game' | 'rockstar' | 'controlled_test' | 'community' | 'derived'; method: string | null;
@@ -360,7 +360,7 @@ for (const v of stamped) {
 export interface StatChange { metric: VehicleValue['metric']; tuning: 'stock' | 'tuned'; value: VehicleValue; prev: VehicleValue | null }
 export interface StatsUpdate { vehicle: VehicleOption; at: string; changes: StatChange[]; isNew: boolean }
 const optById = new Map(vehicleOptions.map((v) => [v.id, v]));
-const METRIC_ORDER: VehicleValue['metric'][] = ['top_speed_mph', 'register_cost_gtad', 'price_gtad', 'gellhorn_reference_lap_ms', 'sell_price_gtad',
+const METRIC_ORDER: VehicleValue['metric'][] = ['top_speed_mph', 'quarter_mile_s', 'register_cost_gtad', 'price_gtad', 'gellhorn_reference_lap_ms', 'sell_price_gtad',
   'stat_speed', 'stat_acceleration', 'stat_handling_asphalt', 'stat_handling_offroad', 'stat_strength', 'rating_road', 'rating_offroad',
   'boost_speed', 'boost_acceleration'];
 
@@ -393,7 +393,7 @@ export const statsTotals = {
 
 /** short label of a metric for chips (Codex review 18.11. decided by Fausto; same names in discord-dispatch METRIC_LABEL) */
 export const statLabels: Record<VehicleValue['metric'], string> = {
-  price_gtad: 'Price', sell_price_gtad: 'Sell value', top_speed_mph: 'Top speed', gellhorn_reference_lap_ms: 'Gellhorn lap',
+  price_gtad: 'Price', sell_price_gtad: 'Sell value', top_speed_mph: 'Top speed', gellhorn_reference_lap_ms: 'Gellhorn lap', quarter_mile_s: 'Quarter mile',
   stat_speed: 'Speed', stat_acceleration: 'Acceleration', stat_handling_asphalt: 'Asphalt handling', stat_handling_offroad: 'Off-road handling',
   stat_strength: 'Strength', rating_road: 'Road rating', rating_offroad: 'Off-road rating',
   // COPY: Claude placeholder 23.11.2026 (Codex review open). "Cost to register" is the in-game scanner wording.
@@ -423,6 +423,7 @@ export function formatVehicleValue(v: VehicleValue): string {
   // always "$", never "GTA$" (Fausto 27.11.2026), as on the vehicle pages
   if (isMoneyMetric(v.metric)) return `$${Math.round(v.value).toLocaleString('en-US')}`;
   if (v.metric === 'top_speed_mph') return `${v.value.toFixed(1)} mph`;
+  if (v.metric === 'quarter_mile_s') return `${v.value.toFixed(1)} s`;
   const ms = Math.round(v.value); const m = Math.floor(ms / 60000); const s = (ms % 60000) / 1000;
   return `${m}:${s.toFixed(3).padStart(6, '0')}`;
 }

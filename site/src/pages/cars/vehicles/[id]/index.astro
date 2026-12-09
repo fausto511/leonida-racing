@@ -95,6 +95,13 @@ const speed = vals.top_speed_mph?.value ?? null;
 const sellInfo = sellValueText(vehicle.id);
 const sell = sellInfo?.max ?? null;
 const speedRank = speed == null ? null : 1 + classCars.filter((v) => (vehicleValues[v.id]?.top_speed_mph?.value ?? -1) > speed).length;
+// Quarter mile (Fausto 09.12.2026): one clean stock run on the Gellhorn Dragway, shown to one decimal.
+// Rank among class cars with a time; equal rounded times share a rank. Method only in the tooltip.
+const qm = vals.quarter_mile_s?.value ?? null;
+const qmOf = (id: string) => { const x = vehicleValues[id]?.quarter_mile_s?.value; return x == null ? null : Math.round(x * 10) / 10; };
+const qmTimed = classCars.filter((v) => qmOf(v.id) != null).length;
+const qmRank = qm == null ? null : 1 + classCars.filter((v) => { const t = qmOf(v.id); return t != null && t < Math.round(qm * 10) / 10; }).length;
+const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), stock, no nitrous';
 
 // ---- In-game stats (Fausto 19.11.2026, DEC-0241): stock values from the game's vehicle menu ----
 // Left: 5 bars (0-10) with the class average as a tick; right: both ratings, Drive, Seats, Storage.
@@ -125,7 +132,7 @@ const hasStats = statRows.some((r) => r.value != null) || ratingTiles.some((r) =
 // Drive / Seats / Storage come from the info page and show even before any stat is read (Fausto 21.11.2026).
 // Pickups: "6 (4 + 2 in the bed)" -- the bed seats only count when it is empty (DEC-0258).
 const seatsText = !vehicle.seats ? notRecorded : vehicle.seatsCab ? `${vehicle.seats} (${vehicle.seatsCab} + ${vehicle.seats - vehicle.seatsCab} in the bed)` : String(vehicle.seats);
-const hasFacts = vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage != null;
+const hasFacts = qm != null || vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage != null;
 const showAvg = statRows.some((r) => r.avg != null);
 const statVals = [...STAT_ROWS.map((r) => r.key), 'rating_road', 'rating_offroad'].map((k) => (vals as any)[k]).filter(Boolean);
 const statsPlatform: string | null = statVals.find((v: any) => v.platform)?.platform ?? null;
@@ -395,6 +402,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           <div class="vst-side">
             <dl class="vst-facts">
               <div><dt>Top speed</dt><dd class:list={{ 'is-tba': speed == null }}>{speed != null ? <><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</> : notRecorded}</dd></div>
+              <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd class:list={{ 'is-tba': qm == null }}>{qm != null ? <>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</> : notRecorded}</dd></div>
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
               <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
@@ -419,7 +427,8 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
         </div>
         <dl class="vst-facts is-solo">
           <div><dt>Top speed</dt><dd class:list={{ 'is-tba': speed == null }}>{speed != null ? <><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</> : notRecorded}</dd></div>
-          <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
+          <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd class:list={{ 'is-tba': qm == null }}>{qm != null ? <>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</> : notRecorded}</dd></div>
+              <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
           <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
           <div><dt>Storage</dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
         </dl>
