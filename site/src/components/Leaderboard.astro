@@ -60,8 +60,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideNitro" /><span><b><Fragment set:html={NITRO_ICON} />Hide laps with nitrous</b><small>Shows each driver’s best lap without nitrous</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideTL" /><span><b><Fragment set:html={TL_ICON} />Hide track-limit violations</b><small>Track limits are checked in lap videos</small></span></label>
         <label class="lb-filt-opt"><input type="checkbox" data-f="hideBP" /><span><b><Fragment set:html={BP_ICON} />Hide laps with parts removed</b><small>Removable body parts are checked in lap videos</small></span></label>
-        <!-- Fausto 30.11.2026: patch as a filter only, by submission date. COPY: Claude placeholder, Codex review pending. -->
-        <label class="lb-filt-opt" id="lb-filt-patch" hidden><input type="checkbox" data-f="curPatch" /><span><b>Current patch only</b><small id="lb-patch-note">Laps submitted since the latest game update</small></span></label>
+        <!-- Fausto 30.11.2026: patch as a filter only, by submission date. 09.12.2026: only patches that change vehicles (game_patches.vehicle_changes); copy decided by Fausto 09.12. -->
+        <label class="lb-filt-opt" id="lb-filt-patch" hidden><input type="checkbox" data-f="curPatch" /><span><b>Since the last vehicle patch</b><small id="lb-patch-note">Laps submitted after the last patch that changed vehicles</small></span></label>
       </div>
     </div>
   </div>
@@ -534,8 +534,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   type FKey = 'verifiedOnly' | 'hideNitro' | 'hideTL' | 'hideBP' | 'curPatch';
   const CHECKMARK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   // COPY: Claude placeholder 28.11.2026 (chip labels), Codex review pending.
-  const F_NAME: Record<FKey, string> = { verifiedOnly: 'Video verified only', hideNitro: 'Hide laps with nitrous', hideTL: 'Hide track-limit violations', hideBP: 'Hide laps with parts removed', curPatch: 'Current patch only' };
-  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}Nitrous hidden`], ['hideTL', `${TL_ICON}Violations hidden`], ['hideBP', `${BP_ICON}Parts-off hidden`], ['curPatch', 'Current patch']];
+  const F_NAME: Record<FKey, string> = { verifiedOnly: 'Video verified only', hideNitro: 'Hide laps with nitrous', hideTL: 'Hide track-limit violations', hideBP: 'Hide laps with parts removed', curPatch: 'Since the last vehicle patch' };
+  const F_CHIP: [FKey, string][] = [['verifiedOnly', `${CHECKMARK}Video verified`], ['hideNitro', `${NITRO_ICON}Nitrous hidden`], ['hideTL', `${TL_ICON}Violations hidden`], ['hideBP', `${BP_ICON}Parts-off hidden`], ['curPatch', 'Since vehicle patch']];
   const filtWrap = $('lb-filt'), filtBtn = $('lb-filt-btn') as HTMLButtonElement, filtPop = $('lb-filt-pop');
   function drawFilter() {
     const n = activeFilters(state);
@@ -676,7 +676,7 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     // Patch filter only with the laps view and a known patch (Fausto 30.11.2026).
     const patchOpt = $('lb-filt-patch');
     patchOpt.hidden = !(laps && patch);
-    if (patch) $('lb-patch-note').textContent = `Laps submitted after patch ${patch.version} (${new Date(patch.released_on + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})`;
+    if (patch) $('lb-patch-note').textContent = `Laps submitted after the last patch that changed vehicles (${patch.version}, ${new Date(patch.released_on + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})`;
     if (!(laps && patch)) state.curPatch = false;
     badges = liveBadges ?? computeBadges(data);
     const nl = noLapCars([...data, ...verifiedData]);
