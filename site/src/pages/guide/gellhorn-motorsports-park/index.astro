@@ -17,8 +17,8 @@ import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-06';
-const updatedLabel = 'December 6, 2026';
+const UPDATED = '2026-12-09';
+const updatedLabel = 'December 9, 2026';
 const path = 'guide/gellhorn-motorsports-park/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'Gellhorn Raceway in GTA 6 — All Races, Rentals & Prizes';
@@ -105,7 +105,10 @@ const series = [
 const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Is there a race track in GTA 6?', a: 'Yes. Gellhorn International Raceway, south of Port Gellhorn, is a permanent road course you can race in story mode. It is part of the Gellhorn Motorsports Park, which also has a drag strip and a mod shop. GTA VI has other race venues too, such as Boone Speedway and Ambrosia Raceway.' },
   { q: 'What is the difference between Gellhorn International Raceway and the Gellhorn Motorsports Park?', a: 'Gellhorn International Raceway is the circuit. The Gellhorn Motorsports Park is the whole venue around it, with the paddock, the Gellhorn Dragway, and Whisler Motorsport. Race menus shorten the circuit’s name to Gellhorn Raceway.' },
-  { q: 'How do you unlock races at Gellhorn?', a: 'Play the introduction event at the track. It unlocks the Keep It PG series, and placing in those races opens up more events, for 11 races at the track in total.' },
+  // Unlock path + rewards: Fausto 09.12.2026 (GSC queries); Beau/Wade: Vice Keys, The Games Wiki, GTA6Info; trophy/100%: PowerPyx, TheDroidGuy. COPY: Claude draft -> Codex review.
+  { q: 'How do you unlock races at Gellhorn?', a: 'Drive the introduction lap first: track marshal Beau rides along while you beat a one-minute target in a pit car. That unlocks the Keep It PG series, run by Wade Howard in the paddock. Placing in Keep It PG opens the Supercars and Superbikes series, and in each series, finishing a race unlocks the next. There are 11 races at the track in total.' },
+  { q: 'How do you unlock the Supercars races at Gellhorn?', a: 'Place in the Keep It PG races first. That opens the Supercars series for cars rated 700–999, along with Superbikes. The three Supercars races then unlock one after another as you finish them.' },
+  { q: 'What are the rewards for racing at Gellhorn?', a: 'Prize money for the top three: up to $7,500 per Keep It PG race and $12,000 in Supercars and Superbikes. Every win also counts toward GTA VI’s 40 unique races: 20 wins unlock the Earn Cash, Not Kudos trophy, and 30 are needed for 100% completion. Gold in the Gellhorn Raceway Time Trial (3:15) and at the Gellhorn Dragway (0:11) counts toward the 10 Race Challenge golds for 100%.' },
   { q: 'Can you race your own car or bike at Gellhorn?', a: 'Yes, if its rating fits the race: 500–780 in Keep It PG, 700–999 in Supercars, and 700–999 for motorcycles in Superbikes. If it doesn’t, rent a race-prepared car or bike in the paddock.' },
   { q: 'How much does a race at Gellhorn cost?', a: 'Keep It PG has a $500 buy-in, Supercars and Superbikes an $800 buy-in. A rental adds at least $300 in Keep It PG and $600 in the other two series, depending on the race and the vehicle. Only the top three get paid, up to $7,500 in Keep It PG and $12,000 in Supercars and Superbikes.' },
   { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and Superbikes (three counterclockwise races, bikes rated 700–999). There is also a free Time Trial on the Full Loop and a drag time trial at the Gellhorn Dragway.' },
@@ -117,7 +120,11 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
 
 const sources = [
   { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Keep It PG races, 16-car fields, own-car entry, and rentals. November 27–28, 2026: helicopter flight and lap; all eight corners matched; race series, buy-ins, rentals, ratings, maximum payouts, and race descriptions read in the paddock; Whisler Motorsport at the park entrance; Gellhorn Dragway sign.' },
-  { label: 'PowerPyx — GTA 6 All Unique Race Locations', url: 'https://www.powerpyx.com/gta-6-all-unique-race-locations-racing-activities/', note: 'The introduction race unlocks Keep It PG; 11 races at the track. Checked November 21, 2026.' },
+  { label: 'PowerPyx — GTA 6 All Unique Race Locations', url: 'https://www.powerpyx.com/gta-6-all-unique-race-locations-racing-activities/', note: 'The introduction race unlocks Keep It PG; 11 races at the track; 20 race wins for Earn Cash, Not Kudos, 30 of 40 for 100%. Checked December 9, 2026.' },
+  { label: 'Vice Keys — GTA 6 Gellhorn International Raceway and Keep It PG', url: 'https://getvicekeys.com/guides/gta-6-gellhorn-international-raceway', note: 'Beau’s supervised lap with a one-minute target opens Keep It PG. Checked December 9, 2026.' },
+  { label: 'The Games Wiki — GTA 6 Racing', url: 'https://thegameswiki.com/gta6/wiki/racing', note: 'Introduction lap with Beau; placing in Keep It PG opens the rest; each completed race opens the next. Checked December 9, 2026.' },
+  { label: 'GTA6Info — Gellhorn International Raceway', url: 'https://gta6info.com/wiki/Gellhorn_International_Raceway', note: 'Beau, then Wade Howard in the paddock; placing in Keep It PG opens Superbikes and Supercars. Checked December 9, 2026.' },
+  { label: 'TheDroidGuy — GTA 6 Unique Races', url: 'https://thedroidguy.com/gta-6-unique-races-1295240', note: '40 unique races; 20 wins for Earn Cash, Not Kudos, 30 for 100% completion. Checked December 9, 2026.' },
   { label: 'Saukko505 — GTA 6 Has The Craziest Race Track EVER', url: 'https://www.youtube.com/watch?v=VE6hoeNapgQ', note: 'Pre-launch breakdown of the real-world corners. Cross-checked against our own aerial check.' },
   { label: 'Motor1 — GTA 6 Is Finally Getting Real Racing', url: 'https://www.motor1.com/news/806207/grand-theft-auto-6-race-track-leaked/', note: 'Elements of Sebring, the Nürburgring, and Monza, but not a copy of any one track.' },
   { label: 'Sportskeeda — Rockstar congratulates its racing team on winning 24 Hours of Nürburgring', url: 'https://sportskeeda.com/gta/news-rockstar-congratulates-racing-team-winning-24-hours-nurburgring-shares-connection-gta-5', note: 'Rockstar Racing, a team of Rockstar North developers, won its class at the 2022 Nürburgring 24 Hours.' },
@@ -210,7 +217,7 @@ const jsonLd = [
   <section class="wrap gp-sec" id="races">
     <p class="eyebrow">Races</p>
     <h2 class="lr-h2 display">Races at Gellhorn</h2>
-    <p class="gp-intro">Your first event, the introduction race, unlocks Keep It PG. Placing there opens up more, for 11 races at the track. Each series has a buy-in and a rating range: bring your own car if it fits, or rent one in the paddock. Only the top three get paid; the table shows the maximum payout for a win. A rental that finishes fourth or lower loses money. In our races, the AI caught up fast whenever we pulled away, and drivers on the outside line got pushed wide.</p>
+    <p class="gp-intro">Start with the introduction: track marshal Beau rides along for a supervised lap in a pit car, and you have to beat one minute. Wade Howard then runs the races from the paddock. The introduction unlocks Keep It PG, and placing there opens Supercars and Superbikes, for 11 races at the track. Each series has a buy-in and a rating range: bring your own car if it fits, or rent one in the paddock. Only the top three get paid; the table shows the maximum payout for a win. A rental that finishes fourth or lower loses money. In our races, the AI caught up fast whenever we pulled away, and drivers on the outside line got pushed wide.</p>
     <div class="gp-series">
       {series.map((s) => (
         <article class="gp-card">
