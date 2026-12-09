@@ -174,7 +174,8 @@ async function wants(f: any, e: any | null) {
 }
 async function feedError(f: any, msg: string | null) {
   if ((f.last_error ?? null) === msg) return;
-  await db.from("discord_feeds").update({ last_error: msg, last_error_at: msg ? new Date().toISOString() : null }).eq("feed_id", f.feed_id);
+  // error_notified_at: the one-time notice about a long-running error (feedErrorNotices) starts over with every new error
+  await db.from("discord_feeds").update({ last_error: msg, last_error_at: msg ? new Date().toISOString() : null, error_notified_at: null }).eq("feed_id", f.feed_id);
   f.last_error = msg;
 }
 const describeFail = (r: DResult, what: string) =>
@@ -222,7 +223,35 @@ async function housekeeping() {
   }
   const removalsRetried = await retryRemovals();
   const roleCatchUps = await roleCatchUp();
-  return { guilds: byGuild.size, guildsRemoved, feedsRemoved, removalsRetried, roleCatchUps, ...(await retention()) };
+  const feedErrorsNotified = await feedErrorNotices();
+  return { guilds: byGuild.size, guildsRemoved, feedsRemoved, removalsRetried, roleCatchUps, feedErrorsNotified, ...(await retention()) };
+}
+// Feed error notices (Fausto 09.12.2026, bot review): a feed that has failed for more than a day gets ONE notice.
+// First try a short hint in the feed's own channel (works when e.g. only "Create Events" is missing); if the bot
+// can't post there either, a mod alert tells Fausto which server and feed, so he can contact the admin.
+// Never a DM. The notice repeats only after the error changed or cleared (feedError resets error_notified_at).
+// COPY STATUS: hint text = Claude placeholder, Codex review pending (DEC-0088).
+const FEED_LABEL: Record<string, string> = { crew: "crew events", host: "host events", public: "event", vehicles: "new vehicles", videos: "videos", gellhorn: "Gellhorn records" };
+async function feedErrorNotices(): Promise<number> {
+  const { data: feeds } = await db.from("discord_feeds").select("feed_id,guild_id,channel_id,source,last_error,last_error_at")
+    .not("last_error", "is", null).is("error_notified_at", null).lt("last_error_at", new Date(Date.now() - 24 * 3600e3).toISOString()).limit(50);
+  let n = 0;
+  for (const f of feeds ?? []) {
+    const label = FEED_LABEL[f.source] ?? f.source;
+    const hint = await discord("POST", `/channels/${f.channel_id}/messages`, {
+      allowed_mentions: { parse: [] },
+      content: `Leonida Racing has had trouble with the ${label} feed in this channel for more than a day: ${clip(String(f.last_error), 300)}\nCheck the bot's permissions here, or change the feed with /leonida feed edit or remove it with /leonida feed remove.`,
+    });
+    if (!hint.ok) {
+      const g = await discord("GET", `/guilds/${f.guild_id}`);
+      const { error } = await db.from("discord_mod_alerts").insert({ kind: "Bot feed failing", actor: g.ok ? String(g.data?.name ?? f.guild_id) : `Server ${f.guild_id}`,
+        detail: `${label} feed in channel ${f.channel_id}: ${clip(String(f.last_error), 120)}`, link: "discord/bot/" });
+      if (error) { console.error("feed error alert", error.message); continue; }
+    }
+    await db.from("discord_feeds").update({ error_notified_at: new Date().toISOString() }).eq("feed_id", f.feed_id);
+    n++;
+  }
+  return n;
 }
 // Role catch-up (08.11.2026): a role job gives up after ~1 h if the person isn't on the server
 // yet. Anyone who joins later would never get their roles, so once a day queue a sync for every

@@ -331,29 +331,29 @@ const STAT_ROWS: [string, string][] = [["stat_speed", "Speed"], ["stat_accelerat
 const RANK_MIN = 5; // same as STATS_CLASS_MIN on the car page
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const DASH = "\u2014";
-type SellVal = { value: number; condition: string };
+type SellVal = { value: number; rk: boolean };
 type CarVals = { vals: Record<string, number>; sell: SellVal[]; ranks: Record<string, { rank: number; n: number } | null>; cls: string | null };
 function splitValues(rows: any[]) {
   const vals: Record<string, number> = {}; const sell: SellVal[] = [];
   for (const r of rows) {
     if (r.tuning === "tuned") continue; // stock values only, like the car page
-    if (r.metric === "sell_price_gtad") { if (r.condition) sell.push({ value: Number(r.value), condition: r.condition }); continue; }
+    if (r.metric === "sell_price_gtad") { sell.push({ value: Number(r.value), rk: r.method === "rk_randy" }); continue; }
     vals[r.metric] = Number(r.value);
   }
-  sell.sort((a, b) => CONDITIONS.indexOf(a.condition) - CONDITIONS.indexOf(b.condition));
   return { vals, sell };
 }
-// Value + condition like the car page tile: "$1,000" / "Poor condition" or "$4,000–6,650" / "Average to Top condition".
-// /car and /compare both use the short form "$6,650 (Average)" (Fausto 23.11.); "card" = two lines, currently unused.
-function sellText(sell: SellVal[], mode: "card" | "short" = "card"): string | null {
-  if (!sell.length) return null;
-  const vs = sell.map((x) => x.value), lo = Math.min(...vs), hi = Math.max(...vs);
-  const money = lo === hi ? usd(hi) : `${usd(lo)}\u2013${usd(hi).slice(1)}`;
-  const cond = sell.length === 1 ? sell[0].condition : `${sell[sell.length - 1].condition} to ${sell[0].condition}`;
-  return mode === "short" ? `${money} (${cond})` : `${money}\n${cond} condition`;
+// Sell value like the car page (Fausto 09.12.2026, same rule as typicalSell in site/src/data/vehicles.ts, DEC-0266/0267):
+// the highest regular scan worth at least 20% of the cost to register; otherwise Randy's RK$ offer; otherwise none.
+// "Randy's offer" = approved website wording (Codex 05.12., Fausto 06.12.2026).
+const SELL_MIN_SHARE = 0.20;
+function sellText(sell: SellVal[], reg?: number | null): string | null {
+  const regular = sell.filter((x) => !x.rk && (!reg || x.value >= reg * SELL_MIN_SHARE)).map((x) => x.value);
+  if (regular.length) return usd(Math.max(...regular));
+  const rk = sell.filter((x) => x.rk).map((x) => x.value);
+  return rk.length ? `${usd(Math.max(...rk))} (Randy's offer)` : null;
 }
 async function carValues(v: any): Promise<CarVals> {
-  const { data } = await db.from("vehicle_values").select("metric,value,tuning,condition").eq("vehicle_id", v.vehicle_id).eq("status", "current");
+  const { data } = await db.from("vehicle_values").select("metric,value,tuning,condition,method").eq("vehicle_id", v.vehicle_id).eq("status", "current");
   const { vals, sell } = splitValues(data ?? []);
   const cls: string | null = (v.classes ?? [])[0] ?? null;
   const ranks: CarVals["ranks"] = { rating_road: null, rating_offroad: null };
@@ -412,7 +412,7 @@ function carMessage(v: any, avg: number | null, count: number | null, variant: s
   const mph = vals.top_speed_mph;
   const fields = [
     { name: "Cost to register", value: vals.register_cost_gtad != null ? usd(vals.register_cost_gtad) : DASH, inline: true },
-    { name: "Sell value", value: sellText(sell, "short") ?? DASH, inline: true }, blank,
+    { name: "Sell value", value: sellText(sell, vals.register_cost_gtad) ?? DASH, inline: true }, blank,
     { name: "Road rating", value: rating("rating_road"), inline: true },
     { name: "Off-road rating", value: rating("rating_offroad"), inline: true }, blank,
     { name: "In-game stats (stock)", value: statBlock(vals), inline: false },
@@ -579,7 +579,7 @@ async function cmdCompare(i: any) {
   const best = new Map((laps ?? []).map((l: any) => [l.scope_key, l]));
   const fastest = Math.min(...[...best.values()].map((l: any) => l.lap_time_ms));
   // Values in the order of the car page (Fausto 23.11.2026); \u25B2 = best of these cars (higher is better).
-  const { data: valRows } = await db.from("vehicle_values").select("vehicle_id,metric,value,tuning,condition").eq("status", "current")
+  const { data: valRows } = await db.from("vehicle_values").select("vehicle_id,metric,value,tuning,condition,method").eq("status", "current")
     .in("metric", ["register_cost_gtad", "sell_price_gtad", "rating_road", "rating_offroad", "top_speed_mph"]).in("vehicle_id", cars.map((c) => c.vehicle_id));
   const cv = new Map(cars.map((c) => [c.vehicle_id, splitValues((valRows ?? []).filter((r: any) => r.vehicle_id === c.vehicle_id))]));
   const top = (m: string) => { const xs = cars.map((c) => cv.get(c.vehicle_id)!.vals[m]).filter((x): x is number => x != null); return xs.length > 1 ? Math.max(...xs) : null; };
@@ -594,7 +594,7 @@ async function cmdCompare(i: any) {
     return [
       `**Class** ${cls(c)}`,
       `**Cost to register** ${vals.register_cost_gtad != null ? usd(vals.register_cost_gtad) : DASH}`,
-      `**Sell value** ${sellText(sell, "short") ?? DASH}`,
+      `**Sell value** ${sellText(sell, vals.register_cost_gtad) ?? DASH}`,
       `**Road rating** ${num("rating_road", (x) => String(Math.round(x)))}`,
       `**Off-road rating** ${num("rating_offroad", (x) => String(Math.round(x)))}`,
       `**Top speed** ${num("top_speed_mph", (x) => `${x.toFixed(1)} mph`)}`,
