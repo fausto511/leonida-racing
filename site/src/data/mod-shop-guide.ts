@@ -34,8 +34,9 @@ export const modShops: ModShop[] = [
     text: 'Muscle car country. The Raked Drag Stance adds the most Speed of any wheel kit we’ve tested, but it lowers the road rating. The Muscle Build Elite is the cheapest Elite kit we’ve seen, because it leaves out induction: you can add about 22 road rating on top.' },
   { slug: 'stockyard-speedshop', name: 'Stockyard Speedshop', kind: 'car', specialty: 'Hot rods', specialist: 'Hot Rods', area: 'North Stockyard', county: 'Vice-Dale County', photo: true,
     photoAlt: 'Stockyard Speedshop, a graffiti-covered workshop with a big Stockyard Speedshop sign on the roof, in GTA VI.',
+    fullKit: 'Hot Rod Build',
     only: ['Drag-style full kits with wide rear tires', 'Drag, Muscle, and Vintage tires'],
-    text: 'The hot-rod specialist. Its full kits turn a car into a drag build with wide rear tires.' },
+    text: 'The hot-rod specialist. Its Hot Rod Build turns a car into a drag build with wide rear tires, and it fits cars without a specialist too: we put one on a Vivanite van.' },
   { slug: 'vice-auto-customs', name: 'Vice Auto Customs', kind: 'car', specialty: 'Tuners', specialist: 'Tuner', area: 'Southeast Balsero', county: 'Vice-Dale County', photo: true,
     photoAlt: 'Vice Auto Customs, a black workshop with VAC logos under an overpass, in GTA VI.',
     fullKit: 'Street Racing Build', wheelKits: ['Dropped Stance', 'Street Racing Setup', 'Cambered Stance', 'Drift Setup (some cars)'],
@@ -100,7 +101,7 @@ export const ALSO: Record<string, string> = {
   'capri-classic': 'Muscle Build, drag tires',
   'rideout-customs': 'Donk Build',
   'one-eyed-willies': 'Willie’s Creations mystery livery',
-  'stockyard-speedshop': 'Drag-style full kits',
+  'stockyard-speedshop': 'Hot Rod Build',
   'wasteland-off-road': 'Lift kits, snorkels, off-road tires',
 };
 

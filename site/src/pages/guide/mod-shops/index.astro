@@ -47,7 +47,7 @@ const upgrades: { u: string; what: string; rating: string; tested?: boolean }[] 
   { u: 'Engine (Stage 1–4)', what: 'More Speed and Acceleration. Each stage adds less than the one before, and Stage 4 costs as much as Stages 1–3 together.', rating: 'Up. Stage 4: +104 on a Blista ’85, +29 on a Furia', tested: true },
   { u: 'Induction (supercharger, turbo, blowers)', what: 'The second-biggest performance gain. The turbo adds a touch more than the supercharger; at Capri Classic, every blower and air filter gives the same.', rating: 'Up: +26 to +55 from stock', tested: true },
   { u: 'Transmission (Level 1–3)', what: 'Works differently on every car. On a stock Blista ’85, Level 3 was slightly worse than Level 2; fitted after the engine and turbo, it added 2.1 Speed. Fit it last.', rating: 'From −4 to +70', tested: true },
-  { u: 'Nitrous (Boost)', what: 'The stats panel shows it in blue: a boost while you use it, not a permanent stat. It refills over time.', rating: 'No change', tested: true },
+  { u: 'Nitrous (Boost)', what: 'Every car we checked could take it, even a van without a specialist. The stats panel shows it in blue: a boost while you use it, not a permanent stat. It refills over time.', rating: 'No change', tested: true },
   { u: 'Wheel kits', what: 'The biggest handling change, and some come with their own tires. Lower and racing kits grip more on asphalt, higher kits off-road. Cambered Stance is for looks and costs grip.', rating: 'Track Racing Setup: +34 over Street Racing Setup on a Blista ’85', tested: true },
   { u: 'Tires', what: 'Designs of the same type look different but have the same stats. Performance and Sport are identical. Check the preview: it compares with the tires you have on now.', rating: 'Small: −2 to +11', tested: true },
   { u: 'Spoiler', what: 'Usually +0.1 to +0.3 Asphalt Handling for −0.1 Speed.', rating: '+2 to +10', tested: true },
@@ -440,7 +440,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
       const homes = D.spec[car.s];
       show(head + homes.map((h) => homeCard(shop(h))).join('') + alsoList(homes, car) + carFacts(car));
     } else if (car.s === 'None') {
-      show(head + `<p class="lr-note">This car has no specialist shop. Every car shop sells it the basics: paint, performance parts, wheels, and interiors.</p>` + alsoList([], car) + carFacts(car));
+      show(head + `<p class="lr-note">This car has no specialist shop, but any car shop will work on it. Our Vivanite van got the Hot Rod Build and nitrous at Stockyard Speedshop.</p>` + alsoList([], car) + carFacts(car));
     } else {
       show(head + `<p class="lr-note">We haven’t recorded this car’s specialist yet. Scan it with WAiNK: the Specialist field names the shop type.</p>` + alsoList([], car) + carFacts(car));
     }
