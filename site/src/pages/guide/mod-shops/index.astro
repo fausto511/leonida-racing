@@ -1,0 +1,682 @@
+---
+// Guide sub-page: GTA VI mod shops (Fausto 08./09.12.2026, DEC-0276). Finder (car → specialist shop + other shops),
+// all 14 shops, what upgrades do (our own tests), Elite kits vs single parts, special upgrades, costs, traps, FAQ.
+// DATA: src/data/mod-shop-guide.ts + Fausto's in-game checks (Gellhorn Labs/Launch-Wissen-Quellen, 08./09.12.2026).
+// Mockup: outputs/Mockup-Mod-Shops-2026-12-08.html (approved). Icons: Lucide.
+// COPY STATUS: Claude draft 09.12.2026, Codex style review pending (DEC-0088).
+import Base from '../../../layouts/Base.astro';
+import { SITE_NAME } from '../../../data/site';
+import { vehicleOptions } from '../../../data/vehicles';
+import { modShops, SPECIALIST_SLUGS, ALSO, CHECKED_AT, DRIFT_YES, DRIFT_NO, TESTED_CARS } from '../../../data/mod-shop-guide';
+
+const base = import.meta.env.BASE_URL;
+const UPDATED = '2026-12-09';
+const updatedLabel = 'December 9, 2026';
+const path = 'guide/mod-shops/';
+const pageUrl = new URL(`${base}${path}`, Astro.site).href;
+const title = 'GTA 6 Mod Shops: All 14 Locations, Upgrades & What They Do';
+const description = 'All 14 GTA 6 mod shops, which one your car belongs to, and what upgrades really do to your stats, rating and wallet, tested in the game.';
+const img = (slug: string, w = 1280) => `${base}images/mod-shops/${slug}-exterior-${w}.webp`;
+const carHref = (id: string) => `${base}cars/vehicles/${id}/`;
+
+const carShops = modShops.filter((s) => s.kind === 'car');
+const bikeShops = modShops.filter((s) => s.kind === 'bike');
+
+// Finder data (cars only; motorcycles aren't in our database).
+const finderCars = vehicleOptions.map((v) => ({
+  id: v.id, n: `${v.make} ${v.model}`, s: v.specialist ?? null, c: v.classes, x: v.nitrous ?? null, p: Boolean(v.photo),
+}));
+const finderShops = modShops.map((s) => ({ slug: s.slug, name: s.name, area: s.area, county: s.county, u: Boolean(s.ultimate), kit: s.fullKit ?? null, wk: s.wheelKits ?? [], photo: Boolean(s.photo), kind: s.kind }));
+const finderData = { cars: finderCars, shops: finderShops, spec: SPECIALIST_SLUGS, also: ALSO, checked: CHECKED_AT, driftYes: DRIFT_YES, driftNo: DRIFT_NO, base };
+
+const specialists = Object.keys(SPECIALIST_SLUGS);
+
+const toc: [string, string][] = [
+  ['find', 'Find your shop'], ['shops', 'All 14 shops'],
+  ...modShops.map((s) => [s.slug, s.name.replace(' Auto Shop', '').replace(' Motorsport', '').replace(' Motorcycle Workshop', '')] as [string, string]),
+  ['upgrades', 'What upgrades do'], ['elite', 'Elite kit or single parts'], ['special', 'Special upgrades'],
+  ['costs', 'Costs'], ['watch', 'Watch out'], ['cant', 'Can’t modify your car?'], ['faq', 'FAQ'], ['sources', 'Sources'],
+];
+const tocTop = toc.slice(0, 2);
+const tocCars = toc.filter(([id]) => carShops.some((s) => s.slug === id));
+const tocBikes = toc.filter(([id]) => bikeShops.some((s) => s.slug === id));
+const tocRest = toc.slice(2 + modShops.length);
+
+// ---- what upgrades do (our tests 26.11.–09.12.2026) ----
+const upgrades: { u: string; what: string; rating: string; tested?: boolean }[] = [
+  { u: 'Engine (Stage 1–4)', what: 'More Speed and Acceleration. Each stage adds less than the one before, and Stage 4 costs as much as Stages 1–3 together.', rating: 'Up. Stage 4: +104 on a Blista ’85, +29 on a Furia', tested: true },
+  { u: 'Induction (supercharger, turbo, blowers)', what: 'The second-biggest performance gain. The turbo adds a touch more than the supercharger; at Capri Classic, every blower and air filter gives the same.', rating: 'Up: +26 to +55 from stock', tested: true },
+  { u: 'Transmission (Level 1–3)', what: 'Works differently on every car. On a stock Blista ’85, Level 3 was slightly worse than Level 2; fitted after the engine and turbo, it added 2.1 Speed. Fit it last.', rating: 'From −4 to +70', tested: true },
+  { u: 'Nitrous (Boost)', what: 'The stats panel shows it in blue: a boost while you use it, not a permanent stat. It refills over time.', rating: 'No change', tested: true },
+  { u: 'Wheel kits', what: 'The biggest handling change, and some come with their own tires. Lower and racing kits grip more on asphalt, higher kits off-road. Cambered Stance is for looks and costs grip.', rating: 'Track Racing Setup: +34 over Street Racing Setup on a Blista ’85', tested: true },
+  { u: 'Tires', what: 'Designs of the same type look different but have the same stats. Performance and Sport are identical. Check the preview: it compares with the tires you have on now.', rating: 'Small: −2 to +11', tested: true },
+  { u: 'Spoiler', what: 'Usually +0.1 to +0.3 Asphalt Handling for −0.1 Speed.', rating: '+2 to +10', tested: true },
+  { u: 'Exhaust', what: 'Adds a little performance on some cars and none on others. Every exhaust in a shop gives the same, so pick the look you like.', rating: 'Up to +16 (Blista ’85)', tested: true },
+  { u: 'Intakes', what: 'About +0.1 Speed and Acceleration. Mostly looks for the money.', rating: '+3 to +8', tested: true },
+  { u: 'Hood, splitter, canards, skirts, mirrors', what: 'Looks only on the cars we checked.', rating: 'No change', tested: true },
+  { u: 'Roll cage, bumpers, bash bars', what: 'More Strength without losing performance.', rating: '–' },
+];
+
+const rules = [
+  ['Upgrades don’t simply add up.', 'Each part adds less on a car that’s already tuned. On a stock Blista ’85, the turbo added 0.8 Speed; on top of Engine Stage 4, it added none.'],
+  ['Slower cars gain more.', 'The same Elite kit added 289 road rating to a Blista ’85 and 124 to a Carbonizzare.'],
+  ['The preview compares with what’s fitted now.', 'Not with stock. Swap the tires first and every number after that shifts.'],
+  ['Prices for performance parts are fixed.', 'Engine, induction, transmission, nitrous, and the Track Racing Setup cost the same on every car we checked. Full kits vary a little.'],
+];
+
+const eliteRows: { car: string; id: string; kit: string; elite: string; parts: string; verdict: string }[] = [
+  { car: 'Blista ’85', id: 'dinka-blista-compact', kit: 'Street Racing Build', elite: '$25,830', parts: '$21,220', verdict: 'Same stats. Single parts 18% cheaper.' },
+  { car: 'Carbonizzare', id: 'grotti-carbonizzare', kit: 'Luxury Build', elite: '$26,175', parts: '$26,920', verdict: 'Same stats. The kit $745 cheaper.' },
+  { car: 'Coquette ’64', id: 'invetero-coquette-64', kit: 'Muscle Build', elite: '$13,980', parts: '–', verdict: 'Not maxed out: no induction or intake. In our test it rated 6 points higher than the same parts fitted one by one; we haven’t found out why.' },
+];
+
+const special: { t: string; unlock?: string; p: string; where: string; u?: boolean }[] = [
+  { t: 'Underglow', unlock: 'Finish in the top 3 in every Hit and Run VC race', p: 'Eleven colors, set separately for the front, sides, and back.', where: 'Vice Auto Customs, Euroform Automotive' },
+  { t: 'Coal Roll', unlock: 'Gold in all six Race Challenges at the Thrillbilly Mud Club', p: 'Black smoke from the exhaust. Only on selected trucks.', where: 'Selected trucks' },
+  { t: 'Willie’s Creations', unlock: 'Ultimate Edition', p: 'A mystery livery for $995. You only see the design after you buy it.', where: 'One-Eyed Willie’s', u: true },
+  { t: 'Retro Build – Ultimate Edition', unlock: 'Ultimate Edition, Chapter 1 only', p: 'A free full kit for Jason’s ’70 Ganado.', where: 'Coastal Auto Care', u: true },
+  { t: 'Bash bars', unlock: 'Ultimate Edition', p: 'More Strength for almost every car except supercars.', where: 'One-Eyed Willie’s', u: true },
+  { t: 'Snorkel', p: 'The engine keeps running as long as the snorkel stays above the water.', where: 'Wasteland Off-Road, One-Eyed Willie’s' },
+  { t: 'Towing', p: 'A tow hook for pickups and some SUVs. Meant for ATM jobs, but it tows any car.', where: 'Bodywork menu' },
+  { t: 'Remove Roof', p: 'Turns some coupes into convertibles, like the Coquette ’64. No change to the stats.', where: 'Bodywork → Roof' },
+];
+
+const prices: [string, string][] = [
+  ['Engine Stage 1 / 2 / 3 / 4', '$900 / $1,800 / $3,600 / $7,200'],
+  ['Supercharger / Turbo', '$4,800 / $5,400'],
+  ['Transmission Level 1 / 2 / 3', '$600 / $1,500 / $3,700'],
+  ['Nitrous', '$5,000'],
+  ['Street Racing Setup / Track Racing Setup', '$3,000 / $9,000'],
+  ['Elite full kits', '$13,980 to $26,175 on our test cars'],
+];
+
+const watch: [string, string][] = [
+  ['Upgrades don’t raise the sell price.', 'A fully tuned Blista ’85 and Coquette ’64 sold for exactly what they’re worth untuned. Tune the cars you keep.'],
+  ['Wheel kits replace your tires.', 'The Track Racing Setup fits its own race tires and still costs $9,000 if you already have them.'],
+  ['Your stock tires may be gone for good.', 'Not every shop sells them. Our Blista ’85 couldn’t get its stock tires back at Vice Auto Customs.'],
+  ['Cambered Stance costs grip.', 'On a Blista ’85: −0.7 Asphalt Handling and −22 road rating.'],
+  ['Track tires and grass don’t mix.', 'One wheel off the track at Gellhorn and you’re stuck.'],
+  ['Standouts lose their unique parts.', 'Swap out a standout’s livery or signature parts, and you won’t get them back.'],
+];
+
+const cant: [string, string][] = [
+  ['Damaged?', 'Repair it first. The shop offers it when you pull in.'],
+  ['Tracker?', 'Register the car first. Without a tracker, you can modify it, but the game warns that the money can be lost.'],
+  ['Motorcycle shop?', 'Two Wheel Fury Motorsport, Dirt Merchants, and Ledford Motorcycle Workshop only take motorcycles.'],
+  ['Rideout or Willie’s?', 'Both need the Ultimate Edition.'],
+  ['Shop not on the map?', 'It only shows up in Map → Vehicles → Mod Shops once you’ve discovered the area.'],
+];
+
+const faq: { q: string; a: string; aHtml?: string }[] = [
+  { q: 'Which mod shop should I use in GTA 6?', a: 'Scan your car with WAiNK or check its vehicle menu for the Specialist field, then go to that shop for the most parts. On the map, a blue icon beside a shop’s name marks it as your car’s specialist. Every car shop still sells the basics.' },
+  { q: 'Can you customize a car at any mod shop?', a: 'Yes, at any car shop. The specialist has the most body parts, but many full kits, wheel kits, and paints are sold to other cars too. An Emerus got full kits at every car shop it visited. Motorcycle shops don’t take cars.' },
+  { q: 'Is the Elite kit worth it?', a: 'It gives the same stats as buying its parts one by one. On a Blista ’85, the single parts were 18% cheaper; on a Carbonizzare, the kit was slightly cheaper. Buying parts one by one lets you skip what you don’t need, for example to stay under a race’s rating limit.' },
+  { q: 'Do upgrades increase a car’s sell price in GTA 6?', a: 'No. A fully tuned Blista ’85 and Coquette ’64 both sold for exactly what they’re worth untuned.' },
+  { q: 'Does nitrous change the rating?', a: 'No. Nitrous shows in blue in the stats panel because it only counts while you use it. The road rating stays the same.' },
+  { q: 'What’s the best wheel kit for racing?', a: 'The Track Racing Setup, sold at Euroform Automotive and Whisler Motorsport. On a Blista ’85, it added 0.6 Asphalt Handling and 34 road rating over the Street Racing Setup. Off-road, it’s almost helpless.' },
+  { q: 'How do you unlock underglow in GTA 6?', a: 'Finish in the top 3 in every Hit and Run VC race. Then you can buy it at Vice Auto Customs and Euroform Automotive, for the front, sides, and back.' },
+  { q: 'Does GTA+ make mod shops cheaper?', a: 'Yes. With GTA+ boosts turned on, mod shops are 10% cheaper, and you get 10% more when you sell a car.' },
+];
+
+const sources: { label: string; url: string; note: string }[] = [
+  { label: 'Leonida Racing — In-game checks (PS5)', url: '', note: 'December 8–9, 2026: every upgrade, kit, and price measured from stock on a Blista ’85, Carbonizzare, and Coquette ’64, plus a Furia; Elite kits rebuilt part by part; sell prices after tuning; underglow at Euroform. Earlier: Coastal Auto Care and the ’70 Ganado (November 19), nitrous and the rating (November 26 and December 7).' },
+  { label: 'KeenGamer — GTA 6: All 14 Mod Shop Locations and Vehicle Customization', url: 'https://www.keengamer.com/articles/guides/gta-6-all-14-mod-shop-locations-and-vehicle-customization/', note: 'Shop list, specialties, full kit tiers, and shops appearing once discovered.' },
+  { label: 'TheGamesWiki — Mod Shops', url: 'https://thegameswiki.com/gta6/wiki/mod-shops', note: 'Shop list and locations; Willie’s mystery livery.' },
+  { label: 'GTA Boss — GTA 6 Car Customization', url: 'https://www.gtaboss.gg/gta-6/guides/gta-6-car-customization', note: 'Motorcycle-only shops, repairs before modifications.' },
+  { label: 'meowdb — GTA 6 Mod Shops', url: 'https://meowdb.com/gta6/mod-shops', note: 'Menu photos with kit names and prices.' },
+  { label: 'IGGM — Mod shops and exclusive upgrades', url: 'https://www.iggm.com/news/gta-6-vehicle-mod-shops-all-14-locations-exclusive-upgrades', note: 'Wheel kits, tires, and paints by shop.' },
+  { label: 'TheJimmyJ57 — What Unique Mods each Mod Shop in GTA 6 Has for a Super Car', url: 'https://www.youtube.com/watch?v=zulYVRdEluw', note: 'An Emerus taken to every car shop; source transcript supplied to Leonida Racing.' },
+  { label: 'DUBS — GTA 6 ALL SPECIALIST GARAGES with UNIQUE VEHICLE MODS', url: 'https://www.youtube.com/watch?v=8sSgnOjaKeY', note: 'Matching cars in every specialist shop; source transcript supplied to Leonida Racing.' },
+  { label: 'KhrazeGaming — It’s NOT Your Driving Skills! GTA 6 All Special MOD SHOP Upgrades', url: 'https://www.youtube.com/watch?v=CiOp4aMTioY', note: 'Elite kit as a shortcut, shop-specific parts; source transcript supplied to Leonida Racing.' },
+  { label: 'hella-flush — GTA 6 Mod Shop Guide How To Use Them', url: 'https://www.youtube.com/watch?v=rBOO6g1SetM', note: 'Finding shops, shared and exclusive parts; source transcript supplied to Leonida Racing.' },
+  { label: 'StevieWunderKid — ALL Confirmed Drift Setup Cars in GTA 6', url: 'https://www.youtube.com/watch?v=kIVp5xY_WRg', note: 'Cars that take the Drift Setup.' },
+  { label: 'EenGamer — I Tested all 17 Wheel Kits in GTA 6', url: 'https://www.youtube.com/watch?v=5oc35fKqtlQ', note: 'Wheel kit tests; his tire and spoiler tests are listed in the main guide.' },
+  { label: 'GamesFuze — Neon Underglow', url: 'https://gamesfuze.com/guides/gta-6-how-to-unlock-neon-underglow-for-cars/', note: 'Underglow unlock through Hit and Run VC races.' },
+  { label: 'The Diesel Podcast — The EASIEST Way to Unlock COAL ROLL in GTA 6', url: 'https://www.youtube.com/watch?v=NMRfgDYWEks', note: 'Coal Roll unlock.' },
+  { label: 'Rockstar Games — GTA+ in GTA VI', url: 'https://www.rockstargames.com/VI/gta-plus', note: '10% off at vehicle mod shops for GTA+ members.' },
+];
+
+const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url: pageUrl, mainEntityOfPage: pageUrl,
+    datePublished: `${UPDATED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
+    image: new URL(img('euroform-automotive', 1920), Astro.site).href,
+    about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const I = {
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  flask: '<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+};
+const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+---
+<Base
+  title={title}
+  description={description}
+  section="guide"
+  jsonLd={jsonLd}
+  ogImage="images/mod-shops/euroform-automotive-exterior-1920.webp"
+  ogImageWidth={1920}
+  ogImageHeight={1080}
+  ogImageAlt="Euroform Automotive, a black corner building with car murals, in GTA VI."
+  breadcrumbs={[{ name: 'Guide', path: 'guide/' }, { name: 'Mod Shops', path }]}
+>
+  <section class="wrap ms-hero">
+    <nav class="ms-crumbs" aria-label="Breadcrumb"><a href={`${base}guide/`}>Guide</a><span aria-hidden="true">/</span><span>Mod Shops</span></nav>
+    <p class="eyebrow">GTA VI Guide</p>
+    <h1 class="display">GTA VI Mod Shops</h1>
+    <p class="ms-lead">All 14 mod shops in Leonida, which one your car belongs to, and what the upgrades actually do to your stats, your rating, and your wallet.</p>
+    <p class="ms-upd">Tested in the game (PS5) · Updated <time datetime={UPDATED}>{updatedLabel}</time></p>
+  </section>
+
+  <nav class="ms-chips" aria-label="On this page">
+    <div class="ms-chips-in">{toc.map(([id, label]) => <a href={`#${id}`} data-toc={id}>{label}</a>)}</div>
+  </nav>
+
+  <div class="wrap ms-layout">
+    <aside class="ms-toc" aria-label="On this page">
+      <p class="ms-toc-h">On this page</p>
+      <ol>{tocTop.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
+      <p class="ms-toc-g">Car shops</p>
+      <ol>{tocCars.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
+      <p class="ms-toc-g">Motorcycle shops</p>
+      <ol>{tocBikes.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
+      <p class="ms-toc-g">Tuning</p>
+      <ol>{tocRest.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
+    </aside>
+
+    <div class="ms-main">
+      <!-- ===== Finder ===== -->
+      <section class="ms-sec ms-first" id="find" aria-labelledby="find-h">
+        <div class="ms-finder">
+          <h2 class="lr-h2 lr-h2-s" id="find-h">Find the right shop for your car</h2>
+          <p class="ms-p ms-sub">Type a car. You’ll see its specialist shop and the other shops with parts your specialist doesn’t sell.</p>
+          <div class="ms-field">
+            <Fragment set:html={icon('search', 'ms-i ms-i-muted')} />
+            <input id="ms-q" type="search" placeholder="Search a car, for example Emerus" autocomplete="off" aria-label="Search a car" role="combobox" aria-expanded="false" aria-controls="ms-sug" />
+            <ul id="ms-sug" class="ms-sug" role="listbox" hidden></ul>
+          </div>
+          <div class="ms-byspec">
+            <span>Or pick your specialist:</span>
+            {specialists.map((s) => <button type="button" class="ms-chip" data-spec={s}>{s}</button>)}
+          </div>
+          <div id="ms-result" class="ms-result" aria-live="polite" hidden></div>
+          <noscript><p class="ms-p">The finder needs JavaScript. The list of shops and specialists is below.</p></noscript>
+        </div>
+      </section>
+
+      <!-- ===== All shops ===== -->
+      <section class="ms-sec" id="shops" aria-labelledby="shops-h">
+        <h2 class="lr-h2" id="shops-h">All 14 mod shops</h2>
+        <p class="ms-p">Every car shop sells the basics: repairs, paint, performance parts, wheels, and interiors. The specialist adds the parts the others don’t have. New shops show up on the map as you discover the area.</p>
+        <div class="ms-grp"><h3>Car shops</h3><span>11</span></div>
+        <div class="ms-cards">
+          {carShops.map((s) => (
+            <a class="ms-sc" href={`#${s.slug}`}><b>{s.name}{s.ultimate && <span class="ms-ue">Ultimate</span>}</b><span class="s">{s.specialty}</span><span class="c">{s.county}</span></a>
+          ))}
+        </div>
+        <div class="ms-grp"><h3>Motorcycle shops</h3><span>3 · no cars</span></div>
+        <div class="ms-cards">
+          {bikeShops.map((s) => (
+            <a class="ms-sc" href={`#${s.slug}`}><b>{s.name}</b><span class="s">{s.specialty}</span><span class="c">{s.county}</span></a>
+          ))}
+        </div>
+      </section>
+
+      <!-- ===== One section per shop ===== -->
+      {modShops.map((s, i) => {
+        const prev = modShops[i - 1]; const next = modShops[i + 1];
+        return (
+          <section class="ms-sec ms-shop-sec" id={s.slug} aria-labelledby={`${s.slug}-h`}>
+            <article class="ms-shop">
+              {s.photo && (
+                <div class="ms-shop-img">
+                  <img src={img(s.slug, 1280)} srcset={`${img(s.slug, 640)} 640w, ${img(s.slug, 1280)} 1280w, ${img(s.slug, 1920)} 1920w`} sizes="(max-width: 860px) 100vw, 780px" alt={s.photoAlt} width="1920" height="1080" loading="lazy" decoding="async" />
+                </div>
+              )}
+              <div class="ms-shop-bd">
+                <p class="ms-kind">{s.kind === 'car' ? 'Car shop' : 'Motorcycle shop'} · {s.specialty}{s.ultimate && <span class="ms-ue">Ultimate Edition</span>}</p>
+                <h2 class="lr-h2 lr-h2-s" id={`${s.slug}-h`}>{s.name}</h2>
+                <p class="ms-loc"><Fragment set:html={icon('pin', 'ms-i ms-i-sm')} />{s.area}, {s.county}</p>
+                <p class="ms-p">{s.text}</p>
+                {(s.fullKit || s.wheelKits) && (
+                  <dl class="ms-facts">
+                    {s.specialist && <div><dt>Specialist for</dt><dd>{s.specialist}</dd></div>}
+                    {s.fullKit && <div><dt>Full kit</dt><dd>{s.fullKit}: Standard, Advanced, Elite</dd></div>}
+                    {s.wheelKits && <div><dt>Wheel kits</dt><dd>{s.wheelKits.join(', ')}</dd></div>}
+                  </dl>
+                )}
+                {s.only && (
+                  <div class="ms-only"><p class="ms-lbl">Highlights</p><div class="chips">{s.only.map((o) => <span class="chip">{o}</span>)}</div></div>
+                )}
+              </div>
+              <nav class="ms-pager" aria-label="More mod shops">
+                {prev ? <a href={`#${prev.slug}`}><Fragment set:html={icon('left')} /><span>{prev.name}<small>Previous shop</small></span></a> : <span></span>}
+                <a class="mid" href="#shops"><Fragment set:html={icon('up', 'ms-i ms-i-sm')} /> All shops</a>
+                {next ? <a class="r" href={`#${next.slug}`}><span>{next.name}<small>Next shop</small></span><Fragment set:html={icon('right')} /></a> : <a class="r" href="#upgrades"><span>What upgrades do<small>Next</small></span><Fragment set:html={icon('right')} /></a>}
+              </nav>
+            </article>
+          </section>
+        );
+      })}
+
+      <!-- ===== What upgrades do ===== -->
+      <section class="ms-sec" id="upgrades" aria-labelledby="upg-h">
+        <p class="ms-pill"><Fragment set:html={icon('flask', 'ms-i ms-i-sm')} />Tested in the game</p>
+        <h2 class="lr-h2" id="upg-h">What upgrades actually do</h2>
+        <p class="ms-p">We measured every upgrade from stock on four very different cars: {TESTED_CARS.map(([id, n], k) => <Fragment><a href={carHref(id)}>{n}</a>{k < TESTED_CARS.length - 2 ? ', ' : k === TESTED_CARS.length - 2 ? ', and ' : ''}</Fragment>)}. Numbers are from those cars; your car can differ.</p>
+        <div class="ms-tbl-wrap">
+          <table class="ms-tbl">
+            <caption class="sr-only">What GTA VI upgrades do to stats and road rating</caption>
+            <thead><tr><th scope="col">Upgrade</th><th scope="col">What it does</th><th scope="col">Road rating</th></tr></thead>
+            <tbody>{upgrades.map((r) => <tr><th scope="row">{r.u}</th><td>{r.what}</td><td>{r.rating}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <ul class="ms-rules">
+          {rules.map(([h, t]) => <li><b>{h}</b> {t}</li>)}
+        </ul>
+        <p class="lr-note ms-note">The stats panel doesn’t show everything. Track and Drift tires show the same stats but don’t drive the same. We’re testing on track next.</p>
+      </section>
+
+      <!-- ===== Elite ===== -->
+      <section class="ms-sec" id="elite" aria-labelledby="elite-h">
+        <h2 class="lr-h2" id="elite-h">Elite kit or single parts?</h2>
+        <p class="ms-p">Every full kit comes in Standard, Advanced, and Elite. We rebuilt the Elite kit part by part on three cars. It’s a shortcut: the same parts, fitted in one go.</p>
+        <div class="ms-tbl-wrap">
+          <table class="ms-tbl">
+            <caption class="sr-only">Elite kit compared with the same parts bought one by one</caption>
+            <thead><tr><th scope="col">Car</th><th scope="col">Kit</th><th scope="col">Elite</th><th scope="col">Parts</th><th scope="col">Result</th></tr></thead>
+            <tbody>{eliteRows.map((r) => <tr><th scope="row"><a href={carHref(r.id)}>{r.car}</a></th><td>{r.kit}</td><td>{r.elite}</td><td>{r.parts}</td><td>{r.verdict}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p class="ms-p">The Street Racing Build Elite on the Blista ’85 is Engine Stage 4, the turbo, Transmission Level 3, the Street Racing Setup, Zenshin Sport tires, a GT Wing, and the Dual Exit Tuner Exhaust. The Luxury Build Elite swaps in the Track Racing Setup, which is why it rated 34 points higher on the same car. Buying parts one by one lets you skip what you don’t need, for example to stay under a race’s rating limit.</p>
+      </section>
+
+      <!-- ===== Special upgrades ===== -->
+      <section class="ms-sec" id="special" aria-labelledby="special-h">
+        <h2 class="lr-h2" id="special-h">Special upgrades and how to unlock them</h2>
+        <div class="ms-spec">
+          {special.map((c) => (
+            <div class="ms-card">
+              <h3>{c.t}{c.u && <span class="ms-ue">Ultimate</span>}</h3>
+              {c.unlock && <p class="ms-unl"><Fragment set:html={icon('lock', 'ms-i ms-i-sm')} />{c.unlock}</p>}
+              <p>{c.p}</p>
+              <span class="where">{c.where}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ===== Costs ===== -->
+      <section class="ms-sec" id="costs" aria-labelledby="costs-h">
+        <h2 class="lr-h2" id="costs-h">Costs and discounts</h2>
+        <p class="ms-p">Performance parts cost the same on every car we checked. Full kits vary a little by car.</p>
+        <div class="ms-tbl-wrap">
+          <table class="ms-tbl ms-prices">
+            <caption class="sr-only">GTA VI mod shop prices</caption>
+            <tbody>{prices.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <ul class="ms-rules">
+          <li><b>GTA+ members pay 10% less</b> at mod shops once GTA+ boosts are on, and get 10% more when they sell a car.</li>
+          <li><b>Some parts need a bank account,</b> which you get in the Chapter 1 mission “Buck Me.”</li>
+          <li><b>Worn street cars</b> charge a one-off bodywork restore before the first body part. It was $180 on our Blista ’85.</li>
+        </ul>
+      </section>
+
+      <!-- ===== Watch out ===== -->
+      <section class="ms-sec" id="watch" aria-labelledby="watch-h">
+        <h2 class="lr-h2" id="watch-h">Watch out</h2>
+        <ul class="ms-warn">
+          {watch.map(([h, t]) => <li><Fragment set:html={icon('alert')} /><div><b>{h}</b> {t}</div></li>)}
+        </ul>
+      </section>
+
+      <!-- ===== Can't modify ===== -->
+      <section class="ms-sec" id="cant" aria-labelledby="cant-h">
+        <h2 class="lr-h2" id="cant-h">Can’t modify your car?</h2>
+        <ul class="ms-warn ms-check">
+          {cant.map(([h, t]) => <li><Fragment set:html={icon('check')} /><div><b>{h}</b> {t}</div></li>)}
+        </ul>
+      </section>
+
+      <!-- ===== FAQ ===== -->
+      <section class="ms-sec" id="faq" aria-labelledby="faq-h">
+        <h2 class="lr-h2" id="faq-h">Mod shop FAQ</h2>
+        <div class="gf-faq card">
+          {faq.map((f) => (
+            <details>
+              <summary><h3>{f.q}</h3><span class="gf-faq-i" aria-hidden="true"></span></summary>
+              <p set:html={f.aHtml ?? f.a} />
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <!-- ===== Sources ===== -->
+      <section class="ms-sec ms-src" id="sources" aria-labelledby="src-h">
+        <h2 class="lr-h2" id="src-h">How we checked</h2>
+        <ul>
+          {sources.map((s) => <li>{s.url ? <a href={s.url} rel="noopener">{s.label}</a> : <b>{s.label}</b>}<span>{s.note}</span></li>)}
+        </ul>
+        <p class="ms-small">More on tires, wheel kits, and tuning in the <a href={`${base}guide/#customization`}>main guide</a>. Racing at Gellhorn: <a href={`${base}guide/gellhorn-motorsports-park/`}>Gellhorn Motorsports Park</a>.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script is:inline type="application/json" id="ms-data" set:html={JSON.stringify(finderData)}></script>
+
+<script>
+  type Car = { id: string; n: string; s: string | null; c: string[]; x: boolean | null; p: boolean };
+  type Shop = { slug: string; name: string; area: string; county: string; u: boolean; kit: string | null; wk: string[]; photo: boolean; kind: string };
+  const D = JSON.parse(document.getElementById('ms-data')!.textContent!) as {
+    cars: Car[]; shops: Shop[]; spec: Record<string, string[]>; also: Record<string, string>; checked: Record<string, string[]>; driftYes: string[]; driftNo: string[]; base: string;
+  };
+  const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
+  const shop = (slug: string) => D.shops.find((s) => s.slug === slug)!;
+  const svg = (p: string, c = 'ms-i ms-i-sm') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const CHECK = svg('<path d="M20 6 9 17l-5-5"/>');
+  const HELP = svg('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>');
+  const BAN = svg('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>');
+  const PIN = svg('<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>');
+  const st = (k: 'ok' | 'open' | 'no', t: string) => `<span class="ms-st is-${k}">${k === 'ok' ? CHECK : k === 'no' ? BAN : HELP}${t}</span>`;
+
+  const q = document.getElementById('ms-q') as HTMLInputElement;
+  const sug = document.getElementById('ms-sug') as HTMLUListElement;
+  const out = document.getElementById('ms-result') as HTMLDivElement;
+  const specBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-spec]'));
+
+  const homeCard = (s: Shop) => `
+    <div class="ms-home">
+      ${s.photo ? `<img src="${D.base}images/mod-shops/${s.slug}-exterior-640.webp" alt="" width="640" height="360" loading="lazy" />` : ''}
+      <div>
+        <p class="ms-lbl is-pink">Your specialist${s.u ? ' · Ultimate Edition' : ''}</p>
+        <h3>${esc(s.name)}</h3>
+        <p class="ms-loc">${PIN}${esc(s.area)}, ${esc(s.county)}</p>
+        <dl class="ms-kv">
+          ${s.kit ? `<dt>Full kit</dt><dd>${esc(s.kit)}: Standard, Advanced, Elite</dd>` : ''}
+          ${s.wk.length ? `<dt>Wheel kits</dt><dd>${esc(s.wk.join(', '))}</dd>` : ''}
+          <dt>Best for</dt><dd>Most body parts for this car</dd>
+        </dl>
+        <a class="arrow" href="#${s.slug}">Shop details →</a>
+      </div>
+    </div>`;
+
+  const alsoList = (homes: string[], car?: Car) => {
+    const checked = car ? D.checked[car.id] ?? [] : [];
+    const rows = Object.keys(D.also).filter((slug) => !homes.includes(slug)).map((slug) => {
+      const s = shop(slug);
+      const ok = checked.includes(slug);
+      return { s, ok, html: `<li><a class="nm" href="#${slug}">${esc(s.name)}${s.u ? ' <span class="ms-ue">Ultimate</span>' : ''}<small>${esc(s.county)}</small></a><span class="what">${esc(D.also[slug])}</span>${car ? (ok ? st('ok', 'Checked on this car') : st('open', 'Not checked on this car')) : ''}</li>` };
+    });
+    rows.sort((a, b) => Number(b.ok) - Number(a.ok));
+    return `<div class="ms-also-h"><h3>Also worth a trip</h3>${car ? `<p class="ms-legend">${st('ok', 'Checked on this car')} ${st('open', 'Sold there, not checked on this car')}</p>` : ''}</div><ul class="ms-also">${rows.map((r) => r.html).join('')}</ul>`;
+  };
+
+  const carFacts = (car: Car) => {
+    const drift = D.driftYes.includes(car.id) ? st('ok', 'Available') : D.driftNo.includes(car.id) ? st('no', 'Not available') : st('open', 'Not checked yet');
+    const sup = car.c.includes('Super');
+    const bash = sup ? st('no', 'Not for supercars') : st('open', 'Fits most cars');
+    return `<div class="ms-also-h"><h3>Good to know for the ${esc(car.n)}</h3></div>
+      <div class="ms-cf">
+        <div><span>Drift Setup</span>${drift}</div>
+        <div><span>Bash bars (Ultimate)</span>${bash}</div>
+      </div>`;
+  };
+
+  const show = (html: string) => { out.innerHTML = html; out.hidden = false; };
+
+  const showCar = (car: Car) => {
+    specBtns.forEach((b) => b.classList.toggle('is-on', b.dataset.spec === car.s));
+    const head = `<div class="ms-car">${car.p ? `<img src="${D.base}images/vehicles/${car.id}-640.webp" alt="" width="640" height="400" loading="lazy" />` : ''}<div><h3><a href="${D.base}cars/vehicles/${car.id}/">${esc(car.n)}</a></h3><span class="ms-tag">${car.s && car.s !== 'None' ? `Specialist: ${esc(car.s)}` : car.s === 'None' ? 'No specialist' : 'Specialist not recorded yet'}</span></div></div>`;
+    if (car.s && D.spec[car.s]) {
+      const homes = D.spec[car.s];
+      show(head + homes.map((h) => homeCard(shop(h))).join('') + alsoList(homes, car) + carFacts(car));
+    } else if (car.s === 'None') {
+      show(head + `<p class="lr-note">This car has no specialist shop. Every car shop sells it the basics: paint, performance parts, wheels, and interiors.</p>` + alsoList([], car) + carFacts(car));
+    } else {
+      show(head + `<p class="lr-note">We haven’t recorded this car’s specialist yet. Scan it with WAiNK: the Specialist field names the shop type.</p>` + alsoList([], car) + carFacts(car));
+    }
+    try { history.replaceState(null, '', `?car=${car.id}#find`); } catch { /* ignore */ }
+  };
+
+  const showSpec = (spec: string) => {
+    specBtns.forEach((b) => b.classList.toggle('is-on', b.dataset.spec === spec));
+    q.value = '';
+    const homes = D.spec[spec] ?? [];
+    show(homes.map((h) => homeCard(shop(h))).join('') + alsoList(homes));
+  };
+
+  let hits: Car[] = []; let act = -1;
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '');
+  const renderSug = () => {
+    sug.innerHTML = hits.map((c, i) => `<li role="option" id="ms-o${i}" aria-selected="${i === act}" data-i="${i}">${esc(c.n)}<small>${c.s && c.s !== 'None' ? esc(c.s) : ''}</small></li>`).join('');
+    sug.hidden = hits.length === 0; q.setAttribute('aria-expanded', String(!sug.hidden));
+  };
+  q.addEventListener('input', () => {
+    const t = norm(q.value.trim());
+    act = -1;
+    hits = t.length < 2 ? [] : D.cars.filter((c) => norm(c.n).includes(t)).slice(0, 8);
+    renderSug();
+  });
+  q.addEventListener('keydown', (e) => {
+    if (sug.hidden) return;
+    if (e.key === 'ArrowDown') { act = Math.min(act + 1, hits.length - 1); renderSug(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { act = Math.max(act - 1, 0); renderSug(); e.preventDefault(); }
+    else if (e.key === 'Enter') { const c = hits[act >= 0 ? act : 0]; if (c) { pick(c); e.preventDefault(); } }
+    else if (e.key === 'Escape') { sug.hidden = true; }
+  });
+  const pick = (c: Car) => { q.value = c.n; sug.hidden = true; q.setAttribute('aria-expanded', 'false'); showCar(c); };
+  sug.addEventListener('mousedown', (e) => { const li = (e.target as HTMLElement).closest('li'); if (li) { e.preventDefault(); pick(hits[Number(li.dataset.i)]); } });
+  q.addEventListener('blur', () => setTimeout(() => { sug.hidden = true; }, 100));
+  specBtns.forEach((b) => b.addEventListener('click', () => showSpec(b.dataset.spec!)));
+
+  const pre = new URLSearchParams(location.search).get('car');
+  if (pre) { const c = D.cars.find((x) => x.id === pre); if (c) { q.value = c.n; showCar(c); } }
+
+  // TOC highlight (same as the main guide)
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]'));
+  const ids = Array.from(new Set(links.map((a) => a.dataset.toc!)));
+  const secs = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+  const strip = document.querySelector<HTMLElement>('.ms-chips-in');
+  let cur = '';
+  const set = (id: string) => {
+    if (id === cur) return; cur = id;
+    links.forEach((a) => a.classList.toggle('is-on', a.dataset.toc === id));
+    const chip = strip?.querySelector<HTMLAnchorElement>(`[data-toc="${id}"]`);
+    if (strip && chip && strip.offsetParent) strip.scrollTo({ left: chip.offsetLeft - 16, behavior: 'smooth' });
+  };
+  const update = () => { const line = window.innerHeight * 0.3; let id = ''; for (const s of secs) { if (s.getBoundingClientRect().top <= line) id = s.id; else break; } set(id); };
+  let raf = 0;
+  window.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+</script>
+
+<style>
+  .ms-hero { padding-top: 28px; }
+  .ms-crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--lr-muted); margin-bottom: 18px; }
+  .ms-crumbs a { color: var(--lr-soft); text-decoration: none; }
+  .ms-hero .eyebrow { margin: 0; }
+  .ms-hero h1 { margin: 10px 0 0; font-size: clamp(40px, 6vw, 64px); line-height: .95; }
+  .ms-lead { margin: 16px 0 0; max-width: 64ch; font-size: 19px; line-height: 1.5; font-weight: 600; }
+  .ms-upd { margin: 12px 0 0; font-size: 13px; color: var(--lr-muted); }
+
+  :global(.ms-i) { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  :global(.ms-i-sm) { width: 14px; height: 14px; }
+  :global(.ms-i-muted) { color: var(--lr-muted); }
+
+  .ms-layout { display: grid; grid-template-columns: 210px minmax(0, 780px); gap: 64px; padding-top: 40px; padding-bottom: var(--lr-gap-sec); }
+  .ms-toc { position: sticky; top: calc(var(--gh-header-h) + 28px); align-self: start; max-height: calc(100vh - var(--gh-header-h) - 56px); overflow-y: auto; scrollbar-width: thin; }
+  .ms-toc-h { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-muted); }
+  .ms-toc-g { margin: 14px 0 4px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-disabled); }
+  .ms-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--lr-line); }
+  .ms-toc a { display: block; margin-left: -1px; padding: 5px 0 5px 14px; border-left: 2px solid transparent; font-size: 14px; line-height: 1.35; color: var(--lr-muted); text-decoration: none; }
+  .ms-toc a:hover { color: var(--lr-text); }
+  .ms-toc a.is-on { color: var(--lr-text); font-weight: 600; border-left-color: var(--lr-pink); }
+  .ms-chips { display: none; }
+  .ms-main { min-width: 0; }
+
+  .ms-sec { padding-top: 56px; scroll-margin-top: calc(var(--gh-header-h) + 16px); }
+  .ms-first { padding-top: 0; }
+  .ms-sec > h2 { margin: 0 0 14px; }
+  .ms-p { margin: 0 0 16px; font-size: 16px; line-height: 1.7; color: var(--lr-soft); }
+  .ms-p a, .ms-small a, .ms-tbl a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .ms-small { margin: 0; font-size: 13px; color: var(--lr-muted); line-height: 1.5; }
+  .ms-small a { color: var(--lr-soft); }
+  :global(.ms-lbl) { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-muted); }
+  :global(.ms-lbl.is-pink) { color: var(--lr-pink); }
+  :global(.ms-ue) { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 5px; background: var(--lr-orange-fill); color: var(--lr-orange); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: 2px; }
+
+  /* finder */
+  .ms-finder { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 14px; padding: 24px; }
+  .ms-finder h2 { margin: 0 0 6px; }
+  .ms-sub { margin-bottom: 16px; }
+  .ms-field { position: relative; display: flex; align-items: center; gap: 10px; height: var(--lr-field-h); padding: 0 14px; border: 1px solid var(--lr-line-strong); border-radius: 10px; background: var(--lr-bg); }
+  .ms-field:focus-within { border-color: var(--lr-field-focus); }
+  .ms-field input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--lr-text); font: inherit; font-size: 16px; outline: none; }
+  .ms-sug { position: absolute; left: -1px; right: -1px; top: calc(100% + 6px); z-index: 30; margin: 0; padding: 6px; list-style: none; background: var(--lr-raised); border: 1px solid var(--lr-line-strong); border-radius: 10px; box-shadow: 0 12px 28px var(--lr-shadow); }
+  .ms-sug :global(li) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 15px; }
+  .ms-sug :global(li small) { color: var(--lr-muted); font-size: 12px; }
+  .ms-sug :global(li[aria-selected="true"]), .ms-sug :global(li:hover) { background: var(--lr-white-hover); }
+  .ms-byspec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: var(--lr-muted); }
+  .ms-chip { font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--lr-line-strong); background: transparent; color: var(--lr-text); cursor: pointer; }
+  .ms-chip:hover { border-color: var(--lr-line-hover); }
+  .ms-chip.is-on { background: var(--lr-pink-fill); border-color: var(--lr-pink-border); }
+  .ms-result { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--lr-line-soft); }
+  .ms-result :global(.ms-car) { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+  .ms-result :global(.ms-car img) { width: 150px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--lr-raised); }
+  .ms-result :global(.ms-car h3) { margin: 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 22px; text-transform: uppercase; }
+  .ms-result :global(.ms-car h3 a) { color: var(--lr-text); text-decoration: none; }
+  .ms-result :global(.ms-tag) { display: inline-flex; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--lr-orange-fill); color: var(--lr-orange); font-size: 13px; font-weight: 600; }
+  .ms-result :global(.ms-home) { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; margin-bottom: 12px; padding: 18px; border: 1px solid var(--lr-pink-border); background: var(--lr-pink-tint); border-radius: 12px; }
+  .ms-result :global(.ms-home img) { width: 100%; height: 118px; object-fit: cover; border-radius: 8px; }
+  .ms-result :global(.ms-home h3) { margin: 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 20px; text-transform: uppercase; }
+  :global(.ms-loc) { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: 13px; color: var(--lr-muted); }
+  .ms-result :global(.ms-kv) { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; margin: 0 0 10px; font-size: 14px; }
+  .ms-result :global(.ms-kv dt) { color: var(--lr-muted); }
+  .ms-result :global(.ms-kv dd) { margin: 0; }
+  .ms-result :global(.ms-also-h) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 22px 0 10px; }
+  .ms-result :global(.ms-also-h h3) { margin: 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 17px; text-transform: uppercase; }
+  .ms-result :global(.ms-legend) { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .ms-result :global(.ms-also) { list-style: none; margin: 0; padding: 0; border: 1px solid var(--lr-line); border-radius: 12px; overflow: hidden; }
+  .ms-result :global(.ms-also li) { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--lr-line-soft); }
+  .ms-result :global(.ms-also li:first-child) { border-top: 0; }
+  .ms-result :global(.ms-also .nm) { font-weight: 600; color: var(--lr-text); text-decoration: none; }
+  .ms-result :global(.ms-also .nm small) { display: block; font-weight: 400; color: var(--lr-muted); font-size: 12px; }
+  .ms-result :global(.ms-also .what) { font-size: 14px; color: var(--lr-soft); }
+  :global(.ms-st) { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  :global(.ms-st.is-ok) { background: var(--lr-lime-fill); color: var(--lr-lime); }
+  :global(.ms-st.is-open) { border: 1px dashed var(--lr-line-strong); color: var(--lr-muted); }
+  :global(.ms-st.is-no) { border: 1px solid var(--lr-line); color: var(--lr-muted); }
+  .ms-result :global(.ms-cf) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ms-result :global(.ms-cf > div) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; border: 1px solid var(--lr-line); border-radius: 10px; }
+  .ms-result :global(.ms-cf span:first-child) { font-size: 12px; color: var(--lr-muted); }
+  .ms-result :global(.lr-note) { margin: 0 0 4px; }
+
+  /* shop list */
+  .ms-grp { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 12px; }
+  .ms-grp h3 { margin: 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 17px; text-transform: uppercase; }
+  .ms-grp span { color: var(--lr-muted); font-size: 13px; }
+  .ms-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ms-sc { display: flex; flex-direction: column; gap: 2px; padding: 13px 15px; background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; color: var(--lr-text); text-decoration: none; }
+  .ms-sc:hover { border-color: var(--lr-line-hover); }
+  .ms-sc b { font-weight: 600; }
+  .ms-sc .s { color: var(--lr-orange); font-size: 13px; font-weight: 600; }
+  .ms-sc .c { color: var(--lr-muted); font-size: 12px; }
+
+  /* shop sections */
+  .ms-shop { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 14px; overflow: hidden; }
+  .ms-shop-img { aspect-ratio: 16 / 7; }
+  .ms-shop-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ms-shop-bd { padding: 22px; }
+  .ms-kind { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-orange); }
+  .ms-shop h2 { margin: 0; }
+  .ms-facts { display: grid; gap: 1px; margin: 0 0 16px; background: var(--lr-line-soft); border: 1px solid var(--lr-line-soft); border-radius: 10px; overflow: hidden; }
+  .ms-facts div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 10px 14px; background: var(--lr-card); font-size: 14px; }
+  .ms-facts dt { color: var(--lr-muted); }
+  .ms-facts dd { margin: 0; color: var(--lr-text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--lr-line-strong); color: var(--lr-text); }
+  .ms-pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--lr-line-soft); padding: 12px 22px; font-size: 14px; font-weight: 600; }
+  .ms-pager a { display: inline-flex; align-items: center; gap: 6px; color: var(--lr-orange); text-decoration: none; }
+  .ms-pager a:hover { color: var(--lr-pink); }
+  .ms-pager .mid { color: var(--lr-muted); font-weight: 500; }
+  .ms-pager small { display: block; font-weight: 400; color: var(--lr-muted); font-size: 12px; }
+  .ms-pager .r { text-align: right; }
+
+  /* tables, lists, cards */
+  .ms-pill { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--lr-orange); background: var(--lr-orange-fill); border: 1px solid var(--lr-orange-border); }
+  .ms-tbl-wrap { margin: 4px 0 20px; overflow-x: auto; border: 1px solid var(--lr-line); border-radius: 10px; }
+  .ms-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ms-tbl th, .ms-tbl td { text-align: left; padding: 11px 14px; border-top: 1px solid var(--lr-line-soft); vertical-align: top; }
+  .ms-tbl thead th { border-top: 0; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); font-weight: 600; }
+  .ms-tbl tbody th { font-weight: 600; color: var(--lr-text); }
+  .ms-tbl td { color: var(--lr-soft); }
+  .ms-prices td { color: var(--lr-text); font-variant-numeric: tabular-nums; }
+  .ms-rules { margin: 0 0 16px; padding: 0 0 0 18px; display: grid; gap: 8px; font-size: 15px; line-height: 1.6; color: var(--lr-soft); }
+  .ms-rules b { color: var(--lr-text); }
+  .ms-note { margin: 0; }
+  .ms-spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ms-card { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .ms-card h3 { margin: 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 17px; text-transform: uppercase; }
+  .ms-card p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--lr-soft); }
+  .ms-card .ms-unl { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--lr-raised); color: var(--lr-text); font-size: 13px; }
+  .ms-card .ms-unl :global(svg) { color: var(--lr-orange); margin-top: 2px; }
+  .ms-card .where { margin-top: auto; font-size: 12px; color: var(--lr-muted); }
+  .ms-warn { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ms-warn li { display: flex; gap: 12px; padding: 14px 16px; background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .ms-warn li :global(svg) { color: var(--lr-orange); margin-top: 4px; }
+  .ms-warn b { color: var(--lr-text); }
+
+  /* FAQ + sources (as on the Gellhorn page) */
+  .gf-faq { margin-top: 4px; padding: 0; }
+  .gf-faq details + details { border-top: 1px solid var(--lr-line); }
+  .gf-faq summary { display: flex; align-items: center; gap: 16px; padding: 16px 18px; cursor: pointer; list-style: none; }
+  .gf-faq summary::-webkit-details-marker { display: none; }
+  .gf-faq summary:hover h3 { color: var(--lr-orange); }
+  .gf-faq h3 { flex: 1; margin: 0; font-size: var(--lr-h3-xs); font-weight: 700; line-height: 1.4; }
+  .gf-faq-i { position: relative; flex: none; width: 14px; height: 14px; }
+  .gf-faq-i::before, .gf-faq-i::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; border-radius: 1px; background: var(--lr-muted); transition: transform .15s; }
+  .gf-faq-i::after { transform: rotate(90deg); }
+  .gf-faq details[open] .gf-faq-i::after { transform: rotate(0); }
+  .gf-faq p { margin: -4px 0 0; padding: 0 18px 18px; font-size: 15px; line-height: 1.65; color: var(--lr-soft); }
+  .ms-src ul { list-style: none; margin: 4px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ms-src li { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+  .ms-src li a { color: var(--lr-text); }
+  .ms-src li span { color: var(--lr-muted); font-size: 13px; line-height: 1.5; }
+
+  @media (max-width: 1000px) {
+    .ms-toc { display: none; }
+    .ms-layout { display: block; padding-top: 0; }
+    .ms-chips { display: block; position: sticky; top: var(--gh-header-h); z-index: 20; margin-top: 20px; background: var(--lr-dark-92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--lr-line); }
+    .ms-chips-in { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px; }
+    .ms-chips-in::-webkit-scrollbar { display: none; }
+    .ms-chips a { flex: none; padding: 6px 12px; border: 1px solid var(--lr-line); border-radius: 999px; font-size: 13px; color: var(--lr-soft); text-decoration: none; white-space: nowrap; }
+    .ms-chips a.is-on { color: var(--lr-text); border-color: var(--lr-orange); background: var(--lr-orange-fill); }
+    .ms-sec { padding-top: 44px; scroll-margin-top: calc(var(--gh-header-h) + 64px); }
+    .ms-first { padding-top: 24px; }
+  }
+  @media (max-width: 760px) {
+    .ms-finder { padding: 16px; }
+    .ms-cards, .ms-spec { grid-template-columns: 1fr 1fr; }
+    .ms-result :global(.ms-home) { grid-template-columns: 1fr; padding: 14px; }
+    .ms-result :global(.ms-home img) { height: 150px; }
+    .ms-result :global(.ms-car img) { width: 110px; height: 62px; }
+    .ms-result :global(.ms-also li) { grid-template-columns: 1fr; gap: 4px; }
+    .ms-result :global(.ms-also li .ms-st) { justify-self: start; }
+    .ms-result :global(.ms-cf) { grid-template-columns: 1fr; }
+    .ms-facts div { grid-template-columns: 1fr; gap: 2px; }
+    .ms-shop-bd { padding: 16px; }
+    .ms-pager { padding: 12px 16px; }
+    .ms-pager .mid { display: none; }
+    .ms-lead { font-size: 17px; }
+  }
+  @media (max-width: 480px) { .ms-cards, .ms-spec { grid-template-columns: 1fr; } }
+</style>

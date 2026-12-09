@@ -12,7 +12,7 @@ import { classHref, makeHref, classSlug } from '../../../../../data/garage-taxon
 import { classRowsHtml, startTileHtml, type ClassRow } from '../../../../../data/vehicle-page';
 import { isLaunched } from '../../../../../data/launch';
 import { vehiclePhotoAlt } from '../../../../../data/vehicle-photo-alt';
-import { SPECIALIST_SHOP } from '../../../../../data/mod-shops';
+import { SPECIALIST_SHOP, SPECIALIST_SHOP_SLUG } from '../../../../../data/mod-shops';
 import { standoutCopy } from '../../../../../data/standout-copy';
 import { fillCopy, reportCopyChecks } from '../../../../../data/copy-values';
 import { firstFit, TITLE_MAX, DESC_MAX } from '../../../../../data/seo-meta';
@@ -43,6 +43,7 @@ const logo = `${base}images/logos/${logoSlug}-gta-6-logo.svg`;
 const photo = s.photo ? `${base}images/vehicles/${s.id}` : null;
 const photoAlt = vehiclePhotoAlt[s.id] ?? `${s.model} in GTA VI`;
 const modShop = s.specialist ? SPECIALIST_SHOP[s.specialist] ?? null : null;
+const modShopHref = `${base}guide/mod-shops/${s.specialist && SPECIALIST_SHOP_SLUG[s.specialist] ? `#${SPECIALIST_SHOP_SLUG[s.specialist]}` : ''}`;
 // Driver rating in the stats box, same stars as on regular cars (Fausto 03.12.2026).
 // "Found at" left this box: the location has its own section further down.
 const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.3L14.38 9.62L22.08 9.62L15.85 14.15L18.23 21.48L12 16.95L5.77 21.48L8.15 14.15L1.92 9.62L9.62 9.62Z"/></svg>';
@@ -231,7 +232,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
           ))}
         </div>
         <dl class="vs-rows">
-          <div><dt>Specialist</dt><dd class:list={{ 'is-tba': !s.specialist }}>{s.specialist ? <>{s.specialist}{modShop && <span class="vs-cond"> · <a href={`${base}guide/#customization`}>{modShop}</a></span>}</> : notRecorded}</dd></div>
+          <div><dt>Specialist</dt><dd class:list={{ 'is-tba': !s.specialist }}>{s.specialist ? <>{s.specialist}{modShop && <span class="vs-cond"> · <a href={modShopHref}>{modShop}</a></span>}</> : notRecorded}</dd></div>
           <div><dt>Tracker</dt><dd class:list={{ 'is-tba': !s.tracker }}>{s.tracker ? <>{s.tracker}{s.keyCloner && <span class="vs-cond"> · Key Cloner needed</span>}</> : notRecorded}</dd></div>
           <div class="vr vs-vr" id="vr"><dt>Driver rating</dt><dd><span class="vr-line"><b class="tnum vr-avg" id="vr-avg" hidden></b><span class="vr-stars" id="vr-stars" role="group" aria-label="Rate this car">{<Fragment set:html={starsHtml} />}</span></span><span class="vr-sub" id="vr-sub">Not enough ratings yet</span></dd></div>
         </dl>
