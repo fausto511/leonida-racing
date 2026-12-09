@@ -75,22 +75,49 @@ export function initLapAnalyzer() {
       setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found). Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
       prog.hidden = true; return;
     }
-    // 3) exact frame of each checkpoint: biggest change of the countdown digits between the two coarse reads
-    const fps = 60; const cps: number[] = [];
+    // 3) exact frame of each checkpoint. Read the countdown on every frame between the two coarse reads:
+    //    the last frame that still shows the old level and the first that shows the new one (+10 s) frame the
+    //    jump; the regular 1-second ticks keep the level and can't be mistaken for it. Fade-in frames in between
+    //    are resolved by the digit mask. A checkpoint without a clean old/new pair is marked uncertain.
+    const fps = 60; const cps: number[] = []; const unsure = new Set<number>();
+    const xr = (m1: Uint8Array, m2: Uint8Array) => { let s2 = 0; for (let j = 0; j < m1.length; j++) s2 += m1[j] ^ m2[j]; return s2; };
     for (let k = 0; k < J.length; k++) {
-      const [a, b] = J[k]; const ts: number[] = []; const masks: Uint8Array[] = [];
-      for (let t = a - 2 / fps; t <= b + 3 / fps + 1e-6; t += 1 / fps) { ts.push(t); masks.push(countdownMask(await seek(t), P)); }
-      // onset of the change: first frame that differs from the old display by at least half the old->new change
-      const xr = (m1: Uint8Array, m2: Uint8Array) => { let s2 = 0; for (let j = 0; j < m1.length; j++) s2 += m1[j] ^ m2[j]; return s2; };
-      const D = xr(masks[0], masks[masks.length - 1]);
-      let best = masks.findIndex((m) => xr(m, masks[0]) >= 0.5 * D); if (best < 0) best = masks.length - 1;
-      cps.push(ts[best]); setStatus('Finding the checkpoints…', 0.8 + (0.2 * (k + 1)) / J.length);
+      const [a, b, lvl] = J[k]; const oldLvl = lvl - 10;
+      const fr: { t: number; v: number | null; m: Uint8Array }[] = [];
+      const grab = async (t: number) => { const img = await seek(t + 0.25 / fps); fr.push({ t, v: readCountdown(img, P), m: countdownMask(img, P) }); };
+      for (let t = a - 3 / fps; t <= b + 3 / fps + 1e-6; t += 1 / fps) await grab(t);
+      const isOld = (q: { t: number; v: number | null }) => q.v !== null && Math.abs(q.v + q.t - oldLvl) < 1.6;
+      const isNew = (q: { t: number; v: number | null }) => q.v !== null && Math.abs(q.v + q.t - lvl) < 1.6;
+      // the new level only counts if it holds: at least 80 % of the next 6 readable frames show it. Misreads
+      // (0 <-> 9 in some HUD fonts) can repeat over a few frames and even fool the coarse pass, so keep reading
+      // up to 0.6 s past the coarse window until the jump is confirmed.
+      const confirmed = (i: number) => {
+        const nx = fr.slice(i + 1).filter((z) => z.v !== null).slice(0, 6);
+        return nx.length >= 4 && nx.filter(isNew).length >= 0.8 * nx.length;
+      };
+      let firstNew = fr.findIndex((q, i) => isNew(q) && confirmed(i));
+      for (let t = fr[fr.length - 1].t + 1 / fps; firstNew < 0 && t <= b + 0.6; t += 1 / fps) {
+        await grab(t); firstNew = fr.findIndex((q, i) => isNew(q) && confirmed(i));
+      }
+      let lastOld = -1; for (let i = 0; i < (firstNew < 0 ? fr.length : firstNew); i++) if (isOld(fr[i])) lastOld = i;
+      let best: number;
+      if (firstNew > 0 && lastOld >= 0) {
+        best = firstNew;
+        const D = xr(fr[lastOld].m, fr[firstNew].m);
+        for (let i = lastOld + 1; i < firstNew; i++) if (xr(fr[i].m, fr[lastOld].m) >= 0.5 * D) { best = i; break; }
+        if (fr[firstNew].t - fr[lastOld].t > 0.12) unsure.add(k); // too many unreadable frames in between
+      } else {
+        const D = xr(fr[0].m, fr[fr.length - 1].m);
+        best = fr.findIndex((q) => xr(q.m, fr[0].m) >= 0.5 * D); if (best < 0) best = fr.length - 1;
+        unsure.add(k);
+      }
+      cps.push(fr[best].t); setStatus('Finding the checkpoints…', 0.8 + (0.2 * (k + 1)) / J.length);
     }
     // 4) splits in game time
     // keep only checkpoints inside the timed lap (a video can show a restart, the countdown before the start
     // or the beginning of the next lap)
     const lapFrom = off[0][0], lapTo = off[off.length - 1][0] + 0.2;
-    const keep = cps.map((t) => { const o = offsetAt(off, t); return { t, s: o === null ? null : t - o }; })
+    const keep = cps.map((t, i) => { const o = offsetAt(off, t); return { t, s: o === null ? null : t - o, u: unsure.has(i) }; })
       .filter((c) => c.s !== null && c.t >= lapFrom && c.t <= lapTo && (c.s as number) > 0.5);
     // more than 25 candidates (a misread run can look like a +10 jump): keep, for every record checkpoint,
     // the candidate closest to where it should be on this lap (record splits scaled to this lap)
@@ -101,6 +128,7 @@ export function initLapAnalyzer() {
       keep.length = 0; [...new Set(pick)].forEach((c) => keep.push(c));
     }
     cps.length = 0; keep.forEach((c) => cps.push(c.t));
+    const unsureCp = keep.map((c, i) => (c.u ? i : -1)).filter((i) => i >= 0);
     const splits = keep.map((c) => c.s);
     if (splits.some((s) => s === null) || cps.length !== GELLHORN_CHECKPOINTS) {
       setStatus(`Found ${cps.length} of ${GELLHORN_CHECKPOINTS} checkpoints. Make sure the video shows one full lap from the start line to the finish.`);
@@ -125,10 +153,12 @@ export function initLapAnalyzer() {
     const startVideo = offsetAt(off, samples.find((s) => s.clk !== null)!.t) ?? 0;
     prog.hidden = true;
     setStatus(`Done in ${Math.round((performance.now() - t0) / 1000)} s.`);
-    render(sp, lap, finish, typed, [startVideo, ...cps]);
+    render(sp, lap, finish, typed, [startVideo, ...cps], unsureCp);
   });
 
-  function render(sp: number[], lap: number | null, finish: number | null, typed: number | null, starts: number[]) {
+  function render(sp: number[], lap: number | null, finish: number | null, typed: number | null, starts: number[], unsureCp: number[]) {
+    // checkpoint i (0-based) ends sector i+1 and starts sector i+2: both sector times depend on it
+    const unsureSec = new Set<number>(); unsureCp.forEach((i) => { unsureSec.add(i + 1); unsureSec.add(i + 2); });
     const ends = lap !== null ? [...sp, lap] : sp;
     const sec = ends.map((e, i) => (i === 0 ? e : e - ends[i - 1]));
     // split = race clock when the sector ends (checkpoint n, or the finish for sector 26); "Watch" in the table
@@ -136,8 +166,8 @@ export function initLapAnalyzer() {
     const endVideo = (i: number) => (i + 1 < starts.length ? starts[i + 1] : starts[0] + (lap ?? 0));
     const rows = sec.map((s, i) => ({ n: i + 1, you: s, wr: WR.sectors[i], d: s - WR.sectors[i], start: starts[i], split: ends[i], end: endVideo(i) }));
     let gap = 0;
-    const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}</td><td class="tnum la-split">${fmt(r.split)}<span>${r.n < 26 ? `CP ${r.n}` : 'Finish'}</span></td><td class="tnum">${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.end}" title="Jump to just before ${r.n < 26 ? `checkpoint ${r.n}` : 'the finish'}">Watch</button></td></tr>`; }).join('');
-    const worst = [...rows].sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 3);
+    const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}</td><td class="tnum la-split">${fmt(r.split)}<span>${r.n < 26 ? `CP ${r.n}` : 'Finish'}</span></td><td class="tnum">${unsureSec.has(r.n) ? '<span class="la-unsure" title="Checkpoint hard to read in this video, may be off by a few tenths">≈</span>' : ''}${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.end}" title="Jump to just before ${r.n < 26 ? `checkpoint ${r.n}` : 'the finish'}">Watch</button></td></tr>`; }).join('');
+    const worst = [...rows].filter((r) => !unsureSec.has(r.n)).sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 3);
     const yt = (n: number) => `https://www.youtube.com/watch?v=${WR.youtubeId}&t=${Math.max(0, Math.floor(WR.videoStart[n - 1] - 1))}s`;
     const check = finish === null
       ? (typed !== null ? `<p class="la-note">Finish not visible in the video, last sector uses the lap time you entered.</p>` : `<p class="la-note">Finish not visible in the video. Enter your lap time above to see the last sector.</p>`)
@@ -151,6 +181,7 @@ export function initLapAnalyzer() {
         <div><span class="la-k">Gap</span><strong class="tnum">${lap !== null ? sign(lap - WR.lapMs / 1000) : '–'}</strong></div>
       </div>
       ${check}
+      ${unsureSec.size ? `<p class="la-note">≈ ${unsureSec.size} sectors are marked as uncertain: a checkpoint was hard to read in your video, so these times can be off by a few tenths.</p>` : ''}
       ${worst.length ? `<h2 class="lr-h2 lr-h2-s">Where you lose the most</h2><div class="la-worst">${worst.map((r) => `
         <div class="la-w card"><span class="la-k">Sector ${r.n}</span><strong class="tnum is-slow">${sign(r.d)} s</strong>
           <span class="la-s">You ${r.you.toFixed(3)} · Record ${r.wr.toFixed(3)}</span>

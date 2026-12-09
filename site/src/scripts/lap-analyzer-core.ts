@@ -113,7 +113,7 @@ function readLine(g: Uint8Array, w: number, h: number, thr: number, nd: number, 
   return l2.map((cc) => glyph(r2.lab, pw, cc));
 }
 
-function classify(v: Float32Array, T: Tpl): number | null {
+function classify(v: Float32Array, T: Tpl, minMargin = 3): number | null {
   let best = 1e9, bl = -1; const per = new Float64Array(10).fill(1e9);
   T.data.forEach((t, i) => {
     let e = 0; for (let j = 0; j < t.length; j++) { const d = t[j] - v[j]; e += d * d; }
@@ -121,7 +121,7 @@ function classify(v: Float32Array, T: Tpl): number | null {
     if (e < best) { best = e; bl = lb; }
   });
   let second = 1e9; per.forEach((e, lb) => { if (lb !== bl && e < second) second = e; });
-  return best <= 60 && second - best >= 3 ? bl : null;
+  return best <= 60 && second - best >= minMargin ? bl : null;
 }
 
 /** race clock in seconds, or null */
@@ -134,7 +134,8 @@ export function readClock(img: ImageData, P: number): number | null {
 /** checkpoint countdown in seconds, or null */
 export function readCountdown(img: ImageData, P: number): number | null {
   const g = grayRegion(img, RA); const gl = readLine(g, RA.w, RA.h, 0.8 * P, 4, true); if (!gl) return null;
-  const d = gl.map((v) => classify(v, T_CD)); if (d.some((x) => x === null)) return null;
+  // countdown: stricter margin, in some HUD fonts 0 and 9 are close (a misread 0 -> 9 looks like a +9/+10 jump)
+  const d = gl.map((v) => classify(v, T_CD, 6)); if (d.some((x) => x === null)) return null;
   const [m1, m2, s1, s2] = d as number[]; const ss = s1 * 10 + s2; if (ss > 59) return null;
   return (m1 * 10 + m2) * 60 + ss;
 }
