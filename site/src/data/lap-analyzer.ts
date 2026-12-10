@@ -1,18 +1,19 @@
 // Lap Analyzer (Fausto 08.12.2026, test page, noindex): compare a Gellhorn lap video with the world record
 // sector by sector. The analysis runs in the visitor's browser (scripts/lap-analyzer.ts), nothing is uploaded.
 // WR sectors measured by Claude from the original video file (Gellhorn Labs/sektoren-test, method:
-// skript/pipe.py), video use allowed by the driver (runs.video_use_ok). New WR = new file + new numbers here.
+// skript/pipe.py, checked with the Lap Analyzer itself), video use allowed by the driver (runs.video_use_ok). New WR = new file + new numbers here.
 export const LAP_ANALYZER_PATH = 'time-attack/lap-analyzer/';
 export const LAP_ANALYZER_INDEXABLE = false;
 export const GELLHORN_CHECKPOINTS = 25; // 26 sectors
 
 export const WORLD_RECORD = {
-  driver: 'GrandCoast',
-  lapMs: 167343,
+  driver: 'YtTitanium-xever',
+  lapMs: 166536,
   car: 'Progen Emerus (Black Widow)',
-  youtubeId: 'EtEeVnOnoYs',
-  /** sector times in seconds, 1..26 */
-  sectors: [6.284, 7.354, 6.484, 7.387, 6.0, 7.071, 5.755, 7.152, 5.797, 6.317, 7.227, 5.669, 8.021, 6.606, 6.665, 6.531, 6.259, 7.084, 6.374, 7.355, 7.018, 6.083, 5.382, 5.922, 5.917, 3.629],
+  youtubeId: 'ot8p17_7fJM',
+  /** sector times in seconds, 1..26 (10.12.2026: from the driver's 360p/30 fps video, every checkpoint checked
+   *  frame by frame, ±0.033 s; record before: GrandCoast 2:47.343) */
+  sectors: [5.918, 7.589, 6.553, 7.394, 6.022, 7.059, 5.778, 6.998, 5.867, 6.19, 7.236, 5.771, 7.598, 6.735, 6.581, 6.5, 6.155, 6.924, 6.545, 7.231, 7.027, 6.021, 5.485, 5.759, 5.988, 3.612],
   /** video time (s) in the YouTube video where each sector starts (assumes the file matches the upload) */
-  videoStart: [2.24, 8.74, 16.08, 22.56, 29.93, 35.92, 42.98, 48.68, 55.82, 61.59, 67.9, 75.09, 80.75, 88.76, 95.35, 101.99, 108.49, 114.71, 121.79, 128.14, 135.49, 142.49, 148.57, 153.94, 159.84, 165.75],
+  videoStart: [2.824, 8.742, 16.316, 22.856, 30.23, 36.236, 43.277, 49.016, 55.989, 61.828, 68.001, 75.175, 80.948, 88.522, 95.195, 101.735, 108.208, 114.348, 121.255, 127.761, 134.968, 141.975, 147.981, 153.453, 159.193, 165.165],
 };
