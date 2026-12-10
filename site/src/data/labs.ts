@@ -1,6 +1,6 @@
 // Leonida Labs test reports (Fausto 09.12.2026): only tests we can fully back up with recordings.
 // Each report lives at /labs/<slug>/. No main-menu item for now, only a footer link.
-// COPY STATUS: Claude placeholders 09.12.2026 -> Codex review (DEC-0088).
+// COPY STATUS: Claude copy, live as written (Fausto 10.12.2026: Claude ran the tests with him); Codex only cross-checks facts/wording.
 export type LabKind = 'Track test' | 'Panel test';
 
 export interface LabTest {
