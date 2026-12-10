@@ -40,6 +40,7 @@ const wrTime = `${Math.floor(WR.lapMs / 60000)}:${((WR.lapMs % 60000) / 1000).to
       <p class="la-priv">Your video stays on your device. Nothing is uploaded.</p>
       <div class="la-prog" id="la-prog" hidden><span id="la-bar"></span></div>
       <p class="la-status" id="la-status" role="status" aria-live="polite"></p>
+      <p class="la-diag" id="la-diag" hidden><button type="button" id="la-diag-btn" class="btn btn-ghost">Download diagnosis file</button><span>Something wrong? Send us this file on Discord. It only holds what the tool read from the HUD, not your video.</span></p>
     </div>
     <div id="la-out" class="la-out" hidden></div>
     <video id="la-player" class="la-player" controls playsinline hidden></video>
@@ -65,6 +66,7 @@ const wrTime = `${Math.floor(WR.lapMs / 60000)}:${((WR.lapMs % 60000) / 1000).to
   .la-prog { height: 6px; border-radius: 3px; background: var(--lr-line); overflow: hidden; }
   .la-prog span { display: block; height: 100%; width: 0; background: var(--lr-orange); transition: width .2s; }
   .la-status { margin: 0; min-height: 1.4em; font-size: 15px; }
+  .la-diag { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; font-size: 14px; color: var(--lr-soft); }
   .la-out { display: flex; flex-direction: column; gap: 20px; }
   .la-out :global(.la-sum) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px 24px; }
   .la-out :global(.la-sum div), .la-out :global(.la-w) { display: flex; flex-direction: column; gap: 4px; }

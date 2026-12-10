@@ -18,6 +18,15 @@ export function initLapAnalyzer() {
   const lapIn = $<HTMLInputElement>('la-lap');
   const status = $<HTMLElement>('la-status'); const bar = $<HTMLElement>('la-bar'); const prog = $<HTMLElement>('la-prog');
   const out = $<HTMLElement>('la-out'); const player = $<HTMLVideoElement>('la-player');
+  const diagBox = $<HTMLElement>('la-diag');
+  // diagnosis: what the tool read from the HUD (no images), for testers to send when a result looks wrong
+  let diag: Record<string, unknown> = {};
+  $<HTMLButtonElement>('la-diag-btn')?.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(diag)], { type: 'application/json' }));
+    a.download = `lap-analyzer-diagnosis-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`; a.click();
+  });
+  const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   if (!input) return;
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
@@ -31,13 +40,15 @@ export function initLapAnalyzer() {
 
   input.addEventListener('change', async () => {
     const f = input.files?.[0]; if (!f) return;
-    out.hidden = true; out.innerHTML = '';
+    out.hidden = true; out.innerHTML = ''; diagBox.hidden = true;
     const url = URL.createObjectURL(f); work.src = url; player.src = url;
     try {
       await new Promise<void>((res, rej) => { work.onloadedmetadata = () => res(); work.onerror = () => rej(new Error('format')); });
     } catch { setStatus('This video can’t be opened in your browser. Try an MP4 file.'); return; }
     if (work.videoHeight < 700) setStatus(`Your video is ${work.videoHeight}p. Sector times need at least 720p, results may be wrong.`);
     const dur = work.duration; const t0 = performance.now();
+    diag = { tool: 'lap-analyzer 2026-12-10', ua: navigator.userAgent, video: { w: work.videoWidth, h: work.videoHeight, dur, mb: Math.round(f.size / 1e5) / 10 } };
+    (window as any).__laDebug = diag;
     // 1) brightness of the HUD text (night laps are darker)
     const bs: number[] = []; for (let i = 1; i <= 8; i++) bs.push(brightness(await seek((dur * i) / 9)));
     const P = median(bs);
@@ -69,13 +80,21 @@ export function initLapAnalyzer() {
         if (samples.length % 10 === 0) setStatus('Reading your lap…', (t / dur) * 0.8);
       }
     }
-    samples.sort((a, b) => a.t - b.t);
+    samples.sort((a, b) => a.t - b.t); const tCoarse = performance.now();
     const off = offsets(samples); const J = jumps(samples);
     // diagnosis for testers' videos (read in the browser console): coarse countdown reads and checkpoint windows
-    (window as any).__laDebug = { n: samples.length, dur, J: J.map((j) => [...j]), cd: samples.map((q) => [Math.round(q.t * 1000) / 1000, q.cd]) };
+    const r3 = (x: number | null) => (x === null ? null : Math.round(x * 1000) / 1000);
+    Object.assign(diag, { P, n: samples.length, J: J.map((j) => j.map(r3)), cd: samples.map((q) => [r3(q.t), q.cd]), clk: samples.map((q) => [r3(q.t), r3(q.clk)]) });
     if (off.length < 50 || J.length < GELLHORN_CHECKPOINTS - 3) {
-      setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found). Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
-      prog.hidden = true; return;
+      // where in the video the countdown couldn't be read (inside the lap, at least 2.5 s)
+      const lapA = off.length ? off[0][0] : 0, lapB = off.length ? off[off.length - 1][0] : dur;
+      const gaps: [number, number][] = []; let last = lapA;
+      for (const q of samples) { if (q.t < lapA || q.t > lapB || q.cd === null) continue; if (q.t - last >= 2.5) gaps.push([last, q.t]); last = q.t; }
+      if (lapB - last >= 2.5) gaps.push([last, lapB]);
+      const where = off.length < 50 ? ' The race clock at the bottom right couldn’t be read.'
+        : gaps.length ? ` The countdown at the top of the screen couldn’t be read ${gaps.slice(0, 3).map(([x, y]) => `from ${mmss(x)} to ${mmss(y)}`).join(', ')} in your video${gaps.length > 3 ? ' and in more places' : ''}.` : '';
+      setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found).${where} Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
+      prog.hidden = true; diagBox.hidden = false; return;
     }
     // 3) exact frame of each checkpoint (Gellhorn Labs/sektoren-test/skript/proto.py, tested against a
     //    reference from three methods). a) learn this video's countdown font from coarse reads that match the
@@ -108,6 +127,24 @@ export function initLapAnalyzer() {
       acc.forEach((l, d) => { if (l.length >= 3) { const m = new Float32Array(l[0].length); l.forEach((v) => v.forEach((x, j) => (m[j] += x / l.length))); own[d] = m; } });
     }
     const fps = 60; const cps: number[] = []; const unsure = new Set<number>();
+    const canPlay = 'requestVideoFrameCallback' in work;
+    // plays from `from` at half speed and hands every presented frame to onFrame until it returns true
+    const playFrames = async (from: number, onFrame: (img: ImageData, t: number) => boolean) => {
+      await seek(Math.max(0, from));
+      await new Promise<void>((res) => {
+        let done = false;
+        const finish = () => { if (done) return; done = true; work.onpause = null; work.onended = null; work.pause(); res(); };
+        const cb = (_n: number, meta: { mediaTime: number }) => {
+          if (done) return;
+          ctx.drawImage(work, 0, 0, W, H);
+          if (onFrame(ctx.getImageData(0, 0, W, H), meta.mediaTime) || work.ended) finish(); else (work as any).requestVideoFrameCallback(cb);
+        };
+        (work as any).requestVideoFrameCallback(cb);
+        work.onended = finish;
+        work.onpause = () => { if (!done && !work.ended) work.play().catch(finish); };
+        work.playbackRate = 0.5; work.play().catch(finish);
+      });
+    };
     const xr = (m1: Uint8Array, m2: Uint8Array) => { let s2 = 0; for (let j = 0; j < m1.length; j++) s2 += m1[j] ^ m2[j]; return s2; };
     for (let k = 0; k < J.length; k++) {
       const [a, b, lvl] = J[k];
@@ -162,16 +199,29 @@ export function initLapAnalyzer() {
         return null;
       };
       let hit: F | null = null;
-      for (let t = a - 0.1; ; t += 1 / fps) {
-        const img = await seek(t + 0.25 / fps); const cf = cdFrame(img, P);
-        fr.push({ t, lab: label(cf.g16, t), gray: cf.gray, mask: countdownMask(img, P) });
-        const h = findJump(false);
-        if (h && h !== 'wait' && fr.filter((q) => q.t > h.t && q.lab !== null).length >= 18) break;
-        if (t > b + 0.6 && h !== 'wait') break;
-        if (t > b + 2) break;
+      const add = (img: ImageData, t: number) => { const cf = cdFrame(img, P); fr.push({ t, lab: label(cf.g16, t), gray: cf.gray, mask: countdownMask(img, P) }); };
+      const enough = () => {
+        const h = findJump(false); const t = fr[fr.length - 1].t;
+        return (h && h !== 'wait' && fr.filter((q) => q.t > h.t && q.lab !== null).length >= 18) || (t > b + 0.6 && h !== 'wait') || t > b + 2;
+      };
+      if (canPlay) {
+        // play the window slowly and read every frame the browser shows (one seek per checkpoint instead of one
+        // per frame: about 4x faster, 10.12.)
+        await playFrames(a - 0.1, (img, t) => { add(img, t); return enough(); });
+        fr.sort((x, y) => x.t - y.t);
+      } else {
+        for (let t = a - 0.1; ; t += 1 / fps) { add(await seek(t + 0.25 / fps), t); if (enough()) break; }
       }
       { const h = findJump(true); hit = h === 'wait' ? null : h; }
-      ((window as any).__laDebug.fine ??= []).push({ k, Eo, fr: fr.map((q) => [Math.round(q.t * 1000) / 1000, q.lab]) });
+      // a frame the browser skipped right before the jump would move it one frame late: read it by seeking
+      if (hit && canPlay) {
+        const prev = fr.filter((q) => q.t < hit!.t).pop();
+        if (prev && hit.t - prev.t > 1.5 / fps) {
+          for (let t = hit.t - 1 / fps; t > prev.t + 0.5 / fps; t -= 1 / fps) add(await seek(t + 0.25 / fps), t);
+          fr.sort((x, y) => x.t - y.t); const h = findJump(true); hit = h === 'wait' ? null : h;
+        }
+      }
+      ((diag.fine ??= []) as unknown[]).push({ k, Eo: r3(Eo), hit: hit ? r3(hit.t) : null, fr: fr.map((q) => [r3(q.t), q.lab]) });
       if (!hit) {
         const D = xr(fr[0].mask, fr[fr.length - 1].mask);
         const i = fr.findIndex((q) => xr(q.mask, fr[0].mask) >= 0.5 * D);
@@ -192,6 +242,7 @@ export function initLapAnalyzer() {
       }
       setStatus('Finding the checkpoints…', 0.8 + (0.2 * (k + 1)) / J.length);
     }
+    diag.ms = { coarse: Math.round(tCoarse - t0), fine: Math.round(performance.now() - tCoarse) };
     // 4) splits in game time
     // keep only checkpoints inside the timed lap (a video can show a restart, the countdown before the start
     // or the beginning of the next lap)
@@ -206,22 +257,22 @@ export function initLapAnalyzer() {
       const pick = wrCum.map((w) => keep.reduce((b, c) => (Math.abs((c.s as number) - w * scale) < Math.abs((b.s as number) - w * scale) ? c : b)));
       keep.length = 0; [...new Set(pick)].forEach((c) => keep.push(c));
     }
-    (window as any).__laDebug.cps = cps.slice(); (window as any).__laDebug.keep = keep.map((c) => [c.t, c.s]);
+    Object.assign(diag, { cps: cps.map(r3), keep: keep.map((c) => [r3(c.t), r3(c.s), c.u]) });
     cps.length = 0; keep.forEach((c) => cps.push(c.t));
     const unsureCp = keep.map((c, i) => (c.u ? i : -1)).filter((i) => i >= 0);
     const splits = keep.map((c) => c.s);
     if (splits.some((s) => s === null) || cps.length !== GELLHORN_CHECKPOINTS) {
       setStatus(`Found ${cps.length} of ${GELLHORN_CHECKPOINTS} checkpoints. Make sure the video shows one full lap from the start line to the finish.`);
-      prog.hidden = true; return;
+      prog.hidden = true; diagBox.hidden = false; return;
     }
     const sp = splits as number[];
     // finish: step frame by frame after the last running clock read; the clock stops on the lap time
     let finish: number | null = null;
     {
       const last = off[off.length - 1]; const cLast = last[0] - last[1]; const vals: number[] = [];
-      for (let t = last[0] - 0.1; t <= last[0] + 1.5; t += 1 / 60) {
-        const v = readClock(await seek(t), P); if (v !== null && v >= cLast - 0.15 && v <= cLast + 0.6) vals.push(Math.round(v * 1000));
-      }
+      const take = (img: ImageData) => { const v = readClock(img, P); if (v !== null && v >= cLast - 0.15 && v <= cLast + 0.6) vals.push(Math.round(v * 1000)); };
+      if (canPlay) await playFrames(last[0] - 0.1, (img, t) => { take(img); return t > last[0] + 1.5; });
+      else for (let t = last[0] - 0.1; t <= last[0] + 1.5; t += 1 / 60) take(await seek(t));
       const cnt = new Map<number, number>(); vals.forEach((v) => cnt.set(v, (cnt.get(v) ?? 0) + 1));
       const frozen = [...cnt.entries()].filter(([, c]) => c >= 4).map(([v]) => v);
       if (frozen.length) finish = Math.max(...frozen) / 1000;
@@ -232,7 +283,8 @@ export function initLapAnalyzer() {
     const lap = finish ?? typed;
     const startVideo = offsetAt(off, samples.find((s) => s.clk !== null)!.t) ?? 0;
     prog.hidden = true;
-    setStatus(`Done in ${Math.round((performance.now() - t0) / 1000)} s.`);
+    Object.assign(diag, { finish, typed, splits: sp.map(r3), unsure: unsureCp, total: Math.round(performance.now() - t0) });
+    setStatus(`Done in ${Math.round((performance.now() - t0) / 1000)} s.`); diagBox.hidden = false;
     render(sp, lap, finish, typed, [startVideo, ...cps], unsureCp);
   });
 
