@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { vehicleOptions, vehicleLastmod, standoutNoindexPaths, VEHICLE_NOINDEX } from './src/data/vehicles.ts';
 import { dataNoindexPaths } from './src/data/rankings.ts';
+import { labDraftPaths } from './src/data/labs.ts';
 import { contentDates } from './scripts/content-dates.mjs';
 import { searchGuideIndex } from './scripts/search-guide-index.mjs';
 import { metaLengthCheck } from './scripts/meta-length-check.mjs';
@@ -62,7 +63,8 @@ export default defineConfig({
         !page.endsWith('/time-attack/') && !page.endsWith('/cars/rankings/') && !page.includes('/tracks/') && !page.includes('/report/') && !page.includes('/report-content/') && !page.endsWith('/legal/') && !page.endsWith('/privacy/') && !page.endsWith('.txt') &&
         !page.endsWith('/cars/vehicles/bravado-banshee-gts/') && !page.endsWith('/cars/vehicles/buckingham-windsor/') && !page.endsWith('/cars/vehicles/canis-seminole-frontier/') && !page.endsWith('/cars/vehicles/canis-terminus/') && !page.endsWith('/cars/vehicles/declasse-sabre-turbo/') && !page.endsWith('/cars/vehicles/lampadati-novak/') && !page.endsWith('/cars/vehicles/obey-omnis-e-gt/') && !page.endsWith('/cars/vehicles/obey-tailgater/') && !page.endsWith('/cars/vehicles/ubermacht-sentinel-xs/') && !page.endsWith('/cars/vehicles/vapid-dominator-gtx/') && !page.endsWith('/cars/vehicles/zirconium-stratum/') && !page.endsWith('/cars/vehicles/vapid-caracara/') && !page.endsWith('/cars/classes/sports-classics/') && !page.endsWith('/cars/rankings/fastest/sports-classics/') && !page.endsWith('/cars/vehicles/enus-jubilee/') && !page.endsWith('/cars/vehicles/enus-windsor/') && !page.endsWith('/cars/vehicles/vapid-contender/') && !page.endsWith('/cars/vehicles/ubermacht-zion-cabrio/') && !page.endsWith('/cars/vehicles/dundreary-sirius/') && !page.endsWith('/cars/vehicles/ubermacht-sentinel-classic-cabrio/') && !page.endsWith('/cars/vehicles/albany-buccaneer-custom/') && !page.endsWith('/cars/vehicles/karin-sultan/') && !page.endsWith('/cars/vehicles/grotti-furia/') && !page.endsWith('/cars/vehicles/pegassi-zorrusso/') && !page.endsWith('/cars/vehicles/enus-paragon-r/') && !page.endsWith('/cars/vehicles/vapid-chino/') && !page.endsWith('/cars/vehicles/declasse-tornado/') && !page.endsWith('/cars/vehicles/declasse-moonbeam/') && !page.endsWith('/cars/vehicles/mammoth-patriot-mil-spec/') && !page.endsWith('/cars/manufacturers/enus/') && !page.endsWith('/time-attack/submit/') && !page.endsWith('/time-attack/rules/') && !page.endsWith('/cars/compare/') &&
         !noindexVehiclePaths.some((p) => page.endsWith(p)) && !noindexDataPaths.some((p) => page.endsWith(p))
-          && !noindexStandoutPaths.some((p) => page.endsWith(p)),
+          && !noindexStandoutPaths.some((p) => page.endsWith(p))
+          && !labDraftPaths().some((p) => page.endsWith(p)), // Labs drafts (Fausto 10.12.2026)
     }),
   ],
   // Forwarding URLs (/time-attack/ and the old /tracks/gellhorn-international-raceway/)

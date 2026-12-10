@@ -1,6 +1,7 @@
 // Leonida Labs test reports (Fausto 09.12.2026): only tests we can fully back up with recordings.
 // Each report lives at /labs/<slug>/. No main-menu item for now, only a footer link.
-// COPY STATUS: Claude copy, live as written (Fausto 10.12.2026: Claude ran the tests with him); Codex only cross-checks facts/wording.
+// COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
+// draft: true = page is built but noindex, kept out of the /labs/ list, the sitemap and llms.txt (e.g. until screenshots are in).
 export type LabKind = 'Track test' | 'Panel test';
 
 export interface LabTest {
@@ -14,6 +15,9 @@ export interface LabTest {
   published: string;   // ISO date of the report
   image: string;       // below public/
   imageAlt: string;
+  updated?: string;    // ISO date of the last update (ongoing studies)
+  ongoing?: boolean;
+  draft?: boolean;
 }
 
 export const LAB_TESTS: LabTest[] = [
@@ -29,7 +33,25 @@ export const LAB_TESTS: LabTest[] = [
     image: 'images/labs/weight-reduction-runs.webp',
     imageAlt: 'Three dragstrip runs of a yellow Progen Emerus side by side in GTA VI: intact, without doors, and without doors and front fenders',
   },
+  {
+    no: '002',
+    slug: 'tuning-study',
+    title: 'Tuning study: what every upgrade really does',
+    question: 'What do engine, turbo, transmission, nitrous, tires, wheel kits and Pro Build kits change in GTA VI, and what do they cost?',
+    result: 'An Elite kit gives exactly the same stats as its single parts, and part prices are the same on every car. Upgrades help weak cars far more than fast ones, and nitrous never counts toward a car’s rating.',
+    kind: 'Panel test',
+    date: '2026-12-08',
+    published: '2026-12-10',
+    updated: '2026-12-10',
+    ongoing: true,
+    draft: true, // TODO Fausto: mod shop screenshots, then draft: false
+    image: 'images/labs/tuning-study/hero.webp',
+    imageAlt: 'Mod shop stat panel in GTA VI with a part selected',
+  },
 ];
+
+export const LAB_PUBLISHED = LAB_TESTS.filter((t) => !t.draft);
+export const labDraftPaths = () => LAB_TESTS.filter((t) => t.draft).map((t) => `/labs/${t.slug}/`);
 
 export const fmtDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

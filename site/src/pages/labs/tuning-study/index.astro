@@ -1,0 +1,296 @@
+---
+// Leonida Labs Study 002: tuning study (Fausto 10.12.2026). Ongoing report, updated after each test night.
+// Data: Gellhorn Labs/Launch-Wissen-Quellen-2026-11-20.md (Fausto tests 08.–10.12.2026) and
+// ANALYSE-Ratings-Tuning-2026-12-09.md. Only findings read directly in the game, on several cars, with no counter-example.
+// Rules for updates: every finding names its cars and game version; nothing is changed silently
+// (corrections stay visible + change log); new findings only with screenshots.
+// COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
+// IMAGES: placeholders until Fausto's mod shop screenshots arrive (draft: true in data/labs.ts until then).
+import Base from '../../../layouts/Base.astro';
+import { LAB_TESTS, fmtDate } from '../../../data/labs';
+const base = import.meta.env.BASE_URL;
+const t = LAB_TESTS.find((x) => x.slug === 'tuning-study')!;
+const pageUrl = new URL(`${base}labs/tuning-study/`, Astro.site).href;
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+const cars = ['Dinka Blista ’85', 'Grotti Carbonizzare', 'Invetero Coquette ’64', 'Pegassi Furia', 'Progen Emerus', 'Truffade Thrax', 'Karin Sultan', 'Maibatsu Penumbra'];
+
+const keyFindings = [
+  { a: '#kits', t: 'An Elite kit gives exactly the same stats as its single parts.', c: 'Checked on 4 cars.' },
+  { a: '#kits', t: 'The kit isn’t always cheaper. Buying the parts one by one saved up to 18%, on one car it cost 3% more.', c: '4 cars.' },
+  { a: '#prices', t: 'Engine, turbo, transmission, nitrous, wheel kit and track tire prices were the same on every car we checked.', c: '2–4 cars per part.' },
+  { a: '#performance', t: 'The same upgrade helps weak cars far more than fast ones.', c: '5 cars.' },
+  { a: '#performance', t: 'Turbo shows the same or better stats than the supercharger.', c: '5 of 5 cars.' },
+  { a: '#nitrous', t: 'Nitrous never counts toward the road or off-road rating.', c: '3 cars.' },
+  { a: '#wheels', t: 'After the same wheel kit, different cars end up with almost the same off-road handling.', c: '3 cars.' },
+  { a: '#panel', t: 'The stat panel hides decimals: the same shown change can move the rating by different amounts.', c: '2 cars.' },
+];
+
+const kits = [
+  { car: 'Dinka Blista ’85', kit: 'Street Racing Build Elite', kitP: 25830, parts: 21220 },
+  { car: 'Grotti Carbonizzare', kit: 'Luxury Build Elite', kitP: 26175, parts: 26920 },
+  { car: 'Truffade Thrax', kit: 'Luxury Build Elite', kitP: 28665, parts: 25300 },
+  { car: 'Progen Emerus', kit: 'Luxury Build Elite', kitP: 26315, parts: 26290 },
+];
+const kitParts = [
+  { car: 'Dinka Blista ’85', p: 'Engine Stage 4, Turbo, Transmission Level 3, Street Racing Setup, Zenshin sport tires, GT Wing, Dual Exit Tuner Exhaust' },
+  { car: 'Grotti Carbonizzare', p: 'Engine Stage 4, Turbo, Transmission Level 3, Track Racing Setup, Competition Wing, Perforated Tips exhaust' },
+  { car: 'Truffade Thrax', p: 'Engine Stage 4, Turbo, Transmission Level 3, Track Racing Setup' },
+  { car: 'Progen Emerus', p: 'Engine Stage 4, Turbo, Transmission Level 3, Track Racing Setup, Custom Exhaust' },
+];
+const buildPrices = [
+  { car: 'Dinka Blista ’85 (Street Racing)', s: 3185, a: 16580, e: 25830 },
+  { car: 'Grotti Carbonizzare (Luxury)', s: 3755, a: 15205, e: 26175 },
+  { car: 'Truffade Thrax (Luxury)', s: 3340, a: 17830, e: 28665 },
+  { car: 'Progen Emerus (Luxury)', s: 4480, a: 16480, e: 26315 },
+];
+const fixedPrices = [
+  { part: 'Engine Stage 1 / 2 / 3 / 4', p: '$900 / $1,800 / $3,600 / $7,200', on: 'Blista, Carbonizzare, Thrax, Emerus' },
+  { part: 'Supercharger · Turbo', p: '$4,800 · $5,400', on: 'Blista, Carbonizzare, Thrax' },
+  { part: 'Transmission Level 1 / 2 / 3', p: '$600 / $1,500 / $3,700', on: 'Blista, Carbonizzare; Level 3 also Thrax' },
+  { part: 'Nitrous', p: '$5,000', on: 'Blista, Thrax' },
+  { part: 'Dropped Stance · Street Racing Setup · Cambered Stance', p: '$1,250 · $3,000 · $3,000', on: 'Blista, Thrax, Emerus' },
+  { part: 'Track Racing Setup', p: '$9,000', on: 'Blista, Carbonizzare, Thrax, Emerus' },
+  { part: 'Track tires (Hawx / Chepalle / Rimbalzo)', p: '$840 / $855 / $870', on: 'Blista, Thrax' },
+];
+const stage4 = [
+  { car: 'Dinka Blista ’85', from: '4.5 / 4.7', d: '+1.5 / +1.8', r: 104 },
+  { car: 'Invetero Coquette ’64', from: '5.9 / 5.7', d: '+0.8 / +0.8', r: 50 },
+  { car: 'Pegassi Furia', from: '7.8 / 8.2', d: '+0.7 / +0.4', r: 29 },
+  { car: 'Progen Emerus', from: '8.3 / 8.3', d: '+0.3 / +0.1', r: 15 },
+  { car: 'Truffade Thrax', from: '8.7 / 8.6', d: '+0.2 / +0.1', r: 9 },
+];
+const induction = [
+  { car: 'Dinka Blista ’85', sc: '+0.8 / +0.9 · +51', tu: '+0.8 / +1.0 · +55' },
+  { car: 'Pegassi Furia', sc: '+0.6 / +0.4 · +26', tu: '+0.7 / +0.4 · +28' },
+  { car: 'Grotti Carbonizzare*', sc: '+0.4 / +0.2 · +18', tu: '+0.4 / +0.3 · +22' },
+  { car: 'Truffade Thrax', sc: '+0.3 / +0.2 · +12', tu: '+0.3 / +0.2 · +13' },
+  { car: 'Progen Emerus', sc: '+0.3 / +0.1 · +12', tu: '+0.3 / +0.1 · +13' },
+];
+const offroad = [
+  { kit: 'Track Racing Setup', v: 'Carbonizzare 1.8 · Thrax 2.0 · Emerus 1.8' },
+  { kit: 'Dropped Stance', v: 'Blista 2.8 · Thrax 2.9 · Emerus 2.8' },
+  { kit: 'Street Racing Setup', v: 'Blista 2.8 · Thrax 2.9 · Emerus 2.8' },
+  { kit: 'Cambered Stance', v: 'Blista 3.1 · Thrax 3.4 · Emerus 3.1' },
+];
+const stillTesting = [
+  'The exact road rating formula. Speed, acceleration and asphalt handling explain every rating we’ve recorded to within a few points, but the exact weights aren’t pinned down yet.',
+  'How the off-road rating is calculated. The transmission changes it even when no shown stat moves, so the game uses values the panel doesn’t show.',
+  'Whether the panel matches the track: turbo vs. supercharger on the dragstrip, and transmission levels on a full lap.',
+  'Which cars can take the Drift Setup, and whether drivetrain decides it.',
+];
+const changes = [
+  { d: '2026-12-10', t: 'First version: tests on 8 cars from December 8 to 10, 2026.' },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'TechArticle',
+  headline: 'GTA 6 tuning study: what every upgrade really does', url: pageUrl,
+  datePublished: t.published, dateModified: t.updated ?? t.published,
+  author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
+  publisher: { '@type': 'Organization', name: 'Leonida Racing' },
+  image: new URL(`${base}images/labs/tuning-study-og.jpg`, Astro.site).href,
+  about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
+}];
+---
+<Base
+  title="GTA 6 Tuning Study: What Every Upgrade Really Does"
+  description="Tested in GTA 6 mod shops on 8 cars: Elite kits vs. single parts, part prices, engine, turbo, transmission, nitrous, tires and wheel kits."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Tuning study', path: 'labs/tuning-study/' }]}
+  ogImage="images/labs/tuning-study-og.jpg"
+  ogImageAlt={t.imageAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  noindex={t.draft}
+  jsonLd={jsonLd}
+>
+  <section class="ts-band lr-band-plain">
+    <div class="wrap lr-band-in ts-band-in">
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Tuning study</span></nav>
+      <p class="eyebrow">Labs study {t.no} · {t.kind} · Ongoing</p>
+      <h1 class="display lr-t2">Tuning study</h1>
+      <p class="lr-lede">What engine, turbo, transmission, nitrous, tires, wheel kits and Pro Build kits really change, and what they cost. Read in GTA VI mod shops on 8 cars. We add cars after every test night.</p>
+      <p class="ts-upd">Last updated {fmtDate(t.updated ?? t.published)}</p>
+    </div>
+  </section>
+
+  <div class="wrap ts">
+    <section class="ts-top">
+      <figure class="ts-fig">
+        <img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" />
+      </figure>
+      <dl class="ts-facts card">
+        <div><dt>Tested</dt><dd>December 8 to 10, 2026</dd></div>
+        <div><dt>Game version</dt><dd>01.003.000 and 01.003.001 (no vehicle changes between them)</dd></div>
+        <div><dt>Platform</dt><dd>PS5 Pro, story mode</dd></div>
+        <div><dt>Method</dt><dd>Mod shop preview, all five stats and both ratings; key builds installed to confirm</dd></div>
+        <div><dt>Cars</dt><dd>{cars.join(', ')}</dd></div>
+      </dl>
+    </section>
+
+    <section class="ts-sec" aria-labelledby="ts-key-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-key-h">Key findings</h2>
+      <ol class="ts-key">
+        {keyFindings.map((k) => <li><a href={k.a}>{k.t}</a><span>{k.c}</span></li>)}
+      </ol>
+      <p class="ts-note">This is a panel test: the numbers come from the game’s mod shop preview, not from timed runs. Whether a part feels faster on track is a separate test. <a href={`${base}labs/weight-reduction/`}>Our first track test: weight reduction</a></p>
+    </section>
+
+    <section class="ts-sec" id="kits" aria-labelledby="ts-kits-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-kits-h">Elite kits vs. single parts</h2>
+      <p class="ts-p">Pro Build kits come in Standard, Advanced and Elite. We rebuilt each Elite kit from single parts. On all four cars the result matched the kit in every stat and both ratings. The Elite kit is a shortcut, not a bonus.</p>
+      <div class="ts-tbl-wrap">
+        <table class="ts-tbl">
+          <thead><tr><th scope="col">Car</th><th scope="col" class="m-hide">Elite kit</th><th scope="col">Kit price</th><th scope="col">Single parts</th><th scope="col">Cheaper</th></tr></thead>
+          <tbody>
+            {kits.map((k) => {
+              const d = k.kitP - k.parts;
+              return <tr><th scope="row">{k.car}</th><td class="l m-hide">{k.kit}</td><td>{usd(k.kitP)}</td><td>{usd(k.parts)}</td><td>{Math.abs(d) < k.kitP * 0.01 ? `About the same (${usd(Math.abs(d))})` : d > 0 ? `Parts, ${usd(d)} (${Math.round((d / k.kitP) * 100)}%)` : `Kit, ${usd(-d)} (${Math.round((-d / k.parts) * 100)}%)`}</td></tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="ts-cap">Regular prices; GTA+ members pay 10% less. If the parts cost about the same, buying them one by one lets you skip parts you don’t want.</p>
+      <h3 class="ts-h3">What each Elite kit contains</h3>
+      <dl class="ts-facts card ts-wide">{kitParts.map((k) => <div><dt>{k.car}</dt><dd>{k.p}</dd></div>)}</dl>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/kits.webp`} alt="Elite kit and single parts compared in the mod shop" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+    </section>
+
+    <section class="ts-sec" id="prices" aria-labelledby="ts-pr-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-pr-h">Part prices</h2>
+      <p class="ts-p">Performance parts, wheel kits and track tires cost the same on every car we checked. Pro Build kits and exhausts don’t: their prices change from car to car.</p>
+      <div class="ts-tbl-wrap">
+        <table class="ts-tbl">
+          <thead><tr><th scope="col">Part</th><th scope="col">Price</th><th scope="col">Same on</th></tr></thead>
+          <tbody>{fixedPrices.map((r) => <tr><th scope="row">{r.part}</th><td>{r.p}</td><td class="l">{r.on}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <h3 class="ts-h3">Pro Build prices (Standard / Advanced / Elite)</h3>
+      <div class="ts-tbl-wrap">
+        <table class="ts-tbl">
+          <thead><tr><th scope="col">Car</th><th scope="col">Standard</th><th scope="col">Advanced</th><th scope="col">Elite</th></tr></thead>
+          <tbody>{buildPrices.map((r) => <tr><th scope="row">{r.car.replace(/ \(.*\)$/, '')}<span class="ts-sub">{r.car.match(/\((.*)\)$/)?.[1]}</span></th><td>{usd(r.s)}</td><td>{usd(r.a)}</td><td>{usd(r.e)}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ts-sec" id="performance" aria-labelledby="ts-perf-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-perf-h">Engine, turbo and transmission</h2>
+      <h3 class="ts-h3">The same engine helps weak cars more</h3>
+      <p class="ts-p">Engine Stage 4 on a stock car. The faster the car already is, the less it gains.</p>
+      <div class="ts-tbl-wrap">
+        <table class="ts-tbl">
+          <thead><tr><th scope="col">Car</th><th scope="col">Stock speed / accel.</th><th scope="col">Stage 4 adds</th><th scope="col">Road rating</th></tr></thead>
+          <tbody>{stage4.map((r) => <tr><th scope="row">{r.car}</th><td>{r.from}</td><td>{r.d}</td><td>+{r.r}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <h3 class="ts-h3">Turbo vs. supercharger</h3>
+      <p class="ts-p">Turbo and supercharger are the two induction options. On every car we checked, the turbo showed the same or better stats and a higher road rating. It costs $600 more.</p>
+      <div class="ts-tbl-wrap">
+        <table class="ts-tbl">
+          <thead><tr><th scope="col">Car</th><th scope="col">Supercharger (speed / accel. · road)</th><th scope="col">Turbo (speed / accel. · road)</th></tr></thead>
+          <tbody>{induction.map((r) => <tr><th scope="row">{r.car}</th><td>{r.sc}</td><td>{r.tu}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="ts-cap">From stock, except * Carbonizzare: with Engine Stage 4, Track Racing Setup, spoiler and exhaust already fitted. Some muscle cars use visible blowers and air filters instead; on the Coquette ’64 all of them show the same values.</p>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/induction.webp`} alt="Turbo and supercharger preview in the mod shop" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <h3 class="ts-h3">Transmission Level 3 needs power</h3>
+      <p class="ts-p">On a stock engine, Transmission Level 3 lowered speed by 0.1 on the Blista, the Coquette ’64 and the Emerus. With Engine Stage 4 and a turbo fitted, the same Level 3 added 2.1 speed on the Blista. Fit the engine first, then judge the transmission.</p>
+    </section>
+
+    <section class="ts-sec" id="nitrous" aria-labelledby="ts-n-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-n-h">Nitrous</h2>
+      <p class="ts-p">Nitrous shows its effect in blue in the preview, and neither rating changes. Once fitted, the panel shows the old values again: the boost only works while you use it. Checked on the Blista, Thrax and Emerus. In events with a rating limit, nitrous doesn’t cost you any rating.</p>
+    </section>
+
+    <section class="ts-sec" id="wheels" aria-labelledby="ts-w-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-w-h">Tires and wheel kits</h2>
+      <ul class="ts-ul">
+        <li><strong>Track tires:</strong> Hawx, Chepalle and Rimbalzo show identical values. The brand is a look, not a stat. Checked on the Blista, Furia and Thrax.</li>
+        <li><strong>Sport and Performance tires</strong> show identical values (Blista, Thrax, Emerus).</li>
+        <li><strong>Track Racing Setup</strong> fits Rimbalzo race tires automatically (Carbonizzare, Thrax).</li>
+        <li><strong>Off-road handling depends on the kit, not the car.</strong> After the same wheel kit, different cars land at almost the same value:</li>
+      </ul>
+      <dl class="ts-facts card ts-wide">{offroad.map((r) => <div><dt>{r.kit}</dt><dd>{r.v}</dd></div>)}</dl>
+      <p class="ts-cap">Off-road handling after the wheel kit, starting from stock (Carbonizzare with a spoiler and exhaust fitted, which don’t change off-road handling).</p>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/wheel-kits.webp`} alt="Track Racing Setup preview in the mod shop" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <h3 class="ts-h3">Drift Setup</h3>
+      <p class="ts-p">The Drift Setup wheel kit is only sold at Vice Auto Customs, and not for every car. We found it for the Sultan. The Blista ’85 and the Penumbra, both front-wheel drive, didn’t get it.</p>
+    </section>
+
+    <section class="ts-sec" id="panel" aria-labelledby="ts-p-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-p-h">What the stat panel doesn’t show</h2>
+      <ul class="ts-ul">
+        <li><strong>Decimals.</strong> On the Thrax, Engine Stage 3 and Stage 4 show the same change (speed +0.2, acceleration +0.1), but the road rating goes up by 7 and 9. Dropped Stance and Street Racing Setup show the same change too, with +19 and +16. The game uses more decimals than it shows.</li>
+        <li><strong>Missing body parts.</strong> Without doors or fenders the panel shows the same values, but the car was faster on the dragstrip. <a href={`${base}labs/weight-reduction/`}>Weight reduction test</a></li>
+      </ul>
+    </section>
+
+    <section class="ts-sec" id="open" aria-labelledby="ts-o-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-o-h">Still testing</h2>
+      <ul class="ts-ul is-open">{stillTesting.map((s) => <li>{s}</li>)}</ul>
+    </section>
+
+    <section class="ts-sec" aria-labelledby="ts-m-h">
+      <h2 class="lr-h2 lr-h2-s" id="ts-m-h">How we test</h2>
+      <p class="ts-p">We select one part at a time in the mod shop and read all five stats and both ratings in the preview. For kits we install the single parts and compare the result with the kit. A finding goes on this page only when we’ve seen it on several cars without a counter-example, and every finding names the cars it was checked on.</p>
+      <h3 class="ts-h3">Changes to this report</h3>
+      <ul class="ts-log">{changes.map((c) => <li><time datetime={c.d}>{fmtDate(c.d)}</time>{c.t}</li>)}</ul>
+      <h3 class="ts-h3">Cite this study</h3>
+      <p class="ts-cite card">Leonida Labs, Study {t.no}: Tuning study. Leonida Racing, last updated {fmtDate(t.updated ?? t.published)}. {pageUrl}</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ts-band-in.lr-band-in { min-height: 0; padding-bottom: 32px; }
+  .ts-upd { margin: 12px 0 0; font-size: 14px; color: var(--lr-muted); }
+  .ts { padding-top: var(--lr-gap-head); }
+  .ts > section { max-width: 980px; }
+  .ts-sec { padding-top: var(--lr-gap-sec); scroll-margin-top: 90px; }
+  .ts-top { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
+  .ts-fig { margin: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .ts-fig img { display: block; width: 100%; height: auto; }
+  .ts-fig-s { margin-top: 18px; max-width: 640px; }
+  .ts-facts { margin: 0; padding: 4px 18px; }
+  .ts-facts > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 11px 0; }
+  .ts-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
+  .ts-facts dt { font-size: 14px; color: var(--lr-muted); }
+  .ts-facts dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--lr-text); }
+  .ts-wide { margin-top: 12px; }
+  .ts-wide > div { grid-template-columns: 200px 1fr; }
+  .ts-key { margin: 14px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .ts-key li::marker { color: var(--lr-orange); font-weight: 700; }
+  .ts-key a { color: var(--lr-text); text-decoration: none; font-weight: 600; }
+  .ts-key a:hover { color: var(--lr-orange); }
+  .ts-key span { margin-left: 8px; font-size: 14px; color: var(--lr-muted); }
+  .ts-p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--lr-soft); max-width: 760px; }
+  .ts-note { margin: 18px 0 0; font-size: 14px; line-height: 1.55; color: var(--lr-muted); max-width: 760px; }
+  .ts-p a, .ts-note a, .ts-ul a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .ts-h3 { margin: 28px 0 0; font-size: 17px; }
+  .ts-tbl-wrap { margin: 14px 0 0; overflow-x: auto; border: 1px solid var(--lr-line); border-radius: 8px; }
+  .ts-tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .ts-tbl th, .ts-tbl td { padding: 11px 14px; text-align: right; border-top: 1px solid var(--lr-line-soft); }
+  .ts-tbl th:first-child, .ts-tbl td.l { text-align: left; }
+  .ts-tbl thead th { border-top: 0; color: var(--lr-muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--lr-card); }
+  .ts-tbl tbody th { font-weight: 600; color: var(--lr-text); }
+  .ts-tbl td { color: var(--lr-soft); }
+  .ts-sub { display: block; font-size: 12px; font-weight: 500; color: var(--lr-muted); }
+  .ts-cap { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lr-muted); max-width: 760px; }
+  .ts-ul { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); max-width: 760px; }
+  .ts-ul strong { color: var(--lr-text); }
+  .ts-ul li::marker { color: var(--lr-lime); }
+  .ts-ul.is-open li::marker { color: var(--lr-muted); }
+  .ts-log { list-style: none; margin: 12px 0 0; padding: 0; font-size: 15px; color: var(--lr-soft); }
+  .ts-log time { display: inline-block; min-width: 150px; color: var(--lr-muted); }
+  .ts-cite { margin: 12px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.55; color: var(--lr-text); overflow-wrap: anywhere; }
+  @media (max-width: 860px) { .ts-top { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .ts-facts > div, .ts-wide > div { grid-template-columns: 1fr; gap: 2px; }
+    .ts-tbl th, .ts-tbl td { padding: 9px 6px; font-size: 13.5px; }
+    .ts-tbl thead th { font-size: 11px; letter-spacing: .02em; }
+    .ts-key span { display: block; margin: 2px 0 0; }
+    .ts-log time { display: block; }
+    .ts-tbl .m-hide { display: none; }
+    .ts-tbl td { white-space: normal; }
+  }
+</style>
