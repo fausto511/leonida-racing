@@ -713,9 +713,15 @@ async function onWebhookEvent(ev: any) {
   if (d.integration_type !== 0 || !d.guild?.id || !(d.scopes ?? []).includes("bot")) return;
   const channel = d.guild.system_channel_id;
   if (!channel) { console.log("welcome: no system channel", d.guild.id); return; }
-  await new Promise((res) => setTimeout(res, 3000)); // let the bot member finish joining
-  const r = await api(`/channels/${channel}/messages`, { method: "POST", body: JSON.stringify(WELCOME) });
-  console.log("welcome", d.guild.id, r.status, r.ok ? "" : (await r.text()).slice(0, 200));
+  // Discord sends the event while the bot is still joining; its role may not apply yet (403 Missing Access on 10.12.2026
+  // after 3 s). Try at 3, 10 and 30 s; any other error ends it.
+  for (const wait of [3000, 7000, 20000]) {
+    await new Promise((res) => setTimeout(res, wait));
+    const r = await api(`/channels/${channel}/messages`, { method: "POST", body: JSON.stringify(WELCOME) });
+    const err = r.ok ? "" : (await r.text()).slice(0, 200);
+    console.log("welcome", d.guild.id, r.status, err);
+    if (r.ok || r.status !== 403) return;
+  }
 }
 
 function cmdCreateEvent() {
