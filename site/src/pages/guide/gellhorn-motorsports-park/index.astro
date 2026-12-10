@@ -17,8 +17,8 @@ import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-09';
-const updatedLabel = 'December 9, 2026';
+const UPDATED = '2026-12-10';
+const updatedLabel = 'December 10, 2026';
 const path = 'guide/gellhorn-motorsports-park/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'Gellhorn Raceway in GTA 6 — All Races, Rentals & Prizes';
@@ -118,6 +118,19 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Where can you tune a car for Gellhorn?', a: 'Whisler Motorsport, at the entrance to the Gellhorn Motorsports Park, is a mod shop for track builds. It sells track tires; check the shop menu for the other parts your car can take.' },
 ];
 
+// How the real corners are driven (Fausto 10.12.2026, comparison only; Gellhorn lap tips live in the Time Trial guide on the Time Attack page).
+// COPY: Claude, Codex review pending. Sources: see the entries below "Real-world driving" in sources.
+const realTips: Record<string, string> = {
+  '01': 'Taken flat out in most dry conditions; some cars need a small lift.',
+  '02': 'The last curb on the right marks the braking point. The inside line on the banking is quicker, because the banking adds grip.',
+  '03': 'Brake hard just before the blind crest, then commit over it.',
+  '04': 'Duffus Dip is a blind, downhill right-hander after a short braking zone, and cars go light or even airborne in the middle.',
+  '05': 'One long left-hander with several apexes. Drivers swap sides between them to carry speed into the last one.',
+  '06': 'Brake and turn toward the apex at the same time, then ease onto the throttle and use the exit curb.',
+  '07': 'Five fast changes of direction. Drivers balance the car on the throttle, sometimes half, sometimes full.',
+  '08': 'A long, bumpy right-hander. Coach Nigel Greensall gained half a second by braking earlier than other drivers and carrying more speed through it.',
+};
+
 const sources = [
   { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Keep It PG races, 16-car fields, own-car entry, and rentals. November 27–28, 2026: helicopter flight and lap; all eight corners matched; race series, buy-ins, rentals, ratings, maximum payouts, and race descriptions read in the paddock; Whisler Motorsport at the park entrance; Gellhorn Dragway sign.' },
   { label: 'PowerPyx — GTA 6 All Unique Race Locations', url: 'https://www.powerpyx.com/gta-6-all-unique-race-locations-racing-activities/', note: 'The introduction race unlocks Keep It PG; 11 races at the track; 20 race wins for Earn Cash, Not Kudos, 30 of 40 for 100%. Checked December 9, 2026.' },
@@ -128,6 +141,15 @@ const sources = [
   { label: 'Saukko505 — GTA 6 Has The Craziest Race Track EVER', url: 'https://www.youtube.com/watch?v=VE6hoeNapgQ', note: 'Pre-launch breakdown of the real-world corners. Cross-checked against our own aerial check.' },
   { label: 'Motor1 — GTA 6 Is Finally Getting Real Racing', url: 'https://www.motor1.com/news/806207/grand-theft-auto-6-race-track-leaked/', note: 'Elements of Sebring, the Nürburgring, and Monza, but not a copy of any one track.' },
   { label: 'Sportskeeda — Rockstar congratulates its racing team on winning 24 Hours of Nürburgring', url: 'https://sportskeeda.com/gta/news-rockstar-congratulates-racing-team-winning-24-hours-nurburgring-shares-connection-gta-5', note: 'Rockstar Racing, a team of Rockstar North developers, won its class at the 2022 Nürburgring 24 Hours.' },
+  { label: 'Real-world driving — iRacing Hub, Suzuka guide', url: 'https://iracing-hub.pages.dev/guides/tracks/suzuka', note: '130R: flat in most dry conditions, a small lift in some cars.' },
+  { label: 'Real-world driving — Road & Track via Yahoo Autos, Mastering the Nürburgring’s Most Famous Corner', url: 'https://autos.yahoo.com/mastering-n-rbugring-apos-most-193000555.html', note: 'Karussell: the last curb on the right marks the braking point.' },
+  { label: 'Real-world driving — Oversteer48, Does the Nurburgring Carousel Damage your Car?', url: 'https://oversteer48.com/nurburgring-carousel/', note: 'Karussell: the banking adds grip, so the inside line is quicker.' },
+  { label: 'Real-world driving — MotoIQ, Fast Lap with Billy Johnson: Laguna Seca', url: 'https://motoiq.com/fast-lap-with-billy-johnson-laguna-seca/4/', note: 'Corkscrew: brake hard just before the crest.' },
+  { label: 'Real-world driving — Wikipedia, Knockhill Racing Circuit', url: 'https://en.wikipedia.org/wiki/Knockhill', note: 'Duffus Dip: blind, downhill right-hander after a short braking zone.' },
+  { label: 'Real-world driving — OverTake, Istanbul track guide', url: 'https://www.overtake.gg/threads/track-guide-istanbul-turkey.27492/', note: 'Turn 8: moving across the track between apexes to take the last one flat out.' },
+  { label: 'Real-world driving — OverTake, Le Mans Ultimate Monza guide', url: 'https://www.overtake.gg/news/le-mans-ultimate-track-guides.1809/page/monza.292/', note: 'Parabolica: brake and commit to the apex together, then ease onto the throttle.' },
+  { label: 'Real-world driving — Porsche Newsroom, When the drivers ask the Porsche 911 RSR to dance', url: 'https://newsroom.porsche.com/en/2020/motorsports/porsche-fia-wec-world-endurance-championship-le-mans-porsche-curves-22282.html', note: 'Porsche Curves: five fast direction changes, half and full throttle.' },
+  { label: 'Real-world driving — VBOX Motorsport, Nigel Greensall on long corners', url: 'https://vboxmotorsport.co.uk/en/ebook-extract-long-corners', note: 'Sunset Bend: braking 50 m earlier for a higher minimum speed, half a second faster.' },
 ];
 
 const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
@@ -207,7 +229,7 @@ const jsonLd = [
       {corners.map(([n, name, where, desc, key]) => (
         <figure class="gp-corner">
           <div class="ph"><img src={img(key, 640)} srcset={`${img(key, 640)} 640w, ${img(key, 1280)} 1280w`} sizes="(max-width: 600px) 50vw, 300px" alt={`Gellhorn corner ${n} from the air, modeled on ${name} at ${where.split(' · ')[0]}, in GTA VI.`} width="640" height="360" loading="lazy" decoding="async" /><span class="n">{n}</span></div>
-          <figcaption><b>{name}</b><small>{where}</small><span>{desc}</span></figcaption>
+          <figcaption><b>{name}</b><small>{where}</small><span>{desc}</span>{realTips[n] && <p class="rl"><em>In real life</em>{realTips[n]}</p>}</figcaption>
         </figure>
       ))}
     </div>
@@ -344,6 +366,8 @@ const jsonLd = [
   .gp-corner b { font-size: 16px; }
   .gp-corner small { font-size: 12px; color: var(--lr-orange); font-weight: 600; }
   .gp-corner span { margin-top: 4px; font-size: 13px; color: var(--lr-muted); line-height: 1.4; }
+  .gp-corner .rl { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--lr-line); font-size: 13px; line-height: 1.45; color: var(--lr-soft); }
+  .gp-corner .rl em { display: block; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lr-orange); margin-bottom: 2px; }
   .gp-series { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 22px; align-items: start; }
   .gp-tts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
   .gp-series .gp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
