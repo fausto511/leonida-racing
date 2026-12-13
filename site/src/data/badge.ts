@@ -1,13 +1,13 @@
 // Driver Badge (DEC-0230, DEC-0223, DEC-0229; Fausto 06.11.2026).
 // One badge per driver, the same everywhere:
 //   number = activity: +1 per car + track with an accepted lap (stage 1, until GTA Online)
-//   colour = strength: per class with >= 4 drivers, the driver's position in the class board
-//            (0 = first, 1 = last), averaged over those classes; then among all ranked drivers:
-//            ahead of >= 90 % Pink · >= 65 % Gold · >= 30 % Silver · else Bronze (= 10/25/35/30 %) · Grey = no class with 4 drivers yet.
+//   colour = strength: per car with >= 4 drivers, the driver's position on that car's board
+//            (0 = first, 1 = last), averaged over those cars; then among all ranked drivers:
+//            ahead of >= 90 % Pink · >= 65 % Gold · >= 30 % Silver · else Bronze (= 10/25/35/30 %) · Grey = no car with 4 drivers yet.
+//   Per car since 13.12.2026 (was per class): picking a non-meta car must not lower the colour.
 // Stage 2 (08.11.2026): live values come from the database view public_driver_badges (same rules),
 // shown only while site_flags 'driver_badge' is on (switch by SQL, no push). computeBadges stays for sample data.
 // COPY STATUS: tooltip texts are placeholders until the Codex review (DEC-0088).
-import { vehicleOptions } from './vehicles';
 import { cached, FLAG_TTL } from '../scripts/live-cache';
 
 /** Emergency off in the code (one-line change + push). The normal switch is the database flag below. */
@@ -52,33 +52,30 @@ export async function loadBadges(sb: Sb, ids: (string | null | undefined)[] = []
   return new Map(((data ?? []) as { driver_id: string; n: number; tier: BadgeTier; ahead_pct: number | null }[])
     .map((r) => [r.driver_id, { n: r.n, tier: r.tier, top: r.ahead_pct ?? undefined }]));
 }
-/** A class counts once this many drivers have a time in it. */
+/** A car counts once this many drivers have a time on it. */
 export const BADGE_MIN_FIELD = 4;
 
 export type BadgeTier = 'grey' | 'bronze' | 'silver' | 'gold' | 'pink';
 export interface Badge { n: number; tier: BadgeTier; /** % of the other ranked drivers this one is ahead of */ top?: number }
 
 interface Row { driver_id: string; vehicle_id: string; lap_time_ms: number }
-const classesOf = new Map(vehicleOptions.map((v) => [v.id, v.classes]));
 
 /** Badges for every driver in the rows (rows = best accepted lap per driver + car on one track). */
 export function computeBadges(rows: Row[]): Map<string, Badge> {
   const cars = new Map<string, Set<string>>();
-  // best time per class per driver
-  const byClass = new Map<string, Map<string, number>>();
+  // best time per car per driver
+  const byCar = new Map<string, Map<string, number>>();
   for (const r of rows) {
     if (!cars.has(r.driver_id)) cars.set(r.driver_id, new Set());
     cars.get(r.driver_id)!.add(r.vehicle_id);
-    for (const c of classesOf.get(r.vehicle_id) ?? []) {
-      if (!byClass.has(c)) byClass.set(c, new Map());
-      const m = byClass.get(c)!;
-      const cur = m.get(r.driver_id);
-      if (cur === undefined || r.lap_time_ms < cur) m.set(r.driver_id, r.lap_time_ms);
-    }
+    if (!byCar.has(r.vehicle_id)) byCar.set(r.vehicle_id, new Map());
+    const m = byCar.get(r.vehicle_id)!;
+    const cur = m.get(r.driver_id);
+    if (cur === undefined || r.lap_time_ms < cur) m.set(r.driver_id, r.lap_time_ms);
   }
-  // position in each class with enough drivers
+  // position on each car with enough drivers
   const pos = new Map<string, number[]>();
-  for (const m of byClass.values()) {
+  for (const m of byCar.values()) {
     if (m.size < BADGE_MIN_FIELD) continue;
     const sorted = [...m.entries()].sort((a, b) => a[1] - b[1]);
     sorted.forEach(([id], i) => {
@@ -136,7 +133,7 @@ const TIER_NAME: Record<BadgeTier, string> = { grey: 'No colour yet', bronze: 'B
 export function badgeTitle(b: Badge): string {
   const cars = `${b.n} car${b.n === 1 ? '' : 's'} with an accepted lap`;
   return b.tier === 'grey'
-    ? `No colour yet: it appears once ${BADGE_MIN_FIELD} drivers have a time in one of your classes · ${cars}`
+    ? `No colour yet: it appears once ${BADGE_MIN_FIELD} drivers have a time on one of your cars · ${cars}`
     : `${TIER_NAME[b.tier]} · ahead of ${b.top} % of ranked drivers at Gellhorn · ${cars}`;
 }
 
