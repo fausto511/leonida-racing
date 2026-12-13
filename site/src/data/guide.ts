@@ -410,6 +410,23 @@ export const guideSections: GuideSection[] = [
     ],
   },
   {
+    // Drifting section: Claude text 13.12.2026, approved by Fausto 13.12. (StevieWunderKid trusted for drift for now), Codex review afterwards (DEC-0088)
+    id: 'drifting',
+    title: 'Drifting: Building a Drift Car',
+    status: 'Reported by Players',
+    paragraphs: [
+      `Drifting in GTA VI starts with the <strong>Drift Setup</strong> wheel kit. It’s only sold at <strong>Vice Auto Customs</strong>, under Pro Builds → Wheel Kits, and only some cars can take it, including a few muscle and luxury cars. The kit cuts traction, adds steering angle and changes the suspension, so the car breaks loose much more easily. Expect to bounce off the rev limiter a lot more between gears. <a href="{base}guide/#suspension">See which cars take it so far</a>.`,
+      `The kit does most of the work, but most cars need a few upgrades to keep a slide going. Start with the <strong>level 1 transmission</strong>: it makes shifts quicker without changing the gearing. Levels 2 and 3 also lengthen the gears a little, which helps a car that keeps hitting the rev limiter mid-drift.`,
+      `Add engine power step by step, and only as much as the car needs. Too much power turns into wheelspin that makes it harder to build speed, and some cars get twitchy. A strong car like the <a href="{base}cars/vehicles/bravado-gauntlet-hellfire/">Gauntlet Hellfire</a> can stay stock, while slower cars such as the <a href="{base}cars/vehicles/karin-futo/">Futo ’85</a> or <a href="{base}cars/vehicles/karin-feroci/">Feroci ’98</a> want the full engine upgrade. If you still need more, go for a supercharger rather than a turbo: turbo lag makes the power harder to control mid-slide. Nitrous is optional, but a short tap mid-drift works like a clutch kick.`,
+      `Tires and spoilers are for fine-tuning. With the Drift Setup fitted, the shop shows smaller differences between road tires: track tires give a bit more grip, rally tires a bit less. Drift tires aren’t low-grip tires like in GTA Online. In the shop, they show the same Asphalt Handling as track tires, but that doesn’t mean they drive the same. A spoiler adds a little rear grip and can calm down a tail-happy car.`,
+      `Once the Drift Setup is on, <strong>Whisler Motorsport</strong> at Gellhorn is a good place to fine-tune. It has a wide choice of tires and power upgrades, and there’s an open lot nearby to test every change right away.`,
+    ],
+    sources: [
+      { label: 'StevieWunderKid — How to Build the BEST Drift Car in GTA 6 - Full ‘Drift Setup’ Tuning Guide!', url: 'https://www.youtube.com/watch?v=QbTyqyBFNnE', note: 'What the Drift Setup changes, power, transmission, nitrous, tires, and spoilers for drift builds, and example builds; source transcript supplied to Leonida Racing. Transcript checked December 13, 2026.' },
+      { label: 'StxnceUK — How Good Is GTA 6’s DRIFT Upgrade?', url: 'https://www.youtube.com/watch?v=qV2CFIpBpl8', note: 'Drift Setup on a stock Futo and a Sentinel ’85, before and after engine, transmission, and turbo upgrades; source transcript supplied to Leonida Racing. Transcript checked December 4, 2026.' },
+    ],
+  },
+  {
     id: 'gellhorn',
     images: [IMG.gellhornFinish, IMG.gellhornSign, IMG.gellhornMap],
     title: 'Gellhorn Motorsports Park',
