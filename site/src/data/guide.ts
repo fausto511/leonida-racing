@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-09';
+export const GUIDE_UPDATED = '2026-12-13';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -240,7 +240,7 @@ export const guideSections: GuideSection[] = [
       `At <strong>Coastal Auto Care</strong>, the menu for <a href="{base}cars/vehicles/vapid-ganado-70/">Jason’s ’70 Ganado</a> has six tabs: <strong>Pro Builds</strong>, <strong>Cosmetics</strong>, <strong>Bodywork</strong>, <strong>Performance</strong>, <strong>Wheels</strong>, and <strong>Interior</strong>. Pro Builds offers complete build packages and wheel kits. You can change the wheel size, too. On the Ganado, lowering the suspension improves asphalt handling at the expense of off-road handling; raising it does the reverse.`,
       `Each car specialist sells its own full kit in Standard, Advanced, and Elite versions, such as the Retro Build at Coastal Auto Care, the Muscle Build at Capri Classic, or the Luxury Build at Euroform Automotive. Full kits aren’t tied to the Specialist field. In TheJimmyJ57’s test, an Emerus got them at all nine car shops he visited, while in DUBS’s, an off-roader got none at Vice Auto Customs.`,
       `The Elite kit is a shortcut: it fits the best performance parts and the shop’s top wheel kit in one go, and your stats end up the same as if you’d fitted them one by one. It also changes the paint, interior, and tires, so check the look before you buy.`,
-      `Its Performance menu lists the <strong>engine</strong>, <strong>intakes</strong>, <strong>transmission</strong>, and <strong>boost</strong>, which is nitrous. Engine and transmission upgrades come in stages. We found no separate brake or turbo upgrade there. Some parts require a bank account before you can buy them; nitrous was listed at $5,000 for the Ganado.`,
+      `Its Performance menu lists the <strong>engine</strong>, <strong>intakes</strong>, <strong>induction</strong>, <strong>transmission</strong>, and <strong>boost</strong>, which is nitrous. Induction is where you choose between a <strong>supercharger</strong> and a <strong>turbo</strong>; some muscle cars at Capri get blowers and air filters there instead. Engine and transmission upgrades come in stages. There is no brake upgrade. Some parts require a bank account before you can buy them; nitrous was listed at $5,000 for the Ganado.`,
       `Don’t judge a part by its name. On the Ganado, most intakes and exhausts left the displayed stats unchanged, while a custom wing traded a little speed for asphalt handling. On some cars, though, an exhaust does add a little performance. The preview highlights gains in green and losses in red before you buy.`,
       `Some trucks can also get a <strong>Coal Roll</strong> exhaust effect that puffs out black smoke. It only works on selected vehicles and stays locked until you win gold in all six Race Challenges at the <strong>Thrillbilly Mud Club</strong>.`,
       `Spoilers help, but less than tires and wheel kits. In EenGamer’s tests, a spoiler that adds 0.1 Asphalt Handling was barely noticeable, while 0.3 or 0.4 made the car clearly more stable. Most cost a little Speed, so skip the spoiler on a drag build.`,
