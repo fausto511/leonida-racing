@@ -47,3 +47,6 @@ build/
 
 # Supabase-CLI lokaler Cache (Projekt-Ref, Pooler-URL etc.) - nicht versionieren
 /supabase/.temp/
+
+# Home "What's new": YouTube thumbnails, downloaded at build time (site/scripts/fetch-vehicles.mjs)
+/site/public/images/news/

@@ -1,0 +1,131 @@
+---
+// Home "What's new" (RS-0141, DEC-0278, Fausto 13.12.2026): main story left, three smaller items right.
+// Items and rules: data/news.ts. The browser picks per page load (script below): season or video big (50/50),
+// the other one first on the right, then two items from the rotating pool. Without JS: first main topic big,
+// the other one + the first two pool items on the right. Relative dates via time[data-rel] (scripts/home.ts).
+// COPY STATUS: Claude placeholders 13.12.2026 -> Codex review (DEC-0088).
+import { newsMain, newsPool, newsDate, type NewsItem } from '../data/news';
+const base = import.meta.env.BASE_URL;
+const all = [...newsMain, ...newsPool];
+const ICONS: Record<string, string> = {
+  season: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  champion: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  video: '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
+  record: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+  newcar: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  labs: '<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>',
+};
+const icon = (k: string) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] ?? ''}</svg>`;
+const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>';
+const small = (src: string) => src.replace(/-1280\.webp$/, '-640.webp');
+const ext = (n: NewsItem) => (n.external ? { target: '_blank', rel: 'noopener' } : {});
+const noext = (n: NewsItem) => (n.external ? ' lr-noext' : ''); // no external-link arrow on the cards
+const defaultMain = newsMain[0] ?? null;
+const defaultSide = [...newsMain.slice(1), ...newsPool].slice(0, 3);
+---
+{all.length > 0 && (
+  <section class="wrap hsec hsec-first" aria-labelledby="news-title" id="home-news" data-main={newsMain.map((n) => n.kind).join(',')} data-pool={newsPool.map((n) => n.kind).join(',')}>
+    <div class="nw-head">
+      <div class="hsec-titles">
+        <p class="eyebrow nw-live"><i aria-hidden="true"></i>Latest</p>
+        <h2 class="lr-h2 display hsec-title" id="news-title">What's new</h2>
+      </div>
+    </div>
+    <div class:list={['nw-grid', { 'no-main': !defaultMain }]}>
+      {newsMain.map((n) => (
+        <a class={`nw-lead${noext(n)}`} href={n.href} data-lead={n.kind} hidden={n !== defaultMain} {...ext(n)}>
+          {n.img && <img src={`${base}${n.img}`} alt="" width="1280" height="720" loading="lazy" decoding="async" />}
+          {n.play && <span class="nw-pl nw-pl-lg" set:html={PLAY} />}
+          <span class="nw-in">
+            <span class="nw-k"><Fragment set:html={icon(n.kind)} />{n.label}{n.at && <time datetime={n.at} data-rel>{newsDate(n.at)}</time>}</span>
+            <span class="nw-h3">{n.title}</span>
+            <span class="nw-p">{n.text}</span>
+          </span>
+        </a>
+      ))}
+      <div class="nw-list">
+        {all.map((n) => (
+          <a class={`nw-item${noext(n)}`} href={n.href} data-item={n.kind} hidden={!defaultSide.includes(n)} {...ext(n)}>
+            <span class:list={['nw-th', { 'is-logos': !n.img }]}>
+              {n.img
+                ? <img src={`${base}${small(n.img)}`} alt="" width="640" height="360" loading="lazy" decoding="async" />
+                : (n.logos ?? []).slice(0, 5).map((l) => <span class="nw-av"><img src={`${base}images/logos/${l}-gta-6-logo.svg`} alt="" width="22" height="22" loading="lazy" /></span>)}
+              {n.play && <span class="nw-pl" set:html={PLAY} />}
+            </span>
+            <span class="nw-tx">
+              <span class="nw-k"><Fragment set:html={icon(n.kind)} />{n.label}{n.at && <time datetime={n.at} data-rel>{newsDate(n.at)}</time>}</span>
+              <span class="nw-h4">{n.title}</span>
+              <span class="nw-p">{n.text}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  // Per page load (DEC-0278): main topic 50/50 between season and video, the other one first on the right,
+  // then two random items of the rotating pool (each kind = its newest item).
+  const box = document.getElementById('home-news');
+  if (box) {
+    const main = (box.dataset.main || '').split(',').filter(Boolean);
+    const pool = (box.dataset.pool || '').split(',').filter(Boolean);
+    const lead = main.length ? main[Math.floor(Math.random() * main.length)] : null;
+    const rest = main.filter((k) => k !== lead);
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+    const side = [...rest, ...shuffled].slice(0, 3);
+    box.querySelectorAll<HTMLElement>('[data-lead]').forEach((el) => { el.hidden = el.dataset.lead !== lead; });
+    const list = box.querySelector('.nw-list')!;
+    box.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => { el.hidden = !side.includes(el.dataset.item!); });
+    side.forEach((k) => { const el = box.querySelector(`[data-item="${k}"]`); if (el) list.appendChild(el); });
+  }
+</script>
+
+<style>
+  .nw-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .nw-live { display: inline-flex; align-items: center; gap: 8px; }
+  .nw-live i { width: 8px; height: 8px; border-radius: 999px; background: var(--lr-pink); box-shadow: 0 0 0 4px rgba(242,75,157,.18); }
+  .nw-k { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-orange); }
+  .nw-k time { color: var(--lr-muted); font-weight: 600; letter-spacing: .04em; text-transform: none; }
+  .nw-k time::before { content: '·'; margin: 0 6px 0 2px; color: var(--lr-muted); }
+  .nw-grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 24px; margin-top: 20px; }
+  .nw-grid.no-main { grid-template-columns: 1fr; }
+  .nw-lead { position: relative; display: block; border-radius: 8px; overflow: hidden; text-decoration: none; color: var(--lr-text); border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .nw-lead[hidden] { display: none; }
+  .nw-lead img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .nw-lead::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,20,0) 30%, rgba(11,11,20,.92) 100%); }
+  .nw-in { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; height: 100%; min-height: 360px; padding: 24px; }
+  .nw-h3 { font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 32px; line-height: 1.05; text-transform: uppercase; }
+  .nw-lead .nw-p { font-size: 15px; line-height: 1.5; color: var(--lr-soft); max-width: 520px; }
+  .nw-lead:hover .nw-h3 { text-decoration: underline; text-decoration-color: var(--lr-pink); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .nw-pl { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%,-50%); width: 36px; height: 36px; border-radius: 999px; background: rgba(11,11,20,.75); display: grid; place-items: center; color: #fff; }
+  .nw-pl-lg { top: 40%; width: 60px; height: 60px; }
+  .nw-list { display: flex; flex-direction: column; }
+  .nw-item { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 16px; align-items: center; padding: 14px 0; text-decoration: none; color: inherit; }
+  .nw-item[hidden] { display: none; }
+  .nw-list > .nw-item:not([hidden]) { padding-top: 0; }
+  .nw-list > .nw-item:not([hidden]) ~ .nw-item:not([hidden]) { padding-top: 14px; border-top: 1px solid var(--lr-line); }
+  .nw-th { position: relative; aspect-ratio: 16/10; border-radius: 6px; overflow: hidden; background: radial-gradient(120% 140% at 100% 0%, rgba(242,75,157,.14), transparent 55%), var(--lr-raised); display: grid; place-items: center; }
+  .nw-th > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .nw-th.is-logos { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px; padding: 8px; }
+  .nw-av { width: 34px; height: 34px; border-radius: 999px; background: var(--lr-card); border: 1px solid var(--lr-line-strong); display: grid; place-items: center; overflow: hidden; }
+  .nw-av img { width: 22px; height: 22px; object-fit: contain; filter: var(--lr-logo-filter); }
+  .nw-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .nw-h4 { font-size: 17px; line-height: 1.3; font-weight: 700; color: var(--lr-text); }
+  .nw-item:hover .nw-h4 { text-decoration: underline; text-decoration-color: var(--lr-pink); text-underline-offset: 3px; }
+  .nw-item .nw-p { font-size: 14px; line-height: 1.45; color: var(--lr-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 900px) {
+    .nw-grid { grid-template-columns: 1fr; }
+    .nw-in { min-height: 300px; }
+    .nw-h3 { font-size: 26px; }
+  }
+  @media (max-width: 520px) {
+    .nw-item { grid-template-columns: 104px minmax(0,1fr); gap: 12px; }
+    .nw-h4 { font-size: 15px; }
+    .nw-in { min-height: 260px; padding: 18px; }
+    .nw-h3 { font-size: 22px; }
+  }
+</style>
