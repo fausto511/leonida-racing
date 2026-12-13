@@ -241,6 +241,8 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         <h2 class="lr-h2 lr-h2-s sb-h2">Lap submitted</h2>
         <p id="success-text" class="sb-done-t"></p>
         <p id="success-rank" class="sb-done-rank" hidden></p>
+        <!-- RS-0118: "counts for Season N" when class + date fit (no own form). COPY: Claude placeholder, Codex review pending. -->
+        <p id="success-season" class="sb-done-season" hidden></p>
         <div class="sb-done-a">
           <button type="button" class="btn btn-p" id="submit-another">Submit another lap</button>
           <a class="btn btn-s" href={`${base}time-attack/gellhorn-international-raceway/`}>Leaderboard</a>
@@ -396,6 +398,9 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   .sb-done-t { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
   .sb-done-rank { margin: 14px 0 0; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--lr-lime-border); background: var(--lr-lime-tint); font-size: 15px; }
   .sb-done-rank :global(b) { color: var(--lr-lime); }
+  .sb-done-season { margin: 10px 0 0; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--lr-orange-border); background: var(--lr-orange-fill); font-size: 15px; line-height: 1.5; }
+  .sb-done-season :global(b) { color: var(--lr-orange); }
+  .sb-done-season :global(a) { color: var(--lr-orange); }
   .sb-done-a { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
   /* aside */
@@ -897,6 +902,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       try { localStorage.setItem('lr-engaged', '1'); } catch { /* strip save hint on the next visit (Fausto 15.11.) */ }
       successEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
       placement(lapTimeMs);
+      seasonHint(vehicleId, Boolean(videoUrl));
     } catch (err) {
       errs(3, [`Not submitted: ${err instanceof Error ? err.message : String(err)}`]);
     } finally {
@@ -919,6 +925,22 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       if (mine && ms < mine.lap_time_ms) txt += ` That would improve your accepted best by <b>${((mine.lap_time_ms - ms) / 1000).toFixed(3)}s</b>.`;
       else if (mine) txt = `Your current accepted best is <b>${fmtMs(mine.lap_time_ms)}</b> (P${data.filter((r) => r.lap_time_ms < mine.lap_time_ms).length + 1} overall).`;
       el.innerHTML = txt;
+      el.hidden = false;
+    } catch {}
+  }
+
+  // Time Attack season (RS-0118): does this car count for the running season? Decided by the database.
+  async function seasonHint(vehicle, withVideo) {
+    const el = $('success-season');
+    el.hidden = true;
+    try {
+      const { data } = await getSupabase().rpc('ta_season_for_vehicle', { p_vehicle_id: vehicle });
+      const s = Array.isArray(data) ? data[0] : null;
+      if (!s) return;
+      const name = `Season ${s.season_no} · ${esc(s.vehicle_class)}`;
+      el.innerHTML = withVideo
+        ? `This lap counts for <b>${name}</b> once a moderator verifies your video. <a href="${import.meta.env.BASE_URL}time-attack/seasons/">Season leaderboard →</a>`
+        : `Your car fits <b>${name}</b>, but only laps with a video count there. You can add the video in <a href="${import.meta.env.BASE_URL}account/laps/">My laps</a>.`;
       el.hidden = false;
     } catch {}
   }

@@ -6,6 +6,7 @@
 // The build renders loading rows; the browser fills in the live rows from public_leaderboard with the same
 // renderer (data/leaderboard.ts). No sample data any more since the first real lap (Fausto 26.11.2026).
 // COPY STATUS: labels/sentences are placeholders until the Codex review (DEC-0088).
+import '../styles/lb-table.css';
 import { initialState, render, headHtml, vehicleSelectHtml, classChipsHtml, makeSelectHtml, noLapCars, buildBoard, NITRO_ICON, TL_ICON, BP_ICON } from '../data/leaderboard';
 // SEO (Fausto 27.11.2026): real rows fetched at build time go into the HTML (track record, drivers, times
 // visible to search engines); the browser reloads them live. Loading rows only when the build has none.
@@ -112,9 +113,6 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 
 <style>
   .lb { padding-top: 40px; }
-  .lb-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
-  .lb-head h2 { margin: 0; }
-  .lb-head p { margin: 8px 0 0; color: var(--lr-muted); font-size: 14px; }
 
   .lb-ctl { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
   .vseg { display: inline-flex; border: 1px solid var(--lr-line-strong); border-radius: 6px; overflow: hidden; height: 44px; flex: none; }
@@ -187,9 +185,6 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   .lb-fchips :global(.fchip svg) { color: var(--lr-muted); }
   .lb-fchips :global(.fchip-x) { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--lr-muted); font-size: 15px; line-height: 1; }
   /* lap flags left of the time; the time column is wide enough for two icons (no wrap) */
-  .tbl :global(.tm) { white-space: nowrap; }
-  .tbl :global(.lfs) { display: inline-flex; gap: 3px; margin-right: 6px; vertical-align: -2px; color: var(--lr-muted); }
-  .tbl :global(.lf) { display: inline-flex; font-style: normal; }
   .mypos { height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--lr-orange-border); background: transparent; color: var(--lr-orange); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .mypos[hidden] { display: none; }
 
@@ -210,72 +205,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   #lb-context :global(.lb-context-links) { display: inline-flex; align-items: center; gap: 16px; }
   #lb-context :global(.lb-context-x) { width: 32px; height: 32px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: transparent; color: var(--lr-muted); font-size: 18px; line-height: 1; cursor: pointer; }
   #lb-context :global(.lb-context-x:hover) { color: var(--lr-text); border-color: var(--lr-line-hover); }
-  .tbl :global(.rk small) { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--lr-muted); }
   #lb-context :global(.lb-context-link) { color: var(--lr-orange); font-size: 14px; font-weight: 600; text-decoration: none; }
 
-  /* ---- table (div grid, rows inserted at runtime -> :global) ---- */
-  .tbl { margin-top: 16px; overflow: hidden; padding: 0; }
-  .tbl :global(.tr) { display: grid; grid-template-columns: 56px minmax(0,1.3fr) minmax(0,1.4fr) 80px 136px 150px 80px; align-items: center; column-gap: 12px; min-height: 56px; padding: 0 18px; border-top: 1px solid var(--lr-line-soft); font-size: 15px; color: var(--lr-soft); }
-  .tbl.nocar :global(.tr) { grid-template-columns: 56px minmax(0,2fr) 80px 136px 150px 80px; }
-  .tbl :global(.tr > *), .tbl :global(.mt > *) { grid-row: 1; }
-  .tbl :global(.mt) { display: contents; }
-  .tbl :global(.rk) { grid-column: 1; }
-  .tbl :global(.dr) { grid-column: 2; }
-  .tbl :global(.car) { grid-column: 3; }
-  .tbl :global(.gp) { grid-column: 4; }
-  .tbl :global(.tm) { grid-column: 5; }
-  .tbl :global(.st), .tbl :global(.tr.h .mt > :nth-child(2)) { grid-column: 6; }
-  .tbl :global(.vd), .tbl :global(.vd-h) { grid-column: 7; }
-  .tbl.nocar :global(.gp) { grid-column: 3; }
-  .tbl.nocar :global(.tm) { grid-column: 4; }
-  .tbl.nocar :global(.st), .tbl.nocar :global(.tr.h .mt > :nth-child(2)) { grid-column: 5; }
-  .tbl.nocar :global(.vd), .tbl.nocar :global(.vd-h) { grid-column: 6; }
-  .tbl :global(.tr.h) { min-height: 40px; border-top: 0; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-muted); }
-  .tbl :global(.rk) { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lr-muted); }
-  .tbl :global(.dr) { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--lr-text); font-weight: 600; }
-  .lb :global(.drv-badge), :global(.ta-tile .drv-badge) { flex: none; display: inline-flex; line-height: 0; }
-  .tbl :global(.dr .n) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tbl :global(.lb-crew-tag) { flex: none; text-decoration: none; color: var(--lr-bg); }
-  .tbl :global(.car) { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .tbl :global(.nm) { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-  .tbl :global(.nm b) { font-weight: 600; color: var(--lr-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tbl :global(.nm a) { color: inherit; text-decoration: none; }
-  .tbl :global(.nm a:hover) { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--lr-pink); }
-  .tbl :global(.nm small) { font-size: 12px; color: var(--lr-muted); }
-  .tbl :global(.nm .var) { font-weight: 400; color: var(--lr-muted); } /* standout next to the base model (DEC-0256) */
-  .tbl :global(.gp) { text-align: right; font-size: 13px; color: var(--lr-muted); font-variant-numeric: tabular-nums; }
-  .tbl :global(.tm) { text-align: right; font-weight: 700; color: var(--lr-text); font-variant-numeric: tabular-nums; font-size: 16px; }
-  .tbl :global(.tr.h .gp), .tbl :global(.tr.h .tm) { font-size: 11px; font-weight: 600; color: var(--lr-muted); }
-  .tbl :global(.vd), .tbl :global(.vd-h) { justify-self: end; }
-  .tbl :global(.tr.first) { background: linear-gradient(90deg, rgba(242,75,157,.12) 0%, rgba(242,75,157,.03) 55%, rgba(242,75,157,0) 100%); box-shadow: inset 3px 0 0 var(--lr-pink); }
-  .tbl :global(.tr.first .rk) { color: var(--lr-pink); }
-  .tbl :global(.tr.me) { background: linear-gradient(90deg, rgba(255,149,90,.14) 0%, rgba(255,149,90,.035) 55%, rgba(255,149,90,0) 100%); box-shadow: inset 3px 0 0 var(--lr-orange); scroll-margin-top: 120px; }
-  .tbl :global(.tr.me .rk) { color: var(--lr-orange); }
-  .tbl :global(.tr.brk) { border-top: 1px solid var(--lr-line-hover); margin-top: 10px; }
-  .tbl :global(.you) { flex: none; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 3px; background: var(--lr-orange-fill-hover); color: var(--lr-orange); }
-  .tbl :global(.lb-empty) { display: block; padding: 28px 18px; text-align: center; color: var(--lr-muted); font-size: 14px; }
-  .tbl :global(.lb-empty a) { color: var(--lr-orange); }
-  .tbl :global(.lb-sk) { display: block; padding: 15px 18px; border-top: 1px solid var(--lr-line, rgba(127, 127, 127, .15)); }
-  .tbl :global(.lb-sk span) { display: block; height: 12px; width: 70%; border-radius: 6px; background: var(--lr-muted); opacity: .16; animation: lb-sk 1.1s ease-in-out infinite alternate; }
-  .tbl :global(.lb-sk:nth-child(even) span) { width: 55%; }
-  @keyframes lb-sk { from { opacity: .1; } to { opacity: .24; } }
-  @media (prefers-reduced-motion: reduce) { .tbl :global(.lb-sk span) { animation: none; } }
-  :global(.logo-chip) { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
-  :global(.logo-chip img) { width: 30px; height: 30px; object-fit: contain; filter: var(--lr-logo-filter); opacity: var(--lr-logo-info); }
-  :global(.logo-chip-lg) { width: 48px; height: 48px; }
-  :global(.logo-chip-lg img) { width: 44px; height: 44px; }
-  .lb :global(.st) { display: flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
-  .lb :global(.st.ok) { color: var(--lr-lime); }
-  .lb :global(.st.ok i) { width: 18px; height: 18px; flex: none; border-radius: 999px; background: var(--lr-lime-fill-hover); display: inline-flex; align-items: center; justify-content: center; }
-  .lb :global(.st.no) { color: var(--lr-muted); }
-  .lb :global(.st.no i) { width: 7px; height: 7px; flex: none; border-radius: 999px; background: var(--lr-disabled); margin: 0 5px; }
-  .tbl :global(.vd) { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--lr-line-strong); border-radius: 5px; font-size: 12px; font-weight: 600; color: var(--lr-text); text-decoration: none; white-space: nowrap; }
-  .tbl :global(a.vd:hover) { border-color: var(--lr-orange); }
-  .tbl :global(.vd.is-off) { opacity: .5; cursor: not-allowed; }
-  .tbl :global(.vd.x) { border-color: transparent; color: var(--lr-disabled); }
-  .lb-legend { display: none; }
-  .lb-more { display: flex; justify-content: center; padding: 16px 0 4px; }
-  .lb-more :global(.lb-more-btn) { min-height: 40px; height: 40px; padding: 0 16px; font-size: 14px; }
 
   /* ---- cards under the table ---- */
   .ta-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; margin-top: 20px; }
@@ -299,13 +230,9 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   .box-cta .btn { min-height: 40px; height: 40px; padding: 0 16px; font-size: 14px; }
 
   @media (max-width: 1100px) {
-    .tbl :global(.tr) { grid-template-columns: 44px minmax(0,1.2fr) minmax(0,1.4fr) 64px 128px 40px 74px; }
-    .tbl.nocar :global(.tr) { grid-template-columns: 44px minmax(0,2fr) 64px 128px 40px 74px; }
-    .tbl :global(.st-t) { display: none; }
   }
   @media (max-width: 760px) {
     .lb { padding-top: 32px; }
-    .lb-head { flex-direction: column; align-items: flex-start; gap: 6px; }
     .lg-l { display: none; }
     .sm-l { display: inline; }
     .lb-ctl { display: grid; grid-template-columns: minmax(0,1fr) auto auto auto; gap: 10px; }
@@ -325,29 +252,6 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
     .chips { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     /* two-line rows: rank | driver / car | time / gap, status, video */
-    .tbl :global(.tr), .tbl.nocar :global(.tr) { grid-template-columns: 30px minmax(0,1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; padding: 11px 12px; min-height: 0; }
-    .tbl :global(.tr.h) { display: none; }
-    .tbl :global(.tr > *), .tbl :global(.mt > *) { grid-row: auto; grid-column: auto; }
-    .tbl :global(.rk) { grid-column: 1; grid-row: 1 / 3; align-self: center; }
-    .tbl :global(.dr) { grid-column: 2; grid-row: 1; }
-    .tbl :global(.tm) { grid-column: 3; grid-row: 1; }
-    .tbl :global(.car) { grid-column: 2; grid-row: 2; }
-    .tbl.nocar :global(.gp) { grid-column: auto; }
-    .tbl :global(.mt), .tbl.nocar :global(.mt) { display: flex; grid-column: 3; grid-row: 2; justify-content: flex-end; align-items: center; gap: 8px; }
-    .tbl.nocar :global(.mt) { grid-column: 2 / 4; }
-    .tbl :global(.car .logo-chip), .tbl :global(.nm small) { display: none; }
-    .tbl :global(.nm b) { font-size: 13px; font-weight: 400; color: var(--lr-muted); }
-    .tbl :global(.gp) { font-size: 12px; }
-    .tbl :global(.st-t), .tbl :global(.vd-t) { display: none; }
-    .tbl :global(.vd) { height: 22px; width: 22px; padding: 0; justify-content: center; }
-    .tbl :global(.vd.x) { display: none; }
-    .tbl :global(.st.no i) { margin: 0 4px; }
-    .tbl :global(.st.ok i) { width: 16px; height: 16px; }
-    .lb-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0 0; font-size: 12px; color: var(--lr-muted); }
-    .lb-legend .st { font-size: 12px; color: var(--lr-muted); }
-    .lb-legend .lf-l { display: inline-flex; align-items: center; gap: 4px; }
-    .lb-legend .vd-l { width: 18px; height: 18px; border: 1px solid var(--lr-line-strong); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--lr-text); margin-right: -8px; }
-    .lb-more :global(.lb-more-btn) { width: 100%; }
     .ta-2 { grid-template-columns: 1fr; }
   }
   @media (max-width: 400px) {

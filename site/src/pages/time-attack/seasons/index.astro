@@ -1,0 +1,288 @@
+---
+// Time Attack Seasons (RS-0118, DEC-0227 + Nachtrag 13.12.2026, Fausto): current season (class, time left, rules),
+// its own leaderboard without a filter bar, Hall of Champions. One class per season, 14 days, Gellhorn, PS5.
+// Everything is decided in the database (ta_seasons_sync); this page only shows public_ta_seasons +
+// public_ta_season_board: rows from the build (SEO), reloaded live in the browser.
+// The leaderboard reuses the Gellhorn renderer (data/leaderboard.ts render) and table styles (styles/lb-table.css).
+// COPY STATUS: Claude placeholders 13.12.2026, Codex review pending (DEC-0088).
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/lb-table.css';
+import { initialState, render, headHtml, NITRO_ICON, TL_ICON } from '../../../data/leaderboard';
+import { buildSeasons, liveSeason, nextSeason, boardEntry, hallHtml, etDate, timeLeft, SEASON_CLASSES, seasonClass, MIN_FOR_CHAMPION, REVIEW_DAYS, SEASON_DAYS } from '../../../data/seasons';
+
+const base = import.meta.env.BASE_URL;
+// Before Season 1 is started (by hand, Fausto 13.12.2026) there is no live season: "Seasons start soon".
+const live = liveSeason(buildSeasons.list);
+const pre = !live;
+const cur = live ?? { season_no: 1, vehicle_class: seasonClass(1), ends_at: '' };
+const next = nextSeason(buildSeasons.list);
+const nextCls = next?.vehicle_class ?? seasonClass(cur.season_no + 1);
+const entries = buildSeasons.board.filter((r) => r.season_no === cur.season_no).map(boardEntry);
+const first = render(entries, { ...initialState, cls: cur.vehicle_class }, false);
+const drivers = entries.length;
+const emptyRow = (cls: string) => `<div class="tr lb-empty" role="row"><span role="cell">No video-verified ${cls} laps yet this season. <a href="${base}time-attack/submit/">Be the first — submit a lap</a>.</span></div>`;
+
+const pageTitle = 'GTA 6 Time Attack Seasons: Class Champions at Gellhorn';
+const pageDesc = pre
+  ? 'GTA 6 Time Attack seasons at Gellhorn: two weeks per season, one class each time, video-verified laps only. Season 1 opens with Sports cars.'
+  : `Season ${cur.season_no}: fastest ${cur.vehicle_class} lap at Gellhorn wins. Two weeks per season, one class each time, video-verified laps only. See the leaderboard and past champions.`;
+const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>';
+const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+const clock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+// Rules (DEC-0227 + Nachtrag 13.12.2026). COPY: Claude placeholder.
+const rules = [
+  { t: 'One class, two weeks', c: `Each season runs 14 days for one class, from Thursday 00:00 US Eastern. Standouts count for their class too.` },
+  { t: 'No sign-up', c: 'Drive the Gellhorn Raceway Time Trial and submit your lap as usual. It counts automatically if the car and the date fit.' },
+  { t: 'Video-verified laps only', c: `Submit within the season. Moderators have ${REVIEW_DAYS} days after the end to verify your video.` },
+  { t: 'All parts on', c: 'Nitrous is fine, but laps with removed body parts, like bumpers or doors, don’t count for the season.' },
+  { t: 'Your best lap counts', c: 'One time per driver. Same time? The earlier submission wins.' },
+  { t: 'Champion', c: `Crowned ${REVIEW_DAYS} days after the season ends. It takes at least ${MIN_FOR_CHAMPION} drivers.` },
+];
+---
+<Base
+  title={pageTitle}
+  description={pageDesc}
+  section="time-attack"
+  breadcrumbs={[{ name: 'Time Attack', path: 'time-attack/gellhorn-international-raceway/' }, { name: 'Seasons', path: 'time-attack/seasons/' }]}
+>
+  <section class="ss-band">
+    <img class="ss-bg" src={`${base}images/gellhorn-supercars-paddock-1280.webp`} srcset={`${base}images/gellhorn-supercars-paddock-640.webp 640w, ${base}images/gellhorn-supercars-paddock-1280.webp 1280w`} sizes="100vw" alt="" width="1280" height="720" fetchpriority="high" />
+    <span class="lr-shade" aria-hidden="true"></span>
+    <div class="wrap lr-band-in ss-hero">
+      <div>
+        <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}time-attack/gellhorn-international-raceway/`}>Time Attack</a><span aria-hidden="true">/</span><span aria-current="page">Seasons</span></nav>
+        <p class="eyebrow">Time Attack Season · Gellhorn International Raceway</p>
+        <h1 class="display lr-t2" id="ss-title">{pre ? 'Seasons start soon' : `Season ${cur.season_no} · ${cur.vehicle_class}`}</h1>
+        <p class="lr-lede" id="ss-lede">{pre ? 'Two weeks, one class, one title. Season 1 opens with Sports cars at Gellhorn.' : `Two weeks, one class, one title. Put your fastest ${cur.vehicle_class} lap on the board at Gellhorn.`}</p>
+        <div class="ss-cta">
+          <a href={`${base}time-attack/submit/`} class="btn btn-p"><Fragment set:html={stopwatch} />Submit a lap</a>
+          <a href="#rules" class="btn btn-s">How it works</a>
+        </div>
+      </div>
+      <div class="card ss-tile" aria-live="polite">
+        <div class="ss-eb"><Fragment set:html={clock} /><span id="ss-eb">{pre ? 'Season 1' : 'Ends in'}</span></div>
+        <div class="ss-big" id="ss-left">{pre ? cur.vehicle_class : timeLeft(cur.ends_at)}</div>
+        <div class="ss-when" id="ss-when">{pre ? 'Starts soon' : `${etDate(cur.ends_at)} · 00:00 US Eastern`}</div>
+        <div class="ss-row3">
+          <div><b id="ss-drivers">{pre ? `${SEASON_DAYS} days` : drivers}</b><span id="ss-l1">{pre ? 'Length' : 'Drivers'}</span></div>
+          <div><b id="ss-cls">{cur.vehicle_class}</b><span>Class</span></div>
+          <div><b id="ss-next">{nextCls}</b><span>Next up</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaderboard" class="wrap lb ss-lb" hidden={pre}>
+    <div class="lb-head">
+      <div>
+        <h2 class="lr-h2 display" id="ss-lb-h">Season {cur.season_no} leaderboard</h2>
+        <p id="ss-meta">Best lap per driver · {cur.vehicle_class} · video-verified laps · PS5</p>
+      </div>
+    </div>
+    <div class="card tbl" id="ss-tbl" role="table" aria-label="Season leaderboard">
+      <div role="rowgroup" set:html={headHtml(true)} />
+      <div role="rowgroup" id="ss-tbody" aria-live="polite" set:html={entries.length ? first.body : emptyRow(cur.vehicle_class)} />
+    </div>
+    <!-- Same legend as the Gellhorn leaderboard (phone only); "Screenshot only" and "Parts removed" left out: neither counts in seasons -->
+    <p class="lb-legend" aria-hidden="true"><span class="st ok"><i><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>Video verified</span><span class="vd-l"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>Watch<span class="lf-l"><Fragment set:html={NITRO_ICON} />Nitrous</span><span class="lf-l"><Fragment set:html={TL_ICON} />Track limits exceeded</span></p>
+    <div class="lb-more" id="ss-more" set:html={first.more} />
+  </section>
+
+  <section class="wrap ss-sec" id="rules">
+    <p class="eyebrow">Rules</p>
+    <h2 class="lr-h2 display">How seasons work</h2>
+    <div class="ss-rules">
+      <ol class="card ss-list">
+        {rules.map((r, i) => <li><b class="lr-step-n">{i + 1}</b><span><b>{r.t}</b>{r.c}</span></li>)}
+      </ol>
+      <div class="card ss-cycle">
+        <h3>Class rotation</h3>
+        <p class="sub">Eight classes, then it starts over. Off-Road sits out, Gellhorn is a road course.</p>
+        <ol class="ss-chips" id="ss-chips">
+          {SEASON_CLASSES.map((c) => <li class:list={[{ on: c === cur.vehicle_class }]} data-cls={c}>{c}</li>)}
+        </ol>
+        <a href={`${base}time-attack/how-it-works/#rules`} class="arrow">Time Attack rules →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap ss-sec" id="champions">
+    <p class="eyebrow"><Fragment set:html={trophy} />Hall of Champions</p>
+    <h2 class="lr-h2 display">Past seasons</h2>
+    <div class="card hc" role="table" aria-label="Hall of Champions">
+      <div role="rowgroup" id="ss-hall" set:html={hallHtml(buildSeasons.list)} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  [hidden] { display: none !important; }
+  .ss-band { position: relative; overflow: hidden; border-bottom: 1px solid var(--lr-line); }
+  .ss-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+  .ss-hero { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 40px; align-items: end; }
+  .ss-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .ss-tile { padding: 18px; background: rgba(20,20,31,.88); }
+  .ss-eb { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-orange); }
+  .ss-big { margin-top: 10px; font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ss-when { margin-top: 8px; font-size: 14px; color: var(--lr-soft); }
+  .ss-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--lr-line); }
+  .ss-row3 div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ss-row3 b { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss-row3 span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
+
+  .ss-lb { padding-top: 40px; }
+
+  .ss-sec { padding-top: var(--lr-gap-sec); }
+  .ss-sec > .eyebrow { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0; }
+  .ss-sec h2 { margin: 8px 0 0; }
+  .ss-rules { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 20px; margin-top: 20px; align-items: start; }
+  .ss-list { margin: 0; padding: 20px; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .ss-list li { display: flex; gap: 12px; align-items: flex-start; }
+  .ss-list li > span { display: flex; flex-direction: column; gap: 3px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .ss-list li > span b { color: var(--lr-text); font-weight: 700; }
+  .ss-cycle { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ss-cycle h3 { margin: 0; font-size: var(--lr-h3); font-weight: 700; }
+  .ss-cycle .sub { margin: 0; font-size: 14px; line-height: 1.5; color: var(--lr-muted); }
+  .ss-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; padding: 0; list-style: none; counter-reset: c; }
+  .ss-chips li { height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--lr-line-strong); font-size: 14px; font-weight: 500; color: var(--lr-soft); counter-increment: c; }
+  .ss-chips li::before { content: counter(c); font-size: 11px; font-weight: 700; color: var(--lr-muted); }
+  .ss-chips li.on { background: var(--lr-text); border-color: var(--lr-text); color: var(--lr-card); font-weight: 600; }
+  .ss-chips li.on::before { color: var(--lr-card); }
+
+  /* Hall of Champions: same row rhythm as the leaderboard */
+  .hc { margin-top: 20px; padding: 0; overflow: hidden; }
+  .hc :global(.hc-row) { display: grid; grid-template-columns: 170px minmax(0,1.2fr) minmax(0,1.5fr) 100px 80px; align-items: center; column-gap: 12px; min-height: 60px; padding: 0 18px; font-size: 15px; color: var(--lr-soft); }
+  .hc :global(.hc-row + .hc-row) { border-top: 1px solid var(--lr-line-soft); }
+  .hc :global(.hc-s) { display: flex; flex-direction: column; line-height: 1.25; }
+  .hc :global(.hc-no) { font-weight: 700; color: var(--lr-text); }
+  .hc :global(.hc-cls) { font-size: 12px; color: var(--lr-muted); }
+  .hc :global(.hc-d) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hc :global(.hc-d .drv-badge) { flex: none; display: inline-flex; line-height: 0; }
+  .hc :global(.hc-d b) { color: var(--lr-text); font-weight: 600; }
+  .hc :global(.hc-c) { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .hc :global(.hc-cn) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hc :global(.hc-cn a) { color: var(--lr-text); text-decoration: none; }
+  .hc :global(.hc-cn a:hover) { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--lr-pink); }
+  .hc :global(.hc-cn .var) { color: var(--lr-muted); }
+  .hc :global(.hc-t) { text-align: right; font-weight: 700; color: var(--lr-text); font-variant-numeric: tabular-nums; font-size: 16px; }
+  .hc :global(.hc-v) { justify-self: end; }
+  .hc :global(.hc-w) { grid-column: 2 / -1; color: var(--lr-muted); font-size: 14px; }
+  .hc :global(.hc-row.is-empty) { display: block; padding: 24px 18px; min-height: 0; text-align: center; color: var(--lr-muted); font-size: 14px; }
+  .hc :global(.vd) { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--lr-line-strong); border-radius: 5px; font-size: 12px; font-weight: 600; color: var(--lr-text); text-decoration: none; white-space: nowrap; }
+  .hc :global(a.vd:hover) { border-color: var(--lr-orange); }
+  .hc :global(.vd.x) { border-color: transparent; color: var(--lr-disabled); }
+
+  @media (max-width: 860px) {
+    .ss-hero { grid-template-columns: 1fr; gap: 20px; }
+    .ss-cta { display: grid; grid-template-columns: 1fr 1fr; }
+    .ss-rules { grid-template-columns: 1fr; gap: 14px; }
+  }
+  @media (max-width: 760px) {
+    .ss-lb { padding-top: 32px; }
+    .hc :global(.hc-row) { grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto auto; row-gap: 3px; padding: 12px; min-height: 0; }
+    .hc :global(.hc-s) { grid-column: 1; grid-row: 1; flex-direction: row; gap: 8px; align-items: baseline; }
+    .hc :global(.hc-d) { grid-column: 1; grid-row: 2; }
+    .hc :global(.hc-c) { grid-column: 1; grid-row: 3; font-size: 13px; color: var(--lr-muted); }
+    .hc :global(.hc-c .logo-chip) { display: none; }
+    .hc :global(.hc-t) { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+    .hc :global(.hc-v) { grid-column: 2; grid-row: 3; }
+    .hc :global(.vd-t) { display: none; }
+    .hc :global(.vd) { height: 22px; width: 22px; padding: 0; justify-content: center; }
+    .hc :global(.hc-w) { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+
+<script>
+  import { getSupabase, backendConfigured } from '../../../scripts/supabase-client';
+  import { driverIdFor } from '../../../scripts/owned';
+  import { initialState, render, type LbState } from '../../../data/leaderboard';
+  import { buildSeasons, liveSeason, nextSeason, boardEntry, hallHtml, etDate, timeLeft, seasonClass, type Season, type SeasonBoardRow } from '../../../data/seasons';
+  import { badgesFromRows, type Badge } from '../../../data/badge';
+  import { cachedRpc } from '../../../scripts/live-cache';
+  import { iconsFromRows } from '../../../scripts/icons';
+  import { LEADERBOARD_PLATFORM } from '../../../data/platforms';
+  import { buildCrews } from '../../../data/hub';
+  import type { LbCrew, LbEntry } from '../../../data/leaderboard';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const base = import.meta.env.BASE_URL;
+  let list: Season[] = buildSeasons.list;
+  let cur: Season | null = liveSeason(list);
+  let rows = buildSeasons.board.filter((r) => cur && r.season_no === cur.season_no).map(boardEntry);
+  let badges: Map<string, Badge> | undefined;
+  const state: LbState = { ...initialState, cls: cur?.vehicle_class ?? null };
+
+  // Local time of the season end in the tile (e.g. "Thu, Dec 31 · 6:00 AM your time")
+  const localEnd = (iso: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+
+  function drawTile() {
+    if (!cur) return;
+    $('leaderboard').hidden = false;
+    $('ss-eb').textContent = 'Ends in';
+    $('ss-l1').textContent = 'Drivers';
+    const ends = cur.ends_at;
+    $('ss-title').textContent = `Season ${cur.season_no} · ${cur.vehicle_class}`;
+    $('ss-lede').textContent = `Two weeks, one class, one title. Put your fastest ${cur.vehicle_class} lap on the board at Gellhorn.`;
+    $('ss-left').textContent = timeLeft(ends);
+    $('ss-when').textContent = `${localEnd(ends)} your time`;
+    $('ss-drivers').textContent = String(rows.length);
+    $('ss-cls').textContent = cur.vehicle_class;
+    $('ss-next').textContent = nextSeason(list)?.vehicle_class ?? seasonClass(cur.season_no + 1);
+    $('ss-lb-h').textContent = `Season ${cur.season_no} leaderboard`;
+    $('ss-meta').textContent = `Best lap per driver · ${cur.vehicle_class} · video-verified laps · PS5 · ${rows.length} driver${rows.length === 1 ? '' : 's'}`;
+    document.querySelectorAll<HTMLElement>('#ss-chips li').forEach((li) => li.classList.toggle('on', li.dataset.cls === cur!.vehicle_class));
+  }
+  function drawBoard() {
+    if (!cur) return;
+    if (!rows.length) {
+      $('ss-tbody').innerHTML = `<div class="tr lb-empty" role="row"><span role="cell">No video-verified ${cur.vehicle_class} laps yet this season. <a href="${base}time-attack/submit/">Be the first — submit a lap</a>.</span></div>`;
+      $('ss-more').innerHTML = '';
+      return;
+    }
+    const r = render(rows, state, false, badges);
+    $('ss-tbody').innerHTML = r.body;
+    $('ss-more').innerHTML = r.more;
+  }
+  $('ss-more').addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-lb-more]')) { state.showAll = true; drawBoard(); }
+  });
+  drawTile();
+  setInterval(() => { if (cur) $('ss-left').textContent = timeLeft(cur.ends_at); }, 60_000);
+  // Built before Season 1 started but loaded after: switch on the live view (below) once the data is in.
+
+  (async () => {
+    if (!backendConfigured) return;
+    const sb = getSupabase();
+    const { data: seasons, error } = await sb.from('public_ta_seasons').select('*').order('season_no', { ascending: true });
+    if (error || !seasons) return;
+    list = seasons as Season[];
+    cur = liveSeason(list);
+    if (!cur) return;
+    state.cls = cur.vehicle_class;
+    const { data: board } = await sb.from('public_ta_season_board').select('*').eq('season_no', cur.season_no).order('rank', { ascending: true }).limit(500);
+    rows = ((board ?? []) as SeasonBoardRow[]).map(boardEntry);
+    // Crew tag, ICON and Driver Badge exactly as on the Gellhorn leaderboard: same live bundle (cached per tab)
+    const TRACK = 'gellhorn-international-raceway';
+    const res = await cachedRpc<any>(sb, `lb:${TRACK}`, 'page_leaderboard_live', { p_track: TRACK, p_platform: LEADERBOARD_PLATFORM }).catch(() => null);
+    if (res) {
+      const tags = new Map<string, LbCrew>();
+      for (const r of (res.roster ?? []) as { driver_id: string; crew_id?: string; tag: string; color: string; is_primary?: boolean }[]) {
+        if (!tags.has(r.driver_id) || r.is_primary) tags.set(r.driver_id, { tag: r.tag, color: r.color, id: r.crew_id });
+      }
+      const known = new Map(((res.crews ?? []) as { crew_id: string; slug: string; name: string }[]).map((c) => [c.crew_id, c]));
+      for (const c of tags.values()) {
+        const b = c.id ? (buildCrews.find((x) => x.crew_id === c.id) ?? known.get(c.id)) : null;
+        if (b) { c.slug = b.slug; c.name = b.name; }
+      }
+      const icons = iconsFromRows(res.icons);
+      rows = rows.map((e: LbEntry) => ({ ...e, crew: tags.get(e.driver_id) ?? null, icon: icons.has(e.driver_id) }));
+      badges = badgesFromRows(res.badges) ?? undefined;
+    }
+    $('ss-hall').innerHTML = hallHtml(list, badges);
+    drawTile(); drawBoard();
+    const { data: s } = await sb.auth.getSession();
+    if (!s?.session) return;
+    const me = await driverIdFor(s.session.user.id).catch(() => null);
+    if (me) { state.me = me; drawBoard(); }
+  })();
+</script>

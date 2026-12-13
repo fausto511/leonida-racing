@@ -55,6 +55,7 @@
 // of that crew's active members). Outbox 'record' (lap became video-verified; the DB re-checks the record when
 // posting, only times that beat an existing time) and 'record_sync' (posted lap invalidated / renamed driver ->
 // edit or delete the post). Several records at once -> one summary post. See "Gellhorn records" below.
+// Time Attack seasons (RS-0118, 13.12.2026): outbox 'season_start' / 'season_end' to every 'gellhorn' feed, see "Time Attack seasons" below.
 // COPY STATUS: all user-facing texts are Claude placeholders, Codex review pending.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -702,6 +703,84 @@ async function handleRecords(): Promise<number> {
   const newRows = (rows as any[]).filter((r) => r.kind === "record");
   if (newRows.length) {
     try { n += await postNewRecords([...new Set<string>(newRows.map((r) => r.run_id))]); } catch (err) { console.error("records", err); await retry(newRows, err); }
+  }
+  return n;
+}
+
+// ---------- Time Attack seasons (RS-0118, DEC-0227 + Nachtrag 13.12.2026) ----------
+// Outbox 'season_start' / 'season_end' (queued by the DB job ta_seasons_sync, every 10 min). Posted to every
+// feed with source 'gellhorn' (same subscription as the records, no own season feed). The start post waits until
+// /time-attack/seasons/ is live (first deploy). End = after the 3-day review, with the champion (min. 3 drivers).
+// COPY STATUS: Claude placeholders 13.12.2026, Codex review pending.
+const SEASONS_URL = `${SITE}/time-attack/seasons/`;
+const SUBMIT_URL = `${SITE}/time-attack/submit/`;
+function seasonStartMsg(s: any) {
+  const t = unix(s.ends_at);
+  return {
+    allowed_mentions: { parse: [] },
+    embeds: [{ author: { name: "Gellhorn International Raceway" }, title: `Season ${s.season_no} · ${s.vehicle_class} is on`, url: SEASONS_URL, color: ORANGE,
+      description: [
+        `Fastest ${s.vehicle_class} lap at Gellhorn takes the title. Best lap per driver, video-verified, all parts on.`,
+        `Ends <t:${t}:F> (<t:${t}:R>)`,
+      ].join("\n"),
+      footer: { text: "Leonida Racing · Time Attack Season" } }],
+    components: [row(linkButton("Season leaderboard", SEASONS_URL), linkButton("Submit a lap", SUBMIT_URL), linkButton("Add to your server", INVITE))],
+  };
+}
+function seasonEndMsg(s: any, next: any | null) {
+  const lines: string[] = [];
+  const video = safeUrl(s.champion_video_url);
+  if (s.champion) {
+    const car = `${s.champion_make} ${s.champion_model}${s.champion_variant_name ? ` (${s.champion_variant_name})` : ""}`;
+    lines.push(`**${esc(s.champion)}** is the Season ${s.season_no} champion.`);
+    lines.push(`**${lapTime(s.champion_lap_ms)}** · ${esc(car)} · ${s.participants} drivers`);
+  } else {
+    lines.push(`${s.participants === 1 ? "Only 1 driver" : `Only ${s.participants} drivers`} this season. It takes 3 for a champion.`);
+  }
+  if (next) lines.push(`Now on: Season ${next.season_no} · ${next.vehicle_class}`);
+  return {
+    allowed_mentions: { parse: [] },
+    embeds: [{ author: { name: "Gellhorn International Raceway" }, title: `Season ${s.season_no} · ${s.vehicle_class} is over`, url: `${SEASONS_URL}#champions`, color: ORANGE,
+      description: lines.join("\n"), footer: { text: "Leonida Racing · Time Attack Season" } }],
+    components: [row(...(video ? [linkButton("Watch the lap", video)] : []), linkButton("Hall of Champions", `${SEASONS_URL}#champions`), linkButton("Add to your server", INVITE))],
+  };
+}
+async function handleSeasons(): Promise<number> {
+  const { data: rows, error } = await db.rpc("discord_claim_seasons");
+  if (error) { console.error("seasons claim", error.message); return 0; }
+  if (!rows?.length) return 0;
+  let n = 0;
+  for (const r of rows as any[]) {
+    try {
+      const { data: s } = await db.from("public_ta_seasons").select("*").eq("season_no", r.season_no).maybeSingle();
+      if (!s) continue;
+      if (r.kind === "season_start") {
+        if (s.state !== "live") continue; // season already over: no late start post
+        if (!(await live(SEASONS_URL))) {
+          await db.from("discord_outbox").update({ processed_at: null, attempts: 0, not_before: new Date(Date.now() + 15 * 60e3).toISOString(), last_error: "seasons page not live yet" }).eq("id", r.id);
+          continue;
+        }
+      }
+      let msg;
+      if (r.kind === "season_start") msg = seasonStartMsg(s);
+      else {
+        const { data: next } = await db.from("public_ta_seasons").select("season_no,vehicle_class").eq("state", "live").maybeSingle();
+        msg = seasonEndMsg(s, next);
+      }
+      const { data: feeds } = await db.from("discord_feeds").select("*").eq("source", "gellhorn");
+      for (const f of feeds ?? []) {
+        const res = await discord("POST", `/channels/${f.channel_id}/messages`, msg);
+        if (!res.ok) { if (!(await handleGone(f, res))) { await feedError(f, describeFail(res, "post in the channel")); console.log("season post failed", f.feed_id, res.status, res.text.slice(0, 300)); } }
+        else if (f.last_error) await feedError(f, null);
+      }
+      console.log(r.kind, r.season_no, "feeds", (feeds ?? []).length);
+      n++;
+    } catch (err) {
+      console.error("season", r.id, err);
+      await db.from("discord_outbox").update(r.attempts < 5
+        ? { processed_at: null, not_before: new Date(Date.now() + r.attempts * 120_000).toISOString(), last_error: String(err).slice(0, 500) }
+        : { last_error: String(err).slice(0, 500) }).eq("id", r.id);
+    }
   }
   return n;
 }
@@ -1365,6 +1444,7 @@ Deno.serve(async (req) => {
   try { done += await handleLfg(); } catch (err) { failed++; console.error("lfg", err); }
   try { done += await handleModAlerts(); } catch (err) { failed++; console.error("mod alerts", err); }
   try { done += await handleRecords(); } catch (err) { failed++; console.error("records", err); }
+  try { done += await handleSeasons(); } catch (err) { failed++; console.error("seasons", err); }
   try { done += await handleEndedCards(); } catch (err) { failed++; console.error("ended cards", err); }
   while (Date.now() - started < TIME_BUDGET_MS) {
     const { data: rows, error } = await db.rpc("discord_claim_outbox", { p_limit: 10 });
