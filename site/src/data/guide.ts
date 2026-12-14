@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-13';
+export const GUIDE_UPDATED = '2026-12-14';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -217,10 +217,11 @@ export const guideSections: GuideSection[] = [
       `Almost every stock car shows 3.0 Strength, from small hatchbacks to big trucks. A few start a bit higher, like the Comet ’88 ({pfister-comet-retro-custom.strength}). Upgrades such as roll cages, bumpers, and truck-bed cages raise it, but the stat still won’t tell you which car is tougher. In crashes, size and weight matter most.`,
       `At Gellhorn’s <strong>Keep It PG</strong> event, your car needs a road rating between 500 and 780. If yours falls outside that range, you can rent a race-prepared car at the track. Our <a href="{base}cars/">car pages</a> show the stats and ratings of the stock car as we read them in the game.`,
       `The info panel’s <strong>Specialist</strong> field names the type of mod shop with the most options for that car.`,
-      `The info panel also shows trunk space. In the cars we’ve recorded, supercars have 2 slots, sedans 4, and SUVs and pickups 6. Large delivery vans have 10.`,
+      `The info panel also shows trunk space. In the cars we’ve recorded, supercars have 2 slots, sedans 4, and SUVs and pickups 6. Large delivery vans have 10. Each slot holds one bag of loot, so trunk space decides how much you can haul away from a robbery.`,
       `Pickups can show two different seat counts. When the bed is empty, two more people can ride in the back, so the info panel shows two extra seats. With a loaded bed, it only counts the cab. Our car pages show both, for example “6 (4 + 2 in the bed)”.`,
     ],
     sources: [
+      { label: 'EenGamer — The Most USEFUL Cars in GTA 6 (You Need These!)', url: 'https://www.youtube.com/watch?v=7AhIsF5xsQQ', note: 'Pickups hold six loot bags and vans ten, matching the storage slots we recorded; source transcript supplied to Leonida Racing. Transcript checked December 14, 2026.' },
       { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Trunk space by vehicle type; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: vehicle stat panels checked on Jason’s ’70 Ganado, the Cypher, the Buffalo ’19, and the Chavos XS. Stock-value marks confirmed on stock cars. Stock Chavos XS compared with the race-prepared Gellhorn rental; Keep It PG entry range checked in the event menu. November 23, 2026: stat panel opened from the hood of an owned car. November 26, 2026: the same pickup showed 4 seats with a loaded bed and 6 with an empty bed. November 30, 2026: a large delivery van showed 10 storage slots. November 27, 2026: road ratings of 106 stock cars compared with their Speed, Acceleration, and Asphalt Handling; all fit one weighting within ±5 points. Strength read as 3.0 on all 113 stock cars in our database.' },
       { label: 'EenGamer — I Tested the Top Speed of EVERY Supercar in GTA 6', url: 'https://www.youtube.com/watch?v=utIBay_8BBY', note: 'Top speeds of all nine supercars, with upgrades fitted; source transcript supplied to Leonida Racing. Transcript checked November 27, 2026.' },

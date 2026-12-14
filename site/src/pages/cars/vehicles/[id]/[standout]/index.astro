@@ -307,7 +307,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
             <div><dt>Base car</dt><dd><a class="so-link" href={baseHref}>{baseName}</a></dd></div>
             <div><dt>Era</dt><dd class:list={{ 'is-tba': !s.era }}>{s.era ?? notRecorded}</dd></div>
             <div><dt>Seats</dt><dd class:list={{ 'is-tba': !s.seats }}>{s.seats ?? notRecorded}</dd></div>
-            <div><dt>Storage</dt><dd class:list={{ 'is-tba': s.storage == null }}>{s.storage != null ? (s.storage === 0 ? 'None' : `${s.storage} ${s.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
+            <div><dt><span class="vs-gv" title="Trunk space. Each slot holds one bag of loot." tabindex="0">Storage</span></dt><dd class:list={{ 'is-tba': s.storage == null }}>{s.storage != null ? (s.storage === 0 ? 'None' : `${s.storage} ${s.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
           </dl>
           <a class="vst-chart lr-hcard" href={statsChartHref}>
             <span class="vst-chart-eb">Stats chart</span>
