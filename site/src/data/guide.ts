@@ -667,6 +667,7 @@ export const guideSections: GuideSection[] = [
     paragraphs: [
       `<strong>Standouts</strong> are special versions of regular vehicles, with distinctive paint, parts, or a custom build.`,
       `Many Standouts have better stats than the stock version of their base car, because they come with parts already fitted. Andrew Node’s Thrax, for example, arrives with its engine and performance parts fully upgraded.`,
+      `Be careful when you modify a Standout: applying a kit can remove its unique parts for good. Save the game before you try one. Players report that this can include bulletproof windows and tires.`,
       `Whether a fully upgraded regular car can match its Standout is still open. We’re testing it.`,
       `Pause the game, open <strong>Progress → Vehicles</strong>, and select the <strong>Standout</strong> tab. The builds are grouped into themed sets, including Street Racer, Stock Car, and Demolition Derby.`,
       `The <strong>Annis Drifter Elegy</strong> is a drift-built Elegy in a garage behind the drag strip at Gellhorn International Raceway.`,
@@ -674,6 +675,7 @@ export const guideSections: GuideSection[] = [
       `Some Standout parts cannot be reapplied after you change them. Read the mod-shop warning before replacing them.`,
     ],
     sources: [
+      { label: 'Digital Car Addict — GTA 6 - Top 10 BEST Cars You NEED To Own!', url: 'https://www.youtube.com/watch?v=mCpWSBvyZ7A', note: 'Bulletproof windows and tires lost through kits and tire or window options on Standouts; source transcript supplied to Leonida Racing. Transcript checked December 14, 2026.' },
       { label: 'Game8 — List of All Standout Vehicles', url: 'https://game8.co/games/GTA-6/archives/638607', note: 'Standouts with higher speed, acceleration, strength, or handling than their normal versions. Checked December 1, 2026.' },
       { label: 'Beebom — Best Standout Vehicles in GTA 6', url: 'https://beebom.com/best-gta-6-standout-vehicles/', note: 'Andrew Node’s Thrax arrives with its engine and performance parts fully upgraded. Checked December 1, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 20, 2026: Annis Drifter Elegy found in the garage behind the drag strip at Gellhorn International Raceway. November 26, 2026: Standout tab and themed sets checked under Map → Progress → Vehicles.' },
