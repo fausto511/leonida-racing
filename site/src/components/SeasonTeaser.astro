@@ -1,0 +1,44 @@
+---
+// Seasons on the Gellhorn Time Attack page (Fausto 14.12.2026, variant A of the preview): slim banner between
+// "The event" and the FAQ: easy to find thanks to the picture, but no section of its own. Whole card links to the
+// season page. Nothing shown when no season is running. COPY: Claude placeholder -> Codex (DEC-0088).
+import { buildSeasons, liveSeason, etDate, seasonPicture } from '../data/seasons';
+
+const base = import.meta.env.BASE_URL;
+const cur = liveSeason(buildSeasons.list);
+const pic = cur ? seasonPicture(cur.season_no) : null;
+---
+{cur && pic && (
+  <section class="wrap st-sec" aria-label="Time Attack Seasons">
+    <a class="card st-a" href={`${base}time-attack/seasons/`}>
+      <span class="st-a-img"><img src={`${base}${pic.img}-640.webp`} srcset={`${base}${pic.img}-640.webp 640w, ${base}${pic.img}-1280.webp 1280w`} sizes="(max-width: 860px) 100vw, 260px" alt="" width="640" height="360" loading="lazy" decoding="async" style={`object-position: ${pic.pos}`} /></span>
+      <span class="st-a-txt">
+        <span class="pill"><i></i>Seasons</span>
+        <span class="st-a-h">Season {cur.season_no} · {cur.vehicle_class}</span>
+        <span class="st-a-p">Every two weeks one class fights for the title at Gellhorn. Fastest video-verified {cur.vehicle_class} lap wins, ends {etDate(cur.ends_at)}.</span>
+      </span>
+      <span class="arrow st-a-go">Season leaderboard →</span>
+    </a>
+  </section>
+)}
+
+<style>
+  .st-sec { padding-top: var(--lr-gap-sec); }
+  /* same pill as the cards of the Gellhorn page */
+  .pill { align-self: flex-start; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; display: inline-flex; align-items: center; gap: 6px; background: var(--lr-raised); color: var(--lr-soft); }
+  .pill i { width: 7px; height: 7px; border-radius: 999px; background: var(--lr-pink); }
+  .st-a { display: grid; grid-template-columns: 260px minmax(0,1fr) auto; align-items: center; gap: 24px; padding: 0 24px 0 0; overflow: hidden; text-decoration: none; color: var(--lr-text); }
+  .st-a:hover .st-a-h { text-decoration: underline; text-decoration-color: var(--lr-pink); text-underline-offset: 3px; }
+  .st-a-img { position: relative; align-self: stretch; min-height: 130px; }
+  .st-a-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .st-a-txt { display: flex; flex-direction: column; gap: 6px; padding: 18px 0; align-items: flex-start; }
+  .st-a-h { font-size: var(--lr-h3); font-weight: 700; }
+  .st-a-p { font-size: 14px; line-height: 1.55; color: var(--lr-soft); max-width: 560px; }
+  .st-a-go { white-space: nowrap; }
+  @media (max-width: 860px) {
+    .st-a { grid-template-columns: 1fr; padding: 0; gap: 0; }
+    .st-a-img { min-height: 0; aspect-ratio: 16 / 7; }
+    .st-a-txt { padding: 16px 18px 6px; }
+    .st-a-go { padding: 0 18px 18px; }
+  }
+</style>

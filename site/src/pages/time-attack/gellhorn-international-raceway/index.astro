@@ -3,6 +3,7 @@
 // image band with record tile (guest) / own best (logged in, set by Leaderboard.astro), no sub-nav,
 // leaderboard, "No lap yet" + "Put a time on the board", About Gellhorn with facts, three cards.
 // COPY STATUS: launch update 21.11.2026 approved by Fausto (Claude draft + Codex review).
+import SeasonTeaser from '../../../components/SeasonTeaser.astro';
 import Base from '../../../layouts/Base.astro';
 import { isLaunched } from '../../../data/launch';
 const launched = isLaunched(); // Track guide card (Fausto 18.11.)
@@ -119,6 +120,7 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
     </div>
   </section>
 
+  <SeasonTeaser /><!-- Seasons banner between "The event" and FAQ (Fausto 14.12.2026) -->
   <section class="wrap ta-sec" id="faq" aria-labelledby="faq-h">
     <p class="eyebrow">FAQ</p>
     <h2 class="lr-h2 display" id="faq-h">Gellhorn Time Trial FAQ</h2>

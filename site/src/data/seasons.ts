@@ -45,6 +45,12 @@ const g = (generated as { seasons?: { list?: Season[]; board?: SeasonBoardRow[] 
 /** Season data from the build (fetch-vehicles.mjs); empty when the build had no database access. */
 export const buildSeasons: { list: Season[]; board: SeasonBoardRow[] } = { list: g?.list ?? [], board: g?.board ?? [] };
 
+/** Own picture per season (Fausto) incl. crop; other seasons use the Gellhorn paddock photo. `img` without size + extension. */
+const SEASON_IMG: Record<number, { img: string; pos: string }> = {
+  1: { img: 'images/seasons/season-1', pos: '50% 63%' }, // cars sit at 38-75 % of the height (Fausto 14.12.)
+};
+export const seasonPicture = (n: number) => SEASON_IMG[n] ?? { img: 'images/gellhorn-supercars-paddock', pos: '50% 40%' };
+
 export const liveSeason = (list: Season[]) => list.find((s) => s.state === 'live') ?? null;
 export const nextSeason = (list: Season[]) => list.filter((s) => s.state === 'upcoming').sort((a, b) => a.season_no - b.season_no)[0] ?? null;
 /** Hall of Champions: every season that has ended (review = waiting for the 3-day check), newest first. */

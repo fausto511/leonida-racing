@@ -9,7 +9,7 @@
 // COPY STATUS: Claude placeholders 13.12.2026 -> Codex review (DEC-0088).
 import generated from './vehicles.generated.json';
 import { vehicleOptions, standoutsByBase, statsFeed, statsTotals } from './vehicles';
-import { buildSeasons, liveSeason, etDate } from './seasons';
+import { buildSeasons, liveSeason, etDate, seasonPicture } from './seasons';
 import { lapTime } from './leaderboard';
 import { LAB_PUBLISHED } from './labs';
 
@@ -42,16 +42,12 @@ const names = (list: string[]) => list.length <= 3 ? list.join(', ').replace(/, 
 
 // ---- main topics ----
 const season = liveSeason(buildSeasons.list);
-// Own picture per season (Fausto), with the crop for the flat home lead; other seasons use the Gellhorn paddock photo.
-const SEASON_IMG: Record<number, { img: string; pos: string }> = {
-  1: { img: 'images/seasons/season-1-1280.webp', pos: '50% 63%' }, // cars sit at 38-75 % of the height (Fausto 14.12.)
-};
-const seasonImg = season ? (SEASON_IMG[season.season_no] ?? { img: 'images/gellhorn-supercars-paddock-1280.webp', pos: '50% 40%' }) : null;
+const seasonImg = season ? seasonPicture(season.season_no) : null;
 const seasonItem: NewsItem | null = season ? {
   kind: 'season', label: 'Time Attack Season',
   title: `Season ${season.season_no} is on: ${season.vehicle_class} class at Gellhorn`, // no "only": all other laps still count (Fausto 14.12.)
   text: `Fastest video-verified ${season.vehicle_class} lap at Gellhorn takes the title. Ends ${etDate(season.ends_at)}.`,
-  href: `${base}time-attack/seasons/`, at: season.starts_at, img: seasonImg!.img, imgPos: seasonImg!.pos,
+  href: `${base}time-attack/seasons/`, at: season.starts_at, img: `${seasonImg!.img}-1280.webp`, imgPos: seasonImg!.pos,
 } : null;
 
 const yt = (generated as { news?: { video?: { id: string; title: string; url: string; published: string; image: string } | null } }).news?.video ?? null;
