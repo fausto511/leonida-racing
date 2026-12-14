@@ -1,0 +1,61 @@
+---
+// Login error dialog (Fausto 14.12.2026, variant B). When the Discord login fails, Supabase sends the
+// user back with ?error=… / #error=… in the URL. Before this, no page read it, so people saw "not
+// logged in" and clicked Login again in a loop (e.g. Discord account without a verified email).
+// This shows one dialog with the reason and what to do, then removes the error from the URL.
+// Nothing is shown when the URL has no error. COPY: Claude placeholder 14.12.2026, Codex review pending.
+---
+<dialog class="lerr" id="login-error" tabindex="-1" aria-labelledby="login-error-title" aria-describedby="login-error-text">
+  <button type="button" class="lerr-x" id="login-error-x" aria-label="Close">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+  <div class="lerr-ico" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+  </div>
+  <h2 id="login-error-title">We couldn't log you in</h2>
+  <p id="login-error-text"></p>
+  <div class="lerr-btns">
+    <button type="button" class="btn btn-discord btn-md" id="login-error-retry">Try again</button>
+    <button type="button" class="btn btn-s btn-md" id="login-error-close">Close</button>
+  </div>
+</dialog>
+
+<style>
+  .lerr { width: calc(100% - 32px); max-width: 440px; margin: auto; padding: 28px 24px 24px; border: 1px solid var(--lr-line); border-radius: 12px; background: var(--lr-card); color: var(--lr-text); box-shadow: 0 24px 60px var(--lr-shadow); }
+  .lerr:focus { outline: none; }
+  .lerr::backdrop { background: rgba(11,11,20,.72); }
+  .lerr-ico { width: 40px; height: 40px; margin-bottom: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--lr-coral-fill); color: var(--lr-coral); }
+  .lerr h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; color: var(--lr-text); }
+  .lerr p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--lr-soft); }
+  .lerr-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lerr-btns .btn { flex: 1 1 140px; justify-content: center; }
+  .lerr-x { position: absolute; top: 10px; right: 10px; display: flex; padding: 6px; border: 0; border-radius: 6px; background: none; color: var(--lr-muted); cursor: pointer; }
+  .lerr-x:hover { color: var(--lr-text); background: var(--lr-white-hover); }
+</style>
+
+<script>
+  import { readLoginError, clearLoginError, LOGIN_ERROR_COPY } from '../scripts/login-error';
+
+  const err = readLoginError();
+  if (err) {
+    clearLoginError();
+    const copy = LOGIN_ERROR_COPY[err];
+    const dlg = document.getElementById('login-error') as HTMLDialogElement;
+    document.getElementById('login-error-title')!.textContent = copy.title;
+    document.getElementById('login-error-text')!.textContent = copy.text;
+    const close = () => dlg.close();
+    document.getElementById('login-error-x')!.addEventListener('click', close);
+    document.getElementById('login-error-close')!.addEventListener('click', close);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    document.getElementById('login-error-retry')!.addEventListener('click', async () => {
+      const { getSupabase } = await import('../scripts/supabase-client');
+      // Same scopes and return address as the header login (Header.astro).
+      getSupabase().auth.signInWithOAuth({
+        provider: 'discord',
+        options: { redirectTo: window.location.origin + window.location.pathname + window.location.search, scopes: 'identify email guilds.join' },
+      });
+    });
+    dlg.showModal();
+    dlg.focus(); // start on the dialog itself, not with a focus ring on the X
+  }
+</script>

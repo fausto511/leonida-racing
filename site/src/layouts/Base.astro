@@ -7,6 +7,7 @@ import fontDisplayUrl from '../assets/fonts/archivo-wdth112-latin.woff2?url';
 import fontTextUrl from '../assets/fonts/instrument-sans-latin.woff2?url';
 import ConsentBar from '../components/ConsentBar.astro';
 import Header from '../components/Header.astro';
+import LoginErrorDialog from '../components/LoginErrorDialog.astro';
 import Footer from '../components/Footer.astro';
 import CompareBar from '../components/CompareBar.astro';
 
@@ -124,6 +125,7 @@ if (breadcrumbs.length) {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header section={section} />
+    <LoginErrorDialog />
     <main id="main" tabindex="-1"><slot /></main>
     {showCompareBar && <CompareBar />}
     <Footer />
