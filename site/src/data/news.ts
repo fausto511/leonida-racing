@@ -38,8 +38,8 @@ const names = (list: string[]) => list.length <= 3 ? list.join(', ').replace(/, 
 const season = liveSeason(buildSeasons.list);
 const seasonItem: NewsItem | null = season ? {
   kind: 'season', label: 'Time Attack Season',
-  title: `Season ${season.season_no} is on: two weeks, ${season.vehicle_class} only`,
-  text: `Fastest video-verified ${season.vehicle_class} lap at Gellhorn takes the title. Ends ${etDate(season.ends_at)}.`,
+  title: `Season ${season.season_no} is on: ${season.vehicle_class} class at Gellhorn`, // no "only": all other laps still count (Fausto 14.12.)
+  text: `Fastest video-verified ${season.vehicle_class} lap takes the title. All your other laps count as usual. Ends ${etDate(season.ends_at)}.`,
   href: `${base}time-attack/seasons/`, at: season.starts_at, img: 'images/gellhorn-supercars-paddock-1280.webp',
 } : null;
 
