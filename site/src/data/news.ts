@@ -8,7 +8,7 @@
 // Everything is computed at build time (data from fetch-vehicles.mjs); the browser only picks and shows relative dates.
 // COPY STATUS: Claude placeholders 13.12.2026 -> Codex review (DEC-0088).
 import generated from './vehicles.generated.json';
-import { vehicleOptions, statsFeed, statsTotals } from './vehicles';
+import { vehicleOptions, standoutsByBase, statsFeed, statsTotals } from './vehicles';
 import { buildSeasons, liveSeason, etDate } from './seasons';
 import { lapTime } from './leaderboard';
 import { LAB_PUBLISHED } from './labs';
@@ -31,6 +31,11 @@ export interface NewsItem {
 
 const vById = new Map(vehicleOptions.map((v) => [v.id, v]));
 const photo = (id: string) => (vById.get(id)?.photo ? `images/vehicles/${id}-1280.webp` : null);
+/** Photo of the car actually driven: the standout's own photo when the lap was set in one (Fausto 14.12.), else the base car's. */
+const carPhoto = (id: string, variant?: string | null) => {
+  const so = variant ? (standoutsByBase[id] ?? []).find((x) => x.model === variant) : undefined;
+  return so?.photo ? `images/vehicles/${so.id}-1280.webp` : photo(id);
+};
 const carName = (id: string, make: string, model: string) => `${make} ${model}`;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const names = (list: string[]) => list.length <= 3 ? list.join(', ').replace(/, ([^,]*)$/, ' and $1') : `${list.slice(0, 3).join(', ')} and ${list.length - 3} more`;
@@ -69,7 +74,7 @@ const recordItem: NewsItem | null = newestRecord ? (() => {
     kind: 'record' as const, label: overall ? 'Track record' : 'Car record',
     title: overall ? `${newestRecord.driver} sets the Gellhorn track record` : `New ${newestRecord.make} ${newestRecord.model} record at Gellhorn`,
     text: `${lapTime(newestRecord.lap_time_ms)} by ${newestRecord.driver} in the ${newestRecord.make} ${car}.`,
-    href: `${base}time-attack/gellhorn-international-raceway/`, at: newestRecord.submitted_at ?? null, img: photo(newestRecord.vehicle_id),
+    href: `${base}time-attack/gellhorn-international-raceway/`, at: newestRecord.submitted_at ?? null, img: carPhoto(newestRecord.vehicle_id, newestRecord.variant_name),
     logos: [vById.get(newestRecord.vehicle_id)?.logoSlug ?? ''].filter(Boolean),
   };
 })() : null;
@@ -90,9 +95,9 @@ const lastFinal = [...buildSeasons.list].filter((s) => s.state === 'final').sort
 const champItem: NewsItem | null = lastFinal?.champion && lastFinal.champion_lap_ms != null ? {
   kind: 'champion', label: 'Season champion',
   title: `${lastFinal.champion} wins Season ${lastFinal.season_no} · ${lastFinal.vehicle_class}`,
-  text: `${lapTime(lastFinal.champion_lap_ms)} in the ${lastFinal.champion_make ?? ''} ${lastFinal.champion_model ?? ''}, ${lastFinal.participants} drivers.`.replace(/\s+/g, ' '),
+  text: `${lapTime(lastFinal.champion_lap_ms)} in the ${lastFinal.champion_make ?? ''} ${lastFinal.champion_variant_name ?? lastFinal.champion_model ?? ''}, ${lastFinal.participants} drivers.`.replace(/\s+/g, ' '),
   href: `${base}time-attack/seasons/#champions`, at: lastFinal.results_at,
-  img: lastFinal.champion_vehicle_id ? photo(lastFinal.champion_vehicle_id) : null,
+  img: lastFinal.champion_vehicle_id ? carPhoto(lastFinal.champion_vehicle_id, lastFinal.champion_variant_name) : null,
   logos: [lastFinal.champion_logo ?? ''].filter(Boolean),
 } : null;
 
