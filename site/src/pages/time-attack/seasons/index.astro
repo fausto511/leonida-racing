@@ -78,6 +78,8 @@ const rules = [
         <h2 class="lr-h2 display" id="ss-lb-h">Season {cur.season_no} leaderboard</h2>
         <p id="ss-meta">Best lap per driver · {cur.vehicle_class} · video-verified laps · PS5</p>
       </div>
+      <!-- the full board one click away, so the season page leads into the main leaderboard (Fausto 14.12.2026) -->
+      <a href={`${base}time-attack/gellhorn-international-raceway/`} class="arrow ss-all">Full Gellhorn leaderboard, all classes →</a>
     </div>
     <div class="card tbl" id="ss-tbl" role="table" aria-label="Season leaderboard">
       <div role="rowgroup" set:html={headHtml(true)} />
@@ -190,6 +192,7 @@ const rules = [
     .hc :global(.vd) { height: 22px; width: 22px; padding: 0; justify-content: center; }
     .hc :global(.hc-w) { grid-column: 1 / -1; grid-row: 2; }
   }
+  .ss-all { white-space: nowrap; }
 </style>
 
 <script>
