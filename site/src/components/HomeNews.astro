@@ -1,12 +1,12 @@
 ---
 // Home "What's new" (RS-0141, DEC-0278, Fausto 13.12.2026): main story left, three smaller items right.
-// Items and rules: data/news.ts. The browser picks per page load (script below): season or video big (50/50),
-// the other one first on the right, then two items from the rotating pool. Without JS: first main topic big,
-// the other one + the first two pool items on the right. Relative dates via time[data-rel] (scripts/home.ts).
+// Items and rules: data/news.ts. Season big on the left (picture on top, text field below, Fausto 14.12.2026);
+// right column: video first, then two items from the rotating pool, picked per page load (script below).
+// Without JS: the first two pool items. Relative dates via time[data-rel] (scripts/home.ts).
 // COPY STATUS: Claude placeholders 13.12.2026 -> Codex review (DEC-0088).
-import { newsMain, newsPool, newsDate, type NewsItem } from '../data/news';
+import { newsMain, newsFixed, newsPool, newsDate, type NewsItem } from '../data/news';
 const base = import.meta.env.BASE_URL;
-const all = [...newsMain, ...newsPool];
+const all = [...newsFixed, ...newsPool];
 const ICONS: Record<string, string> = {
   season: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
   champion: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
@@ -22,10 +22,10 @@ const small = (src: string) => src.replace(/-1280\.webp$/, '-640.webp');
 const ext = (n: NewsItem) => (n.external ? { target: '_blank', rel: 'noopener' } : {});
 const noext = (n: NewsItem) => (n.external ? ' lr-noext' : ''); // no external-link arrow on the cards
 const defaultMain = newsMain[0] ?? null;
-const defaultSide = [...newsMain.slice(1), ...newsPool].slice(0, 3);
+const defaultSide = [...newsFixed, ...newsPool].slice(0, 3);
 ---
-{all.length > 0 && (
-  <section class="wrap hsec hsec-first" aria-labelledby="news-title" id="home-news" data-main={newsMain.map((n) => n.kind).join(',')} data-pool={newsPool.map((n) => n.kind).join(',')}>
+{(defaultMain || all.length > 0) && (
+  <section class="wrap hsec hsec-first" aria-labelledby="news-title" id="home-news" data-fixed={newsFixed.map((n) => n.kind).join(',')} data-pool={newsPool.map((n) => n.kind).join(',')}>
     <div class="nw-head">
       <div class="hsec-titles">
         <p class="eyebrow nw-live"><i aria-hidden="true"></i>Latest</p>
@@ -33,17 +33,16 @@ const defaultSide = [...newsMain.slice(1), ...newsPool].slice(0, 3);
       </div>
     </div>
     <div class:list={['nw-grid', { 'no-main': !defaultMain }]}>
-      {newsMain.map((n) => (
-        <a class={`nw-lead${noext(n)}`} href={n.href} data-lead={n.kind} hidden={n !== defaultMain} {...ext(n)}>
-          {n.img && <img src={`${base}${n.img}`} alt="" width="1280" height="720" loading="lazy" decoding="async" />}
-          {n.play && <span class="nw-pl nw-pl-lg" set:html={PLAY} />}
+      {defaultMain && (
+        <a class={`nw-lead${noext(defaultMain)}`} href={defaultMain.href} {...ext(defaultMain)}>
+          <span class="nw-limg">{defaultMain.img && <img src={`${base}${defaultMain.img}`} alt="" width="1280" height="720" loading="lazy" decoding="async" />}</span>
           <span class="nw-in">
-            <span class="nw-k"><Fragment set:html={icon(n.kind)} />{n.label}{n.at && <time datetime={n.at} data-rel>{newsDate(n.at)}</time>}</span>
-            <span class="nw-h3">{n.title}</span>
-            <span class="nw-p">{n.text}</span>
+            <span class="nw-k"><Fragment set:html={icon(defaultMain.kind)} />{defaultMain.label}{defaultMain.at && <time datetime={defaultMain.at} data-rel>{newsDate(defaultMain.at)}</time>}</span>
+            <span class="nw-h3">{defaultMain.title}</span>
+            <span class="nw-p">{defaultMain.text}</span>
           </span>
         </a>
-      ))}
+      )}
       <div class="nw-list">
         {all.map((n) => (
           <a class={`nw-item${noext(n)}`} href={n.href} data-item={n.kind} hidden={!defaultSide.includes(n)} {...ext(n)}>
@@ -66,18 +65,14 @@ const defaultSide = [...newsMain.slice(1), ...newsPool].slice(0, 3);
 )}
 
 <script>
-  // Per page load (DEC-0278): main topic 50/50 between season and video, the other one first on the right,
-  // then two random items of the rotating pool (each kind = its newest item).
+  // Per page load (DEC-0278): right column = fixed items (video) first, then random items of the rotating pool
+  // (each kind = its newest item), three in all.
   const box = document.getElementById('home-news');
   if (box) {
-    const main = (box.dataset.main || '').split(',').filter(Boolean);
+    const fixed = (box.dataset.fixed || '').split(',').filter(Boolean);
     const pool = (box.dataset.pool || '').split(',').filter(Boolean);
-    const lead = main.length ? main[Math.floor(Math.random() * main.length)] : null;
-    const rest = main.filter((k) => k !== lead);
-    const shuffled = [...pool];
-    for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
-    const side = [...rest, ...shuffled].slice(0, 3);
-    box.querySelectorAll<HTMLElement>('[data-lead]').forEach((el) => { el.hidden = el.dataset.lead !== lead; });
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const side = [...fixed, ...pool].slice(0, 3);
     const list = box.querySelector('.nw-list')!;
     box.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => { el.hidden = !side.includes(el.dataset.item!); });
     side.forEach((k) => { const el = box.querySelector(`[data-item="${k}"]`); if (el) list.appendChild(el); });
@@ -93,16 +88,15 @@ const defaultSide = [...newsMain.slice(1), ...newsPool].slice(0, 3);
   .nw-k time::before { content: '·'; margin: 0 6px 0 2px; color: var(--lr-muted); }
   .nw-grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 24px; margin-top: 20px; }
   .nw-grid.no-main { grid-template-columns: 1fr; }
-  .nw-lead { position: relative; display: block; border-radius: 8px; overflow: hidden; text-decoration: none; color: var(--lr-text); border: 1px solid var(--lr-line); background: var(--lr-raised); }
-  .nw-lead[hidden] { display: none; }
-  .nw-lead img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .nw-lead::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,20,0) 30%, rgba(11,11,20,.92) 100%); }
-  .nw-in { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; height: 100%; min-height: 360px; padding: 24px; }
-  .nw-h3 { font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 32px; line-height: 1.05; text-transform: uppercase; }
-  .nw-lead .nw-p { font-size: 15px; line-height: 1.5; color: var(--lr-soft); max-width: 520px; }
+  /* lead: flat picture on top, text field below; on desktop exactly as high as the right column (Fausto 14.12.2026) */
+  .nw-lead { display: flex; flex-direction: column; contain: size; min-height: 340px; border-radius: 8px; overflow: hidden; text-decoration: none; color: var(--lr-text); border: 1px solid var(--lr-line); background: var(--lr-card); }
+  .nw-limg { position: relative; flex: 1; min-height: 120px; background: var(--lr-raised); }
+  .nw-limg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .nw-in { display: flex; flex-direction: column; gap: 8px; padding: 18px 24px 22px; border-top: 1px solid var(--lr-line); }
+  .nw-h3 { font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase; }
+  .nw-lead .nw-p { font-size: 15px; line-height: 1.5; color: var(--lr-soft); max-width: 560px; }
   .nw-lead:hover .nw-h3 { text-decoration: underline; text-decoration-color: var(--lr-pink); text-underline-offset: 4px; text-decoration-thickness: 2px; }
   .nw-pl { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%,-50%); width: 36px; height: 36px; border-radius: 999px; background: rgba(11,11,20,.75); display: grid; place-items: center; color: #fff; }
-  .nw-pl-lg { top: 40%; width: 60px; height: 60px; }
   .nw-list { display: flex; flex-direction: column; }
   .nw-item { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 16px; align-items: center; padding: 14px 0; text-decoration: none; color: inherit; }
   .nw-item[hidden] { display: none; }
@@ -119,13 +113,14 @@ const defaultSide = [...newsMain.slice(1), ...newsPool].slice(0, 3);
   .nw-item .nw-p { font-size: 14px; line-height: 1.45; color: var(--lr-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   @media (max-width: 900px) {
     .nw-grid { grid-template-columns: 1fr; }
-    .nw-in { min-height: 300px; }
-    .nw-h3 { font-size: 26px; }
+    .nw-lead { contain: none; min-height: 0; }
+    .nw-limg { flex: none; aspect-ratio: 32 / 13; min-height: 0; }
+    .nw-h3 { font-size: 24px; }
   }
   @media (max-width: 520px) {
     .nw-item { grid-template-columns: 104px minmax(0,1fr); gap: 12px; }
     .nw-h4 { font-size: 15px; }
-    .nw-in { min-height: 260px; padding: 18px; }
-    .nw-h3 { font-size: 22px; }
+    .nw-in { padding: 14px 16px 18px; }
+    .nw-h3 { font-size: 21px; }
   }
 </style>

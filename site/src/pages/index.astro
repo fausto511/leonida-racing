@@ -12,7 +12,7 @@ import { homeLbRow } from '../data/home';
 import { sampleEntries, overallRows } from '../data/leaderboard';
 import { vehicleOptions, formatVehicleValueHtml, type VehicleOption } from '../data/vehicles';
 import HomeNews from '../components/HomeNews.astro';
-import { newsMain, newsPool } from '../data/news';
+import { newsMain, newsFixed, newsPool } from '../data/news';
 import { classSlug } from '../data/garage-taxonomy';
 import { guideSections, GUIDE_UPDATED } from '../data/guide';
 import { rankings, rankingEntries } from '../data/rankings';
@@ -23,7 +23,7 @@ const DISCORD_INVITE_URL = 'https://discord.gg/hPGuBwXRqT';
 const TA = `${base}time-attack/gellhorn-international-raceway/`;
 
 // ---- What's new (RS-0141, DEC-0278): components/HomeNews.astro + data/news.ts ----
-const hasNews = newsMain.length + newsPool.length > 0;
+const hasNews = newsMain.length + newsFixed.length + newsPool.length > 0;
 
 // ---- Time Attack band: sample top 5 until real laps exist ----
 const sampleTop = overallRows(sampleEntries, false).slice(0, 5);

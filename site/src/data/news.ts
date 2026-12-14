@@ -1,8 +1,8 @@
 // Home "What's new" (RS-0141, DEC-0278, Fausto 13.12.2026). Replaces "Fresh in the database".
 // One big main story on the left, three smaller items on the right.
-// - Main topics: the running Time Attack season and our newest YouTube video (not a Short), 50/50 per page load
-//   (scripts/home.ts). The one not shown big always sits first in the right column. No season running -> video big.
-// - The other two right-hand slots rotate per page load among: newest record, database update, season champion,
+// - Main story: always the running Time Attack season (Fausto 14.12.2026; video is no main story any more).
+// - Right column: our newest YouTube video first (from the playlist, with its YouTube thumbnail), then two slots
+//   rotating per page load among: newest record, database update, season champion,
 //   new car, newest Labs test. Always the newest item of each kind, no age limit. No champion -> no champion item.
 // - Guide updates are left out (mostly small changes); events and crews only with GTA Online.
 // Everything is computed at build time (data from fetch-vehicles.mjs); the browser only picks and shows relative dates.
@@ -43,7 +43,7 @@ const seasonItem: NewsItem | null = season ? {
   href: `${base}time-attack/seasons/`, at: season.starts_at, img: 'images/gellhorn-supercars-paddock-1280.webp',
 } : null;
 
-const yt = (generated as { news?: { video?: { title: string; url: string; published: string; image: string } | null } }).news?.video ?? null;
+const yt = (generated as { news?: { video?: { id: string; title: string; url: string; published: string; image: string } | null } }).news?.video ?? null;
 const videoItem: NewsItem | null = yt ? {
   kind: 'video', label: 'New video', title: yt.title, text: 'On our YouTube channel.',
   href: yt.url, external: true, at: yt.published, img: yt.image, play: true,
@@ -111,6 +111,7 @@ const labItem: NewsItem | null = lab ? {
   href: `${base}labs/${lab.slug}/`, at: lab.updated ?? lab.published, img: lab.image,
 } : null;
 
-export const newsMain = [seasonItem, videoItem].filter(Boolean) as NewsItem[];
+export const newsMain = [seasonItem].filter(Boolean) as NewsItem[];
+export const newsFixed = [videoItem].filter(Boolean) as NewsItem[]; // always first in the right column
 export const newsPool = [recordItem, dbItem, champItem, newCarItem, labItem].filter(Boolean) as NewsItem[];
 export const newsDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '');
