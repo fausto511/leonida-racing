@@ -35,7 +35,7 @@ const defaultSide = [...newsFixed, ...newsPool].slice(0, 3);
     <div class:list={['nw-grid', { 'no-main': !defaultMain }]}>
       {defaultMain && (
         <a class={`nw-lead${noext(defaultMain)}`} href={defaultMain.href} {...ext(defaultMain)}>
-          <span class="nw-limg">{defaultMain.img && <img src={`${base}${defaultMain.img}`} alt="" width="1280" height="720" loading="lazy" decoding="async" />}</span>
+          <span class="nw-limg">{defaultMain.img && <img src={`${base}${defaultMain.img}`} style={defaultMain.imgPos ? `object-position: ${defaultMain.imgPos}` : undefined} alt="" width="1280" height="720" loading="lazy" decoding="async" />}</span>
           <span class="nw-in">
             <span class="nw-k"><Fragment set:html={icon(defaultMain.kind)} />{defaultMain.label}{defaultMain.at && <time datetime={defaultMain.at} data-rel>{newsDate(defaultMain.at)}</time>}</span>
             <span class="nw-h3">{defaultMain.title}</span>
