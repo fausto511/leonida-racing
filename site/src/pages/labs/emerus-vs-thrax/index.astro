@@ -1,0 +1,309 @@
+---
+// Leonida Labs Test 003: Emerus vs. Thrax (tests Fausto 10.–11.12.2026, report 15.12.2026).
+// Data: Gellhorn Labs/LABS-003-Emerus-vs-Thrax-Zusammenfassung-2026-12-15.md (T24, Fausto-Test 10.12.2026, Sektorvergleich RubberDuck).
+// COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
+import Base from '../../../layouts/Base.astro';
+import { LAB_TESTS, fmtDate } from '../../../data/labs';
+const base = import.meta.env.BASE_URL;
+const t = LAB_TESTS.find((x) => x.slug === 'emerus-vs-thrax')!;
+const VIDEO_URL = ''; // TODO Fausto: YouTube link of the drag & top speed video
+const SECTOR_VIDEO_URL = ''; // TODO: sector-by-sector video once it's online
+const CSV = `${base}labs/emerus-vs-thrax/leonida-labs-test-003-runs.csv`;
+const LB = `${base}time-attack/gellhorn-international-raceway/`;
+const pageUrl = new URL(`${base}labs/emerus-vs-thrax/`, Astro.site).href;
+
+const avg = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+const f3 = (n: number) => n.toFixed(3);
+const mk = (key: string, runs: number[]) => ({ key, runs, avg: avg(runs), best: Math.min(...runs), slowest: Math.max(...runs) });
+const stock = [mk('Emerus', [11.222, 11.124, 11.191, 11.157, 11.190, 11.122]), mk('Thrax', [10.688, 10.623, 10.654, 10.655, 10.657, 10.589])];
+const full = [mk('Emerus', [10.263, 10.129, 10.156, 10.265, 10.263, 10.233]), mk('Thrax', [10.035, 9.998, 10.062, 10.063, 10.032, 9.965])];
+const drag = [
+  { title: 'Stock', rows: stock },
+  { title: 'Fully upgraded', rows: full },
+];
+
+const verdict = [
+  { k: 'Acceleration (dragstrip)', w: 'Thrax', v: 'Quicker stock and fully upgraded, no overlap in 24 runs' },
+  { k: 'Top speed', w: 'Thrax', v: '171 vs. 167 mph stock, 184 vs. 181 mph fully upgraded' },
+  { k: 'Grip', w: 'Emerus', v: 'Asphalt Handling 9.1 vs. 8.2 fully upgraded' },
+  { k: 'Gains from upgrades', w: 'Emerus', v: '+69 road rating and almost a full second on the dragstrip' },
+  { k: 'Full lap at Gellhorn', w: 'Emerus', v: '1.285 s ahead in our sector comparison, and the top of the leaderboard' },
+];
+const panel = [
+  { k: 'Speed', e: [8.3, 9.1], t: [8.7, 9.3] },
+  { k: 'Acceleration', e: [8.3, 8.9], t: [8.6, 9.1] },
+  { k: 'Asphalt Handling', e: [8.4, 9.1], t: [7.5, 8.2] },
+  { k: 'Off-Road Handling', e: [3.4, 1.8], t: [3.8, 2.0] },
+  { k: 'Strength', e: [3.0, 3.0], t: [3.0, 3.0] },
+  { k: 'Road rating', e: [837, 906], t: [824, 881] },
+  { k: 'Off-road rating', e: [210, 82], t: [286, 98] },
+];
+const speed = [
+  { k: 'Stock, no nitro', e: '167', t: '171' },
+  { k: 'Fully upgraded, no nitro', e: '181', t: '184*' },
+  { k: 'Fully upgraded, with nitro', e: '183 peak, then 182', t: '186, held after the nitro ran out' },
+];
+const conditions = [
+  { k: 'Test dates', v: 'December 10–11, 2026' },
+  { k: 'Game version', v: '01.003.001 (current on the test dates)' },
+  { k: 'Platform', v: 'PS5, story mode' },
+  { k: 'Places', v: 'Gellhorn dragstrip (Dragway Trial), airport runway' },
+  { k: 'Timing', v: 'The game’s dragstrip timer, digital speedometer' },
+];
+const build = [
+  { k: 'Cars', v: 'Regular Progen Emerus and Truffade Thrax, no Standouts' },
+  { k: 'Engine', v: 'Stage 4 (highest)' },
+  { k: 'Induction', v: 'Turbo' },
+  { k: 'Transmission', v: 'Level 3 (highest)' },
+  { k: 'Wheels and tires', v: 'Track Racing Setup, which fits slick tires' },
+  { k: 'Exhaust', v: 'Emerus: upgraded exhaust (+0.1 Speed). Thrax: no exhaust options' },
+  { k: 'Spoiler', v: 'Both: active factory spoiler, no other options' },
+  { k: 'Road rating', v: 'Emerus 906 · Thrax 881' },
+  { k: 'Boost', v: 'Fitted, not used in any test run' },
+];
+const method = [
+  'We used the regular base models of both cars and tested them stock first, then fully upgraded.',
+  'Dragstrip: six timed runs per car and setup, same start position every time, no nitro. Both cars were repaired before each set. Times come from the result screen and are all on video.',
+  'Top speed: flat out on the airport runway, no nitro, several runs per car. We kept going until the speedometer stopped climbing or the runway ended, and noted the highest reading.',
+  'Why the runway: the Capri Highway is longer, but it dips and has slight bends. The runway is flat, straight and has a clear end, so every run covers the same stretch.',
+  'Fully upgraded means every part each car can take. The Emerus can take a different exhaust and the Thrax can’t, so only the Emerus got one.',
+];
+const shows = [
+  'In a straight line the Thrax is faster, stock and fully upgraded. On the dragstrip its slowest run beat the Emerus’s best run in both setups.',
+  'The Emerus gains more from upgrades. Its dragstrip gap shrank from 0.524 s to 0.192 s, and its road rating rose by 69 against 57.',
+  'Fully upgraded, the Emerus reached its top speed on the runway, the Thrax was still accelerating when the runway ended.',
+  'On the Gellhorn lap we compared, the Thrax only gained time accelerating out of the slowest corners onto long straights. The Emerus was quicker through the fast corners and the sections after them.',
+];
+const notShown = [
+  'Exact top speeds. The game menu shows lower maximum speeds than the speedometer, and we don’t know yet which one is right.',
+  'The Thrax’s true top speed without nitro. The runway ran out first.',
+  'Lap times under our own controlled conditions. The lap comparison uses one lap per car by another driver, with nitro.',
+  'Braking, grass, off-road driving or rain.',
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'TechArticle',
+    headline: 'GTA 6 Emerus vs. Thrax: which supercar is faster?', url: pageUrl,
+    datePublished: t.published, dateModified: t.published,
+    author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
+    publisher: { '@type': 'Organization', name: 'Leonida Racing' },
+    image: new URL(`${base}images/labs/emerus-vs-thrax/og.jpg`, Astro.site).href,
+    about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'Dataset',
+    name: 'Leonida Labs Test 003: GTA 6 dragstrip runs, Progen Emerus vs. Truffade Thrax',
+    description: 'Twenty-four timed dragstrip runs in GTA VI: six each for a stock and a fully upgraded Progen Emerus and Truffade Thrax.',
+    url: pageUrl, temporalCoverage: t.date, license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@type': 'Organization', name: 'Leonida Racing' },
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: new URL(CSV, Astro.site).href }],
+  },
+];
+---
+<Base
+  title="GTA 6 Emerus vs. Thrax: Which Supercar Is Faster?"
+  description="Emerus or Thrax? 24 timed dragstrip runs, top speed stock and fully upgraded, stat panels and a sector-by-sector Gellhorn lap. All data, method and limits."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Emerus vs. Thrax', path: 'labs/emerus-vs-thrax/' }]}
+  ogImage="images/labs/emerus-vs-thrax/og.jpg"
+  ogImageAlt={t.imageAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  jsonLd={jsonLd}
+>
+  <section class="wr-band lr-band-plain">
+    <div class="wrap lr-band-in wr-band-in">
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Emerus vs. Thrax</span></nav>
+      <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
+      <h1 class="display lr-t2">Emerus vs. Thrax</h1>
+      <p class="lr-lede">{t.result}</p>
+    </div>
+  </section>
+
+  <div class="wrap wr">
+    <section class="wr-top">
+      {VIDEO_URL ? (
+        <a class="wr-video lr-noext" href={VIDEO_URL} target="_blank" rel="noopener" aria-label="Watch the test video on YouTube">
+          <img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" />
+          <span class="wr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg></span>
+          <span class="wr-play-l" aria-hidden="true">Watch on YouTube</span>
+        </a>
+      ) : (
+        <div class="wr-video"><img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" /></div>
+      )}
+      <dl class="wr-facts card">
+        {conditions.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-q-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
+      <p class="wr-p">The Emerus and the Thrax are the two supercars everyone argues about. On paper the Thrax has more Speed and Acceleration, while the Emerus has far more grip. So we tested both, stock and fully upgraded, in a straight line and over a full lap, to find out which one is faster and where.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-v-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-v-h">Verdict at a glance</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-l">
+          <thead><tr><th scope="col">Test</th><th scope="col">Winner</th><th scope="col">Why</th></tr></thead>
+          <tbody>{verdict.map((r) => <tr><th scope="row">{r.k}</th><td class="wr-w">{r.w}</td><td>{r.v}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-p-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-p-h">Stat panels</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl">
+          <thead>
+            <tr><th scope="col">Stat</th><th scope="col">Emerus stock</th><th scope="col">Thrax stock</th><th scope="col">Emerus fully upgraded</th><th scope="col">Thrax fully upgraded</th></tr>
+          </thead>
+          <tbody>
+            {panel.map((r) => {
+              const d = (x: number) => (Number.isInteger(x) && x > 50 ? String(x) : x.toFixed(1));
+              return <tr><th scope="row">{r.k}</th><td>{d(r.e[0])}</td><td>{d(r.t[0])}</td><td>{d(r.e[1])}</td><td>{d(r.t[1])}</td></tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="wr-cap">Values from the game’s vehicle stat panel. Fully upgraded, both cars lose off-road grip because the Track Racing Setup lowers them and fits slicks.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-d-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-d-h">Dragstrip</h2>
+      <div class="wr-drag">
+        {drag.map((g) => (
+          <div>
+            <h3 class="wr-h3 wr-h3-t">{g.title}</h3>
+            <div class="wr-tbl-wrap">
+              <table class="wr-tbl">
+                <thead><tr><th scope="col">Run</th>{g.rows.map((r) => <th scope="col">{r.key}</th>)}</tr></thead>
+                <tbody>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <tr><th scope="row">{i + 1}</th>{g.rows.map((r) => <td class:list={{ 'is-best': r.runs[i] === r.best, 'is-slow': r.runs[i] === r.slowest }}>{f3(r.runs[i])}</td>)}</tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr><th scope="row">Average</th>{g.rows.map((r) => <td>{f3(r.avg)}</td>)}</tr>
+                  <tr><th scope="row">Thrax ahead by</th><td colspan="2">{f3(+f3(g.rows[0].avg) - +f3(g.rows[1].avg))} s ({((g.rows[0].avg - g.rows[1].avg) / g.rows[0].avg * 100).toFixed(1)}%)</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="wr-cap">Times in seconds from the dragstrip timer, in the order they were driven, no nitro. <span class="wr-key is-best">best</span> <span class="wr-key is-slow">slowest</span> of each car. The Thrax is the only one of the two that broke ten seconds (9.965).</p>
+      <p class="wr-dl"><a class="btn btn-s" href={CSV} download>Download all runs (CSV)</a></p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-s-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-s-h">Top speed</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-l">
+          <thead><tr><th scope="col">Setup</th><th scope="col">Emerus</th><th scope="col">Thrax</th></tr></thead>
+          <tbody>{speed.map((r) => <tr><th scope="row">{r.k}</th><td>{r.e}</td><td>{r.t}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="wr-cap">Miles per hour on the digital speedometer, airport runway. *The Thrax was still accelerating when the runway ended, so it may have a little more without nitro. Nitro runs are extra information, not part of the test.</p>
+      <h3 class="wr-h3">Speedometer vs. game menu</h3>
+      <p class="wr-p">The vehicle menu also records each car’s highest speed, with two decimals. It came out lower than the speedometer: 184.09 against 186 for the Thrax, and 176.81 against 183 for the Emerus. We don’t know yet which one is right, so treat the exact numbers with some caution. The order doesn’t change: the Thrax is faster on both.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-g-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-g-h">A full lap at Gellhorn</h2>
+      <p class="wr-p">For the lap we compared one Gellhorn lap per car by the same driver, BE-RubberDuckje5, both with nitro and both with the same kind of track-limit cuts. The Emerus finished 1.285 s ahead: 2:49.585 against 2:50.870. We split the lap into 26 sectors. The Emerus was quicker in 18, the Thrax in 7, one was dead even, and several were only decided by a few hundredths.{SECTOR_VIDEO_URL && <> <a href={SECTOR_VIDEO_URL} target="_blank" rel="noopener">Watch the sector comparison</a></>}</p>
+      <p class="wr-p">Where each car gained time matches the straight-line tests. The Thrax was only clearly quicker where it had to accelerate out of the slowest corners onto long straights, which is basically a drag race. Through the fast corners, and on the fast sections right after them, the Emerus was quicker, because it carries more speed out of the corner.</p>
+      <p class="wr-p">The <a href={LB}>Gellhorn leaderboard</a> points the same way. On December 15, 2026, the 42 fastest laps were all set in an Emerus, and the best Thrax was 43rd. That says less than it seems, because far more drivers use the Emerus. But no Thrax has made it near the top yet.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-so-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-so-h">What about the Standouts?</h2>
+      <p class="wr-p">We tested the regular cars. Some Standout versions start with better stats, like the <a href={`${base}cars/vehicles/progen-emerus/black-widow-emerus/`}>Black Widow Emerus</a>, which also tops out a little higher, at a 909 road rating against 906. Fully upgraded, that gap is far smaller than the difference between two drivers. Most of the top Gellhorn laps are set in Standout Emeruses, and the laps in our comparison may have been driven in Standout versions too.</p>
+    </section>
+
+    <section class="wr-sec wr-two" aria-label="What the test shows and what it doesn't">
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What the test shows</h2>
+        <ul class="wr-ul">{shows.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What it doesn’t show</h2>
+        <ul class="wr-ul is-open">{notShown.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-m-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-m-h">How we tested</h2>
+      <ol class="wr-ol">{method.map((s) => <li>{s}</li>)}</ol>
+      <h3 class="wr-h3">Test cars, fully upgraded</h3>
+      <dl class="wr-facts card wr-build">{build.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+      <p class="wr-cap">Where to find them: the Emerus can turn up on the first level of a parking garage in Bayside, the Thrax on open car trailers just south of Boone Speedway. Neither is there every time. The single parts gave exactly the same stats as the Luxury Build Elite on both cars.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-c-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
+      <p class="wr-cite card">Leonida Labs, Test {t.no}: Emerus vs. Thrax. Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
+      <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published. If a game update changes the result, we test again and note it here.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wr-band-in.lr-band-in { min-height: 0; padding-bottom: 32px; }
+  .wr { padding-top: var(--lr-gap-head); }
+  .wr > section { max-width: 980px; }
+  .wr-sec { padding-top: var(--lr-gap-sec); }
+  .wr-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+  .wr-video { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .wr-video img { display: block; width: 100%; height: auto; }
+  /* link only, no embed (no YouTube cookies), Fausto 04.12.2026 */
+  .wr-video::after { content: ''; position: absolute; inset: 0; background: rgba(11,11,20,.28); transition: background .15s; }
+  .wr-video:hover::after { background: rgba(11,11,20,.12); }
+  .wr-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(11,11,20,.78); border: 2px solid rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; }
+  .wr-play svg { width: 26px; height: 26px; margin-left: 4px; fill: #fff; }
+  .wr-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: rgba(11,11,20,.78); color: #fff; font-size: 13px; font-weight: 600; }
+  .wr-facts { margin: 0; padding: 4px 18px; }
+  .wr-facts > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 11px 0; }
+  .wr-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
+  .wr-facts dt { font-size: 14px; color: var(--lr-muted); }
+  .wr-facts dd { margin: 0; font-size: 15px; color: var(--lr-text); }
+  .wr-build { margin-top: 12px; max-width: 620px; }
+  .wr-build > div { grid-template-columns: 160px 1fr; }
+  .wr-p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--lr-soft); max-width: 760px; }
+  .wr-p a, .wr-cap a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .wr-tbl-wrap { margin: 16px 0 0; overflow-x: auto; border: 1px solid var(--lr-line); border-radius: 8px; }
+  .wr-tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .wr-tbl th, .wr-tbl td { padding: 11px 16px; text-align: right; border-top: 1px solid var(--lr-line-soft); white-space: nowrap; }
+  .wr-tbl th:first-child { text-align: left; }
+  .wr-tbl thead th { border-top: 0; color: var(--lr-muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--lr-card); white-space: normal; }
+  .wr-tbl tbody th { font-weight: 600; color: var(--lr-muted); }
+  .wr-tbl td { color: var(--lr-text); }
+  .wr-tbl tfoot th, .wr-tbl tfoot td { border-top: 1px solid var(--lr-line); font-weight: 700; background: var(--lr-card); }
+  .wr-tbl tfoot tr + tr th, .wr-tbl tfoot tr + tr td { font-weight: 600; color: var(--lr-soft); border-top-color: var(--lr-line-soft); }
+  .wr-tbl td.is-best, .wr-key.is-best { color: var(--lr-lime); }
+  .wr-tbl td.is-slow, .wr-key.is-slow { color: var(--lr-coral); }
+  .wr-key { font-weight: 600; }
+  .wr-d { display: block; }
+  .wr-cap { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lr-muted); max-width: 760px; }
+  .wr-dl { margin: 16px 0 0; }
+  .wr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .wr-ul, .wr-ol { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .wr-ul li::marker { color: var(--lr-lime); }
+  .wr-ul.is-open li::marker { color: var(--lr-muted); }
+  .wr-ol { max-width: 760px; }
+  .wr-ol li::marker { color: var(--lr-orange); font-weight: 700; }
+  .wr-h3 { margin: 28px 0 0; font-size: 16px; }
+  .wr-cite { margin: 14px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.55; color: var(--lr-text); overflow-wrap: anywhere; }
+  @media (max-width: 860px) {
+    .wr-top, .wr-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wr-tbl th, .wr-tbl td { padding: 9px 8px; font-size: 14px; }
+    .wr-tbl thead th { font-size: 11px; letter-spacing: .03em; }
+    .wr-facts > div, .wr-build > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .wr-l td, .wr-l th { text-align: left; white-space: normal; }
+  .wr-w { font-weight: 700; }
+  .wr-drag { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .wr-h3-t { margin-top: 12px; }
+  @media (max-width: 860px) { .wr-drag { grid-template-columns: 1fr; } }
+</style>

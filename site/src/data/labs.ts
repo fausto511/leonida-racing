@@ -48,6 +48,19 @@ export const LAB_TESTS: LabTest[] = [
     image: 'images/labs/tuning-study/hero.webp',
     imageAlt: 'Mod shop stat panel in GTA VI with a part selected',
   },
+  {
+    no: '003',
+    slug: 'emerus-vs-thrax',
+    title: 'Emerus vs. Thrax: which supercar is faster?',
+    question: 'Which is faster in GTA VI, the Progen Emerus or the Truffade Thrax, and where?',
+    result: 'The Thrax wins in a straight line, stock and fully upgraded, on the dragstrip and in top speed. Around Gellhorn the Emerus is quicker, because it carries more speed through the corners.',
+    kind: 'Track test',
+    date: '2026-12-10',
+    published: '2026-12-15',
+    draft: true, // TODO Fausto: YouTube link of the test video (VIDEO_URL in the page), then draft: false
+    image: 'images/labs/emerus-vs-thrax/hero.webp',
+    imageAlt: 'A red Progen Emerus and a blue Truffade Thrax side by side at the start of the Gellhorn dragstrip in GTA VI',
+  },
 ];
 
 export const LAB_PUBLISHED = LAB_TESTS.filter((t) => !t.draft);
