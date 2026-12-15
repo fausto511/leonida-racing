@@ -102,4 +102,6 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'bravado-bison-3800': 'Gray Bravado Bison 3800 heavy-duty crew-cab pickup outside an auto parts shop, front three-quarter view',
   'karin-rebel': "Tan Karin Rebel '84 4x4 pickup inside a car wash, front three-quarter view",
   'bravado-sojourn': 'Silver Bravado Sojourn minivan in a parking space, front three-quarter view',
+  // Added 2026-12-15 (Claude, from Fausto's photo):
+  'vapid-dominator-asp': 'Yellow Vapid Dominator ASP coupe in front of a tire shop garage, front three-quarter view',
 };
