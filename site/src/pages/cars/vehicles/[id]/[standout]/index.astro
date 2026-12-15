@@ -8,6 +8,7 @@
 // COPY STATUS: all labels and FAQ answers are Claude placeholders -> Codex review (DEC-0088).
 import Base from '../../../../../layouts/Base.astro';
 import { MAKES_WITHOUT_LOGO, STANDOUT_SET_SIZE, vehicleOptions, vehicleValues, standoutPages, standoutsByBase, standoutOptions, standoutValues, standoutHref, hasStandoutPage, COST_METRIC, COST_LABEL, fastestGellhornLapMs } from '../../../../../data/vehicles';
+import { TUNE_SETS, standoutValuesByTuning, vehicleValuesByTuning } from '../../../../../data/vehicles';
 import { classHref, makeHref, classSlug } from '../../../../../data/garage-taxonomy';
 import { classRowsHtml, startTileHtml, type ClassRow } from '../../../../../data/vehicle-page';
 import { isLaunched } from '../../../../../data/launch';
@@ -70,6 +71,20 @@ const statRows = STAT_ROWS.map((r) => {
   return { ...r, value, stock, diff: value != null && stock != null ? Math.round((value - stock) * 10) / 10 : null };
 });
 const hasStockStats = statRows.some((r) => r.stock != null);
+// ---- Value sets (Fausto 15.12.2026): Pre-tuned (as found), plus Tuned / Off-road once recorded ----
+// A standout's tuned values are its own (some go past the tuned base model). The tick and the "vs" column
+// compare with the base model in the same set (stock base for Pre-tuned). Swapped by scripts/value-sets.ts.
+const soSets = [
+  { key: 'stock', label: 'Pre-tuned', sub: `In-game values as you find the car. Standouts come with special parts, so their bars can go past the stock ${baseCar.model}.`, sv: sv as Record<string, any>, bv: bv as Record<string, any>, vs: 'vs stock', legend: `${baseCar.model} stock` },
+  ...TUNE_SETS.map((t) => ({ key: t.key as string, label: t.label as string, sub: t.sub as string,
+    sv: (standoutValuesByTuning[t.key]?.[s.id] ?? {}) as Record<string, any>, bv: (vehicleValuesByTuning[t.key]?.[baseCar.id] ?? {}) as Record<string, any>,
+    vs: 'vs base', legend: `${baseCar.model} ${t.label.toLowerCase()}` })),
+].filter((m, i) => i === 0 || Object.keys(m.sv).length > 0);
+const soRows = soSets.map((m) => STAT_ROWS.map((r) => {
+  const value = num(m.sv[r.key]); const ref = num(m.bv[r.key]);
+  return { value, ref, diff: value != null && ref != null ? Math.round((value - ref) * 10) / 10 : null };
+}));
+const soTuneAt = soSets.length > 1 ? 1 : -1;
 const ratingTiles = [
   { key: 'rating_road', label: 'Road rating' },
   { key: 'rating_offroad', label: 'Off-road rating' },
@@ -278,28 +293,30 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vsec-titles">
           <p class="eyebrow">In-game stats</p>
           <h2 class="lr-h2 vsec-title display">{s.model} by the numbers</h2>
-          <p class="vsec-sub">In-game values as you find the car. Standouts come with special parts, so their bars can go past the stock {baseCar.model}.</p>
+          {soSets.map((m, si) => <p class="vsec-sub" data-m={m.key} hidden={si > 0}>{m.sub}</p>)}
         </div>
-        <div class="vst-meta"><span class="vst-tag">Pre-tuned</span></div>
+        <div class="vst-meta">{soSets.length > 1
+          ? <div class="vst-sw" role="group" aria-label="Values">{soSets.map((m, si) => <button type="button" data-set={m.key} aria-pressed={si === 0 ? 'true' : 'false'}>{m.label}</button>)}</div>
+          : <span class="vst-tag">Pre-tuned</span>}</div>
       </div>
       <div class="vst">
         <div class="vst-card">
           <div class="vst-h">
             <h3>Stats</h3>
-            {hasStockStats && <span class="vst-legend"><i aria-hidden="true"></i>{baseCar.model} stock</span>}
+            {soSets.map((m, si) => soRows[si].some((r) => r.ref != null) && <span class="vst-legend" data-m={m.key} hidden={si > 0}><i aria-hidden="true"></i>{m.legend}</span>)}
           </div>
-          <dl class="vst-rows">
-            {statRows.map((r) => (
+          <dl class:list={['vst-rows', { 'has-tune': soTuneAt > 0 }]}>
+            {STAT_ROWS.map((row, ri) => { const pre = soRows[0][ri].value; const tune = soTuneAt > 0 ? soRows[soTuneAt][ri].value : null; const gain = tune != null && pre != null && tune > pre ? tune - pre : null; return (
               <div class="vst-row">
-                <dt>{r.label}</dt>
+                <dt>{row.label}</dt>
                 <dd class="vst-bar" aria-hidden="true">
-                  {r.value != null && <span class="vst-fill" style={`width:${r.value * 10}%`}></span>}
-                  {r.stock != null && <span class="vst-avg" style={`left:${(r.stock * 10).toFixed(1)}%`}></span>}
+                  {gain != null && <span class="vst-ext" data-m="stock" style={`width:${tune! * 10}%`}></span>}
+                  {soRows.map((rows, si) => rows[ri].value != null && <span class="vst-fill" data-m={soSets[si].key} hidden={si > 0} style={`width:${rows[ri].value! * 10}%`}></span>)}
+                  {soRows.map((rows, si) => rows[ri].ref != null && <span class="vst-avg" data-m={soSets[si].key} hidden={si > 0} style={`left:${(rows[ri].ref! * 10).toFixed(1)}%`}></span>)}
                 </dd>
-                <dd class:list={['vst-v tnum', { 'is-tba': r.value == null }]}>{r.value != null ? r.value.toFixed(1) : '–'}</dd>
-                <dd class="vst-rk">{r.diff != null ? `${signed(r.diff)} vs stock` : 'Stock: TBA'}</dd>
-              </div>
-            ))}
+                <dd class="vst-v tnum">{soRows.map((rows, si) => { const r = rows[ri]; return <span data-m={soSets[si].key} hidden={si > 0} class:list={{ 'is-tba': r.value == null }}>{r.value != null ? r.value.toFixed(1) : '–'}{si === 0 && gain != null && <em class="vst-gain">+{gain.toFixed(1)}</em>}</span>; })}</dd>
+                <dd class="vst-rk">{soRows.map((rows, si) => { const r = rows[ri]; return <span data-m={soSets[si].key} hidden={si > 0}>{r.diff != null ? `${signed(r.diff)} ${soSets[si].vs}` : si === 0 ? 'Stock: TBA' : ''}</span>; })}</dd>
+              </div>); })}
           </dl>
         </div>
         <div class="vst-side">
@@ -397,6 +414,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
       </section>
     )}
   </div>
+<script>import '../../../../../scripts/value-sets';</script>
 </Base>
 
 <style>
@@ -627,6 +645,13 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .vst-legend i { display: inline-block; width: 2px; height: 14px; border-radius: 1px; background: var(--lr-muted); }
   .vst-rows { margin: 0; display: flex; flex-direction: column; gap: 18px; }
   .vst-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px 84px; align-items: center; gap: 8px 16px; }
+  .vst-rows.has-tune .vst-row { grid-template-columns: 150px minmax(0, 1fr) 84px 96px; }
+  .vst-ext { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--lr-pink-border); }
+  .vst-gain { margin-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; color: var(--lr-pink); }
+  #stats [hidden] { display: none !important; }
+  .vst-sw { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--lr-orange-fill); }
+  .vst-sw button { height: 22px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--lr-orange); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .vst-sw button[aria-pressed="true"] { background: var(--lr-orange); color: var(--lr-on-orange); }
   .vst-row dt { font-size: 15px; color: var(--lr-soft); }
   .vst-row dd { margin: 0; }
   .vst-bar { position: relative; height: 8px; border-radius: 999px; background: var(--lr-raised); }
@@ -661,6 +686,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   @media (max-width: 900px) {
     .vst { grid-template-columns: minmax(0, 1fr); }
     .vst-row { grid-template-columns: minmax(0, 1fr) auto 44px; }
+    .vst-rows.has-tune .vst-row { grid-template-columns: minmax(0, 1fr) auto 84px; }
     .vst-row dt { grid-column: 1; grid-row: 1; }
     .vst-rk { grid-column: 2; grid-row: 1; }
     .vst-v { grid-column: 3; grid-row: 1; }

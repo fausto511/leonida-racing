@@ -78,7 +78,7 @@ export type InGameMetric = 'stat_speed' | 'stat_acceleration' | 'stat_handling_a
 export interface VehicleValue {
   vehicle_id: string; metric: 'price_gtad' | 'sell_price_gtad' | 'register_cost_gtad' | 'top_speed_mph' | 'gellhorn_reference_lap_ms' | 'quarter_mile_s' | InGameMetric; value: number;
   /** 'stock' (default) or 'tuned' (Fausto 2026-10-08: measure stock first, tuned later). */
-  tuning?: 'stock' | 'tuned';
+  tuning?: 'stock' | 'tuned' | 'tuned-offroad';
   source_type: 'in_game' | 'rockstar' | 'controlled_test' | 'community' | 'derived'; method: string | null;
   game_release_id: string | null; platform: string | null; measured_at: string | null; evidence_url: string | null;
   /** body condition in the scanner when read (sell values, DEC-0248); null = not condition-dependent */
@@ -155,8 +155,13 @@ for (const s of standoutOptions) (standoutsByBase[s.baseId] ??= []).push(s);
 /** Standout values (DEC-0256): kept apart from vehicleValues so they never land on the base model.
  *  Read from the game as the car comes from the factory (bars past the stock marker are normal). */
 export const standoutValues: Record<string, Partial<Record<VehicleValue['metric'], VehicleValue>>> = {};
+/** Standouts tuned further (Fausto 15.12.2026): own values per set, some reach more than the tuned base model. */
+export const standoutValuesByTuning: Record<string, Record<string, Partial<Record<VehicleValue['metric'], VehicleValue>>>> = {};
 for (const val of ((generated as { standoutValues?: VehicleValue[] }).standoutValues ?? [])) {
-  if (val.tuning === 'tuned') continue;
+  if (val.tuning && val.tuning !== 'stock') {
+    ((standoutValuesByTuning[val.tuning] ??= {})[val.vehicle_id] ??= {})[val.metric] = { ...val, value: Number(val.value) };
+    continue;
+  }
   const cur = (standoutValues[val.vehicle_id] ??= {});
   // several sell scans: keep the highest regular one (damage only lowers the value, DEC-0266)
   if (val.metric === 'sell_price_gtad' && cur.sell_price_gtad && Number(cur.sell_price_gtad.value) >= Number(val.value)) continue;
@@ -221,9 +226,17 @@ export const shortModelName = (v: { make: string; model: string }) => ((modelCou
 // vehicleValues = stock values (what pages and rankings show first);
 // vehicleValuesTuned = fully tuned values, added later (Fausto 2026-10-08).
 export const vehicleValues: Record<string, Partial<Record<VehicleValue['metric'], VehicleValue>>> = {};
-export const vehicleValuesTuned: Record<string, Partial<Record<VehicleValue['metric'], VehicleValue>>> = {};
+/** Tuned value sets (Fausto 15.12.2026). The vehicle and standout pages show a Stock | Tuned | Off-road switch
+ *  with one button per set that has values for the car. Tuned = track or street racing wheel kit plus all
+ *  performance parts, spoiler, exhaust and tires; the off-road tune comes later. COPY: labels/sub lines = Claude placeholders -> Codex. */
+export const TUNE_SETS = [
+  { key: 'tuned', label: 'Tuned', sub: 'In-game values, fully tuned.' },
+  { key: 'tuned-offroad', label: 'Off-road', sub: 'In-game values, fully tuned for off-road.' },
+] as const;
+export const vehicleValuesByTuning: Record<string, Record<string, Partial<Record<VehicleValue['metric'], VehicleValue>>>> = {};
+export const vehicleValuesTuned: Record<string, Partial<Record<VehicleValue['metric'], VehicleValue>>> = (vehicleValuesByTuning.tuned = {});
 for (const val of generated.values as VehicleValue[]) {
-  const target = val.tuning === 'tuned' ? vehicleValuesTuned : vehicleValues;
+  const target = val.tuning && val.tuning !== 'stock' ? (vehicleValuesByTuning[val.tuning] ??= {}) : vehicleValues;
   (target[val.vehicle_id] ??= {})[val.metric] = { ...val, value: Number(val.value) };
 }
 
@@ -373,7 +386,7 @@ export const statsFeed: StatsUpdate[] = Object.entries(vehicleStatsAt)
     const changes: StatChange[] = stamped
       .filter((v) => v.vehicle_id === id && Date.parse(v.created_at!) >= from)
       .map((v) => {
-        const tuning = v.tuning === 'tuned' ? 'tuned' : 'stock';
+        const tuning = v.tuning && v.tuning !== 'stock' ? 'tuned' : 'stock';
         const p = previous.find((x) => x.vehicle_id === id && x.metric === v.metric && (x.tuning ?? 'stock') === tuning
           && Date.parse(x.created_at) < Date.parse(v.created_at!));
         return { metric: v.metric, tuning, value: { ...v, value: Number(v.value) }, prev: p ? { ...v, value: Number(p.value) } : null } as StatChange;

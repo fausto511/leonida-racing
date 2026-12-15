@@ -7,6 +7,7 @@
 import Base from '../../../../layouts/Base.astro';
 import CarCard from '../../../../components/CarCard.astro';
 import { VEHICLE_NOINDEX, MAKES_WITHOUT_LOGO, vehicleLastmod, vehicleOptions, vehicleValues, compareGarageOrder, standoutsByBase, familyMembers, familyName, FAMILY_PAGE_MIN, fastestGellhornLapMs, vehicleStatsAt, COST_METRIC, COST_LABEL, sellValueText, RK_TITLE, hasStandoutPage, standoutHref } from '../../../../data/vehicles';
+import { TUNE_SETS, vehicleValuesByTuning } from '../../../../data/vehicles';
 import { groupedTitles } from '../../../../data/gta-titles';
 import { speedHtml } from '../../../../data/units';
 import { vehicleCopy } from '../../../../data/vehicle-copy';
@@ -101,7 +102,7 @@ const qm = vals.quarter_mile_s?.value ?? null;
 const qmOf = (id: string) => { const x = vehicleValues[id]?.quarter_mile_s?.value; return x == null ? null : Math.round(x * 10) / 10; };
 const qmTimed = classCars.filter((v) => qmOf(v.id) != null).length;
 const qmRank = qm == null ? null : 1 + classCars.filter((v) => { const t = qmOf(v.id); return t != null && t < Math.round(qm * 10) / 10; }).length;
-const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), stock, no nitrous';
+const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), no nitrous';
 
 // ---- In-game stats (Fausto 19.11.2026, DEC-0241): stock values from the game's vehicle menu ----
 // Left: 5 bars (0-10) with the class average as a tick; right: both ratings, Drive, Seats, Storage.
@@ -116,14 +117,36 @@ const STAT_ROWS = [
   { key: 'stat_handling_offroad', label: 'Off-road handling' },
   { key: 'stat_strength', label: 'Strength' },
 ];
-const valOf = (id: string, key: string): number | null => (vehicleValues[id] as any)?.[key]?.value ?? null;
-function classInfo(key: string, value: number | null) {
-  const all = classCars.map((v) => valOf(v.id, key)).filter((x): x is number => x != null);
+const valOf = (id: string, key: string, map: Record<string, any> = vehicleValues): number | null => (map[id] as any)?.[key]?.value ?? null;
+function classInfo(key: string, value: number | null, map: Record<string, any> = vehicleValues) {
+  const all = classCars.map((v) => valOf(v.id, key, map)).filter((x): x is number => x != null);
   if (value == null || all.length < STATS_CLASS_MIN) return { avg: null as number | null, rank: null as number | null, n: all.length, top: false };
   const rank = 1 + all.filter((x) => x > value).length;
   return { avg: all.reduce((a, b) => a + b, 0) / all.length, rank, n: all.length, top: rank === 1 };
 }
 const statRows = STAT_ROWS.map((r) => { const value = valOf(vehicle.id, r.key); return { ...r, value, ...classInfo(r.key, value) }; });
+// ---- Value sets (Fausto 15.12.2026): Stock, plus Tuned / Off-road once we have values for this car ----
+// One section, a switch instead of the "Stock" tag; the other sets' cells are rendered hidden and swapped by
+// scripts/value-sets.ts. In the stock view the first tune shows as a pink extension of the bar with "+x.x".
+// Ranks and class average per set follow the same STATS_CLASS_MIN rule, among cars that have that set.
+const valueSets = [
+  { key: 'stock', label: 'Stock', sub: 'In-game values for the stock car.', map: vehicleValues as Record<string, any> },
+  ...TUNE_SETS.map((t) => ({ key: t.key as string, label: t.label as string, sub: t.sub as string, map: (vehicleValuesByTuning[t.key] ?? {}) as Record<string, any> })),
+].filter((m, i) => i === 0 || Object.keys(m.map[vehicle.id] ?? {}).length > 0);
+const setRows = valueSets.map((m) => STAT_ROWS.map((r) => { const value = valOf(vehicle.id, r.key, m.map); return { ...r, value, ...classInfo(r.key, value, m.map) }; }));
+const tuneAt = valueSets.length > 1 ? 1 : -1;
+const setFacts = valueSets.map((m, si) => {
+  const sp = valOf(vehicle.id, 'top_speed_mph', m.map);
+  const spN = si === 0 ? classCars.length : classCars.filter((v) => valOf(v.id, 'top_speed_mph', m.map) != null).length;
+  const spRank = sp == null ? null : 1 + classCars.filter((v) => (valOf(v.id, 'top_speed_mph', m.map) ?? -1) > sp).length;
+  const q1 = (id: string) => { const x = valOf(id, 'quarter_mile_s', m.map); return x == null ? null : Math.round(x * 10) / 10; };
+  const q = q1(vehicle.id);
+  const qn = classCars.filter((v) => q1(v.id) != null).length;
+  const qr = q == null ? null : 1 + classCars.filter((v) => { const t = q1(v.id); return t != null && t < q; }).length;
+  return { sp, spN, spRank, q, qn, qr };
+});
+const anySpeed = setFacts.some((f) => f.sp != null);
+const anyQm = setFacts.some((f) => f.q != null);
 const ratingTiles = [
   { key: 'rating_road', label: 'Road rating' },
   { key: 'rating_offroad', label: 'Off-road rating' },
@@ -133,7 +156,7 @@ const hasStats = statRows.some((r) => r.value != null) || ratingTiles.some((r) =
 // Pickups: "6 (4 + 2 in the bed)" -- the bed seats only count when it is empty (DEC-0258).
 const seatsText = !vehicle.seats ? notRecorded : vehicle.seatsCab ? `${vehicle.seats} (${vehicle.seatsCab} + ${vehicle.seats - vehicle.seatsCab} in the bed)` : String(vehicle.seats);
 // Top speed and quarter mile only show when measured (Fausto 09.12.2026), no "Not recorded yet" row.
-const hasFacts = speed != null || qm != null || vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage != null;
+const hasFacts = anySpeed || anyQm || vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage != null;
 const showAvg = statRows.some((r) => r.avg != null);
 const statVals = [...STAT_ROWS.map((r) => r.key), 'rating_road', 'rating_offroad'].map((k) => (vals as any)[k]).filter(Boolean);
 const statsPlatform: string | null = statVals.find((v: any) => v.platform)?.platform ?? null;
@@ -373,11 +396,13 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           <div class="vsec-titles">
             <p class="eyebrow">In-game stats</p>
             <h2 class="lr-h2 vsec-title display">{vehicle.model} by the numbers</h2>
-            <p class="vsec-sub">In-game values for the stock car.</p>
+            {valueSets.map((m, si) => <p class="vsec-sub" data-m={m.key} hidden={si > 0}>{m.sub}</p>)}
           </div>
           <div class="vst-meta">
             {statsAt && <span class="vst-upd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Stats updated <time datetime={statsAt}>{statsDate}</time></span>}
-            <span class="vst-tag">Stock</span>
+            {valueSets.length > 1
+              ? <div class="vst-sw" role="group" aria-label="Values">{valueSets.map((m, si) => <button type="button" data-set={m.key} aria-pressed={si === 0 ? 'true' : 'false'}>{m.label}</button>)}</div>
+              : <span class="vst-tag">Stock</span>}
           </div>
         </div>
         <div class="vst">
@@ -386,24 +411,24 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
               <h3>Stats</h3>
               {showAvg && <span class="vst-legend"><i aria-hidden="true"></i>{cls} average</span>}
             </div>
-            <dl class="vst-rows">
-              {statRows.map((r) => (
+            <dl class:list={['vst-rows', { 'has-tune': tuneAt > 0 }]}>
+              {STAT_ROWS.map((row, ri) => { const tune = tuneAt > 0 ? setRows[tuneAt][ri].value : null; const stock = setRows[0][ri].value; const gain = tune != null && stock != null && tune > stock ? tune - stock : null; return (
                 <div class="vst-row">
-                  <dt>{r.label}</dt>
+                  <dt>{row.label}</dt>
                   <dd class="vst-bar" aria-hidden="true">
-                    {r.value != null && <span class="vst-fill" style={`width:${r.value * 10}%`}></span>}
-                    {r.avg != null && <span class="vst-avg" style={`left:${(r.avg * 10).toFixed(1)}%`}></span>}
+                    {gain != null && <span class="vst-ext" data-m="stock" style={`width:${tune! * 10}%`}></span>}
+                    {setRows.map((rows, si) => rows[ri].value != null && <span class="vst-fill" data-m={valueSets[si].key} hidden={si > 0} style={`width:${rows[ri].value! * 10}%`}></span>)}
+                    {setRows.map((rows, si) => rows[ri].avg != null && <span class="vst-avg" data-m={valueSets[si].key} hidden={si > 0} style={`left:${(rows[ri].avg! * 10).toFixed(1)}%`}></span>)}
                   </dd>
-                  <dd class:list={['vst-v tnum', { 'is-top': r.top, 'is-tba': r.value == null }]}>{r.value != null ? r.value.toFixed(1) : '–'}</dd>
-                  <dd class="vst-rk">{r.rank != null ? `#${r.rank} of ${r.n}` : ''}</dd>
-                </div>
-              ))}
+                  <dd class="vst-v tnum">{setRows.map((rows, si) => { const r = rows[ri]; return <span data-m={valueSets[si].key} hidden={si > 0} class:list={{ 'is-top': r.top, 'is-tba': r.value == null }}>{r.value != null ? r.value.toFixed(1) : '–'}{si === 0 && gain != null && <em class="vst-gain">+{gain.toFixed(1)}</em>}</span>; })}</dd>
+                  <dd class="vst-rk">{setRows.map((rows, si) => { const r = rows[ri]; return <span data-m={valueSets[si].key} hidden={si > 0}>{r.rank != null ? `#${r.rank} of ${r.n}` : ''}</span>; })}</dd>
+                </div>); })}
             </dl>
           </div>
           <div class="vst-side">
             <dl class="vst-facts">
-              {speed != null && <div><dt>Top speed</dt><dd><><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</></dd></div>}
-              {qm != null && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd><>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</></dd></div>}
+              {anySpeed && <div><dt>Top speed</dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
+              {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(1)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
               <div><dt><span class="vs-gv" title="Trunk space. Each slot holds one bag of loot." tabindex="0">Storage</span></dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
@@ -427,8 +452,8 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           </div>
         </div>
         <dl class="vst-facts is-solo">
-          {speed != null && <div><dt>Top speed</dt><dd><><Fragment set:html={speedHtml(speed)} />{speedRank != null && <span class="vs-cond"> · #{speedRank} of {classCars.length}</span>}</></dd></div>}
-          {qm != null && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd><>{qm.toFixed(1)} s{qmRank != null && qmTimed > 1 && <span class="vs-cond"> · #{qmRank} of {qmTimed}</span>}</></dd></div>}
+          {anySpeed && <div><dt>Top speed</dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
+          {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(1)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
           <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
           <div><dt><span class="vs-gv" title="Trunk space. Each slot holds one bag of loot." tabindex="0">Storage</span></dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
@@ -569,6 +594,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
       </section>
     )}
   </div>
+<script>import '../../../../scripts/value-sets';</script>
 </Base>
 
 <style>
@@ -799,6 +825,13 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-legend i { display: inline-block; width: 2px; height: 14px; border-radius: 1px; background: var(--lr-muted); }
   .vst-rows { margin: 0; display: flex; flex-direction: column; gap: 18px; }
   .vst-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px 84px; align-items: center; gap: 8px 16px; }
+  .vst-rows.has-tune .vst-row { grid-template-columns: 150px minmax(0, 1fr) 84px 84px; }
+  .vst-ext { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--lr-pink-border); }
+  .vst-gain { margin-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; color: var(--lr-pink); }
+  #stats [hidden] { display: none !important; }
+  .vst-sw { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--lr-orange-fill); }
+  .vst-sw button { height: 22px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--lr-orange); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .vst-sw button[aria-pressed="true"] { background: var(--lr-orange); color: var(--lr-on-orange); }
   .vst-row dt { font-size: 15px; color: var(--lr-soft); }
   .vst-row dd { margin: 0; }
   .vst-bar { position: relative; height: 8px; border-radius: 999px; background: var(--lr-raised); }
@@ -833,6 +866,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   @media (max-width: 900px) {
     .vst { grid-template-columns: minmax(0, 1fr); }
     .vst-row { grid-template-columns: minmax(0, 1fr) auto 44px; }
+    .vst-rows.has-tune .vst-row { grid-template-columns: minmax(0, 1fr) auto 84px; }
     .vst-row dt { grid-column: 1; grid-row: 1; }
     .vst-rk { grid-column: 2; grid-row: 1; }
     .vst-v { grid-column: 3; grid-row: 1; }
