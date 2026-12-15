@@ -55,7 +55,7 @@
 // of that crew's active members). Outbox 'record' (lap became video-verified; the DB re-checks the record when
 // posting, only times that beat an existing time) and 'record_sync' (posted lap invalidated / renamed driver ->
 // edit or delete the post). Several records at once -> one summary post. See "Gellhorn records" below.
-// Time Attack seasons (RS-0118, 13.12.2026): outbox 'season_start' / 'season_end' to every 'gellhorn' feed, see "Time Attack seasons" below.
+// Time Attack seasons (RS-0118, 13.12.2026): outbox 'season_start' / 'season_mid' / 'season_final' / 'season_end' to every 'gellhorn' feed, see "Time Attack seasons" below.
 // COPY STATUS: all user-facing texts are Claude placeholders, Codex review pending.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -708,7 +708,7 @@ async function handleRecords(): Promise<number> {
 }
 
 // ---------- Time Attack seasons (RS-0118, DEC-0227 + Nachtrag 13.12.2026) ----------
-// Outbox 'season_start' / 'season_end' (queued by the DB job ta_seasons_sync, every 10 min). Posted to every
+// Outbox 'season_start' / 'season_mid' / 'season_final' / 'season_end' (queued by the DB job ta_seasons_sync, every 10 min). Posted to every
 // feed with source 'gellhorn' (same subscription as the records, no own season feed). The start post waits until
 // /time-attack/seasons/ is live (first deploy). End = after the 3-day review, with the champion (min. 3 drivers).
 // COPY STATUS: Claude placeholders 13.12.2026, Codex review pending.
@@ -745,6 +745,29 @@ function seasonEndMsg(s: any, next: any | null) {
     components: [row(...(video ? [linkButton("Watch the lap", video)] : []), linkButton("Hall of Champions", `${SEASONS_URL}#champions`), linkButton("Add to your server", INVITE))],
   };
 }
+// Reminders with the standings (Fausto 15.12.2026): 'season_mid' one week in, 'season_final' about 1.5 days before
+// the end (both 18:00 UTC, times set in the DB: ta_season_mid_at / ta_season_final_at). Top 3 of the season board
+// (verified laps only). COPY STATUS: Claude placeholders 15.12.2026, Codex review pending.
+function seasonProgressMsg(s: any, kind: "season_mid" | "season_final", top: any[]) {
+  const t = unix(s.ends_at);
+  const n = Number(s.participants ?? top.length) || 0;
+  const lines: string[] = [kind === "season_mid" ? "One week in. Current standings:" : "Last chance to get on the board. Current standings:"];
+  if (!top.length) lines[0] = "No video-verified laps yet. Be the first.";
+  top.forEach((r) => {
+    const car = `${r.make} ${r.model}${r.variant_name ? ` (${r.variant_name})` : ""}`;
+    lines.push(`${r.rank}. **${esc(r.driver)}** · ${lapTime(r.lap_time_ms)} · ${esc(car)}`);
+  });
+  if (top.length) lines.push("", `${n === 1 ? "1 driver" : `${n} drivers`} so far${n < 3 ? ". It takes 3 for a champion." : "."}`);
+  if (kind === "season_final") lines.push("Laps need a video and have to be submitted before the end. Moderators verify within 3 days.");
+  lines.push(`Ends <t:${t}:F> (<t:${t}:R>)`);
+  return {
+    allowed_mentions: { parse: [] },
+    embeds: [{ author: { name: "Gellhorn International Raceway" },
+      title: kind === "season_mid" ? `Season ${s.season_no} · ${s.vehicle_class}: one week in` : `Season ${s.season_no} · ${s.vehicle_class}: last chance`,
+      url: SEASONS_URL, color: ORANGE, description: lines.join("\n"), footer: { text: "Leonida Racing · Time Attack Season" } }],
+    components: [row(linkButton("Season leaderboard", SEASONS_URL), linkButton("Submit a lap", SUBMIT_URL), linkButton("Add to your server", INVITE))],
+  };
+}
 async function handleSeasons(): Promise<number> {
   const { data: rows, error } = await db.rpc("discord_claim_seasons");
   if (error) { console.error("seasons claim", error.message); return 0; }
@@ -761,9 +784,15 @@ async function handleSeasons(): Promise<number> {
           continue;
         }
       }
+      if ((r.kind === "season_mid" || r.kind === "season_final") && s.state !== "live") continue; // season over: no late reminder
       let msg;
       if (r.kind === "season_start") msg = seasonStartMsg(s);
-      else {
+      else if (r.kind === "season_mid" || r.kind === "season_final") {
+        const { data: top, error: te } = await db.from("public_ta_season_board").select("rank,driver,lap_time_ms,make,model,variant_name")
+          .eq("season_no", r.season_no).order("rank").limit(3);
+        if (te) throw new Error(`season board: ${te.message}`);
+        msg = seasonProgressMsg(s, r.kind, top ?? []);
+      } else {
         const { data: next } = await db.from("public_ta_seasons").select("season_no,vehicle_class").eq("state", "live").maybeSingle();
         msg = seasonEndMsg(s, next);
       }
