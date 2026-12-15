@@ -110,6 +110,7 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
         <div id="account-menu-badge" class="account-badge" hidden></div>
         <a href={`${base}account/`} role="menuitem" id="account-menu-garage">My garage</a>
         <a href={`${base}account/laps/`} role="menuitem" id="account-menu-laps">My laps</a>
+        <a href={`${base}account/trophies/`} role="menuitem" id="account-menu-trophies">My trophies</a>
         <a href={`${base}account/crew/`} role="menuitem" id="account-menu-crew">My crews</a>
         <a href={DISCORD_INVITE_URL} role="menuitem" target="_blank" rel="noopener">Open Discord server</a>
         <!-- only shown while something waits there (notification dot, Fausto 14.11.) -->
@@ -401,6 +402,9 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
         const garage = areaCount(n, 'garage'); // RS-0130: cars with new stats
         const garageEl = document.getElementById('account-menu-garage');
         if (garage && garageEl) garageEl.textContent = `My garage (${garage} new)`;
+        const trophies = areaCount(n, 'trophies'); // Fausto 15.12.2026
+        const trophiesEl = document.getElementById('account-menu-trophies');
+        if (trophies && trophiesEl) trophiesEl.textContent = `My trophies (${trophies} new)`;
         const crews = areaCount(n, 'crews');
         if (crews) crewLinkEl.textContent = `My crews (${crews} new)`;
         const extra: [string, number, string][] = [['account-menu-events', areaCount(n, 'events'), 'My events'], ['account-menu-tracks', areaCount(n, 'tracks'), 'My tracks'], ['account-menu-settings', areaCount(n, 'settings'), 'Settings']];

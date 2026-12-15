@@ -1,0 +1,184 @@
+---
+// My Account > Trophies (Fausto 15.12.2026, DEC-0231, stage 1). Catalogue + progress + earned trophies come from
+// the RPC my_trophies(); earned trophies are written by the DB job trophies_award (every 10 min, also backfilled).
+// Emblems: placeholder medal in the tier colour until the stickers are done. COPY: Claude placeholders -> Codex.
+import Base from '../../../layouts/Base.astro';
+import AccountHead from '../../../components/AccountHead.astro';
+---
+<Base
+  title="My Trophies — My Account"
+  description="Your trophies: what you have earned and what is next."
+  section="account"
+  noindex
+>
+  <AccountHead active="trophies" />
+  <section class="wrap account-wrap">
+    <div id="acc-auth" class="acc-auth lr-empty-panel" hidden>
+      <p>Log in to see your trophies.</p>
+      <button type="button" id="acc-signin" class="btn btn-discord">Log in with Discord</button>
+    </div>
+    <p class="lr-note is-error" id="tr-err" role="status" hidden>Could not load your trophies. Please try again.</p>
+    <div id="acc-body" class="tr-wrap" hidden>
+      <div class="tr-sum card" id="tr-sum"></div>
+      <div id="tr-next"></div>
+      <div class="tr-filter" role="group" aria-label="Show" id="tr-filter"></div>
+      <div id="tr-root"></div>
+      <p class="tr-later card">Event trophies and Crew of the Week arrive with GTA Online.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  [hidden] { display: none !important; }
+  .account-wrap { padding-top: var(--lr-gap-head); }
+  .acc-auth { margin-bottom: 1.5rem; }
+  .tr-wrap:not([hidden]) { display: flex; flex-direction: column; gap: 32px; }
+  :global(.tr-wrap .card) { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; }
+  :global(.t-bronze) { --tc: #d08a55; } :global(.t-silver) { --tc: #c3cad6; } :global(.t-gold) { --tc: #f0c24b; } :global(.t-platinum) { --tc: var(--lr-pink); }
+  :global(.tr-sum) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 22px 24px; }
+  :global(.tr-sum-main) { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; }
+  :global(.tr-big) { font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 44px; line-height: 1; }
+  :global(.tr-big small), :global(.tr-tier small) { font-size: .5em; color: var(--lr-muted); font-weight: 700; }
+  :global(.tr-sum-l) { color: var(--lr-soft); font-size: 15px; }
+  :global(.tr-bar) { grid-column: 1 / -1; display: block; height: 8px; border-radius: 99px; background: var(--lr-raised); overflow: hidden; margin-top: 10px; }
+  :global(.tr-bar i) { display: block; height: 100%; border-radius: inherit; background: var(--tc, var(--lr-orange)); }
+  :global(.tr-bar.sm) { height: 5px; margin: 0; flex: 1; }
+  :global(.tr-tiers) { display: flex; gap: 22px; }
+  :global(.tr-tier) { display: grid; grid-template-columns: auto auto; align-items: center; gap: 2px 8px; }
+  :global(.tr-tier i) { grid-row: span 2; width: 14px; height: 14px; border-radius: 99px; background: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 25%, transparent); }
+  :global(.tr-tier b) { font-size: 20px; line-height: 1; }
+  :global(.tr-tier > span) { font-size: 12px; color: var(--lr-muted); font-weight: 600; }
+  :global(.tr-h) { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
+  :global(.tr-next-row) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  :global(.tr-mini) { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 14px; padding: 14px; align-items: center; }
+  :global(.tr-mini .tr-ph) { width: 64px; height: 64px; }
+  :global(.tr-mini .tr-ph svg) { width: 28px; height: 28px; }
+  :global(.tr-mini-t) { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; font-size: 13px; color: var(--lr-soft); }
+  :global(.tr-mini-t b), :global(.tr-mini-t > span:nth-child(2)) { grid-column: 1 / -1; }
+  :global(.tr-mini-t b) { color: var(--lr-text); font-size: 15px; }
+  :global(.tr-mini-t em), :global(.tr-foot em) { font-style: normal; font-size: 12px; font-weight: 700; color: var(--lr-soft); }
+  .tr-filter { display: flex; gap: 8px; margin-bottom: -12px; flex-wrap: wrap; }
+  :global(.tr-chip) { height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--lr-line); background: transparent; color: var(--lr-soft); font: 600 13px var(--gh-font-body, inherit); cursor: pointer; }
+  :global(.tr-chip.on) { background: var(--lr-text); color: var(--lr-bg, #0b0b14); border-color: var(--lr-text); }
+  :global(.tr-sec + .tr-sec) { margin-top: 32px; }
+  :global(.tr-sec-h) { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  :global(.tr-h2) { margin: 0; font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 22px; text-transform: uppercase; }
+  :global(.tr-sec-h span) { color: var(--lr-muted); font-size: 13px; }
+  :global(.tr-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  :global(.tr-card) { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 14px; border-top: 3px solid var(--tc) !important; }
+  :global(.tr-art) { display: grid; place-items: center; height: 120px; margin-bottom: 6px; }
+  :global(.tr-ph) { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 99px; color: var(--tc);
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tc) 35%, transparent), color-mix(in srgb, var(--tc) 8%, transparent) 70%);
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tc) 70%, transparent); }
+  :global(.tr-tag) { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tc); }
+  :global(.tr-tag i) { width: 7px; height: 7px; border-radius: 99px; background: var(--tc); }
+  :global(.tr-new) { position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 99px; background: var(--lr-orange); color: var(--lr-on-orange); font-size: 11px; font-weight: 700; }
+  :global(.tr-name) { font-size: 16px; line-height: 1.25; }
+  :global(.tr-how) { font-size: 13px; line-height: 1.45; color: var(--lr-soft); flex: 1; }
+  :global(.tr-foot) { display: flex; align-items: center; gap: 10px; min-height: 20px; margin-top: 4px; font-size: 12px; }
+  :global(.tr-got) { color: #6fd39a; font-weight: 700; }
+  :global(.tr-lock) { color: var(--lr-muted); font-weight: 600; }
+  :global(.tr-card.locked .tr-ph) { filter: grayscale(.85); opacity: .45; }
+  :global(.tr-card.locked .tr-name) { color: var(--lr-soft); }
+  .tr-later { padding: 16px 20px; color: var(--lr-muted); font-size: 14px; margin: 0; }
+  :global(.tr-hide) { display: none !important; }
+  @media (max-width: 860px) {
+    :global(.tr-sum) { grid-template-columns: 1fr; }
+    :global(.tr-tiers) { justify-content: space-between; gap: 10px; }
+    :global(.tr-next-row) { grid-template-columns: 1fr; }
+    :global(.tr-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    :global(.tr-card) { padding: 12px; }
+    :global(.tr-art) { height: 96px; }
+    :global(.tr-ph) { width: 84px; height: 84px; }
+  }
+</style>
+
+<script>
+  import { backendConfigured, getSupabase } from '../../../scripts/supabase-client';
+  interface Row { key: string; name: string; tier: Tier; category: string; sort: number; description: string; have: number | null; need: number | null; earned_at: string | null; is_new: boolean }
+  type Tier = 'bronze' | 'silver' | 'gold' | 'platinum';
+  const TIERS: Tier[] = ['bronze', 'silver', 'gold', 'platinum'];
+  const TIER_LABEL: Record<Tier, string> = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Platinum' };
+  // COPY: Claude placeholders -> Codex
+  const CATS: [string, string, string][] = [
+    ['first_laps', 'First laps', 'Getting started at Gellhorn'],
+    ['pace', 'Pace & records', 'Video-verified laps with all parts on'],
+    ['seasons', 'Seasons', 'One class, two weeks, one champion'],
+    ['variety', 'Variety', 'Different cars, classes and makes'],
+    ['makes', 'Makes', 'A lap in every car of a make'],
+    ['collections', 'Families & classes', 'A lap in every car of a family or class'],
+    ['garage', 'Garage & wishlist', 'Your own picks, no proof needed'],
+    ['crews', 'Crews', 'Driving for your crew'],
+    ['community', 'Community', 'Ratings and tracks'],
+  ];
+  const TROPHY = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+  const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const date = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  const pct = (r: Row) => (r.need ? Math.round(Math.min(r.have ?? 0, r.need) / r.need * 100) : 0);
+  const bar = (r: Row) => `<span class="tr-bar sm"><i style="width:${Math.max(2, pct(r))}%"></i></span><em>${Math.min(r.have ?? 0, r.need!)} / ${r.need}</em>`;
+
+  function card(r: Row) {
+    const foot = r.earned_at ? `<span class="tr-got">✓ Earned ${date(r.earned_at)}</span>`
+      : r.need && r.need > 1 ? bar(r) : '<span class="tr-lock">Locked</span>';
+    return `<div class="tr-card card t-${r.tier}${r.earned_at ? '' : ' locked'}" data-earned="${r.earned_at ? 1 : 0}">
+      ${r.is_new ? '<span class="tr-new">New</span>' : ''}
+      <span class="tr-art"><span class="tr-ph">${TROPHY}</span></span>
+      <span class="tr-tag"><i></i>${TIER_LABEL[r.tier]}</span>
+      <b class="tr-name">${esc(r.name)}</b>
+      <span class="tr-how">${esc(r.description)}</span>
+      <span class="tr-foot">${foot}</span>
+    </div>`;
+  }
+
+  function render(rows: Row[]) {
+    const got = rows.filter((r) => r.earned_at).length;
+    const sum = document.getElementById('tr-sum')!;
+    sum.innerHTML = `<div class="tr-sum-main"><span class="tr-big">${got}<small> / ${rows.length}</small></span><span class="tr-sum-l">trophies earned</span>
+      <span class="tr-bar"><i style="width:${Math.round(got / Math.max(1, rows.length) * 100)}%"></i></span></div>
+      <div class="tr-tiers">${TIERS.map((t) => { const l = rows.filter((r) => r.tier === t); return `<span class="tr-tier t-${t}"><i></i><b>${l.filter((r) => r.earned_at).length}<small> / ${l.length}</small></b><span>${TIER_LABEL[t]}</span></span>`; }).join('')}</div>`;
+    // closest to unlocking: counted trophies with some progress
+    const next = rows.filter((r) => !r.earned_at && r.need && r.need > 1 && (r.have ?? 0) > 0)
+      .sort((a, b) => pct(b) - pct(a) || (a.need! - a.have!) - (b.need! - b.have!)).slice(0, 3);
+    document.getElementById('tr-next')!.innerHTML = next.length ? `<p class="tr-h">Almost there</p><div class="tr-next-row">${next.map((r) => `
+      <div class="tr-mini card t-${r.tier}"><span class="tr-ph">${TROPHY}</span>
+        <span class="tr-mini-t"><b>${esc(r.name)}</b><span>${esc(r.description)}</span>${bar(r)}</span></div>`).join('')}</div>` : '';
+    document.getElementById('tr-filter')!.innerHTML = `<button type="button" class="tr-chip on" data-f="all">All</button>
+      <button type="button" class="tr-chip" data-f="earned">Earned · ${got}</button><button type="button" class="tr-chip" data-f="locked">Locked · ${rows.length - got}</button>`;
+    document.getElementById('tr-root')!.innerHTML = CATS.map(([k, title, sub]) => {
+      const l = rows.filter((r) => r.category === k).sort((a, b) => a.sort - b.sort);
+      if (!l.length) return '';
+      return `<div class="tr-sec"><div class="tr-sec-h"><h2 class="tr-h2">${title}</h2><span>${sub} · ${l.filter((r) => r.earned_at).length} / ${l.length}</span></div>
+        <div class="tr-grid">${l.map(card).join('')}</div></div>`;
+    }).join('');
+  }
+
+  document.getElementById('tr-filter')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.tr-chip');
+    if (!b) return;
+    document.querySelectorAll('.tr-chip').forEach((c) => c.classList.toggle('on', c === b));
+    const f = b.dataset.f;
+    document.querySelectorAll<HTMLElement>('.tr-card').forEach((c) => c.classList.toggle('tr-hide', f === 'earned' ? c.dataset.earned !== '1' : f === 'locked' ? c.dataset.earned === '1' : false));
+    document.querySelectorAll<HTMLElement>('.tr-sec').forEach((s) => s.classList.toggle('tr-hide', !s.querySelector('.tr-card:not(.tr-hide)')));
+  });
+
+  async function load() {
+    const { data, error } = await getSupabase().rpc('my_trophies');
+    const err = document.getElementById('tr-err')!;
+    if (error || !Array.isArray(data)) { err.hidden = false; document.getElementById('acc-body')!.hidden = true; return; }
+    err.hidden = true;
+    render(data as Row[]);
+  }
+  function init(session: any) {
+    document.getElementById('acc-auth')!.hidden = Boolean(session);
+    document.getElementById('acc-body')!.hidden = !session;
+    if (session) load();
+  }
+  if (backendConfigured) {
+    const sb = getSupabase();
+    sb.auth.getSession().then(({ data }) => init(data?.session ?? null));
+    sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') init(s); });
+    document.getElementById('acc-signin')!.addEventListener('click', () => {
+      sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify email guilds.join' } });
+    });
+  }
+</script>

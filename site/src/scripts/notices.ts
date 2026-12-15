@@ -5,15 +5,16 @@
 import { backendConfigured, getSupabase } from './supabase-client';
 
 // 'garage' (RS-0130, Fausto 18.11.2026): cars in My garage or on the wishlist that got new stats.
-export type NoticeArea = 'laps' | 'crews' | 'events' | 'tracks' | 'settings' | 'garage';
+// 'trophies' (Fausto 15.12.2026): trophies earned since the tab was last opened.
+export type NoticeArea = 'laps' | 'crews' | 'events' | 'tracks' | 'settings' | 'garage' | 'trophies';
 export type Notices = Record<NoticeArea, { fix: number; new: number }>;
-export const NOTICE_AREAS: NoticeArea[] = ['laps', 'crews', 'events', 'tracks', 'settings', 'garage'];
+export const NOTICE_AREAS: NoticeArea[] = ['laps', 'crews', 'events', 'tracks', 'settings', 'garage', 'trophies'];
 
 /** The account area of the current page, if any (its "new" items count as seen). */
 export function currentArea(): NoticeArea | null {
   const p = location.pathname.replace(/\/+$/, '/');
   if (/\/account\/$/.test(p)) return 'garage'; // My garage is the account start page
-  const m = p.match(/\/account\/(laps|crew|events|tracks|settings)\/$/);
+  const m = p.match(/\/account\/(laps|trophies|crew|events|tracks|settings)\/$/);
   if (!m) return null;
   return (m[1] === 'crew' ? 'crews' : m[1]) as NoticeArea;
 }
