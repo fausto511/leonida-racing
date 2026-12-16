@@ -57,7 +57,6 @@ export const LAB_TESTS: LabTest[] = [
     kind: 'Track test',
     date: '2026-12-10',
     published: '2026-12-15',
-    draft: true, // TODO Fausto: YouTube link of the test video (VIDEO_URL in the page), then draft: false
     image: 'images/labs/emerus-vs-thrax/hero.webp',
     imageAlt: 'A red Progen Emerus and a blue Truffade Thrax side by side at the start of the Gellhorn dragstrip in GTA VI',
   },

@@ -6,8 +6,8 @@ import Base from '../../../layouts/Base.astro';
 import { LAB_TESTS, fmtDate } from '../../../data/labs';
 const base = import.meta.env.BASE_URL;
 const t = LAB_TESTS.find((x) => x.slug === 'emerus-vs-thrax')!;
-const VIDEO_URL = ''; // TODO Fausto: YouTube link of the drag & top speed video
-const SECTOR_VIDEO_URL = ''; // TODO: sector-by-sector video once it's online
+const VIDEO_URL = 'https://youtu.be/KkBw40K4LD8';
+const SECTOR_VIDEO_URL = 'https://youtu.be/mF619Udz7mg';
 const CSV = `${base}labs/emerus-vs-thrax/leonida-labs-test-003-runs.csv`;
 const LB = `${base}time-attack/gellhorn-international-raceway/`;
 const pageUrl = new URL(`${base}labs/emerus-vs-thrax/`, Astro.site).href;
@@ -46,7 +46,7 @@ const speed = [
 const conditions = [
   { k: 'Test dates', v: 'December 10–11, 2026' },
   { k: 'Game version', v: '01.003.001 (current on the test dates)' },
-  { k: 'Platform', v: 'PS5, story mode' },
+  { k: 'Platform', v: 'PS5 Pro, story mode' },
   { k: 'Places', v: 'Gellhorn dragstrip (Dragway Trial), airport runway' },
   { k: 'Timing', v: 'The game’s dragstrip timer, digital speedometer' },
 ];
@@ -210,7 +210,7 @@ const jsonLd = [
 
     <section class="wr-sec" aria-labelledby="wr-g-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-g-h">A full lap at Gellhorn</h2>
-      <p class="wr-p">For the lap we compared one Gellhorn lap per car by the same driver, BE-RubberDuckje5, both with nitro and both with the same kind of track-limit cuts. The Emerus finished 1.285 s ahead: 2:49.585 against 2:50.870. We split the lap into 26 sectors. The Emerus was quicker in 18, the Thrax in 7, one was dead even, and several were only decided by a few hundredths.{SECTOR_VIDEO_URL && <> <a href={SECTOR_VIDEO_URL} target="_blank" rel="noopener">Watch the sector comparison</a></>}</p>
+      <p class="wr-p">For the lap we compared one Gellhorn lap per car by the same driver, BE-RubberDuckje5, both with nitro and both with the same kind of track-limit cuts. The Emerus finished 1.285 s ahead: 2:49.585 against 2:50.870. We split the lap into 26 sectors. The Emerus was quicker in 18, the Thrax in 7, one was dead even, and several were only decided by a few hundredths.{SECTOR_VIDEO_URL && <> <a href={SECTOR_VIDEO_URL} target="_blank" rel="noopener">Watch the sector-by-sector comparison</a>.</>}</p>
       <p class="wr-p">Where each car gained time matches the straight-line tests. The Thrax was only clearly quicker where it had to accelerate out of the slowest corners onto long straights, which is basically a drag race. Through the fast corners, and on the fast sections right after them, the Emerus was quicker, because it carries more speed out of the corner.</p>
       <p class="wr-p">The <a href={LB}>Gellhorn leaderboard</a> points the same way. On December 15, 2026, the 42 fastest laps were all set in an Emerus, and the best Thrax was 43rd. That says less than it seems, because far more drivers use the Emerus. But no Thrax has made it near the top yet.</p>
     </section>
