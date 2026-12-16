@@ -12,12 +12,15 @@
 // Full Loop CCW game text ('The raceway's longest, most demanding ... route'), check on a screenshot.
 // Dragway (Fausto 30.11.2026): free, any vehicle, countdown start at the line, no prize money; gold medal is only a progress icon. Length unknown (no markings).
 // Rental price per car: waiting for Fausto's data.
+// 16.12.2026: Fausto re-read Keep It PG payouts (unchanged) and confirmed: Rallycross Loop = off-road rating 500–780, the other four = road rating.
+// Buy-in differs per race (1st place = 10x buy-in; Basic/Short $500, Intermediate CCW $630, Long/Rallycross $750) -> 'Buy-in from'.
+// Values double from Chapter 3 (gta6map.io + neonlightsmedia.com; Fausto's 19.11. readings were half). COPY: Claude, Fausto approved 16.12.; Codex review.
 // COPY STATUS: Claude placeholders 29.11.2026, Codex review pending (DEC-0088).
 import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-10';
+const UPDATED = '2026-12-16';
 const updatedLabel = 'December 10, 2026';
 const path = 'guide/gellhorn-motorsports-park/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
@@ -70,8 +73,8 @@ const corners: [string, string, string, string, string][] = [
 
 const series = [
   { name: 'Keep It PG', tag: 'Open to amateurs', img: 'gellhorn-keep-it-pg-rentals', alt: 'Three race-prepared rental cars in racing liveries under tents in the Gellhorn paddock, in GTA VI.',
-    stats: [['Buy-in', '$500'], ['Rental from', '$300'], ['Rating', '500–780'], ['Win up to', '$7,500']] as [string, string][],
-    note: 'With a rental, a race starts at $800, buy-in included.',
+    stats: [['Buy-in from', '$500'], ['Rental from', '$300'], ['Rating', '500–780'], ['Win up to', '$7,500']] as [string, string][],
+    note: 'With a rental, a race starts at $800, buy-in included. The Rallycross Loop uses the off-road rating.',
     races: [
       ['Basic Loop', 5, 16, '$5,000', 'A quick race with sharp corners and fast straights.'],
       ['Short Loop', 3, 16, '$5,000', 'A short race with a long sweeping turn and fast straights.'],
@@ -82,7 +85,7 @@ const series = [
     rent: [['Circuit races', [car('ubermacht-cypher', 'Übermacht Cypher'), car('bravado-buffalo-stx', 'Bravado Buffalo ’19'), car('dinka-chavos-xs', 'Dinka Chavos XS')]],
            ['Rallycross Loop', [car('dinka-sugoi', 'Dinka Sugoi'), car('obey-tailgater-s', 'Obey Tailgater S'), car('emperor-sultan', 'Emperor Sultan')]]] as [string, { id: string; name: string }[]][] },
   { name: 'Supercars', tag: 'Supercar series', img: 'gellhorn-supercars-paddock', alt: 'Race-prepared supercars in racing liveries lined up in the Gellhorn paddock in front of the pit garages, in GTA VI.',
-    stats: [['Buy-in', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
+    stats: [['Buy-in from', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
     note: 'With a rental, a race starts at $1,400, buy-in included.',
     races: [
       ['Basic Loop CCW', 5, 16, '$8,000', 'A quick counterclockwise race with sharp corners and fast straights.'],
@@ -91,7 +94,7 @@ const series = [
     ] as [string, number, number, string, string][],
     rent: [['Rentals', [car('progen-emerus', 'Progen Emerus'), car('pfister-comet-s2-cabrio', 'Pfister Comet S2'), car('piccia-furia', 'Piccia Furia')]]] as [string, { id: string; name: string }[]][] },
   { name: 'Superbikes', tag: 'Superbike series', img: '', alt: '',
-    stats: [['Buy-in', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
+    stats: [['Buy-in from', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
     note: 'Motorcycles only. The cheapest rental bike is the Nagasaki Carbon RS at $600, so a race starts at $1,400, buy-in included.',
     races: [
       ['Short Loop CCW', 3, 16, '$8,000', 'A short counterclockwise race with a long sweeping turn and fast straights.'],
@@ -109,8 +112,8 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'How do you unlock races at Gellhorn?', a: 'Drive the introduction lap first: track marshal Beau rides along while you beat a one-minute target in a pit car. That unlocks the Keep It PG series, run by Wade Howard in the paddock. Placing in Keep It PG opens the Supercars and Superbikes series, and in each series, finishing a race unlocks the next. There are 11 races at the track in total.' },
   { q: 'How do you unlock the Supercars races at Gellhorn?', a: 'Place in the Keep It PG races first. That opens the Supercars series for cars rated 700–999, along with Superbikes. The three Supercars races then unlock one after another as you finish them.' },
   { q: 'What are the rewards for racing at Gellhorn?', a: 'Prize money for the top three: up to $7,500 per Keep It PG race and $12,000 in Supercars and Superbikes. Every win also counts toward GTA VI’s 40 unique races: 20 wins unlock the Earn Cash, Not Kudos trophy, and 30 are needed for 100% completion. Gold in the Gellhorn Raceway Time Trial (3:15) and at the Gellhorn Dragway (0:11) counts toward the 10 Race Challenge golds for 100%.' },
-  { q: 'Can you race your own car or bike at Gellhorn?', a: 'Yes, if its rating fits the race: 500–780 in Keep It PG, 700–999 in Supercars, and 700–999 for motorcycles in Superbikes. If it doesn’t, rent a race-prepared car or bike in the paddock.' },
-  { q: 'How much does a race at Gellhorn cost?', a: 'Keep It PG has a $500 buy-in, Supercars and Superbikes an $800 buy-in. A rental adds at least $300 in Keep It PG and $600 in the other two series, depending on the race and the vehicle. Only the top three get paid, up to $7,500 in Keep It PG and $12,000 in Supercars and Superbikes.' },
+  { q: 'Can you race your own car or bike at Gellhorn?', a: 'Yes, if its rating fits the race: 500–780 in Keep It PG (off-road rating on the Rallycross Loop, road rating everywhere else), 700–999 in Supercars, and 700–999 for motorcycles in Superbikes. If it doesn’t, rent a race-prepared car or bike in the paddock.' },
+  { q: 'How much does a race at Gellhorn cost?', a: 'Buy-ins start at $500 in Keep It PG and $800 in Supercars and Superbikes, and longer races cost more. A rental adds at least $300 in Keep It PG and $600 in the other two series, depending on the race and the vehicle. Only the top three get paid, up to $7,500 in Keep It PG and $12,000 in Supercars and Superbikes.' },
   { q: 'What race series are at Gellhorn in GTA VI?', a: 'Keep It PG for amateurs (five races, cars rated 500–780), Supercars (three races, cars rated 700–999), and Superbikes (three counterclockwise races, bikes rated 700–999). There is also a free Time Trial on the Full Loop and a drag time trial at the Gellhorn Dragway.' },
   { q: 'Do AI racers rubber-band at Gellhorn?', a: 'Yes, in our races it was very noticeable: rivals slowed when we fell behind and caught up fast when we pulled away. In corners, stay on the inside: on the outside, AI drivers tend to push you wide.' },
   { q: 'Is Gellhorn International Raceway based on Sebring?', a: 'Partly. The start-finish area, pit building, paddock, and final corner resemble Sebring, but the full track is not a copy. From the air, we matched eight corners to real tracks, the Porsche Curves less certainly than the rest, including Suzuka’s 130R, the Nürburgring’s Karussell, and the Corkscrew at Laguna Seca. Rockstar has not confirmed any of these.' },
@@ -261,7 +264,7 @@ const jsonLd = [
         </article>
       ))}
     </div>
-    <p class="gp-small gp-foot">Rental prices depend on the race and the car, so we list the cheapest. Prices and payouts as of November 28–29, 2026, checked in the game (PS5). Patches can change them.</p>
+    <p class="gp-small gp-foot">Rental prices depend on the race and the car, so we list the cheapest. Before Chapter 3, buy-ins and payouts are half as high. Prices and payouts checked in the game (PS5), last on December 16, 2026. Patches can change them.</p>
   </section>
 
   <!-- ===== Time trials ===== -->
