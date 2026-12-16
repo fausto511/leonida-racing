@@ -588,7 +588,7 @@ async function weeklyRecords(): Promise<number> {
     if (list.length > WEEKLY_MAX_LINES) lines.push(`…and ${list.length - WEEKLY_MAX_LINES} more`);
     const r = await discord("POST", `/channels/${f.channel_id}/messages`, {
       allowed_mentions: { parse: [] },
-      embeds: [{ author: { name: "Gellhorn International Raceway" }, title: list.length === 1 ? "1 new record this week" : `${list.length} new records this week`,
+      embeds: [{ author: { name: "Gellhorn International Raceway" }, title: list.length === 1 ? "1 new record this past week" : `${list.length} new records this past week`,
         url: TRACK_URL, color: ORANGE, description: clip(lines.join("\n"), 4000), footer: { text: "Leonida Racing · weekly recap · video-verified laps" } }],
       components: [row(linkButton("All times", TRACK_URL), linkButton("Add to your server", INVITE))],
     });

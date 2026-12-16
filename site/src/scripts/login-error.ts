@@ -46,12 +46,12 @@ export function clearLoginError(): void {
   history.replaceState(history.state, '', url.toString());
 }
 
-// COPY: Claude placeholder 14.12.2026, Codex review pending (DEC-0088).
+// COPY: Codex review 15.12.2026, adopted 16.12.2026 (Fausto delegated the choice to Claude).
 export const LOGIN_ERROR_COPY: Record<LoginErrorKind, { title: string; text: string }> = {
-  no_email: { title: "We couldn't log you in", text: "Your Discord account didn't share a verified email with us. Add and verify one in Discord (User Settings → My Account), then try again." },
-  unverified: { title: "We couldn't log you in", text: "Your Discord email isn't verified yet. We sent a confirmation email to that address. Open the link in it, or verify your email in Discord (User Settings → My Account), then try again." },
-  rate: { title: 'Please wait a moment', text: 'There were too many login attempts in a short time. Wait a minute, then try again.' },
-  expired: { title: 'Your login timed out', text: 'The login took too long or was finished in another browser or app. Please try again in this browser.' },
-  cancelled: { title: 'Login cancelled', text: 'The Discord login was cancelled. You can try again any time.' },
+  no_email: { title: "We couldn't log you in", text: "We couldn't get an email address from Discord. Check that your email address is verified in your Discord account settings, then try again." },
+  unverified: { title: "We couldn't log you in", text: "Your email address needs to be verified before you can log in. Check your inbox for a confirmation email and follow the link, then try again." },
+  rate: { title: "Please try again later", text: "Too many requests have been made. Please wait a while, then try again." },
+  expired: { title: "We couldn't log you in", text: "Please start the Discord login again in this browser." },
+  cancelled: { title: "Login canceled", text: "The Discord login was canceled. You can try again any time." },
   other: { title: "We couldn't log you in", text: "Something went wrong with the Discord login. Please try again. If it keeps happening, let us know on Discord." },
 };
