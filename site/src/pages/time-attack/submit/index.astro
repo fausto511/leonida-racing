@@ -151,6 +151,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
                 <li><strong>Screenshot:</strong> the results screen, with your car recognizable and the lap time readable. Stored privately, never published.</li>
                 <li><strong>On PS5:</strong> upload the screenshot to PlayStation App, save it to your phone, then add it here.</li>
                 <li><strong>Video:</strong> link your full, uncut lap on YouTube. A moderator must verify it before it is marked Video verified.</li>
+                <li><strong>Tip:</strong> after the finish line, turn the camera to the front so we can see your bumpers. <!-- DEC-0282, Claude placeholder -> Codex --></li>
               </ul>
               <a class="sb-need-a" href={`${base}time-attack/how-it-works/#rules`}>Rules and verification →</a>
               </div>
@@ -243,6 +244,11 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         <p id="success-rank" class="sb-done-rank" hidden></p>
         <!-- RS-0118: "counts for Season N" when class + date fit (no own form). COPY: Claude placeholder, Codex review pending. -->
         <p id="success-season" class="sb-done-season" hidden></p>
+        <!-- Support ask after a video lap (Fausto 16.12.2026, DEC-0282). COPY: Claude placeholder -> Codex. -->
+        <div id="success-share" class="sb-done-share" hidden>
+          <p>Is your video public on YouTube? Add the leaderboard link to the description and help others find Leonida Racing.</p>
+          <button type="button" class="btn btn-s btn-sm" id="share-copy">Copy leaderboard link</button>
+        </div>
         <div class="sb-done-a">
           <button type="button" class="btn btn-p" id="submit-another">Submit another lap</button>
           <a class="btn btn-s" href={`${base}time-attack/gellhorn-international-raceway/`}>Leaderboard</a>
@@ -401,6 +407,8 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   .sb-done-season { margin: 10px 0 0; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--lr-orange-border); background: var(--lr-orange-fill); font-size: 15px; line-height: 1.5; }
   .sb-done-season :global(b) { color: var(--lr-orange); }
   .sb-done-season :global(a) { color: var(--lr-orange); }
+  .sb-done-share { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 10px 0 0; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .sb-done-share p { margin: 0; flex: 1 1 260px; font-size: 14px; line-height: 1.5; color: var(--lr-soft); }
   .sb-done-a { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
   /* aside */
@@ -903,6 +911,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       successEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
       placement(lapTimeMs);
       seasonHint(vehicleId, Boolean(videoUrl));
+      $('success-share').hidden = !videoUrl;
     } catch (err) {
       errs(3, [`Not submitted: ${err instanceof Error ? err.message : String(err)}`]);
     } finally {
@@ -944,6 +953,15 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       el.hidden = false;
     } catch {}
   }
+
+  // Support ask (DEC-0282): copy the leaderboard link for the video description
+  const LB_URL = `${location.origin}${import.meta.env.BASE_URL}time-attack/gellhorn-international-raceway/`;
+  $('share-copy').addEventListener('click', async () => {
+    const b = $('share-copy');
+    try { await navigator.clipboard.writeText(LB_URL); b.textContent = 'Link copied'; }
+    catch { b.textContent = LB_URL; }
+    setTimeout(() => { b.textContent = 'Copy leaderboard link'; }, 2500);
+  });
 
   $('submit-another').addEventListener('click', () => {
     // Keep PSN name and car; clear proof and time.

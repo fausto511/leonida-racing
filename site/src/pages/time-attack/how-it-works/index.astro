@@ -26,7 +26,32 @@ const faq = [
   },
   {
     q: 'Can I tune my car or use nitrous?',
-    a: ['Yes. Tuning is free, and laps with nitrous, track-limit violations or removed parts still count. We mark them on the leaderboard, where they can be filtered out. Just tell us if you used nitrous when you submit, and pick the Standout variant if you drove one.'],
+    a: ['Yes. Any tuning is allowed. Laps with nitrous, track-limit violations or removed parts still count, but we mark them on the leaderboard, where they can be filtered out. Just tell us if you used nitrous when you submit, and pick the Standout variant if you drove one.'],
+  },
+  // Track limits / parts removed / tips: DEC-0280, DEC-0281, DEC-0282 (Fausto 16.12.2026). COPY: Claude placeholder -> Codex.
+  // Deliberately not public: how moderators decide when a part is not visible in the video (DEC-0282).
+  {
+    q: 'What counts as a track-limit violation?',
+    a: [
+      'A lap breaks track limits when all four tires leave the track at the same time and that makes you faster. One tire on the asphalt or the curb is enough: the curbs count as track.',
+      'At Gellhorn this is mostly Sunset Bend, the last corner onto the main straight. Cutting it counts. Running wide after braking too late does not, because it costs you time.',
+    ],
+  },
+  {
+    q: 'When does a lap count as parts removed?',
+    a: [
+      'When a part is missing as you cross the finish line: a bumper, fender, door, the hood or any other body panel. It doesn’t matter whether it was gone before the start or came off during the lap. A car built without bumpers in the mod shop counts too.',
+      'Two exceptions: mirrors, because they come off easily, and the spoiler, which you may leave off. A part that hangs loose but is still on the car counts as on.',
+    ],
+  },
+  {
+    q: 'How can I help?',
+    a: [
+      'None of this is required, but it makes a real difference:',
+      '<strong>Show your bumpers.</strong> After the finish line, turn the camera to the front or the side so we can see that every part is still on.',
+      '<strong>Show your car’s stats.</strong> Before or after the lap, press left on the D-pad once to bring up the stats panel. It doesn’t change anything about your lap, it just helps us learn how each car performs.',
+      '<strong>Support Leonida Racing.</strong> If your lap video is public on YouTube, add a link to the leaderboard or mention Leonida Racing in the description. Unlisted videos are fine too.',
+    ],
   },
   {
     q: 'What proof do I need?',
