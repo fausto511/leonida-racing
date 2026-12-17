@@ -7,7 +7,7 @@
 import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
 import { vehicleOptions } from '../../../data/vehicles';
-import { modShops, SPECIALIST_SLUGS, ALSO, CHECKED_AT, DRIFT_YES, DRIFT_NO, TESTED_CARS } from '../../../data/mod-shop-guide';
+import { modShops, SPECIALIST_SLUGS, ALSO, CHECKED_AT, TESTED_CARS } from '../../../data/mod-shop-guide';
 
 const base = import.meta.env.BASE_URL;
 const UPDATED = '2026-12-09';
@@ -27,6 +27,9 @@ const finderCars = vehicleOptions.map((v) => ({
   id: v.id, n: `${v.make} ${v.model}`, s: v.specialist ?? null, c: v.classes, x: v.nitrous ?? null, p: Boolean(v.photo),
 }));
 const finderShops = modShops.map((s) => ({ slug: s.slug, name: s.name, area: s.area, county: s.county, u: Boolean(s.ultimate), kit: s.fullKit ?? null, wk: s.wheelKits ?? [], photo: Boolean(s.photo), kind: s.kind }));
+// Drift Setup from the database (Fausto 17.12.2026), same list as guide/drifting/.
+const DRIFT_YES = vehicleOptions.filter((v) => v.driftSetup === true).map((v) => v.id);
+const DRIFT_NO = vehicleOptions.filter((v) => v.driftSetup === false).map((v) => v.id);
 const finderData = { cars: finderCars, shops: finderShops, spec: SPECIALIST_SLUGS, also: ALSO, checked: CHECKED_AT, driftYes: DRIFT_YES, driftNo: DRIFT_NO, base };
 
 const specialists = Object.keys(SPECIALIST_SLUGS);

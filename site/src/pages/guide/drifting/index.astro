@@ -1,0 +1,350 @@
+---
+// Guide sub-page: GTA VI drifting (Fausto 17.12.2026). Which cars take the Drift Setup (from the database:
+// vehicles.drift_setup), where to fit it, how to build a drift car, tires, technique, where to practice, videos (links only,
+// no embeds = no privacy-policy change, Fausto 17.12.), FAQ. The main guide keeps a short summary with a button.
+// DATA: Gellhorn Labs/Launch-Wissen-Quellen Q3, Q28, Q60, Q86–Q97; outputs/DRIFT-SETUP-Quellenabgleich-2026-12-16.md;
+// Fausto's in-game checks 13.12. (tire values), 16.12. (technique, practice lot), 17.12. (automatic only; Blista/Penumbra FF).
+// Groups: creator rankings (StevieWunderKid, Mark Roden, Arekkz, BlackPanthaa), not our own tests. Drive from the
+// database is NOT shown (partly from GTA V, Fausto 17.12.); the AWD group only lists cars creators confirmed in game.
+// Draft + check: outputs/ENTWURF-Drift-Guide-2026-12-17.md. Photos pending (outputs/FOTO-GESAMTLISTE.md, section 11).
+// COPY STATUS: Claude 17.12.2026, approved by Fausto 17.12.; Codex style review pending (DEC-0088).
+import Base from '../../../layouts/Base.astro';
+import { SITE_NAME } from '../../../data/site';
+import { vehicleOptions, carPath, type VehicleOption } from '../../../data/vehicles';
+
+const base = import.meta.env.BASE_URL;
+const UPDATED = '2026-12-17';
+const updatedLabel = 'December 17, 2026';
+const path = 'guide/drifting/';
+const pageUrl = new URL(`${base}${path}`, Astro.site).href;
+const title = 'GTA 6 Drifting Guide: Drift Setup Cars, Tuning & Technique';
+const description = 'Which GTA 6 cars take the Drift Setup, where to fit it, how to build a drift car and how to hold a slide, from players’ tests and our own.';
+const heroKey = 'drifter-elegy-garage';
+const heroAlt = 'A corrugated workshop with two yellow roll-up doors, tire racks, and racing banners behind the Gellhorn drag strip, with tire marks across the lot in front, in GTA VI.';
+const gimg = (key: string, w = 1280) => `${base}images/guide/${key}-${w}.webp`;
+const carHref = (id: string) => `${base}${carPath(id)}`;
+const name = (v: VehicleOption) => `${v.make} ${v.model}`;
+
+// ---- cars (database) ----
+const driftCars = vehicleOptions.filter((v) => v.driftSetup === true);
+const noDrift = vehicleOptions.filter((v) => v.driftSetup === false);
+const byId = new Map(driftCars.map((v) => [v.id, v]));
+const groupDefs: { t: string; p: string; ids: string[] }[] = [
+  { t: 'Good to start with', p: 'Rear-wheel drive and easy to catch when the rear steps out. The Feroci is the most common beginner pick.', ids: ['karin-feroci', 'karin-futo'] },
+  { t: 'Need a careful build', p: 'The Gauntlet Hellfire spins its wheels easily. The Coquette, Cypher and Vectre often bounce off the rev limiter instead of shifting up. Upgrade the transmission and go easy on power.', ids: ['bravado-gauntlet-hellfire', 'invetero-coquette', 'ubermacht-cypher', 'emperor-vectre'] },
+  { t: 'All-wheel drive', p: 'They slide differently: the front wheels pull the car straight. Most drifters find them harder to hold at an angle.', ids: ['emperor-sultan', 'annis-elegy-retro-custom'] },
+];
+const grouped = new Set(groupDefs.flatMap((g) => g.ids));
+const groups = [
+  ...groupDefs.map((g) => ({ ...g, cars: g.ids.map((id) => byId.get(id)).filter((v): v is VehicleOption => Boolean(v)) })),
+  { t: 'More drift cars', p: '', ids: [], cars: driftCars.filter((v) => !grouped.has(v.id)).sort((a, b) => name(a).localeCompare(name(b))) },
+].filter((g) => g.cars.length);
+
+const facts: [string, string][] = [
+  ['Kit', 'Drift Setup wheel kit'],
+  ['Where', 'Vice Auto Customs'],
+  ['Cars', `${driftCars.length} known so far`],
+  ['Easiest to start', 'Feroci ’98'],
+  ['Gearbox', 'Automatic only'],
+  ['Practice', 'Behind the Gellhorn Dragway'],
+];
+
+const build: [string, string][] = [
+  ['Drift Setup', 'At Vice Auto Customs, under Pro Builds → Wheel Kits.'],
+  ['Transmission, level 1', 'It makes shifts quicker. Without it, the pauses between gears can end a slide.'],
+  ['Engine, only as much as the car needs', 'Slower cars like the Futo ’85 want the full upgrade. Strong cars like the Gauntlet Hellfire can stay stock: more power just turns into wheelspin.'],
+  ['Supercharger rather than turbo', 'It responds faster when you press the throttle. Turbo lag makes the power harder to control mid-slide.'],
+  ['Transmission, levels 2 and 3', 'Players report that they make the gears a little longer, which helps a car that keeps hitting the rev limiter mid-drift.'],
+  ['Tires', 'Grippier tires usually work better than the drift tires the kit comes with. See below.'],
+];
+
+const steps: [string, string][] = [
+  ['Turn in and kick it out', 'Lift off the throttle and give the handbrake a quick tap as you turn in. Don’t hold it: that scrubs off a lot of speed.'],
+  ['Catch it', 'As the rear steps out, countersteer.'],
+  ['Hold it with the throttle', 'More throttle swings the rear further round. Easing off lets the tires grip again and straightens the car.'],
+  ['Practice on a straight first', 'Swing the car left and right to learn how much throttle it needs before you try corners.'],
+];
+
+const advanced: [string, string][] = [
+  ['Brake taps', 'Once you’re sideways, a few light taps on the brake add angle without losing the slide.'],
+  ['Forcing a downshift', 'According to popeye, pulling the handbrake with the throttle on and then tapping the brake makes the game shift down. We haven’t found a second source for this yet.'],
+  ['A real handbrake', 'With the Drift Setup, the handbrake locks the rear wheels properly, according to BlackPanthaa. Without the kit, it acts more gently.'],
+];
+
+const videos = [
+  { t: 'How to Become a DRIFT KING!', ch: 'Arekkz Gaming', url: 'https://youtu.be/JLHX0vtwRyM', p: 'For beginners: which cars to start with, the basic technique and where to practice.' },
+  { t: 'How to Build the BEST Drift Car in GTA 6 – Full ‘Drift Setup’ Tuning Guide', ch: 'StevieWunderKid', url: 'https://www.youtube.com/watch?v=QbTyqyBFNnE', p: 'Tuning step by step: what the kit changes, power, transmission, tires and spoilers.' },
+];
+
+const toc: [string, string][] = [
+  ['cars', 'Drift cars'], ['setup', 'Drift Setup'], ['build', 'Build'], ['tires', 'Tires'],
+  ['technique', 'Technique'], ['practice', 'Where to practice'], ['videos', 'Videos'], ['faq', 'FAQ'],
+];
+
+const carList = driftCars.map(name).sort((a, b) => a.localeCompare(b));
+const listText = carList.length > 1 ? `${carList.slice(0, -1).join(', ')} and ${carList[carList.length - 1]}` : carList.join('');
+const faq: { q: string; a: string; aHtml?: string }[] = [
+  { q: 'Which cars can use the Drift Setup in GTA 6?', a: `Players have found ${driftCars.length} so far: ${listText}. More may turn up, so the list may not be complete.` },
+  { q: 'Where do you get the Drift Setup in GTA 6?', a: 'Only at Vice Auto Customs. Drive a car that can take it into the shop and open Pro Builds → Wheel Kits. If the car can’t take it, the option isn’t listed.' },
+  { q: 'What is the best drift car in GTA 6?', a: 'The Feroci ’98 is the most common pick for beginners. Experienced drifters rate rear-wheel-drive cars such as the Futo ’85 and Gauntlet Hellfire highest.' },
+  { q: 'Should I use drift tires or track tires for drifting?', a: 'Most players drift better on grippier tires. The Drift Setup comes with drift tires, but players who switched to track, sport or performance tires found the car easier to control at an angle.' },
+  { q: 'Can you drift without the Drift Setup?', a: 'Yes, players drift rear-wheel-drive cars without it, but the kit adds the steering angle for big drifts.' },
+];
+
+const sources = [
+  { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'December 13, 2026: drift and track tires show the same stats in the shop but don’t drive the same. December 16, 2026: drift technique (lift off, tap the handbrake, hold the angle with the throttle) and the practice lot behind the Gellhorn Dragway. December 2026: Drift Setup offered for the Sultan; Blista ’85 and Penumbra FF ’97 checked without it; automatic gearbox only.' },
+  { label: 'StevieWunderKid — ALL Confirmed Drift Setup Cars in GTA 6 (So Far!)', url: 'https://www.youtube.com/watch?v=kIVp5xY_WRg', note: 'Thirteen cars that take the Drift Setup, found by the creator and his community; Vice Auto Customs only. Transcript checked December 4, 2026.' },
+  { label: 'StevieWunderKid — How to Build the BEST Drift Car in GTA 6 - Full ‘Drift Setup’ Tuning Guide!', url: 'https://www.youtube.com/watch?v=QbTyqyBFNnE', note: 'What the kit changes, build order, transmission levels, supercharger versus turbo, nitrous, tires and spoilers. Transcript checked December 13, 2026.' },
+  { label: 'StevieWunderKid — Ranking ALL 13 Drift Setup Cars in GTA 6', url: 'https://youtu.be/KhwmfqX0p9g', note: 'Ranking of all 13 cars; Feroci as the best beginner car; Coquette, Cypher and Vectre fighting the rev limiter; the Elegy ’90 as all-wheel drive. Transcript checked December 16, 2026.' },
+  { label: 'Arekkz Gaming — GTA 6 - How to Become a DRIFT KING! (Best Drift Cars, Tips & Beginner’s Guide)', url: 'https://youtu.be/JLHX0vtwRyM', note: 'Drift tires swapped for sport or performance tires, technique, the Futo as a light learner car, most drift cars being tuners. Transcript checked December 16, 2026.' },
+  { label: 'StxnceUK — How Good Is GTA 6’s DRIFT Upgrade?', url: 'https://www.youtube.com/watch?v=qV2CFIpBpl8', note: 'Drift Setup on a stock Futo and a Sentinel ’85, before and after engine, transmission and turbo upgrades. Transcript checked December 4, 2026.' },
+  { label: 'SLAPTrain — GTA 6 - DRIFT Tires VS TRACK Tires', url: 'https://youtu.be/mxDeG-ftT7E', note: 'Track tires on a Drift Setup car holding the angle better. Transcript checked December 16, 2026.' },
+  { label: 'BlackPanthaa — About Drift Cars in GTA 6...', url: '', note: 'Drift Setup shown in the menu; the handbrake locking the rear wheels with the kit; transmission upgrade needed; wheelspin in the Gauntlet Hellfire; brake taps. Transcript checked December 16, 2026.' },
+  { label: 'babadafool — The BEST DRIFT BUILD IN GTA VI? (FUTO DRIFT SETUP)', url: 'https://youtu.be/P5qmobv6_9E', note: 'Performance tires working better than drift tires on a Futo. Transcript checked December 16, 2026.' },
+  { label: 'babadafool — HOW TO DRIFT IN GTA VI', url: '', note: 'Learning the car on a straight; nitrous to save a drift. Transcript checked December 17, 2026.' },
+  { label: 'Mark Roden — GTA 6 - The 10 BEST Drift Cars So Far!', url: 'https://youtu.be/Pkxk_SAbbYo', note: 'Feroci as the easiest all-rounder; all-wheel-drive cars harder to hold sideways. Transcript checked December 17, 2026.' },
+  { label: 'popeye — GTA 6 Drifting Explained: Custom Futo vs. Stock Skyline', url: 'https://youtu.be/ExAGfE6vke4', note: 'Drift tires and camber with the kit, brake taps, forcing a downshift. Transcript checked December 17, 2026.' },
+  { label: 'JoyShift — How to make a drift car in GTA 6', url: 'https://www.youtube.com/@joyshift', note: 'Track tires instead of drift tires, power and the rev limiter, longer gears with transmission upgrades, supercharger for throttle response. Transcript checked December 17, 2026.' },
+  { label: 'EenGamer — I Tested all 17 Wheel Kits in GTA 6', url: 'https://www.youtube.com/watch?v=5oc35fKqtlQ', note: 'Cars with the Drift Setup also sliding in normal driving. Transcript checked November 26, 2026.' },
+];
+
+const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url: pageUrl, mainEntityOfPage: pageUrl,
+    datePublished: `${UPDATED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
+    image: new URL(gimg(heroKey, 1920), Astro.site).href,
+    about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base
+  title={title}
+  description={description}
+  section="guide"
+  jsonLd={jsonLd}
+  ogImage={`images/guide/${heroKey}-1920.webp`}
+  ogImageWidth={1920}
+  ogImageHeight={1080}
+  ogImageAlt={heroAlt}
+  breadcrumbs={[{ name: 'Guide', path: 'guide/' }, { name: 'Drifting', path }]}
+>
+  <!-- ===== Hero ===== -->
+  <section class="wrap gp-hero">
+    <nav class="gp-crumbs" aria-label="Breadcrumb"><a href={`${base}guide/`}>Guide</a><span aria-hidden="true">/</span><span>Drifting</span></nav>
+    <p class="eyebrow">GTA VI Guide</p>
+    <h1 class="display">GTA 6 Drifting Guide</h1>
+    <div class="gp-top">
+      <div class="gp-top-img">
+        <img src={gimg(heroKey, 1280)} srcset={`${gimg(heroKey, 640)} 640w, ${gimg(heroKey, 1280)} 1280w, ${gimg(heroKey, 1920)} 1920w`} sizes="(max-width: 1000px) 100vw, 55vw" alt={heroAlt} width="1920" height="1080" fetchpriority="high" />
+      </div>
+      <div class="gp-top-txt">
+        <p class="gp-lead">Drifting in GTA VI starts at the mod shop. Only some cars can take the Drift Setup wheel kit, and with a few more upgrades they slide on demand.</p>
+        <p class="gp-body">This guide shows which cars take it, how to build one and how to hold a drift.</p>
+        <dl class="gp-facts">
+          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        <p class="gp-upd">From players’ tests and our own (PS5) · Updated <time datetime={UPDATED}>{updatedLabel}</time></p>
+      </div>
+    </div>
+    <nav class="dr-toc" aria-label="On this page">
+      {toc.map(([id, label]) => <a class="chip" href={`#${id}`}>{label}</a>)}
+    </nav>
+  </section>
+
+  <!-- ===== Cars ===== -->
+  <section class="wrap gp-sec" id="cars">
+    <p class="eyebrow">Drift cars</p>
+    <h2 class="lr-h2 display">Cars that take the Drift Setup</h2>
+    <p class="gp-intro">These {driftCars.length} cars can take the Drift Setup. Players are still finding more, so the list may not be complete.</p>
+    {groups.map((g) => (
+      <div class="dr-group">
+        <h3 class="gp-h3">{g.t}</h3>
+        {g.p && <p class="gp-intro">{g.p}</p>}
+        <div class="dr-cars">
+          {g.cars.map((v) => (
+            <a class="dr-car" href={carHref(v.id)}>
+              <span class="ph">
+                {v.photo
+                  ? <img src={`${base}images/vehicles/${v.id}-640.webp`} srcset={`${base}images/vehicles/${v.id}-640.webp 640w, ${base}images/vehicles/${v.id}-1280.webp 1280w`} sizes="(max-width: 600px) 50vw, 280px" alt="" width="640" height="360" loading="lazy" decoding="async" />
+                  : <img src={`${base}images/garage/garage-hero-placeholder-640.webp`} alt="" width="640" height="360" loading="lazy" decoding="async" />}
+                {v.driftSetupBasis === 'in_game' && <span class="dr-badge">Checked in game</span>}
+              </span>
+              <span class="bd"><small>{v.make}</small><b>{v.model}</b></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+    {noDrift.length > 0 && (
+      <p class="gp-small gp-foot">Checked without the Drift Setup: {noDrift.map((v, i) => <>{i > 0 && ', '}<a href={carHref(v.id)}>{v.model}</a></>)}.</p>
+    )}
+  </section>
+
+  <!-- ===== Drift Setup ===== -->
+  <section class="wrap gp-sec" id="setup">
+    <p class="eyebrow">The kit</p>
+    <h2 class="lr-h2 display">Getting the Drift Setup</h2>
+    <p class="gp-intro">The Drift Setup is only sold at <strong>Vice Auto Customs</strong>. Drive a car that can take it into the shop and open <strong>Pro Builds → Wheel Kits</strong>. If the car can’t take it, the option isn’t listed. Most of the cars that take it are tuners, but a few muscle, luxury and off-road cars do too, and not every tuner does. Check the list above before you drive over.</p>
+    <p class="gp-intro">The kit adds steering angle, cuts traction and tilts the wheels in at the top, so the car breaks loose much more easily. It comes with drift tires fitted. Expect the car to slide in everyday driving too, and to bounce off the rev limiter more often. Players drift rear-wheel-drive cars without it, but the kit makes holding a big angle far easier.</p>
+  </section>
+
+  <!-- ===== Build ===== -->
+  <section class="wrap gp-sec" id="build">
+    <p class="eyebrow">Build</p>
+    <h2 class="lr-h2 display">Building a drift car</h2>
+    <p class="gp-intro">The kit does most of the work. Most cars still need a few upgrades to keep a slide going. Add them in this order and test after each step.</p>
+    <ol class="dr-steps">
+      {build.map(([t, p]) => <li><b>{t}</b><span>{p}</span></li>)}
+    </ol>
+    <p class="gp-intro">A spoiler adds a little rear grip, but with the Drift Setup fitted you’ll barely feel it. Nitrous isn’t needed; some players use a short burst to save a drift that is running out of speed. What each upgrade does to your stats is in our <a href={`${base}guide/mod-shops/#upgrades`}>mod shop guide</a>.</p>
+  </section>
+
+  <!-- ===== Tires ===== -->
+  <section class="wrap gp-sec" id="tires">
+    <p class="eyebrow">Tires</p>
+    <h2 class="lr-h2 display">Drift tires or grippier tires?</h2>
+    <p class="gp-intro">The Drift Setup fits drift tires, and the shop shows them with the same Asphalt Handling as track tires, but they don’t drive the same. On the road, many players find them slippery: easy to kick out, hard to control. Most swap to grippier tires such as track, sport or performance tires and find the car easier to hold at an angle and through transitions. <strong>Whisler Motorsport</strong> at Gellhorn sells track tires. If your drifts keep ending in a spin, change the tires first.</p>
+  </section>
+
+  <!-- ===== Technique ===== -->
+  <section class="wrap gp-sec" id="technique">
+    <p class="eyebrow">Technique</p>
+    <h2 class="lr-h2 display">How to drift</h2>
+    <h3 class="gp-h3">Getting started</h3>
+    <ol class="dr-steps">
+      {steps.map(([t, p]) => <li><b>{t}</b><span>{p}</span></li>)}
+    </ol>
+    <p class="gp-intro">There is no manual gearbox: the game shifts for you. That is why the transmission and the amount of power matter so much for drifting.</p>
+    <h3 class="gp-h3">Advanced <span class="dr-status">Reported by players</span></h3>
+    <ul class="dr-adv">
+      {advanced.map(([t, p]) => <li><b>{t}</b><span>{p}</span></li>)}
+    </ul>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="wrap gp-sec" id="practice">
+    <p class="eyebrow">Practice</p>
+    <h2 class="lr-h2 display">Where to practice</h2>
+    <p class="gp-intro">The lot behind the Gellhorn Dragway grandstand, near Whisler Motorsport, is a good place to practice. Parked truck trailers make good markers to drift around, and you can change your setup at the shop between runs. The <a href={`${base}guide/#standouts`}>Drifter Elegy</a> waits in a garage behind the drag strip.</p>
+  </section>
+
+  <!-- ===== Videos (links only) ===== -->
+  <section class="wrap gp-sec" id="videos">
+    <p class="eyebrow">Videos</p>
+    <h2 class="lr-h2 display">Watch it done</h2>
+    <p class="gp-intro">Two videos we found most helpful. They open on YouTube.</p>
+    <div class="dr-vids">
+      {videos.map((v) => (
+        <a class="dr-vid" href={v.url} target="_blank" rel="noopener">
+          <span class="play" aria-hidden="true"></span>
+          <span class="bd"><small>{v.ch} · YouTube</small><b>{v.t}</b><span>{v.p}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="wrap gp-sec" id="faq" aria-labelledby="faq-h">
+    <p class="eyebrow">FAQ</p>
+    <h2 class="lr-h2 display" id="faq-h">Drifting FAQ</h2>
+    <div class="gf-faq card">
+      {faq.map((f) => (
+        <details>
+          <summary><h3>{f.q}</h3><span class="gf-faq-i" aria-hidden="true"></span></summary>
+          <p set:html={f.aHtml ?? f.a} />
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===== Sources ===== -->
+  <section class="wrap gp-sec gp-src" id="sources">
+    <p class="eyebrow">Sources</p>
+    <h2 class="lr-h2 display">How we checked</h2>
+    <p class="gp-intro">A car is on the list when at least two independent sources show it with the Drift Setup, or when we saw it in the game ourselves.</p>
+    <ul>
+      {sources.map((s) => <li>{s.url ? <a href={s.url} rel="noopener">{s.label}</a> : <b>{s.label}</b>}<span>{s.note}</span></li>)}
+    </ul>
+    <p class="gp-small">More on tuning, tires and wheel kits in the <a href={`${base}guide/#suspension`}>main guide</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .gp-hero { padding-top: 28px; }
+  .gp-crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--lr-muted); margin-bottom: 18px; }
+  .gp-crumbs a { color: var(--lr-soft); text-decoration: none; }
+  .gp-hero .eyebrow { margin: 0; }
+  .gp-hero h1 { margin: 10px 0 0; font-size: clamp(40px, 6vw, 64px); line-height: .95; }
+  .gp-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+  .gp-top-img { position: relative; border-radius: 10px; overflow: hidden; min-height: 380px; }
+  .gp-top-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gp-top-txt { display: flex; flex-direction: column; gap: 14px; }
+  .gp-lead { margin: 0; font-size: 20px; line-height: 1.45; font-weight: 600; }
+  .gp-body { margin: 0; font-size: 15px; line-height: 1.65; color: var(--lr-soft); }
+  .gp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--lr-line); border: 1px solid var(--lr-line); border-radius: 8px; overflow: hidden; }
+  .gp-facts div { background: var(--lr-card); padding: 12px 14px; }
+  .gp-facts dt { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-muted); }
+  .gp-facts dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .gp-upd { margin: auto 0 0; font-size: 13px; color: var(--lr-muted); }
+  .dr-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .gp-sec { padding-top: var(--lr-gap-sec); }
+  .gp-sec > .eyebrow { margin: 0; }
+  .gp-sec h2 { margin: 8px 0 0; }
+  .gp-intro { margin: 12px 0 0; max-width: 72ch; font-size: 16px; line-height: 1.65; color: var(--lr-soft); }
+  .gp-h3 { margin: 36px 0 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 22px; text-transform: uppercase; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .gp-small { margin: 0; font-size: 13px; color: var(--lr-muted); line-height: 1.5; }
+  .gp-foot { margin-top: 18px; }
+  .chip { font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--lr-line-strong); color: var(--lr-text); text-decoration: none; }
+  .chip:hover { border-color: var(--lr-pink); }
+  .dr-cars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+  .dr-car { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: var(--lr-text); }
+  .dr-car:hover { border-color: var(--lr-pink); }
+  .dr-car .ph { position: relative; aspect-ratio: 16 / 9; display: block; }
+  .dr-car img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dr-badge { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; }
+  .dr-car .bd { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .dr-car small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
+  .dr-car b { font-size: 16px; }
+  .dr-steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 1000px; }
+  .dr-steps li { counter-increment: s; position: relative; background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; padding: 14px 16px 14px 56px; display: flex; flex-direction: column; gap: 4px; }
+  .dr-steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--lr-pink); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .dr-steps b, .dr-adv b { font-size: 15px; }
+  .dr-steps span, .dr-adv span { font-size: 14px; line-height: 1.55; color: var(--lr-soft); }
+  .dr-status { font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--lr-line-strong); color: var(--lr-orange); }
+  .dr-adv { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; max-width: 72ch; }
+  .dr-adv li { display: flex; flex-direction: column; gap: 3px; padding-left: 14px; border-left: 2px solid var(--lr-line-strong); }
+  .dr-vids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; max-width: 1000px; }
+  .dr-vid { display: flex; gap: 16px; align-items: flex-start; background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; padding: 16px; text-decoration: none; color: var(--lr-text); }
+  .dr-vid:hover { border-color: var(--lr-pink); }
+  .dr-vid .play { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--lr-pink); position: relative; }
+  .dr-vid .play::after { content: ''; position: absolute; left: 19px; top: 15px; border-style: solid; border-width: 9px 0 9px 14px; border-color: transparent transparent transparent #fff; }
+  .dr-vid .bd { display: flex; flex-direction: column; gap: 4px; }
+  .dr-vid small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
+  .dr-vid b { font-size: 16px; line-height: 1.35; }
+  .dr-vid .bd > span { font-size: 14px; line-height: 1.5; color: var(--lr-soft); }
+  .gp-src ul { list-style: none; margin: 18px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .gp-src li { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+  .gp-src li span { color: var(--lr-muted); font-size: 13px; line-height: 1.5; }
+  .gf-faq p :global(a), .gp-body a, .gp-intro a, .gp-small a { color: var(--lr-orange); }
+  .gf-faq { margin-top: 20px; padding: 0; }
+  .gf-faq details + details { border-top: 1px solid var(--lr-line); }
+  .gf-faq summary { display: flex; align-items: center; gap: 16px; padding: 16px 18px; cursor: pointer; list-style: none; }
+  .gf-faq summary::-webkit-details-marker { display: none; }
+  .gf-faq summary:hover h3 { color: var(--lr-orange); }
+  .gf-faq h3 { flex: 1; margin: 0; font-size: var(--lr-h3-xs); font-weight: 700; line-height: 1.4; }
+  .gf-faq-i { position: relative; flex: none; width: 14px; height: 14px; }
+  .gf-faq-i::before, .gf-faq-i::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; border-radius: 1px; background: var(--lr-muted); transition: transform .15s; }
+  .gf-faq-i::after { transform: rotate(90deg); }
+  .gf-faq details[open] .gf-faq-i::after { transform: rotate(0); }
+  .gf-faq p { margin: -4px 0 0; padding: 0 18px 18px; font-size: 15px; line-height: 1.65; color: var(--lr-soft); }
+  @media (max-width: 1000px) {
+    .gp-top, .dr-vids { grid-template-columns: 1fr; }
+    .dr-cars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gp-top-img { min-height: 240px; }
+  }
+  @media (max-width: 700px) {
+    .dr-cars, .dr-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dr-steps { grid-template-columns: 1fr; }
+    .gp-lead { font-size: 18px; }
+  }
+</style>

@@ -112,9 +112,7 @@ export const CHECKED_AT: Record<string, string[]> = {
   'dinka-blista-compact': ['euroform-automotive'],
 };
 
-// Drift Setup: cars found to take it (StevieWunderKid, in the guide since 04.12.) and cars checked without it (our checks).
-export const DRIFT_YES = ['annis-elegy-retro-custom', 'bravado-gauntlet-hellfire', 'declasse-walton-l35-stock', 'emperor-sultan', 'emperor-vectre', 'fathom-fr36', 'invetero-coquette', 'karin-feroci', 'karin-futo', 'pfister-growler', 'ubermacht-cypher', 'ubermacht-sentinel-classic', 'vapid-dominator-gt'];
-export const DRIFT_NO = ['dinka-blista-compact'];
+// Drift Setup yes/no now comes from the database (vehicles.drift_setup, Fausto 17.12.2026): see vehicleOptions[].driftSetup.
 
 // Cars we fully measured (linked from the tests section).
 export const TESTED_CARS: [string, string][] = [
