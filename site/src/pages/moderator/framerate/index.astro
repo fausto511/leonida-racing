@@ -1,0 +1,67 @@
+---
+// Moderator: frame rate check (Fausto 17.12.2026, RS-0144). Checks from a lap video whether the game ran at the
+// standard 30 fps (GTA VI is capped at 30 fps on every console; higher only with unofficial patches).
+// Moderators only; the video stays on the device. Not linked publicly on purpose (method not advertised).
+// COPY: internal page, Claude (no Codex needed).
+import Base from '../../../layouts/Base.astro';
+import ModeratorShell from '../../../components/ModeratorShell.astro';
+---
+<Base title="Frame rate check — Moderator" description="Internal: check the game frame rate of a lap video." section="moderator" noindex>
+  <section class="wrap mod-wrap">
+    <ModeratorShell active="framerate">
+    <h1 class="display mod-title">Frame rate check</h1>
+    <p class="mod-lede">Checks whether a Gellhorn lap was driven at the standard 30 fps. Download the lap video (at least 720p), pick it here and wait about a minute. The video stays on your device.</p>
+
+    <div id="fr-backend" class="notice" hidden><strong>Backend not connected.</strong><span>The moderator check cannot run in this build.</span></div>
+    <div id="fr-auth" class="panel fr-box" hidden><p>Log in as a moderator to use this tool.</p></div>
+    <div id="fr-notmod" class="panel fr-box" hidden><p>This page is for moderators only.</p></div>
+
+    <div id="fr-body" class="panel fr-box" hidden>
+      <label class="fr-pick btn btn-p">Choose lap video<input type="file" id="fr-file" accept="video/*" hidden /></label>
+      <p class="fr-status" id="fr-status" role="status" aria-live="polite"></p>
+      <div class="fr-prog" id="fr-prog" hidden><div class="fr-bar" id="fr-bar"></div></div>
+      <div id="fr-out" class="fr-out" hidden></div>
+    </div>
+    </ModeratorShell>
+  </section>
+</Base>
+
+<style>
+  .fr-box { padding: 1rem 1.2rem; }
+  .fr-pick { cursor: pointer; }
+  .fr-status { margin: .8rem 0 .4rem; color: var(--lr-soft); font-size: 14px; }
+  .fr-prog { height: 6px; border-radius: 3px; background: var(--lr-line); overflow: hidden; max-width: 420px; }
+  .fr-bar { height: 100%; width: 0; background: var(--lr-pink, #e83e8c); transition: width .3s; }
+  .fr-out { margin-top: 1rem; }
+  :global(.fr-v) { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 6px; border: 1px solid var(--lr-line); line-height: 1.5; }
+  :global(.fr-ok) { border-color: #3c8d5a; background: rgba(60,141,90,.12); }
+  :global(.fr-bad) { border-color: #c0392b; background: rgba(192,57,43,.12); }
+  :global(.fr-unclear) { border-color: #c99a2e; background: rgba(201,154,46,.12); }
+  :global(.fr-t) { border-collapse: collapse; font-size: 14px; margin-bottom: 1rem; }
+  :global(.fr-t th), :global(.fr-t td) { padding: .35rem .8rem .35rem 0; text-align: left; border-bottom: 1px solid var(--lr-line); }
+  :global(.fr-sub) { margin: 0 0 .4rem; font-size: 14px; color: var(--lr-soft); }
+  :global(.fr-seq) { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .3rem .8rem; font-family: ui-monospace, monospace; font-size: 13px; }
+  :global(.fr-seq em) { font-style: normal; color: var(--lr-soft); margin-left: .5rem; }
+  :global(.fr-note) { font-size: 13px; color: var(--lr-soft); max-width: 70ch; }
+</style>
+
+<script>
+  import { getSupabase, backendConfigured } from '../../../scripts/supabase-client';
+  import { initFramerateCheck } from '../../../scripts/framerate-check';
+  const $ = (id: string) => document.getElementById(id)!;
+  let started = false;
+  async function init(session: any) {
+    $('fr-auth').hidden = Boolean(session); $('fr-body').hidden = true; $('fr-notmod').hidden = true;
+    if (!session) return;
+    const mod = await getSupabase().from('moderators').select('driver_id').limit(1);
+    if (mod.error || !mod.data?.length) { $('fr-notmod').hidden = false; return; }
+    $('fr-body').hidden = false;
+    if (!started) { started = true; initFramerateCheck(); }
+  }
+  if (!backendConfigured) $('fr-backend').hidden = false;
+  else {
+    const sb = getSupabase();
+    sb.auth.getSession().then(({ data }) => init(data?.session ?? null));
+    sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') init(s); });
+  }
+</script>

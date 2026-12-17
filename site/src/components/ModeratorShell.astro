@@ -5,7 +5,7 @@
 // driven by scripts/mod-shell.ts. Counters come from mod_overview(). Phones: the column folds
 // into a "Moderator menu" button above the page (folded by CSS from the first paint: no jump).
 import '../styles/mod.css';
-export type ModKey = 'overview' | 'laps' | 'events' | 'tracks' | 'times' | 'content' | 'crews' | 'calendar' | 'track-list' | 'roles' | 'vehicles' | 'drivers' | 'channels';
+export type ModKey = 'overview' | 'laps' | 'events' | 'tracks' | 'times' | 'content' | 'crews' | 'calendar' | 'track-list' | 'roles' | 'vehicles' | 'drivers' | 'channels' | 'framerate';
 interface Props { active: ModKey; subs?: { key: string; label: string }[]; }
 const { active, subs = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -16,6 +16,7 @@ const groups: { name: string; items: { key: ModKey; label: string; href: string;
     { key: 'laps', label: 'Laps', href: `${m}laps/`, count: 'laps_review,videos_check' },
     { key: 'events', label: 'Events', href: `${m}event-review/`, count: 'events_review,event_changes' },
     { key: 'tracks', label: 'Tracks', href: `${m}tracks/`, count: 'tracks' },
+    { key: 'framerate', label: 'Frame rate check', href: `${m}framerate/` },
   ] },
   { name: 'Reports', items: [
     { key: 'times', label: 'Times', href: `${m}reports/`, count: 'time_reports' },
