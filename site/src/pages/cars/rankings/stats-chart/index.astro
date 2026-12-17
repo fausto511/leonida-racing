@@ -236,7 +236,7 @@ const data = JSON.stringify({ cars, axes: AXES.map((a) => a.key), base });
   .rb-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 48px; }
   @media (min-width: 1101px) { .rb-inner > .glance { align-self: flex-end; margin-top: 0; } }
   .rb-copy { min-width: 0; max-width: 700px; }
-  .glance { flex: none; width: 380px; margin-top: 30px; padding: 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: rgba(20,20,31,.88); backdrop-filter: blur(6px); }
+  .glance { flex: none; width: 380px; margin-top: 30px; padding: 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); backdrop-filter: blur(6px); }
   .glance-eb { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-orange); }
   .gl-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--lr-line); font-size: 15px; color: var(--lr-soft); }
   .gl-row:first-of-type { border-top: 0; }

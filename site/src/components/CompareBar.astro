@@ -54,7 +54,7 @@ const data: Record<string, [string, string, boolean]> = Object.fromEntries(
 </script>
 
 <style>
-  .cmpbar { position: sticky; bottom: 0; z-index: 35; background: rgba(20,20,31,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--lr-line-strong); box-shadow: 0 -12px 30px var(--lr-shadow); }
+  .cmpbar { position: sticky; bottom: 0; z-index: 35; background: var(--lr-card); backdrop-filter: blur(10px); border-top: 1px solid var(--lr-line-strong); box-shadow: 0 -12px 30px var(--lr-shadow); }
   .cmpbar[hidden] { display: none; }
   /* the bar takes over the footer's top gap, so at the end of the page it sits directly on the footer (Fausto: no gap) */
   .cmpbar { margin-top: var(--gh-gap-section); }
