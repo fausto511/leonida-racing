@@ -650,6 +650,65 @@ const vehicleIndex = [...vehicleOptions]
     }
   }
 
+  function show(v: View, updateHash = true) {
+    view = v;
+    $('mg-v-cars').hidden = v !== 'cars';
+    $('mg-v-wish').hidden = v !== 'wishlist';
+    $('mg-v-coll').hidden = v !== 'collection';
+    $('mg-v-gar').hidden = v !== 'garages';
+    $('mg-tab-gar').setAttribute('aria-selected', String(v === 'garages'));
+    $('mg-tab-coll').setAttribute('aria-selected', String(v === 'collection'));
+    $('mg-tab-cars').setAttribute('aria-selected', String(v === 'cars'));
+    $('mg-tab-wish').setAttribute('aria-selected', String(v === 'wishlist'));
+    if (cta) cta.textContent = v === 'wishlist' ? 'Add to wishlist' : v === 'garages' ? 'Add garages' : 'Add a car you own';
+    if (updateHash) history.replaceState(null, '', v === 'cars' ? location.pathname + location.search : `#${v}`);
+  }
+  const viewFromHash = (): View => (location.hash === '#wishlist' ? 'wishlist' : location.hash === '#collection' ? 'collection' : location.hash === '#garages' ? 'garages' : 'cars');
+
+  function renderPicker() {
+    const q = pq.value.trim().toLowerCase();
+    const have = new Set(owned), want = new Set(wish);
+    const list = all.filter((v) => !q || `${v.make} ${v.model} ${v.classes}`.toLowerCase().includes(q));
+    const groups = new Map<string, V[]>();
+    list.forEach((v) => groups.set(v.cls, [...(groups.get(v.cls) ?? []), v]));
+    // owned cars can't be added again; for the wishlist, cars already on it are off too
+    const off = (id: string) => have.has(id) || (pickFor === 'wishlist' && want.has(id));
+    const tag = (id: string) => have.has(id) ? 'Owned' : want.has(id) ? 'On wishlist' : '';
+    plist.innerHTML = list.length
+      ? [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([cls, vs]) =>
+          `<p class="mg-group">${esc(cls)}</p>` + vs.map((v) =>
+            `<button type="button" class="mg-opt" data-pick="${esc(v.id)}"${off(v.id) ? ' disabled' : ''}>${logo(v)}<span>${makeHtml(v)}${esc(v.model)}</span>${tag(v.id) ? `<span class="mg-have">${tag(v.id)}</span>` : ''}</button>`).join('')).join('')
+      : '<p class="mg-none">No car matches your search.</p>';
+  }
+
+  function openPicker(list: View) {
+    pickFor = list;
+    $('mg-picker-title').textContent = list === 'cars' ? 'Add a car you own' : 'Add to your wishlist';
+    pq.value = '';
+    renderPicker();
+    picker.showModal();
+    plist.scrollTop = 0;
+    // no auto-focus on phones: the keyboard would cover the list
+    if (window.matchMedia('(pointer: fine)').matches) pq.focus();
+  }
+
+  async function own(id: string) {
+    await setOwned(me!, id, true); // the database also takes it off the wishlist
+    owned = [...owned.filter((x) => x !== id), id];
+    wish = wish.filter((x) => x !== id);
+  }
+
+  document.querySelector('.mg-seg')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
+    if (b) show(b.dataset.view as View);
+  });
+  document.querySelector('.cx-seg')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-group]');
+    if (!b) return;
+    groupBy = b.dataset.group as typeof groupBy; showAll = false;
+    document.querySelectorAll('.cx-seg [data-group]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    renderColl();
+  });
   $('cx-more').addEventListener('click', () => { showAll = !showAll; renderColl(); });
   $('mg-almost-a').addEventListener('click', (e) => { e.preventDefault(); show('collection'); window.scrollTo({ top: 0 }); });
   window.addEventListener('hashchange', () => show(viewFromHash(), false));
