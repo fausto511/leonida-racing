@@ -43,7 +43,7 @@ async function brandMark(height = 46) {
 const backdrop = () => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs>
     <radialGradient id="g" cx="88%" cy="8%" r="75%"><stop offset="0" stop-color="${ORANGE}" stop-opacity=".30"/><stop offset="1" stop-color="${ORANGE}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141422"/><stop offset="1" stop-color="${BG}"/></linearGradient>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14141F"/><stop offset="1" stop-color="${BG}"/></linearGradient>
   </defs>
   <rect width="100%" height="100%" fill="url(#v)"/><rect width="100%" height="100%" fill="url(#g)"/>
   <rect x="0" y="${H - 10}" width="${W}" height="10" fill="${ORANGE}"/>

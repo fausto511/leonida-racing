@@ -125,7 +125,7 @@ export function chartSvg(cars: ChartCar[], s: ChartState, base: string, w = 960,
   const order = (o: (typeof pos)[number]) => (hl.has(o.c.id) ? 3 : isOn(o.c, s) ? 2 : 1);
   const dots = [...pos].sort((a, b) => order(a) - order(b)).map(({ c, px, py }) => {
     const on = isOn(c, s), isHl = hl.has(c.id);
-    const fill = isHl ? '#F24B9D' : on ? (focused(s) ? '#FF955A' : '#B4B4C2') : '#3A3A4E';
+    const fill = isHl ? '#F24B9D' : on ? (focused(s) ? '#FF955A' : '#B4B4C2') : '#55556A';
     const label = `${carName(c)}: ${ax.short} ${fmt(ax, c.v[s.x]!)}, ${ay.short} ${fmt(ay, c.v[s.y]!)}`;
     return `<a href="${base}cars/vehicles/${c.id}/" class="sc-dot${on ? '' : ' is-off'}${isHl ? ' is-hl' : ''}" data-id="${c.id}" aria-label="${esc(label)}"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isHl ? r + 1.5 : r}" fill="${fill}"${on || isHl ? '' : ' fill-opacity=".9"'}/><title>${esc(label)}</title></a>`;
   }).join('');

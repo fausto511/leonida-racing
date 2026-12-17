@@ -302,7 +302,7 @@ const chartLink = chartHref(base, { cls: cls?.name ?? null });
   /* ---- waiting tiles (look of "No lap yet in these cars") ---- */
   .rk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .rk-tile { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; background: var(--lr-raised); min-width: 0; color: var(--lr-text); text-decoration: none; }
-  .rk-tile:hover { background: #242436; }
+  .rk-tile:hover { background: linear-gradient(var(--lr-white-hover), var(--lr-white-hover)), var(--lr-raised); }
   .rk-all { display: inline-block; margin-top: 14px; }
 
   /* ---- more in Cars ---- */
