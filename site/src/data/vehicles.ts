@@ -49,6 +49,8 @@ export interface VehicleOption {
   // not available, unset = unknown. Basis: 'in_game' (our check) or 'two_sources' (2 independent sources).
   driftSetup?: boolean;
   driftSetupBasis?: 'in_game' | 'two_sources';
+  // true = drive comes from GTA VI data (2 sources), not from GTA V (Fausto 17.12.2026)
+  driveGta6?: boolean;
 }
 
 // RULE (Fausto, 2026-09-30): vehicleOptions lists ONLY vehicles whose GTA VI
@@ -73,6 +75,7 @@ interface GeneratedVehicle {
   game_type?: string | null; era?: string | null; storage?: number | null; seats_cab?: number | null; nitrous_available?: boolean | null;
   specialist?: string | null; tracker?: string | null; key_cloner_required?: boolean | null;
   drift_setup?: boolean | null; drift_setup_basis?: string | null;
+  drive_gta6?: boolean | null;
   updated_at?: string | null;
 }
 // In-game stats (0-10) and ratings shown in the GTA VI vehicle menu (RS-0074, DEC-0132).
@@ -119,6 +122,7 @@ export const vehicleOptions: VehicleOption[] = (generated.vehicles as GeneratedV
   ...(v.key_cloner_required != null ? { keyCloner: v.key_cloner_required } : {}),
   ...(v.drift_setup != null ? { driftSetup: v.drift_setup } : {}),
   ...(v.drift_setup_basis === 'in_game' || v.drift_setup_basis === 'two_sources' ? { driftSetupBasis: v.drift_setup_basis } : {}),
+  ...(v.drive_gta6 ? { driveGta6: true } : {}),
 }));
 
 // Standouts (DEC-0256, Fausto 01.12.2026): NOT in vehicleOptions (no page, list, ranking or count yet).

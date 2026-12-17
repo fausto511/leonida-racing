@@ -44,7 +44,7 @@ if (!URL_ || !KEY) {
 }
 
 const [vehicles, values, previous, releases] = await Promise.all([
-  getAll('vehicles?select=vehicle_id,make,model,manufacturer_logo_slug,classes,seats,seats_cab,drive,acquisition,has_photo,release_id,first_seen_in,first_seen_url,first_seen_timestamp,real_life_inspiration,family,previous_games,sellable,other_names,game_type,era,storage,nitrous_available,specialist,tracker,key_cloner_required,drift_setup,drift_setup_basis,base_vehicle_id,standout_set,location_text,location_video_url,location_area,location_needs,has_location_map,style,updated_at,created_at&order=make.asc,model.asc,vehicle_id.asc'),
+  getAll('vehicles?select=vehicle_id,make,model,manufacturer_logo_slug,classes,seats,seats_cab,drive,acquisition,has_photo,release_id,first_seen_in,first_seen_url,first_seen_timestamp,real_life_inspiration,family,previous_games,sellable,other_names,game_type,era,storage,nitrous_available,specialist,tracker,key_cloner_required,drift_setup,drift_setup_basis,drive_gta6,base_vehicle_id,standout_set,location_text,location_video_url,location_area,location_needs,has_location_map,style,updated_at,created_at&order=make.asc,model.asc,vehicle_id.asc'),
   getAll('vehicle_values?status=eq.current&select=vehicle_id,metric,tuning,value,source_type,method,game_release_id,platform,measured_at,evidence_url,created_at,condition&order=vehicle_id.asc,metric.asc,value_id.asc'),
   // RS-0130: replaced values, so the home page can show "Updated" with the old value
   getAll('vehicle_values?status=eq.superseded&select=vehicle_id,metric,tuning,value,created_at&order=created_at.desc,value_id.asc', 3000),
