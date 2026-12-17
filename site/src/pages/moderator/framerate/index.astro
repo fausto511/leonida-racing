@@ -31,12 +31,12 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
   .fr-pick { cursor: pointer; }
   .fr-status { margin: .8rem 0 .4rem; color: var(--lr-soft); font-size: 14px; }
   .fr-prog { height: 6px; border-radius: 3px; background: var(--lr-line); overflow: hidden; max-width: 420px; }
-  .fr-bar { height: 100%; width: 0; background: var(--lr-pink, #e83e8c); transition: width .3s; }
+  .fr-bar { height: 100%; width: 0; background: var(--lr-pink); transition: width .3s; }
   .fr-out { margin-top: 1rem; }
   :global(.fr-v) { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 6px; border: 1px solid var(--lr-line); line-height: 1.5; }
-  :global(.fr-ok) { border-color: #3c8d5a; background: rgba(60,141,90,.12); }
-  :global(.fr-bad) { border-color: #c0392b; background: rgba(192,57,43,.12); }
-  :global(.fr-unclear) { border-color: #c99a2e; background: rgba(201,154,46,.12); }
+  :global(.fr-ok) { border-color: var(--lr-lime-border); background: var(--lr-lime-fill); }
+  :global(.fr-bad) { border-color: var(--lr-coral-border); background: var(--lr-coral-fill); }
+  :global(.fr-unclear) { border-color: var(--lr-orange-border); background: var(--lr-orange-fill); }
   :global(.fr-t) { border-collapse: collapse; font-size: 14px; margin-bottom: 1rem; }
   :global(.fr-t th), :global(.fr-t td) { padding: .35rem .8rem .35rem 0; text-align: left; border-bottom: 1px solid var(--lr-line); }
   :global(.fr-sub) { margin: 0 0 .4rem; font-size: 14px; color: var(--lr-soft); }
