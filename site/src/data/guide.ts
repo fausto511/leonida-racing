@@ -119,6 +119,9 @@ const IMG = {
   // Fausto 30.11.2026: garage photos (Visual/locations/Garages). Alt/captions: Claude placeholders -> Codex.
   delRioGarage: img('del-rio-boulevard-garage', W3, 1920, 1080, 'A white concrete garage with a closed roller door behind a chain-link fence in La Perle, Vice City, with high-rise towers rising behind the trees in GTA VI.', 'The Del Rio Boulevard Garage in La Perle, free once you follow Vanessa’s laptop clue. Leonida Racing in-game screenshot (PS5).'),
   portGellhornGarage: img('port-gellhorn-station-garage', W3, 1920, 1080, 'A weathered wooden garage with a dark roller door, a Loading Area sign, a propane tank and old tires on the grass at Port Gellhorn Station in GTA VI.', 'Port Gellhorn Station Garage, unlocked after “Daily Driver.” Leonida Racing in-game screenshot (PS5).'),
+  // Fausto 17.12.2026: fuel section (Visual/locations/ron gas station.png, ev station.png). Alt/captions: Claude placeholders -> Codex.
+  fuelStation: img('fuel-gas-station', W3, 1920, 1080, 'A RON gas station in GTA VI with orange canopies over the pumps, a tall price sign listing gas, diesel and car wash prices, and palm trees behind.', 'A RON gas station. Leonida Racing in-game screenshot (PS5).'),
+  evCharging: img('ev-charging', W3, 1920, 1080, 'Two electric sedans parked at white charging posts marked with EV signs, in front of palm trees and high-rise buildings, in GTA VI.', 'Electric cars charge at EV stations instead of pumps. Leonida Racing in-game screenshot (PS5).'),
   randyBoard: img('randy-wanted-board', W3, 1920, 1080, 'Randy points at a whiteboard headed “Wanted” with a handwritten list of cars, some crossed out in red, at Leonida Auto World in GTA VI.', 'Randy’s “Wanted” board at Leonida Auto World. Leonida Racing in-game screenshot (PS5).'),
   rentalLineup: img('gellhorn-rental-lineup', W3, 1920, 1080, 'Three race-prepared rental cars under tents in the Gellhorn paddock, with traffic cones and stacked tires around them, in GTA VI.', 'Race-prepared rental cars in the Gellhorn paddock. Leonida Racing in-game screenshot (PS5).'),
   circuitEmpty: img('circuit-empty', [640, 1280, 1672], 1672, 941, 'An empty race circuit lined with palms, fencing, and blue and red painted trackside areas in GTA VI.', 'The circuit from official GTA VI footage, with the race cars digitally removed for a clearer view of the track.'),
@@ -664,6 +667,7 @@ export const guideSections: GuideSection[] = [
     id: 'fuel',
     title: 'Fuel, EV Charging, and Gas-Station Repairs',
     status: 'Tested in the game',
+    images: [IMG.fuelStation, IMG.evCharging],
     paragraphs: [
       `While you drive, three gauges sit at the bottom left of the screen: fuel, engine health, and nitrous.`,
       `Fuel is part of every drive: when the tank runs low, you refuel at a gas station. PC Gamer reports that electric vehicles use charging points instead and that fuel lasts long enough that stops are infrequent.`,
