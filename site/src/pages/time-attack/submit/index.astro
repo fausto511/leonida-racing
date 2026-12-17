@@ -249,6 +249,8 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
           <p>Is your video public on YouTube? Add the leaderboard link to the description and help others find Leonida Racing.</p>
           <button type="button" class="btn btn-s btn-sm" id="share-copy">Copy leaderboard link</button>
         </div>
+        <!-- Lap Analyzer hint (Fausto 17.12.2026): only after submitting, Gellhorn only (the submit page is Gellhorn-only). COPY: Claude placeholder -> Codex. -->
+        <p class="sb-done-la">Want to see where you lose time? Check your recording against the world record in the <a href={`${base}time-attack/lap-analyzer/`}>Lap Analyzer</a>.</p>
         <div class="sb-done-a">
           <button type="button" class="btn btn-p" id="submit-another">Submit another lap</button>
           <a class="btn btn-s" href={`${base}time-attack/gellhorn-international-raceway/`}>Leaderboard</a>
@@ -408,6 +410,9 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   .sb-done-season :global(b) { color: var(--lr-orange); }
   .sb-done-season :global(a) { color: var(--lr-orange); }
   .sb-done-share { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 10px 0 0; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .sb-done-la { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--lr-soft); }
+  .sb-done-la a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .sb-done-la a:hover { color: var(--lr-orange); }
   .sb-done-share p { margin: 0; flex: 1 1 260px; font-size: 14px; line-height: 1.5; color: var(--lr-soft); }
   .sb-done-a { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
