@@ -47,12 +47,21 @@ const base = import.meta.env.BASE_URL;
           </div>
           <!-- moderator pages (RS-0102): find one entry among many; crews and tracks A–Z, events by date -->
           <label class="list-q" id="list-q-wrap" hidden><span class="list-q-sr">Search this list</span><input type="search" id="list-q" placeholder="Search…" autocomplete="off" /></label>
+          {mode === 'moderator' && tab === 'crews' && (<div class="mx-tools" id="mx-tools" hidden></div>)}
           <div class="list" id="list"></div>
           <p class="list-empty" id="list-empty" hidden>Nothing here yet.</p>
           <p class="list-error" id="list-error" hidden></p>
         </div>
 
         <div class="panel editor-panel">
+          <!-- Moderator overview standard (DEC-0286, Fausto 17.12.2026): detail header + tabs -->
+          {mode === 'moderator' && tab === 'crews' && (<div class="mx-dh" id="mx-dh" hidden></div>)}
+          {mode === 'moderator' && tab === 'crews' && (
+            <div class="hc-cv" id="mx-cv" role="tablist" aria-label="Crew" hidden>
+              <button type="button" role="tab" data-mx="card" aria-selected="true">Crew card</button>
+              <button type="button" role="tab" data-mx="members" aria-selected="false">Members <span class="hc-cv-n" id="mx-cv-n"></span></button>
+            </div>
+          )}
           <p class="editor-placeholder" id="editor-placeholder">Select an entry on the left or create a new one.</p>
           <!-- My Account > Crews (DEC-0190): Members (default) | Crew card | Discord feed -->
           {mode === 'crew' && (
@@ -474,6 +483,9 @@ const base = import.meta.env.BASE_URL;
 
   const rootEl = $('hc-root');
   const FIXED_TAB = rootEl.dataset.tab ?? '';
+  // Moderator > Crews: overview table + detail column (moderator overview standard, DEC-0286)
+  const MX = MODE === 'moderator' && FIXED_TAB === 'crews';
+  if (MX) rootEl.classList.add('mx');
   // Moderator pages (RS-0102 stage 2): list filters from the left column ('hc-filter'), counts back ('hc-counts')
   // Start view from ?view= (the page's left column sets it); own read so script order doesn't matter
   const urlView = new URLSearchParams(location.search).get('view') ?? '';
@@ -527,6 +539,7 @@ const base = import.meta.env.BASE_URL;
     qWrap.hidden = false;
     (qWrap.querySelector('input') as HTMLInputElement).placeholder = { crews: 'Search name or tag…', events: 'Search title, host or place…', tracks: 'Search track name…' }[FIXED_TAB]!;
     qWrap.querySelector('input')!.addEventListener('input', (e) => { listQ = (e.target as HTMLInputElement).value.trim().toLowerCase(); renderList(); });
+    if (MX) qWrap.hidden = true; // the overview toolbar has its own search
   }
   rootEl.addEventListener('hc-filter', (e) => {
     const key = String((e as CustomEvent).detail ?? '');
@@ -676,6 +689,7 @@ const base = import.meta.env.BASE_URL;
     if (kind === 'roles') { renderRolesList(); return; }
     if (kind === 'requests') { renderRequestsList(); return; }
     if (kind === 'tracks') { renderTracksList(); return; }
+    if (MX && kind === 'crews') { renderMx(); return; }
     const rows = applyFilter(kind, kind === 'crews' ? visibleCrews() : visibleEvents());
     listTitleEl.textContent = kind === 'crews' ? (isMod ? 'Crews' : 'My crews') : (isMod ? 'Events' : 'My events');
     newBtn.textContent = kind === 'crews' ? '+ New crew' : '+ New event';
@@ -820,6 +834,147 @@ const base = import.meta.env.BASE_URL;
     $('members-panel').hidden = which !== 'crews' || !selectedId;
     applyCrewView();
     applyEventView();
+    if (MX) mxLayout();
+  }
+
+  // ------------------------------------------------------------ moderator overview (DEC-0286)
+  // One layout for moderator lists: toolbar (search, filters, quick filters) + table; a row opens the
+  // detail column. Wide screens keep a compact list next to it, smaller ones show the detail alone.
+  // State lives in the URL (?q=&region=&focus=&lang=&more=&quick=&sort=&dir=&crew=) so a link shows
+  // another moderator the same view. COPY: Claude placeholders -> Codex.
+  type MxState = { q: string; region: string; focus: string; lang: string; more: string; quick: string; sort: string; dir: number };
+  const mxP = new URLSearchParams(location.search);
+  const mx: MxState = { q: mxP.get('q') ?? '', region: mxP.get('region') ?? '', focus: mxP.get('focus') ?? '', lang: mxP.get('lang') ?? '', more: mxP.get('more') ?? '', quick: mxP.get('quick') ?? '', sort: mxP.get('sort') ?? 'name', dir: mxP.get('dir') === '-1' ? -1 : 1 };
+  let mxView: 'card' | 'members' = 'card';
+  let mxBooted = false;
+  const mxActive = (id: string) => members.filter((m) => m.crew_id === id && m.status === 'active').length;
+  const mxIsNew = (c: any) => Date.now() - new Date(c.created_at).getTime() < 7 * 864e5;
+  const MX_MORE: Record<string, [string, (c: any) => boolean]> = {
+    official: ['Official', (c) => Boolean(c.is_official)], verified: ['Verified', (c) => Boolean(c.is_verified)],
+    launch: ['Launch Crew', (c) => Boolean(c.is_launch_crew)], featured: ['Featured', (c) => Boolean(c.is_featured)],
+    partner: ['Partner', (c) => Boolean(c.is_partner)], empty: ['No members', (c) => mxActive(c.crew_id) === 0],
+  };
+  const MX_QUICK: Record<string, [string, (c: any) => boolean]> = {
+    requests: ['Open requests', (c) => pendingFor(c.crew_id) > 0], hidden: ['Hidden', (c) => !c.is_published], new: ['New this week', mxIsNew],
+  };
+  const mxFilterCount = () => ['q', 'region', 'focus', 'lang', 'more', 'quick'].filter((k) => (mx as any)[k]).length;
+  function mxRows(): any[] {
+    const q = mx.q.trim().toLowerCase();
+    let out = crews.filter((c) => (!q || `${c.name} ${c.tag} ${c.slug ?? ''}`.toLowerCase().includes(q))
+      && (!mx.region || c.region === mx.region) && (!mx.focus || (c.focus ?? []).includes(mx.focus))
+      && (!mx.lang || (c.languages ?? []).includes(mx.lang)) && (!mx.more || MX_MORE[mx.more]?.[1](c))
+      && (!mx.quick || MX_QUICK[mx.quick]?.[1](c)));
+    const key: Record<string, (c: any) => number | string> = { name: (c) => String(c.name).toLowerCase(), members: (c) => mxActive(c.crew_id), requests: (c) => pendingFor(c.crew_id), added: (c) => new Date(c.created_at).getTime() };
+    const k = key[mx.sort] ?? key.name;
+    out = [...out].sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : 0) * mx.dir || String(a.name).localeCompare(String(b.name)); });
+    return out;
+  }
+  function mxUrl() {
+    const u = new URL(location.href);
+    (['q', 'region', 'focus', 'lang', 'more', 'quick'] as const).forEach((k) => (mx[k] ? u.searchParams.set(k, mx[k]) : u.searchParams.delete(k)));
+    mx.sort !== 'name' ? u.searchParams.set('sort', mx.sort) : u.searchParams.delete('sort');
+    mx.dir === -1 ? u.searchParams.set('dir', '-1') : u.searchParams.delete('dir');
+    const sel = selectedId ? crews.find((c) => c.crew_id === selectedId) : null;
+    sel ? u.searchParams.set('crew', sel.slug) : u.searchParams.delete('crew');
+    history.replaceState(null, '', u);
+  }
+  function mxTools() {
+    const el = $('mx-tools'); el.hidden = false;
+    if (!el.dataset.built) {
+      el.dataset.built = '1';
+      const opt = (v: string, l: string) => `<option value="${esc(v)}">${esc(l)}</option>`;
+      const langs = [...new Set(crews.flatMap((c) => c.languages ?? []))].sort((a, b) => languageLabel(a).localeCompare(languageLabel(b)));
+      el.innerHTML = `<div class="mx-row">
+          <label class="ui-search mx-q"><input type="search" id="mx-q" placeholder="Search name or tag…" aria-label="Search crews" autocomplete="off" /></label>
+          <select id="mx-region" class="mx-sel mx-wide" aria-label="Region">${opt('', 'All regions')}${Object.entries(crewRegionLabels).map(([v, l]) => opt(v, l)).join('')}</select>
+          <select id="mx-focus" class="mx-sel mx-wide" aria-label="Focus">${opt('', 'All focus')}${Object.entries(focusLabels).map(([v, l]) => opt(v, l)).join('')}</select>
+          <select id="mx-lang" class="mx-sel mx-wide" aria-label="Language">${opt('', 'All languages')}${langs.map((v) => opt(v, languageLabel(v))).join('')}</select>
+          <select id="mx-more" class="mx-sel mx-wide" aria-label="More filters">${opt('', 'More filters')}${Object.entries(MX_MORE).map(([v, [l]]) => opt(v, l)).join('')}</select>
+          <span class="mx-new" id="mx-new-slot"></span>
+        </div>
+        <div class="mx-row mx-quick" id="mx-quick"></div>
+        <p class="mx-af" id="mx-af" hidden></p>`;
+      $('mx-new-slot').append(newBtn);
+      const bind = (id: string, k: keyof MxState) => $<HTMLInputElement>(id).addEventListener('input', (e) => { (mx as any)[k] = (e.target as HTMLInputElement).value; renderMx(); });
+      bind('mx-q', 'q'); bind('mx-region', 'region'); bind('mx-focus', 'focus'); bind('mx-lang', 'lang'); bind('mx-more', 'more');
+      $('mx-quick').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-quick]'); if (!b) return; mx.quick = mx.quick === b.dataset.quick ? '' : b.dataset.quick!; renderMx(); });
+      $('mx-af').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-clear]')) return; Object.assign(mx, { q: '', region: '', focus: '', lang: '', more: '', quick: '' }); renderMx(); });
+    }
+    const set = (id: string, v: string) => { const i = $<HTMLInputElement>(id); if (i.value !== v) i.value = v; i.classList.toggle('is-on', Boolean(v)); };
+    set('mx-q', mx.q); set('mx-region', mx.region); set('mx-focus', mx.focus); set('mx-lang', mx.lang); set('mx-more', mx.more);
+    $('mx-quick').innerHTML = Object.entries(MX_QUICK).map(([k, [l, f]]) => { const n = crews.filter(f).length; return `<button type="button" class="mx-chip${mx.quick === k ? ' is-on' : ''}${k === 'requests' && n ? ' is-work' : ''}" data-quick="${k}" aria-pressed="${mx.quick === k}">${esc(l)} <span>${n}</span></button>`; }).join('');
+  }
+  function renderMx() {
+    mxTools();
+    newBtn.textContent = '+ New crew'; newBtn.hidden = !isMod;
+    const rows = mxRows(); const n = mxFilterCount();
+    const af = $('mx-af'); af.hidden = n === 0;
+    af.innerHTML = `${n} filter${n === 1 ? '' : 's'} on · ${rows.length} of ${crews.length} crews · <button type="button" class="mx-link" data-clear>Clear all</button>`;
+    const th = (k: string, l: string, cls = '') => `<th scope="col" class="${cls}"${k ? ` aria-sort="${mx.sort === k ? (mx.dir === 1 ? 'ascending' : 'descending') : 'none'}"` : ''}>${k ? `<button type="button" class="mx-sort" data-sort="${k}">${l}${mx.sort === k ? (mx.dir === 1 ? ' ↑' : ' ↓') : ''}</button>` : l}</th>`;
+    const d = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const focusTxt = (f: string[]) => { const l = (f ?? []).map((x) => (focusLabels as any)[x] ?? x); return l.length > 2 ? `${l.slice(0, 2).join(', ')} +${l.length - 2}` : l.join(', '); };
+    const badges = (c: any) => Object.entries(MX_MORE).filter(([k, [, f]]) => k !== 'empty' && f(c)).map(([, [l]]) => `<span class="mx-b">${esc(l.replace(' Crew', ''))}</span>`).join('');
+    listEl.innerHTML = rows.length ? `<div class="mx-scroll"><table class="mx-t"><thead><tr>${th('name', 'Crew')}${th('members', 'Members', 'num mx-m')}${th('requests', 'Requests', 'num')}${th('', 'Region', 'mx-c')}${th('', 'Lang.', 'mx-c')}${th('', 'Focus', 'mx-c')}${th('', 'Badges', 'mx-c')}${th('added', 'Added', 'mx-c')}</tr></thead><tbody>${rows.map((c) => {
+      const req = pendingFor(c.crew_id);
+      return `<tr class="mx-r${c.crew_id === selectedId ? ' is-active' : ''}" data-id="${esc(c.crew_id)}" tabindex="0"><td><div class="mx-crew">${crewTagHtml(c.tag, c.color, 'sm')}<span><b>${esc(c.name)}</b>${c.is_published ? '' : ' <span class="li-pill draft">Hidden</span>'}</span></div></td><td class="num mx-m">${mxActive(c.crew_id)}</td><td class="num">${req ? `<span class="mx-work">${req}<span class="mx-long"> new</span></span>` : '–'}</td><td class="mx-c mx-nw">${esc(regionLabel(c.region))}</td><td class="mx-c mx-nw">${esc((c.languages ?? []).map((x: string) => x.toUpperCase()).join(', '))}</td><td class="mx-c">${esc(focusTxt(c.focus))}</td><td class="mx-c">${badges(c)}</td><td class="mx-c">${esc(d(c.created_at))}</td></tr>`;
+    }).join('')}</tbody></table></div>` : `<p class="mx-none">No crew matches these filters. <button type="button" class="mx-link" data-clear-list>Clear all filters</button></p>`;
+    listEmptyEl.hidden = true;
+    mxUrl();
+    if (!mxBooted) { mxBooted = true; const slug = mxP.get('crew'); const row = slug ? crews.find((c) => c.slug === slug) : null; if (row) openCrew(row); }
+  }
+  if (MX) {
+    listEl.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const s = t.closest<HTMLElement>('[data-sort]');
+      if (s) { const k = s.dataset.sort!; mx.dir = mx.sort === k ? -mx.dir : k === 'name' ? 1 : -1; mx.sort = k; renderMx(); return; }
+      if (t.closest('[data-clear-list]')) { Object.assign(mx, { q: '', region: '', focus: '', lang: '', more: '', quick: '' }); renderMx(); }
+      const r = t.closest<HTMLElement>('.mx-r'); if (r) openCrew(crews.find((c) => c.crew_id === r.dataset.id));
+    });
+    listEl.addEventListener('keydown', (e) => { const r = (e.target as HTMLElement).closest<HTMLElement>('.mx-r'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
+    $('mx-cv').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mx]'); if (!b) return; mxView = b.dataset.mx as typeof mxView; mxLayout(); if (mxView === 'members') renderMembers(); });
+    $('mx-dh').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mxgo]'); if (!b) return;
+      if (b.dataset.mxgo === 'close') mxClose(); else mxStep(b.dataset.mxgo === 'next' ? 1 : -1);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!rootEl.classList.contains('mx-open') || e.altKey || e.ctrlKey || e.metaKey) return;
+      const tag = (document.activeElement?.tagName ?? '').toLowerCase();
+      if (['input', 'textarea', 'select'].includes(tag)) return;
+      if (e.key === 'Escape') { e.preventDefault(); mxClose(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mxStep(e.key === 'ArrowDown' ? 1 : -1); }
+    });
+  }
+  function mxStep(d: number) {
+    const rows = mxRows(); if (!rows.length) return;
+    const i = rows.findIndex((c) => c.crew_id === selectedId);
+    const next = rows[i < 0 ? 0 : Math.min(rows.length - 1, Math.max(0, i + d))];
+    if (next && next.crew_id !== selectedId) openCrew(next);
+  }
+  function mxClose() {
+    const id = selectedId; selectedId = null; showForm(null); renderList();
+    if (id) listEl.querySelector<HTMLElement>(`.mx-r[data-id="${CSS.escape(id)}"]`)?.focus();
+  }
+  function mxLayout() {
+    const creating = !selectedId && !crewForm.hidden;
+    const open = Boolean(selectedId) || creating;
+    rootEl.classList.toggle('mx-open', open);
+    const dh = $('mx-dh'); dh.hidden = !open; $('mx-cv').hidden = !selectedId;
+    if (!open) { mxUrl(); return; }
+    if (!selectedId) mxView = 'card';
+    crewForm.hidden = mxView !== 'card';
+    $('members-panel').hidden = !selectedId || mxView !== 'members';
+    $('mx-cv').querySelectorAll<HTMLElement>('[data-mx]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mx === mxView)));
+    const c = selectedId ? crews.find((x) => x.crew_id === selectedId) : null;
+    if (c) { const req = pendingFor(c.crew_id); $('mx-cv-n').innerHTML = `${mxActive(c.crew_id)}${req ? ` <span class="mx-work">· ${req} new</span>` : ''}`; }
+    const rows = mxRows(); const i = c ? rows.findIndex((x) => x.crew_id === c.crew_id) : -1;
+    dh.innerHTML = `<button type="button" class="mx-link mx-back" data-mxgo="close">← All crews</button>`
+      + (c ? `<span class="mx-pos">${i >= 0 ? `${i + 1} of ${rows.length}` : ''}</span>
+        <button type="button" class="mx-ib" data-mxgo="prev" aria-label="Previous crew" title="Previous (↑)"${i <= 0 ? ' disabled' : ''}>↑</button>
+        <button type="button" class="mx-ib" data-mxgo="next" aria-label="Next crew" title="Next (↓)"${i < 0 || i >= rows.length - 1 ? ' disabled' : ''}>↓</button>
+        ${c.is_published ? `<a class="mx-link" href="${import.meta.env.BASE_URL}community/crews/#crew-${encodeURIComponent(c.crew_id)}" target="_blank" rel="noopener">Public page ↗</a>` : ''}` : '')
+      + `<button type="button" class="mx-ib mx-x" data-mxgo="close" aria-label="Close" title="Close (Esc)">×</button>`;
+    mxUrl();
+    if (!window.matchMedia('(min-width: 1440px)').matches) rootEl.scrollIntoView({ block: 'start' });
   }
 
   // ------------------------------------------------------------ members
@@ -1978,3 +2133,63 @@ const base = import.meta.env.BASE_URL;
     });
   }
 </script>
+
+<style is:global>
+  /* Moderator overview standard (DEC-0286): toolbar + table, detail column */
+  #hc-root.mx .mod-layout { grid-template-columns: minmax(0, 1fr); }
+  #hc-root.mx:not(.mx-open) .editor-panel { display: none; }
+  #hc-root.mx .list-panel { position: static; }
+  #hc-root.mx .list-head { display: none; }
+  @media (min-width: 1440px) {
+    #hc-root.mx.mx-open .mod-layout { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+    #hc-root.mx.mx-open .mx-c, #hc-root.mx.mx-open .mx-m, #hc-root.mx.mx-open .mx-af, #hc-root.mx.mx-open .mx-new, #hc-root.mx.mx-open .mx-long,
+    #hc-root.mx.mx-open .lr-dd:has(.mx-wide), #hc-root.mx.mx-open .mx-wide { display: none; }
+    #hc-root.mx.mx-open .list-panel { position: sticky; top: 5.5rem; max-height: calc(100vh - 7rem); overflow-y: auto; }
+  }
+  @media (max-width: 1439px) { #hc-root.mx.mx-open .list-panel { display: none; } }
+  @media (max-width: 760px) { #hc-root.mx .mx-c, #hc-root.mx .mx-m, #hc-root.mx .mx-long { display: none; } }
+  .mx-scroll { overflow-x: auto; }
+  .mx-t .mx-nw { white-space: nowrap; }
+  #hc-root .lr-dd:has(.mx-sel.is-on) .lr-dd-btn { border-color: var(--lr-orange-border); background: var(--lr-orange-fill); color: var(--lr-orange); }
+  .mx-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .mx-tools[hidden] { display: none; }
+  .mx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .mx-q { flex: 1 1 14rem; max-width: 20rem; }
+  .mx-sel { height: 36px; padding: 0 10px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-card); color: var(--lr-soft); font: inherit; font-size: 14px; }
+  .mx-sel.is-on { border-color: var(--lr-orange-border); background: var(--lr-orange-fill); color: var(--lr-orange); }
+  .mx-new { margin-left: auto; }
+  .mx-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--lr-line-strong); border-radius: 999px; background: transparent; color: var(--lr-soft); font: inherit; font-size: 13px; cursor: pointer; }
+  .mx-chip span { color: var(--lr-muted); font-variant-numeric: tabular-nums; }
+  .mx-chip.is-work span { color: var(--lr-orange); font-weight: 700; }
+  .mx-chip:hover { border-color: var(--lr-line-hover); color: var(--lr-text); }
+  .mx-chip.is-on { border-color: var(--lr-orange-border); background: var(--lr-orange-fill); color: var(--lr-orange); }
+  .mx-chip.is-on span { color: var(--lr-orange); }
+  .mx-af { margin: 0; font-size: 13px; color: var(--lr-muted); }
+  .mx-af[hidden] { display: none; }
+  .mx-link { padding: 0; border: 0; background: none; font: inherit; color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; cursor: pointer; }
+  .mx-link:hover { color: var(--lr-orange); }
+  .mx-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .mx-t th { padding: 8px 10px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--lr-muted); border-bottom: 1px solid var(--lr-line); white-space: nowrap; }
+  .mx-t td { padding: 9px 10px; border-bottom: 1px solid var(--lr-line-soft); color: var(--lr-soft); vertical-align: middle; }
+  .mx-t .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mx-sort { padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+  .mx-sort:hover, th[aria-sort="ascending"] .mx-sort, th[aria-sort="descending"] .mx-sort { color: var(--lr-text); }
+  .mx-r { cursor: pointer; }
+  .mx-r:hover td, .mx-r:focus-visible td { background: var(--lr-white-hover); }
+  .mx-r:focus-visible { outline: none; }
+  .mx-r.is-active td { background: var(--lr-white-hover); }
+  .mx-r.is-active td:first-child { box-shadow: inset 3px 0 0 var(--lr-orange); }
+  .mx-crew { display: flex; align-items: center; gap: 10px; }
+  .mx-crew b { color: var(--lr-text); font-weight: 600; }
+  .mx-work { color: var(--lr-orange); font-weight: 700; }
+  .mx-b { display: inline-block; margin-right: 4px; padding: 1px 6px; border: 1px solid var(--lr-line-strong); border-radius: 4px; font-size: 12px; white-space: nowrap; }
+  .mx-none { margin: 12px 0; color: var(--lr-muted); }
+  .mx-dh { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--lr-line); font-size: 14px; }
+  .mx-dh[hidden] { display: none; }
+  .mx-pos { margin-left: auto; color: var(--lr-muted); font-variant-numeric: tabular-nums; }
+  .mx-ib { width: 32px; height: 32px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: transparent; color: var(--lr-text); font: inherit; font-size: 15px; cursor: pointer; }
+  .mx-ib:hover:not(:disabled) { border-color: var(--lr-line-hover); }
+  .mx-ib:disabled { color: var(--lr-muted); cursor: default; }
+  .mx-x { font-size: 20px; line-height: 1; }
+  .mx-dh .mx-back + .mx-x { margin-left: auto; }
+</style>
