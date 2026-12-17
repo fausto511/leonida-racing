@@ -5,7 +5,7 @@
 // Rules for updates: every finding names its cars and game version; nothing is changed silently
 // (corrections stay visible + change log); new findings only with screenshots.
 // COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
-// IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = nitrous preview, kits = Racing Build Elite, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026.
+// IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = Custom Exhaust preview (green), nitrous section = nitrous preview, kits = Racing Build Elite, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026. New file names on 17.12. so Cloudflare doesn't serve the old placeholders.
 import Base from '../../../layouts/Base.astro';
 import { LAB_TESTS, fmtDate } from '../../../data/labs';
 const base = import.meta.env.BASE_URL;
@@ -88,7 +88,7 @@ const jsonLd = [{
   datePublished: t.published, dateModified: t.updated ?? t.published,
   author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
   publisher: { '@type': 'Organization', name: 'Leonida Racing' },
-  image: new URL(`${base}images/labs/tuning-study-og.jpg`, Astro.site).href,
+  image: new URL(`${base}images/labs/tuning-study-og-v2.jpg`, Astro.site).href,
   about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
 }];
 ---
@@ -96,7 +96,7 @@ const jsonLd = [{
   title="GTA 6 Tuning Study: What Every Upgrade Really Does"
   description="Tested in GTA 6 mod shops on 8 cars: Elite kits vs. single parts, part prices, engine, turbo, transmission, nitrous, tires and wheel kits."
   breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Tuning study', path: 'labs/tuning-study/' }]}
-  ogImage="images/labs/tuning-study-og.jpg"
+  ogImage="images/labs/tuning-study-og-v2.jpg"
   ogImageAlt={t.imageAlt}
   ogImageWidth={1200}
   ogImageHeight={630}
@@ -152,7 +152,7 @@ const jsonLd = [{
       <p class="ts-cap">Regular prices; GTA+ members pay 10% less. If the parts cost about the same, buying them one by one lets you skip parts you don’t want.</p>
       <h3 class="ts-h3">What each Elite kit contains</h3>
       <dl class="ts-facts card ts-wide">{kitParts.map((k) => <div><dt>{k.car}</dt><dd>{k.p}</dd></div>)}</dl>
-      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/kits.webp`} alt="The Racing Build Elite kit selected at Whisler Motorsport on a fully upgraded Progen Emerus in GTA VI, with no change in the stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/kits-elite.webp`} alt="The Racing Build Elite kit selected at Whisler Motorsport on a fully upgraded Progen Emerus in GTA VI, with no change in the stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 
     <section class="ts-sec" id="prices" aria-labelledby="ts-pr-h">
@@ -199,6 +199,7 @@ const jsonLd = [{
     <section class="ts-sec" id="nitrous" aria-labelledby="ts-n-h">
       <h2 class="lr-h2 lr-h2-s" id="ts-n-h">Nitrous</h2>
       <p class="ts-p">Nitrous shows its effect in blue in the preview, and neither rating changes. Once fitted, the panel shows the old values again: the boost only works while you use it. Checked on the Blista, Thrax and Emerus. In events with a rating limit, nitrous doesn’t cost you any rating.</p>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/nitrous.webp`} alt="The Nitrous Boost preview on a Progen Emerus at Whisler Motorsport in GTA VI: the stat panel shows +0.2 Acceleration in blue and no change to the rating" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 
     <section class="ts-sec" id="wheels" aria-labelledby="ts-w-h">
@@ -211,7 +212,7 @@ const jsonLd = [{
       </ul>
       <dl class="ts-facts card ts-wide">{offroad.map((r) => <div><dt>{r.kit}</dt><dd>{r.v}</dd></div>)}</dl>
       <p class="ts-cap">Off-road handling after the wheel kit, starting from stock (Carbonizzare with a spoiler and exhaust fitted, which don’t change off-road handling).</p>
-      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/wheel-kits.webp`} alt="The Track Racing Setup wheel kit fitted to a Progen Emerus at Whisler Motorsport in GTA VI, with its stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/wheel-kits-trs.webp`} alt="The Track Racing Setup wheel kit fitted to a Progen Emerus at Whisler Motorsport in GTA VI, with its stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
       <h3 class="ts-h3">Drift Setup</h3>
       <p class="ts-p">The Drift Setup wheel kit is only sold at Vice Auto Customs, and not for every car. We found it for the Sultan. The Blista ’85 and the Penumbra, both front-wheel drive, didn’t get it.</p>
     </section>
