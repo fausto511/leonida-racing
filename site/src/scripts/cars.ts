@@ -23,7 +23,7 @@ const tools = document.getElementById('tools');
 const DEFAULT_SORT = tools?.dataset.defaultSort ?? 'class';
 const NOUN = tools?.dataset.noun ?? 'cars';
 
-type Group = 'class' | 'make' | 'drive' | 'tracker' | 'seats' | 'storage' | 'avail' | 'origin';
+type Group = 'class' | 'make' | 'drive' | 'tracker' | 'drift' | 'seats' | 'storage' | 'avail' | 'origin';
 type RangeKey = 'price' | 'speed' | 'lap' | 'road' | 'off' | 'sspd' | 'sacc' | 'sstr' | 'sell';
 // road/off = in-game ratings, sspd/sacc = in-game speed/acceleration stats 0-10 (Fausto 23.11.2026)
 const RANGES: RangeKey[] = ['price', 'speed', 'lap', 'road', 'off', 'sspd', 'sacc', 'sstr', 'sell'];
@@ -32,7 +32,7 @@ const SORT_DESC = ['road', 'off', 'sspd', 'sacc', 'sstr', 'seats', 'storage', 's
 type FilterKey = Group | RangeKey | 'q' | 'own';
 type Range = [number | null, number | null];
 interface State { q: string; own: '' | 'owned' | 'not'; sort: string; sets: Record<Group, Set<string>>; ranges: Record<RangeKey, Range> }
-const emptySets = (): Record<Group, Set<string>> => ({ class: new Set(), make: new Set(), drive: new Set(), tracker: new Set(), seats: new Set(), storage: new Set(), avail: new Set(), origin: new Set() });
+const emptySets = (): Record<Group, Set<string>> => ({ class: new Set(), make: new Set(), drive: new Set(), tracker: new Set(), drift: new Set(), seats: new Set(), storage: new Set(), avail: new Set(), origin: new Set() });
 const emptyRanges = (): Record<RangeKey, Range> => Object.fromEntries(RANGES.map((k) => [k, [null, null]])) as Record<RangeKey, Range>;
 const state: State = { q: '', own: '', sort: DEFAULT_SORT, sets: emptySets(), ranges: emptyRanges() };
 let showAll = false;
@@ -73,6 +73,7 @@ const RANGE_NAME: Record<RangeKey, string> = { price: 'Cost to register', speed:
 function valueLabel(g: Group, v: string) {
   if (g === 'make') return makeName.get(v) ?? v;
   if (g === 'tracker') return v === 'None' ? 'No tracker' : `${v} tracker`;
+  if (g === 'drift') return 'Drift Setup';
   if (g === 'seats') return `${v} seats`;
   if (g === 'storage') return `${v} storage slots`;
   if (g === 'avail') return AVAIL[v] ?? v;
@@ -119,6 +120,7 @@ function fails(c: HTMLElement, st: State): FilterKey[] {
   if (s.make.size && !s.make.has(d.make!)) out.push('make');
   if (s.drive.size && !s.drive.has(d.drive!)) out.push('drive');
   if (s.tracker.size && !s.tracker.has(d.tracker!)) out.push('tracker');
+  if (s.drift.size && !s.drift.has(d.drift!)) out.push('drift');
   if (s.seats.size && !s.seats.has(d.seats!)) out.push('seats');
   if (s.storage.size && !s.storage.has(d.storage!)) out.push('storage');
   if (s.avail.size && !s.avail.has(d.avail!)) out.push('avail');
@@ -268,7 +270,7 @@ function render() {
   if (single && DOMAIN.price.has) paintRange(single, 'price', [null, state.ranges.price[1]]);
   const qInput = $('f-q') as HTMLInputElement;
   if (document.activeElement !== qInput) qInput.value = state.q;
-  const pro = (['drive', 'tracker', 'seats', 'storage', 'avail', 'origin'] as Group[]).reduce((n, g) => n + state.sets[g].size, 0)
+  const pro = (['drive', 'tracker', 'drift', 'seats', 'storage', 'avail', 'origin'] as Group[]).reduce((n, g) => n + state.sets[g].size, 0)
     + RANGES.filter((k) => k !== 'price' && rangeActive(state.ranges[k])).length + (state.ranges.price[0] != null ? 1 : 0);
   $('detail-count').hidden = !pro; $('detail-count').textContent = String(pro);
   const allF = keys.filter((k) => k !== 'q' && k !== 'own').length;

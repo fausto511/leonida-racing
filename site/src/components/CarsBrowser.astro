@@ -41,6 +41,7 @@ const cardData = (v: VehicleOption, i: number) => ({
   make: v.logoSlug,
   drive: v.drive,
   tracker: v.tracker ?? '', // scanner info; filter in the detailed search (Fausto 16.12.2026)
+  drift: v.driftSetup === true ? 'yes' : '', // Drift Setup wheel kit (vehicles.drift_setup, Fausto 17.12.2026)
   seats: v.seats,
   avail: availability(v),
   origin: origin(v),
@@ -86,6 +87,7 @@ const seatsSorted = [...seatCounts.entries()].sort((a, b) => a[0] - b[0]);
 const DRIVES = ['AWD', 'RWD', 'FWD'].filter((d) => driveCounts.get(d));
 const trackerCounts = count(list.map((v) => v.tracker).filter(Boolean) as string[]);
 const TRACKERS = ['None', 'Standard', 'Advanced'].filter((t) => trackerCounts.get(t));
+const driftCount = list.filter((v) => v.driftSetup === true).length;
 const chev = '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 function mc(group: string, value: string | number, label: string, n: number | undefined): string {
@@ -205,11 +207,12 @@ function mc(group: string, value: string | number, label: string, n: number | un
       <div class="dsg-col">
         {scope !== 'class' && <div class="dsg"><h4>Class <em data-sel="class"></em></h4><div class="mchips" set:html={classesSorted.map(([c, n]) => mc('class', c, c, n)).join('')} /></div>}
         <div class="dsg"><h4><span title="From GTA V, not yet confirmed in GTA VI">Drive</span> <em data-sel="drive"></em></h4><div class="mchips" set:html={DRIVES.map((d) => mc('drive', d, d, driveCounts.get(d))).join('')} /></div>
+        {driftCount > 0 && <div class="dsg"><h4>Drift Setup <em data-sel="drift"></em></h4><div class="mchips" set:html={mc('drift', 'yes', 'Takes the Drift Setup', driftCount)} /></div>}
       </div>
       <div class="dsg-col">
+        {TRACKERS.length > 0 && <div class="dsg"><h4>Tracker <em data-sel="tracker"></em></h4><div class="mchips" set:html={TRACKERS.map((t) => mc('tracker', t, t, trackerCounts.get(t))).join('')} /></div>}
         <div class="dsg"><h4>Seats <em data-sel="seats"></em></h4><div class="mchips" set:html={seatsSorted.map(([n, c]) => mc('seats', n, String(n), c)).join('')} /></div>
         <div class="dsg"><h4>Storage <em data-sel="storage"></em></h4><div class="mchips" set:html={storageSorted.map(([n, c]) => mc('storage', n, `${n} slots`, c)).join('')} /></div>
-        {TRACKERS.length > 0 && <div class="dsg"><h4>Tracker <em data-sel="tracker"></em></h4><div class="mchips" set:html={TRACKERS.map((t) => mc('tracker', t, t, trackerCounts.get(t))).join('')} /></div>}
       </div>
       {RNG_MAIN.map(([k, t]) => (
         <div class="dsg rng" data-range={k}><h4>{t} <em data-sel={k}></em></h4>

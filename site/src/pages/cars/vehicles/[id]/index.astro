@@ -280,6 +280,9 @@ const faqs: Faq[] = vehicle.releaseId ? ([
         offR.value != null ? `off-road rating ${Math.round(offR.value)}${offR.rank != null ? ` (#${offR.rank} of ${offR.n} in ${cls})` : ''}` : ''].filter(Boolean).join(', ').replace(/^o/, 'O') + ', stock.' },
   vehicle.specialist && vehicle.specialist !== 'None' && { q: `Which mod shop specialist works on the ${fullName}?`,
     a: `The ${fullName} goes to ${/^[AEIOU]/i.test(vehicle.specialist) ? 'an' : 'a'} ${vehicle.specialist} specialist${modShop ? `: ${modShop}` : ''}.`, link: [modShopHref, 'Mod shops'] },
+  // Drift Setup (Fausto 17.12.2026): only for cars we know (vehicles.drift_setup).
+  vehicle.driftSetup != null && { q: `Can the ${fullName} use the Drift Setup?`,
+    a: vehicle.driftSetup ? `Yes. The ${fullName} can take the Drift Setup wheel kit at Vice Auto Customs. Our drifting guide shows how to build it.` : `No. We checked it at Vice Auto Customs: the ${fullName} can't take the Drift Setup wheel kit.`, link: [`${base}guide/drifting/`, 'Drifting guide'] },
   vehicle.realLifeInspiration && { q: `What real car is the ${fullName} based on?`, a: `The ${fullName} is based on the ${vehicle.realLifeInspiration}.` },
   vehicle.nitrous != null && { q: `Can you add nitrous to the ${fullName}?`,
     a: vehicle.nitrous ? `Yes, the ${fullName} can be fitted with nitrous.` : `No, the ${fullName} can't be fitted with nitrous.` },
@@ -430,17 +433,13 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
               {anySpeed && <div><dt>Top speed</dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
               {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(1)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
+              {vehicle.driftSetup != null && <div><dt>Drift Setup</dt><dd>{vehicle.driftSetup ? <>Available<span class="vs-cond"> · <a href={`${base}guide/drifting/`}>Drifting guide</a></span></> : 'Not available'}</dd></div>}
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
               <div><dt><span class="vs-gv" title="Trunk space. Each slot holds one bag of loot." tabindex="0">Storage</span></dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
             </dl>
-            <a class="vst-chart lr-hcard" href={statsChartHref}>
-              <span class="vst-chart-eb">Stats chart</span>
-              <b>Where the {vehicle.model} sits among all cars</b>
-              <span class="arrow">See it on a chart →</span>
-            </a>
           </div>
         </div>
-        <p class="vst-src">{statsSource}. <a href={`${base}cars/how-we-measure/`}>How we measure</a></p>
+        <p class="vst-src">{statsSource}. <a href={`${base}cars/how-we-measure/`}>How we measure</a> · <a href={statsChartHref}>See where it sits on the stats chart →</a></p>
       </section>
     )}
     {!hasStats && hasFacts && (
@@ -455,6 +454,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           {anySpeed && <div><dt>Top speed</dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
           {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(1)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
+              {vehicle.driftSetup != null && <div><dt>Drift Setup</dt><dd>{vehicle.driftSetup ? <>Available<span class="vs-cond"> · <a href={`${base}guide/drifting/`}>Drifting guide</a></span></> : 'Not available'}</dd></div>}
           <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
           <div><dt><span class="vs-gv" title="Trunk space. Each slot holds one bag of loot." tabindex="0">Storage</span></dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
         </dl>
@@ -845,10 +845,8 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-rt { padding: 16px 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
   .vst-rt .vt-v { font-size: 32px; line-height: 1.2; }
   .vst-facts { margin: 0; padding: 4px 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
-  .vst-chart { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; padding: 14px 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); color: var(--lr-text); text-decoration: none; }
-  .vst-chart-eb { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); }
-  .vst-chart b { font-size: 16px; line-height: 1.3; }
-  .vst-chart .arrow { margin-top: 2px; font-size: 14px; }
+  /* Fausto 17.12.2026: facts box as tall as the stats card (fixed rows, empty space below if fewer); stats chart = link under the card */
+  .vst-side .vst-facts { flex: 1; }
   .vst-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 15px; }
   .vst-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
   .vst-facts dt { color: var(--lr-soft); white-space: nowrap; }
