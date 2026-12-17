@@ -45,7 +45,8 @@ export function initLapAnalyzer() {
     try {
       await new Promise<void>((res, rej) => { work.onloadedmetadata = () => res(); work.onerror = () => rej(new Error('format')); });
     } catch { setStatus('This video can’t be opened in your browser. Try an MP4 file.'); return; }
-    if (work.videoHeight < 700) setStatus(`Your video is ${work.videoHeight}p. Sector times need at least 720p, results may be wrong.`);
+    // 720p is required (Fausto 17.12.2026): below that the countdown can't be read reliably and checkpoints go off
+    if (work.videoHeight < 700) { setStatus(`Your video is ${work.videoHeight}p. The Lap Analyzer needs 720p or higher. Save your clip at 720p or 1080p and pick that file.`); return; }
     const dur = work.duration; const t0 = performance.now();
     diag = { tool: 'lap-analyzer 2026-12-17', ua: navigator.userAgent, video: { w: work.videoWidth, h: work.videoHeight, dur, mb: Math.round(f.size / 1e5) / 10 } };
     (window as any).__laDebug = diag;

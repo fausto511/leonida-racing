@@ -10,7 +10,7 @@ const wrTime = `${Math.floor(WR.lapMs / 60000)}:${((WR.lapMs % 60000) / 1000).to
 const faq = [
   { q: 'Is my video uploaded?', a: 'No. The analysis runs in your browser and your video never leaves your device. If something goes wrong, you can download a diagnosis file and send it to us. It only holds what the tool read from the HUD, not your video.' },
   { q: 'Does this submit my lap to the leaderboard?', a: `No. The Lap Analyzer is just for you. To get your time on the board, <a href="${base}time-attack/submit/">submit your lap</a>.` },
-  { q: 'Why can’t it read my video?', a: 'Most often the video is below 720p, the race HUD is off or cut off, something covers the countdown or the race clock (a webcam overlay, for example), or the video doesn’t show one full lap from the start line to the finish.' },
+  { q: 'Why can’t it read my video?', a: 'Videos below 720p aren’t accepted. Otherwise, most often the race HUD is off or cut off, something covers the countdown or the race clock (a webcam overlay, for example), or the video doesn’t show one full lap from the start line to the finish.' },
   { q: 'Which lap does it compare mine with?', a: `The current Gellhorn world record: ${wrTime} by ${WR.driver} in the ${WR.car}. When the record is beaten, we switch to the new lap once we have measured it.` },
   { q: 'Why enter my lap time?', a: 'It’s optional. If the finish isn’t in your video, the tool uses it for the last sector. If the finish is in the video, it checks that both times match.' },
 ];
@@ -73,7 +73,7 @@ const jsonLd = [
         <h2 class="la-bh" id="la-need-h">What you need</h2>
         <ul>
           <li>The original recording of one full lap, from the start line to the finish.</li>
-          <li>720p or higher. Below that the digits are too small and times can be wrong.</li>
+          <li>720p or higher. Lower resolutions aren’t accepted: the HUD digits are too small to read reliably.</li>
           <li>The race HUD on: the countdown at the top and the race clock at the bottom right.</li>
           <li>A file your browser can play. MP4 works best.</li>
         </ul>
