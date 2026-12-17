@@ -42,11 +42,11 @@ export const LAB_TESTS: LabTest[] = [
     kind: 'Panel test',
     date: '2026-12-08',
     published: '2026-12-10',
-    updated: '2026-12-10',
+    updated: '2026-12-17',
     ongoing: true,
-    draft: true, // TODO Fausto: mod shop screenshots, then draft: false
+    // draft removed 17.12.2026 (Fausto): live with Whisler screenshots
     image: 'images/labs/tuning-study/hero.webp',
-    imageAlt: 'Mod shop stat panel in GTA VI with a part selected',
+    imageAlt: 'Mod shop nitrous preview in GTA VI: the stat panel shows the boost in blue',
   },
   {
     no: '003',

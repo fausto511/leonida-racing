@@ -5,7 +5,7 @@
 // Rules for updates: every finding names its cars and game version; nothing is changed silently
 // (corrections stay visible + change log); new findings only with screenshots.
 // COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
-// IMAGES: placeholders until Fausto's mod shop screenshots arrive (draft: true in data/labs.ts until then).
+// IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = nitrous preview, kits = Racing Build Elite, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026.
 import Base from '../../../layouts/Base.astro';
 import { LAB_TESTS, fmtDate } from '../../../data/labs';
 const base = import.meta.env.BASE_URL;
@@ -152,7 +152,7 @@ const jsonLd = [{
       <p class="ts-cap">Regular prices; GTA+ members pay 10% less. If the parts cost about the same, buying them one by one lets you skip parts you don’t want.</p>
       <h3 class="ts-h3">What each Elite kit contains</h3>
       <dl class="ts-facts card ts-wide">{kitParts.map((k) => <div><dt>{k.car}</dt><dd>{k.p}</dd></div>)}</dl>
-      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/kits.webp`} alt="Elite kit and single parts compared in the mod shop" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/kits.webp`} alt="The Racing Build Elite kit selected at Whisler Motorsport on a fully upgraded Progen Emerus in GTA VI, with no change in the stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 
     <section class="ts-sec" id="prices" aria-labelledby="ts-pr-h">
@@ -192,7 +192,6 @@ const jsonLd = [{
         </table>
       </div>
       <p class="ts-cap">From stock, except * Carbonizzare: with Engine Stage 4, Track Racing Setup, spoiler and exhaust already fitted. Some muscle cars use visible blowers and air filters instead; on the Coquette ’64 all of them show the same values.</p>
-      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/induction.webp`} alt="Turbo and supercharger preview in the mod shop" width="1280" height="720" loading="lazy" decoding="async" /></figure>
       <h3 class="ts-h3">Transmission Level 3 needs power</h3>
       <p class="ts-p">On a stock engine, Transmission Level 3 lowered speed by 0.1 on the Blista, the Coquette ’64 and the Emerus. With Engine Stage 4 and a turbo fitted, the same Level 3 added 2.1 speed on the Blista. Fit the engine first, then judge the transmission.</p>
     </section>
@@ -212,7 +211,7 @@ const jsonLd = [{
       </ul>
       <dl class="ts-facts card ts-wide">{offroad.map((r) => <div><dt>{r.kit}</dt><dd>{r.v}</dd></div>)}</dl>
       <p class="ts-cap">Off-road handling after the wheel kit, starting from stock (Carbonizzare with a spoiler and exhaust fitted, which don’t change off-road handling).</p>
-      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/wheel-kits.webp`} alt="Track Racing Setup preview in the mod shop" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/wheel-kits.webp`} alt="The Track Racing Setup wheel kit fitted to a Progen Emerus at Whisler Motorsport in GTA VI, with its stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
       <h3 class="ts-h3">Drift Setup</h3>
       <p class="ts-p">The Drift Setup wheel kit is only sold at Vice Auto Customs, and not for every car. We found it for the Sultan. The Blista ’85 and the Penumbra, both front-wheel drive, didn’t get it.</p>
     </section>
