@@ -5,7 +5,7 @@
 // Rules for updates: every finding names its cars and game version; nothing is changed silently
 // (corrections stay visible + change log); new findings only with screenshots.
 // COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
-// IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = Custom Exhaust preview (green), nitrous section = nitrous preview, kits = Racing Build Elite, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026. New file names on 17.12. so Cloudflare doesn't serve the old placeholders.
+// IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = Custom Exhaust preview (green), nitrous section = nitrous preview, kits = Street Racing Build Elite on a Feroci '98 (Vice Auto Customs, Fausto 17.12.; image only, the car was not stock so no values from it), drift section = Drift Setup preview on the same Feroci, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026. New file names on 17.12. so Cloudflare doesn't serve the old placeholders.
 import Base from '../../../layouts/Base.astro';
 import { LAB_TESTS, fmtDate } from '../../../data/labs';
 const base = import.meta.env.BASE_URL;
@@ -152,7 +152,7 @@ const jsonLd = [{
       <p class="ts-cap">Regular prices; GTA+ members pay 10% less. If the parts cost about the same, buying them one by one lets you skip parts you don’t want.</p>
       <h3 class="ts-h3">What each Elite kit contains</h3>
       <dl class="ts-facts card ts-wide">{kitParts.map((k) => <div><dt>{k.car}</dt><dd>{k.p}</dd></div>)}</dl>
-      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/kits-elite.webp`} alt="The Racing Build Elite kit selected at Whisler Motorsport on a fully upgraded Progen Emerus in GTA VI, with no change in the stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/kits-feroci-street-elite.webp`} alt="The Street Racing Build Elite kit previewed on a Karin Feroci ’98 at Vice Auto Customs in GTA VI: the stat panel shows green gains for Speed, Acceleration and Asphalt Handling and less Off-Road Handling" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 
     <section class="ts-sec" id="prices" aria-labelledby="ts-pr-h">
@@ -215,6 +215,7 @@ const jsonLd = [{
       <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/wheel-kits-trs.webp`} alt="The Track Racing Setup wheel kit fitted to a Progen Emerus at Whisler Motorsport in GTA VI, with its stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
       <h3 class="ts-h3">Drift Setup</h3>
       <p class="ts-p">The Drift Setup wheel kit is only sold at Vice Auto Customs, and not for every car. We found it for the Sultan. The Blista ’85 and the Penumbra, both front-wheel drive, didn’t get it.</p>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/drift-setup-feroci.webp`} alt="The Drift Setup wheel kit previewed on a Karin Feroci ’98 at Vice Auto Customs in GTA VI: the stat panel shows every handling stat and both ratings going down" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 
     <section class="ts-sec" id="panel" aria-labelledby="ts-p-h">
