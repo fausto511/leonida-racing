@@ -247,7 +247,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
                 <p class="ms-kind">{s.kind === 'car' ? 'Car shop' : 'Motorcycle shop'} · {s.specialty}{s.ultimate && <span class="ms-ue">Ultimate Edition</span>}</p>
                 <h2 class="lr-h2 lr-h2-s" id={`${s.slug}-h`}>{s.name}</h2>
                 <p class="ms-loc"><Fragment set:html={icon('pin', 'ms-i ms-i-sm')} />{s.area}, {s.county}</p>
-                <p class="ms-p">{s.text}</p>
+                <p class="ms-p" set:html={s.text.replaceAll('{base}', base)} />
                 {(s.fullKit || s.wheelKits) && (
                   <dl class="ms-facts">
                     {s.specialist && <div><dt>Specialist for</dt><dd>{s.specialist}</dd></div>}
@@ -682,4 +682,5 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
     .ms-lead { font-size: 17px; }
   }
   @media (max-width: 480px) { .ms-cards, .ms-spec { grid-template-columns: 1fr; } }
+  .ms-p :global(a) { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
 </style>

@@ -18,7 +18,7 @@ export interface ModShop {
   fullKit?: string;           // build name in Pro Builds → Full Kits
   wheelKits?: string[];
   only?: string[];            // highlights (2+ sources or our own check), not necessarily exclusive
-  text: string;
+  text: string; // trusted HTML; {base} = site base URL (links since 17.12.2026)
 }
 
 export const modShops: ModShop[] = [
@@ -41,7 +41,7 @@ export const modShops: ModShop[] = [
     photoAlt: 'Vice Auto Customs, a black workshop with VAC logos under an overpass, in GTA VI.',
     fullKit: 'Street Racing Build', wheelKits: ['Dropped Stance', 'Street Racing Setup', 'Cambered Stance', 'Drift Setup (some cars)'],
     only: ['Drift Setup wheel kit', 'Drift tires', 'Underglow'],
-    text: 'The only shop with the Drift Setup, and only for some cars. Our front-wheel-drive Blista ’85 didn’t get it. The Street Racing Setup is the cheap way to more grip on asphalt: $3,000 for a big gain.' },
+    text: 'The only shop with the Drift Setup, and only for <a href="{base}guide/drifting/#cars">some cars</a>. Our front-wheel-drive Blista ’85 didn’t get it. The Street Racing Setup is the cheap way to more grip on asphalt: $3,000 for a big gain.' },
   { slug: 'euroform-automotive', name: 'Euroform Automotive', kind: 'car', specialty: 'Luxury cars', specialist: 'Luxury', area: 'Little Cuba', county: 'Vice-Dale County', photo: true,
     photoAlt: 'Euroform Automotive, a black corner building with car murals and the Euroform Automotive logo, in GTA VI.',
     fullKit: 'Luxury Build', wheelKits: ['Dropped Stance', 'Street Racing Setup', 'Cambered Stance', 'Track Racing Setup'],
