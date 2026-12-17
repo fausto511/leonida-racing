@@ -3,7 +3,7 @@
 // WR sectors measured by Claude from the original video file (Gellhorn Labs/sektoren-test, method:
 // skript/pipe.py, checked with the Lap Analyzer itself), video use allowed by the driver (runs.video_use_ok). New WR = new file + new numbers here.
 export const LAP_ANALYZER_PATH = 'time-attack/lap-analyzer/';
-export const LAP_ANALYZER_INDEXABLE = false;
+export const LAP_ANALYZER_INDEXABLE = true; // Fausto 17.12.2026: indexable
 export const GELLHORN_CHECKPOINTS = 25; // 26 sectors
 
 export const WORLD_RECORD = {
