@@ -77,7 +77,7 @@
   /* legacy aliases (see header comment) */
   --gh-bg: var(--lr-bg);
   --gh-surface: var(--lr-card);
-  --gh-surface-soft: rgba(28, 28, 42, 0.6);
+  --gh-surface-soft: var(--lr-white-hover); /* was #1C1C2A 60 %, Fausto 17.12.2026 */
   --gh-line: var(--lr-line);
   --gh-text: var(--lr-text);
   --gh-muted: var(--lr-muted);
