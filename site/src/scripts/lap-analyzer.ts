@@ -47,7 +47,7 @@ export function initLapAnalyzer() {
     } catch { setStatus('This video can’t be opened in your browser. Try an MP4 file.'); return; }
     if (work.videoHeight < 700) setStatus(`Your video is ${work.videoHeight}p. Sector times need at least 720p, results may be wrong.`);
     const dur = work.duration; const t0 = performance.now();
-    diag = { tool: 'lap-analyzer 2026-12-10', ua: navigator.userAgent, video: { w: work.videoWidth, h: work.videoHeight, dur, mb: Math.round(f.size / 1e5) / 10 } };
+    diag = { tool: 'lap-analyzer 2026-12-17', ua: navigator.userAgent, video: { w: work.videoWidth, h: work.videoHeight, dur, mb: Math.round(f.size / 1e5) / 10 } };
     (window as any).__laDebug = diag;
     // 1) brightness of the HUD text (night laps are darker)
     const bs: number[] = []; for (let i = 1; i <= 8; i++) bs.push(brightness(await seek((dur * i) / 9)));
@@ -238,6 +238,12 @@ export function initLapAnalyzer() {
             const z = fr.find((q) => q.t > lo.t && q.t <= hit!.t && xr(reg(q.gray), r0) >= 0.5 * D); if (z) tj = z.t;
           } else unsure.add(k);
         }
+        // the countdown couldn't be read between the last old-level value (fine frames or coarse reads) and the
+        // first new-level frame: the jump can lie anywhere in that gap, so the checkpoint is marked uncertain.
+        // 360p world record video, 17.12.2026: CP 11 gap 0.94 s (+0.239 s), CP 14 gap 1.30 s (-0.758 s), both unmarked before
+        const oldC = samples.filter((q) => q.cd !== null && q.t < hit!.t && Math.abs((q.cd as number) + q.t - (lvl - 10)) < 1.5).pop();
+        const lastOld = Math.max(lo ? lo.t : -1, oldC ? oldC.t : -1);
+        if (hit.t - lastOld > 0.1) unsure.add(k);
         cps.push(tj);
       }
       setStatus('Finding the checkpoints…', 0.8 + (0.2 * (k + 1)) / J.length);
