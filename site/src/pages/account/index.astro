@@ -123,28 +123,21 @@ const vehicleIndex = [...vehicleOptions]
         </div>
         <p class="mg-msg lr-note" id="mg-msg-gar" role="status" hidden></p>
         <div class="gr-empty lr-empty-panel" id="gr-empty" hidden>
-          <p>You have not added any garages yet. Pick the ones you own in the game, then park your cars in them.</p>
-          <button type="button" class="btn btn-p" data-gr-edit>Add garages</button>
+          <p>You haven't added any garages yet. Find the ones you own below and tap <b>+ Add</b>.</p>
         </div>
         <div class="gr-grid" id="gr-grid"></div>
-        <div class="gr-tools" id="gr-tools" hidden><button type="button" class="btn btn-s" data-gr-edit>Add or remove garages</button></div>
         <div class="gr-free" id="gr-free" hidden>
           <h3 class="gr-free-h">Not in a garage <span class="mg-n" id="gr-free-n"></span></h3>
           <ul class="gr-rows" id="gr-free-list"></ul>
+        </div>
+        <div class="gr-more" id="gr-more" hidden>
+          <h3 class="gr-free-h">Garages you don't have yet <span class="mg-n" id="gr-more-n"></span></h3>
+          <div class="gr-others" id="gr-others"></div>
         </div>
       </section>
     </div>
   </section>
 
-  <dialog class="mg-picker gr-pick" id="gr-pick" aria-labelledby="gr-pick-title">
-    <div class="mg-picker-head">
-      <h2 id="gr-pick-title">Your garages</h2>
-      <button type="button" class="mg-picker-close" id="gr-pick-close" aria-label="Close">✕</button>
-    </div>
-    <p class="gr-pick-lede">Tick every garage you own in GTA VI.</p>
-    <div class="mg-picker-list" id="gr-pick-list"></div>
-    <div class="gr-pick-foot"><button type="button" class="btn btn-p" id="gr-pick-save">Save</button></div>
-  </dialog>
 
   <!-- The standard car card of the Cars page for every car (Fausto 27.10.: one card per object, only
        the buttons differ). The page clones the cards it needs into My cars / Wishlist. -->
@@ -253,41 +246,77 @@ const vehicleIndex = [...vehicleOptions]
   :global(.mg-slot-t) { display: flex; flex-direction: column; gap: 4px; }
   @media (max-width: 760px) { :global(.mg-slot) { min-height: 118px; flex-direction: row; gap: 14px; } }
 
-  /* Garages (RS-0088) */
-  .gr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  @media (max-width: 1100px) { .gr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 760px) { .gr-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
-  :global(.gr-card) { border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); padding: 16px 18px 10px; }
-  :global(.gr-card.is-full) { border-color: var(--lr-line-strong); }
-  :global(.gr-card-h) { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-  :global(.gr-card h3) { margin: 0; font-size: 16px; font-weight: 700; color: var(--lr-text); }
-  :global(.gr-area) { display: block; margin-top: 2px; font-size: 13px; color: var(--lr-muted); }
-  :global(.gr-cap) { flex: none; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: var(--lr-soft); }
+  /* Garages (RS-0088; redesign 17.12.2026, mockup variant C) */
+  .gr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1100px) { .gr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .gr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  :global(.gr-card) { border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); overflow: hidden; }
+  :global(.gr-ph) { position: relative; aspect-ratio: 16 / 9; background: var(--lr-raised); overflow: hidden; }
+  :global(.gr-ph img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  :global(.gr-card .gr-ph::after) { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(11, 11, 20, .92)); pointer-events: none; }
+  :global(.gr-ov) { position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 1; }
+  :global(.gr-ov h3) { margin: 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 18px; line-height: 1.12; color: var(--lr-text); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+  :global(.gr-ov span) { display: block; margin-top: 2px; font-size: 13px; color: var(--lr-soft); }
+  :global(.gr-cap) { position: absolute; top: 10px; left: 10px; z-index: 1; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: rgba(11, 11, 20, .82); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; color: var(--lr-soft); }
   :global(.gr-card.is-full .gr-cap) { color: var(--lr-lime); }
+  :global(.gr-x) { position: absolute; top: 8px; right: 8px; z-index: 2; width: 26px; height: 26px; padding: 0; border: 1px solid var(--lr-line-strong); border-radius: 50%; background: rgba(11, 11, 20, .7); color: var(--lr-muted); font-size: 12px; line-height: 1; cursor: pointer; opacity: .55; transition: opacity .15s, color .15s, border-color .15s; }
+  :global(.gr-card:hover .gr-x), :global(.gr-x:focus-visible) { opacity: 1; }
+  :global(.gr-x:hover) { color: var(--lr-coral); border-color: var(--lr-line-hover); }
+  :global(.gr-card .gr-rows) { padding: 2px 14px 6px; }
   :global(.gr-rows) { list-style: none; margin: 0; padding: 0; }
-  :global(.gr-row) { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--lr-line-soft); }
-  :global(.gr-row .mg-logo) { width: 26px; height: 26px; }
+  :global(.gr-row) { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 7px 0; border-top: 1px solid var(--lr-line-soft); }
+  :global(.gr-card .gr-row:first-child) { border-top: 0; }
+  :global(.gr-row .mg-logo) { width: 26px; height: 26px; flex: none; }
   :global(.gr-car) { flex: 1; min-width: 0; color: var(--lr-text); font-size: 15px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   :global(a.gr-car:hover) { color: var(--lr-orange); }
   :global(.gr-car .mg-make) { color: var(--lr-muted); font-size: 13px; }
   :global(.gr-row.is-empty .gr-car) { color: var(--lr-muted); font-style: italic; }
   :global(.gr-sel) { flex: none; max-width: 46%; width: 118px; height: 36px; padding: 0 8px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-raised); color: var(--lr-text); font: 500 14px var(--gh-font-body); cursor: pointer; }
   :global(.gr-sel:disabled) { opacity: .5; cursor: default; }
-  .gr-tools { margin: 20px 0 0; }
-  .gr-free { margin-top: 32px; }
-  .gr-free-h { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--lr-text); }
+  :global(.gr-selw) { position: relative; flex: none; width: 34px; height: 34px; }
+  :global(.gr-selw svg) { position: absolute; inset: 0; margin: auto; color: var(--lr-soft); pointer-events: none; }
+  :global(.gr-sel.is-icon) { width: 34px; max-width: none; height: 34px; padding: 0; appearance: none; -webkit-appearance: none; color: transparent; }
+  :global(.gr-sel.is-icon:hover) { border-color: var(--lr-line-hover); }
+  :global(.gr-sel.is-icon option) { color: var(--lr-text); background: var(--lr-card); }
+  .gr-free { margin-top: 28px; }
+  .gr-free-h { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--lr-text); }
   .gr-free .gr-rows { border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); padding: 0 18px; }
   .gr-free :global(.gr-row:first-child) { border-top: 0; }
   .gr-empty { margin-bottom: 20px; }
-  .gr-pick-lede { margin: 0 1.1rem .6rem; color: var(--lr-soft); font-size: 14px; }
-  :global(.gr-opt) { display: flex; align-items: center; gap: .7rem; padding: .55rem .5rem; border-radius: var(--gh-radius); cursor: pointer; font-size: .92rem; }
-  :global(.gr-opt:hover) { background: var(--gh-surface-soft, var(--lr-white-hover)); }
-  :global(.gr-opt input) { width: 18px; height: 18px; accent-color: var(--lr-orange); flex: none; }
-  :global(.gr-opt-t) { display: flex; flex-direction: column; min-width: 0; }
-  :global(.gr-opt-sub) { color: var(--gh-muted); font-size: .78rem; }
-  :global(.gr-opt-cap) { margin-left: auto; flex: none; color: var(--lr-soft); font-size: .8rem; font-variant-numeric: tabular-nums; }
-  .gr-pick-foot { display: flex; justify-content: flex-end; padding: .7rem 1.1rem 1rem; border-top: 1px solid var(--gh-line); }
-  @media (max-width: 560px) { .gr-pick-foot .btn { width: 100%; } }
+  .gr-more { margin-top: 32px; }
+  .gr-others { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .gr-others { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
+  :global(.gr-tile) { position: relative; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
+  :global(.gr-tile .gr-ph) { border-radius: 7px 7px 0 0; }
+  :global(.gr-tile .gr-ph img) { filter: grayscale(1) brightness(.6); }
+  :global(.gr-noph) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--lr-muted); }
+  :global(.gr-add) { position: absolute; top: 6px; left: 6px; height: 24px; padding: 0 9px; border: 1px solid var(--lr-line-hover); border-radius: 999px; background: rgba(11, 11, 20, .8); color: var(--lr-text); font: 600 12px var(--gh-font-body); cursor: pointer; }
+  :global(.gr-add:hover) { background: var(--lr-orange); border-color: var(--lr-orange); color: #14141F; }
+  :global(.gr-i) { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--lr-line-hover); border-radius: 50%; background: rgba(11, 11, 20, .8); color: var(--lr-text); font: 700 12px/1 var(--gh-font-body); cursor: pointer; }
+  :global(.gr-kind) { position: absolute; bottom: 6px; left: 6px; height: 20px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 4px; background: rgba(11, 11, 20, .85); font-size: 11px; font-weight: 600; color: var(--lr-text); }
+  :global(.gr-tx) { display: flex; flex-direction: column; padding: 7px 9px 9px; }
+  :global(.gr-nm) { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--lr-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  :global(.gr-ar) { font-size: 12px; color: var(--lr-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :global(.gr-pop) { position: absolute; z-index: 5; top: 34px; right: 0; width: 260px; max-width: 80vw; padding: 12px 14px; border: 1px solid var(--lr-line-hover); border-radius: 8px; background: var(--lr-raised); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); font-size: 13.5px; color: var(--lr-soft); }
+  :global(.gr-pop b) { display: block; margin-bottom: 6px; color: var(--lr-text); font-size: 14px; }
+  :global(.gr-pop dl) { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; }
+  :global(.gr-pop dt) { color: var(--lr-muted); }
+  :global(.gr-pop dd) { margin: 0; color: var(--lr-text); }
+  @media (max-width: 760px) {
+    :global(.gr-ov) { left: 9px; right: 9px; bottom: 7px; }
+    :global(.gr-ov h3) { font-size: 14px; }
+    :global(.gr-ov span) { font-size: 11px; }
+    :global(.gr-card .gr-rows) { padding: 0 9px 4px; }
+    :global(.gr-card .gr-row) { gap: 6px; min-height: 0; padding: 8px 0; }
+    :global(.gr-card .gr-car) { font-size: 13px; white-space: normal; }
+    :global(.gr-card .gr-car .mg-make) { display: block; font-size: 11px; }
+    :global(.gr-card .mg-logo) { width: 22px; height: 22px; }
+    :global(.gr-selw), :global(.gr-sel.is-icon) { width: 30px; height: 30px; }
+    :global(.gr-x) { opacity: .8; }
+    :global(.gr-nm) { font-size: 12px; }
+    :global(.gr-ar) { font-size: 11px; }
+    :global(.gr-kind) { display: none; }
+  }
 
   /* picker */
   .mg-picker { width: min(34rem, calc(100vw - 2rem)); max-height: min(40rem, calc(100vh - 3rem)); padding: 0; border: 1px solid var(--gh-line); border-radius: var(--gh-radius-lg, 12px); background: var(--gh-surface); color: var(--gh-text); }
@@ -322,6 +351,7 @@ const vehicleIndex = [...vehicleOptions]
   import { backendConfigured, getSupabase } from '../../scripts/supabase-client';
   import { currentDriverId, fetchOwnedList, setOwned, fetchWishList, setWished, fetchGarageCatalog, fetchMyGarages, saveMyGarages, fetchCarGarages, setCarGarage, type Garage } from '../../scripts/owned';
   import { esc } from '../../data/hub';
+  import { GARAGE_PHOTOS } from '../../data/garage-photos';
   import { newStatsVehicles, markSeen } from '../../scripts/notices';
 
   type V = { id: string; make: string; model: string; cls: string; classes: string; logo: string; photo: boolean; href: string; so: boolean };
@@ -497,16 +527,32 @@ const vehicleIndex = [...vehicleOptions]
 
   // ---- Garages (RS-0088) ----
   const gById = () => new Map(catalog.map((g) => [g.id, g]));
-  const kindLabel: Record<string, string> = { purchase: 'Bought', story: 'Story', bonus: 'Bonus' };
-  const spaces = (n: number) => `${n} ${n === 1 ? 'space' : 'spaces'}`;
+  // Garages tab redesign (Fausto 17.12.2026, mockup outputs/Mockup-Garagen-2026-12-17.html, variant C): every garage once.
+  // Owned garages = photo cards (name + area in the photo, spaces, cars below, small ✕ only to undo a mis-click: garages
+  // can't be sold in the game). Garages not owned = small grey tiles with + Add and an info popover (how to get it).
+  // COPY: Claude placeholders -> Codex (DEC-0088).
+  const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+  /** short label for how you get a garage (tiles of garages you don't have) */
+  function getLabel(g: Garage) {
+    const u = g.unlock ?? '';
+    if (g.kind === 'purchase') return g.price ? `Buy · ${usd(g.price)}` : 'Buy';
+    if (/GTA\+/.test(u)) return 'GTA+';
+    if (/Ultimate/i.test(u)) return 'Ultimate';
+    if (/Pre-order/i.test(u)) return 'Pre-order';
+    return /^Free/i.test(u) ? 'Free' : 'Story';
+  }
+  const garImg = (g: Garage, w: number) => GARAGE_PHOTOS.has(g.id)
+    ? `<img src="${base}images/garages/${esc(g.id)}-640.webp" srcset="${base}images/garages/${esc(g.id)}-640.webp 640w, ${base}images/garages/${esc(g.id)}-1280.webp 1280w" sizes="${w}px" alt="" width="640" height="360" loading="lazy" decoding="async" />`
+    : `<span class="gr-noph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8"/><path d="M7 17h10"/></svg>Photo coming</span>`;
   /** cars per owned garage, in the order the driver added them */
   function parked() {
     const m = new Map<string, string[]>(myGarages.map((g) => [g, []]));
     owned.forEach((id) => { const g = carGarage.get(id); if (g && m.has(g)) m.get(g)!.push(id); });
     return m;
   }
-  /** move menu for a car: Not in a garage + every owned garage (full ones disabled) */
-  function moveSelect(id: string, current: string | null, used: Map<string, string[]>) {
+  const MOVE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>`;
+  /** move menu for a car: Not in a garage + every owned garage (full ones disabled). Compact: icon button, native list */
+  function moveSelect(id: string, current: string | null, used: Map<string, string[]>, compact = true) {
     const gs = gById();
     const head = `<option value="" selected disabled hidden>${current ? 'Move' : 'Park in'}</option>`;
     const out = current ? `<option value="-">Not in a garage</option>` : '';
@@ -516,13 +562,15 @@ const vehicleIndex = [...vehicleOptions]
       const full = n >= g.capacity && gid !== current;
       return `<option value="${esc(gid)}"${full ? ' disabled' : ''}>${esc(g.name)} (${n}/${g.capacity}${full ? ', full' : ''})</option>`;
     }));
-    return `<select class="gr-sel" data-move="${esc(id)}" aria-label="Move ${esc(name(id))}">${opts.join('')}</select>`;
+    const sel = `<select class="gr-sel${compact ? ' is-icon' : ''}" data-move="${esc(id)}" aria-label="${current ? 'Move' : 'Park'} ${esc(name(id))}" title="${current ? 'Move to another garage' : 'Park in a garage'}">${opts.join('')}</select>`;
+    return compact ? `<span class="gr-selw">${sel}${MOVE_ICON}</span>` : sel;
   }
   const carLabel = (id: string) => { const v = byId.get(id); return v ? `${logo(v)}<a class="gr-car" href="${base}${v.href}">${makeHtml(v)}${esc(v.model)}</a>` : ''; };
   function renderGarages() {
     const gs = gById();
     const used = parked();
     const mine = myGarages.map((g) => gs.get(g)).filter(Boolean) as Garage[];
+    const others = catalog.filter((g) => !myGarages.includes(g.id));
     const free = owned.filter((id) => { const g = carGarage.get(id); return !g || !used.has(g); });
     const cap = mine.reduce((a, g) => a + g.capacity, 0);
     const inUse = mine.reduce((a, g) => a + (used.get(g.id)?.length ?? 0), 0);
@@ -531,21 +579,59 @@ const vehicleIndex = [...vehicleOptions]
     $('gr-bar').style.width = cap ? `${Math.min(100, (inUse / cap) * 100)}%` : '0';
     $('mg-n-gar').textContent = mine.length ? String(mine.length) : '';
     $('gr-empty').hidden = mine.length > 0;
-    $('gr-tools').hidden = mine.length === 0;
+    $('gr-grid').hidden = mine.length === 0;
     $('gr-grid').innerHTML = mine.map((g) => {
       const cars = used.get(g.id) ?? [];
       const emptyRows = Math.max(0, g.capacity - cars.length);
       const parkable = free.length
-        ? `<select class="gr-sel" data-park="${esc(g.id)}" aria-label="Park a car in ${esc(g.name)}"><option value="" selected>Park a car</option>${free.map((id) => `<option value="${esc(id)}">${esc(name(id))}</option>`).join('')}</select>`
+        ? `<span class="gr-selw"><select class="gr-sel is-icon" data-park="${esc(g.id)}" aria-label="Park a car in ${esc(g.name)}" title="Park a car here"><option value="" selected disabled hidden>Park a car</option>${free.map((id) => `<option value="${esc(id)}">${esc(name(id))}</option>`).join('')}</select>${MOVE_ICON}</span>`
         : '';
-      return `<article class="gr-card${cars.length >= g.capacity ? ' is-full' : ''}">
-        <div class="gr-card-h"><div><h3>${esc(g.name)}</h3><span class="gr-area">${esc([g.area, kindLabel[g.kind]].filter(Boolean).join(' · '))}</span></div><span class="gr-cap">${cars.length} / ${g.capacity}</span></div>
+      const full = cars.length >= g.capacity;
+      return `<article class="gr-card${full ? ' is-full' : ''}">
+        <div class="gr-ph">${garImg(g, 320)}<span class="gr-cap">${cars.length} / ${g.capacity}</span>
+          <button type="button" class="gr-x" data-gr-del="${esc(g.id)}" aria-label="Remove ${esc(g.name)} from your garages" title="Remove from your garages">✕</button>
+          <div class="gr-ov"><h3>${esc(g.name)}</h3>${g.area ? `<span>${esc(g.area)}</span>` : ''}</div></div>
         <ul class="gr-rows">${cars.map((id) => `<li class="gr-row">${carLabel(id)}${moveSelect(id, g.id, used)}</li>`).join('')}${Array.from({ length: emptyRows }, () => `<li class="gr-row is-empty"><span class="gr-car">Empty space</span>${parkable}</li>`).join('')}</ul>
       </article>`;
     }).join('');
     $('gr-free').hidden = mine.length === 0 || free.length === 0;
     $('gr-free-n').textContent = String(free.length);
-    $('gr-free-list').innerHTML = free.map((id) => `<li class="gr-row">${carLabel(id)}${moveSelect(id, null, used)}</li>`).join('');
+    $('gr-free-list').innerHTML = free.map((id) => `<li class="gr-row">${carLabel(id)}${moveSelect(id, null, used, false)}</li>`).join('');
+    $('gr-more').hidden = others.length === 0;
+    $('gr-more-n').textContent = String(others.length);
+    $('gr-others').innerHTML = others.map((g) => `<div class="gr-tile">
+        <div class="gr-ph">${garImg(g, 200)}<button type="button" class="gr-add" data-gr-add="${esc(g.id)}" aria-label="Add ${esc(g.name)} to your garages">+ Add</button>
+          <button type="button" class="gr-i" data-gr-info aria-expanded="false" aria-label="How to get ${esc(g.name)}">i</button><span class="gr-kind">${esc(getLabel(g))}</span></div>
+        <div class="gr-pop" hidden><b>${esc(g.name)}</b><dl>${g.area ? `<dt>Area</dt><dd>${esc(g.area)}</dd>` : ''}<dt>Spaces</dt><dd>${g.capacity}</dd>${g.unlock ? `<dt>How to get it</dt><dd>${esc(g.unlock)}</dd>` : ''}${g.price ? `<dt>Price</dt><dd>${usd(g.price)}</dd>` : ''}</dl></div>
+        <div class="gr-tx"><span class="gr-nm">${esc(g.name)}</span>${g.area ? `<span class="gr-ar">${esc(g.area)}</span>` : ''}</div>
+      </div>`).join('');
+  }
+
+  async function addGarage(id: string) {
+    const g = gById().get(id); if (!g || myGarages.includes(id)) return;
+    try {
+      await saveMyGarages(me!, [id], []);
+      myGarages = [...myGarages, id];
+      renderGarages();
+      msg('garages', `${g.name} added to your garages.`, false, async () => { await saveMyGarages(me!, [], [id]); myGarages = myGarages.filter((x) => x !== id); });
+    } catch { renderGarages(); msg('garages', 'Could not save — please try again.', true); }
+  }
+  async function removeGarage(id: string) {
+    const g = gById().get(id); if (!g) return;
+    const cars = parked().get(id) ?? [];
+    if (cars.length && !confirm(`Remove ${g.name}? ${cars.length === 1 ? 'Your car moves' : `Your ${cars.length} cars move`} to “Not in a garage”.`)) return;
+    const pos = myGarages.indexOf(id);
+    try {
+      await saveMyGarages(me!, [], [id]);
+      myGarages = myGarages.filter((x) => x !== id);
+      cars.forEach((c) => carGarage.set(c, null));
+      renderGarages();
+      msg('garages', `${g.name} removed from your garages.`, false, async () => {
+        await saveMyGarages(me!, [id], []);
+        myGarages.splice(Math.max(0, pos), 0, id);
+        for (const c of cars) { await setCarGarage(me!, c, id); carGarage.set(c, id); }
+      });
+    } catch { renderGarages(); msg('garages', 'Could not save — please try again.', true); }
   }
 
   async function moveCar(id: string, to: string | null) {
@@ -564,109 +650,22 @@ const vehicleIndex = [...vehicleOptions]
     }
   }
 
-  function renderGaragePicker() {
-    const have = new Set(myGarages);
-    const used = parked();
-    const groupsOf: [string, string][] = [['purchase', 'Bought in the Vice City Real Estate app'], ['story', 'From the story'], ['bonus', 'Edition and GTA+ bonus']];
-    $('gr-pick-list').innerHTML = groupsOf.map(([k, title]) => {
-      const gs = catalog.filter((g) => g.kind === k);
-      if (!gs.length) return '';
-      return `<p class="mg-group">${esc(title)}</p>` + gs.map((g) => {
-        const n = used.get(g.id)?.length ?? 0;
-        return `<label class="gr-opt"><input type="checkbox" value="${esc(g.id)}"${have.has(g.id) ? ' checked' : ''} /><span class="gr-opt-t"><span>${esc(g.name)}</span><span class="gr-opt-sub">${esc([g.area, n ? `${n} parked` : ''].filter(Boolean).join(' · '))}</span></span><span class="gr-opt-cap">${spaces(g.capacity)}</span></label>`;
-      }).join('');
-    }).join('');
-  }
-  async function saveGaragePicker() {
-    const btn = $<HTMLButtonElement>('gr-pick-save');
-    const ticked = [...document.querySelectorAll<HTMLInputElement>('#gr-pick-list input:checked')].map((i) => i.value);
-    const add = ticked.filter((g) => !myGarages.includes(g));
-    const remove = myGarages.filter((g) => !ticked.includes(g));
-    if (!add.length && !remove.length) { garPicker.close(); return; }
-    const used = parked();
-    const freed = remove.reduce((a, g) => a + (used.get(g)?.length ?? 0), 0);
-    btn.disabled = true;
-    try {
-      await saveMyGarages(me!, add, remove);
-      myGarages = [...myGarages.filter((g) => !remove.includes(g)), ...add];
-      owned.forEach((id) => { const g = carGarage.get(id); if (g && remove.includes(g)) carGarage.set(id, null); });
-      garPicker.close();
-      renderGarages();
-      msg('garages', freed ? `Garages saved. ${freed} ${freed === 1 ? 'car is' : 'cars are'} now not in a garage.` : 'Garages saved.');
-    } catch {
-      msg('garages', 'Could not save your garages — please try again.', true);
-    } finally { btn.disabled = false; }
-  }
-
-  function show(v: View, updateHash = true) {
-    view = v;
-    $('mg-v-cars').hidden = v !== 'cars';
-    $('mg-v-wish').hidden = v !== 'wishlist';
-    $('mg-v-coll').hidden = v !== 'collection';
-    $('mg-v-gar').hidden = v !== 'garages';
-    $('mg-tab-gar').setAttribute('aria-selected', String(v === 'garages'));
-    $('mg-tab-coll').setAttribute('aria-selected', String(v === 'collection'));
-    $('mg-tab-cars').setAttribute('aria-selected', String(v === 'cars'));
-    $('mg-tab-wish').setAttribute('aria-selected', String(v === 'wishlist'));
-    if (cta) cta.textContent = v === 'wishlist' ? 'Add to wishlist' : v === 'garages' ? 'Add garages' : 'Add a car you own';
-    if (updateHash) history.replaceState(null, '', v === 'cars' ? location.pathname + location.search : `#${v}`);
-  }
-  const viewFromHash = (): View => (location.hash === '#wishlist' ? 'wishlist' : location.hash === '#collection' ? 'collection' : location.hash === '#garages' ? 'garages' : 'cars');
-
-  function renderPicker() {
-    const q = pq.value.trim().toLowerCase();
-    const have = new Set(owned), want = new Set(wish);
-    const list = all.filter((v) => !q || `${v.make} ${v.model} ${v.classes}`.toLowerCase().includes(q));
-    const groups = new Map<string, V[]>();
-    list.forEach((v) => groups.set(v.cls, [...(groups.get(v.cls) ?? []), v]));
-    // owned cars can't be added again; for the wishlist, cars already on it are off too
-    const off = (id: string) => have.has(id) || (pickFor === 'wishlist' && want.has(id));
-    const tag = (id: string) => have.has(id) ? 'Owned' : want.has(id) ? 'On wishlist' : '';
-    plist.innerHTML = list.length
-      ? [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([cls, vs]) =>
-          `<p class="mg-group">${esc(cls)}</p>` + vs.map((v) =>
-            `<button type="button" class="mg-opt" data-pick="${esc(v.id)}"${off(v.id) ? ' disabled' : ''}>${logo(v)}<span>${makeHtml(v)}${esc(v.model)}</span>${tag(v.id) ? `<span class="mg-have">${tag(v.id)}</span>` : ''}</button>`).join('')).join('')
-      : '<p class="mg-none">No car matches your search.</p>';
-  }
-
-  function openPicker(list: View) {
-    pickFor = list;
-    $('mg-picker-title').textContent = list === 'cars' ? 'Add a car you own' : 'Add to your wishlist';
-    pq.value = '';
-    renderPicker();
-    picker.showModal();
-    plist.scrollTop = 0;
-    // no auto-focus on phones: the keyboard would cover the list
-    if (window.matchMedia('(pointer: fine)').matches) pq.focus();
-  }
-
-  async function own(id: string) {
-    await setOwned(me!, id, true); // the database also takes it off the wishlist
-    owned = [...owned.filter((x) => x !== id), id];
-    wish = wish.filter((x) => x !== id);
-  }
-
-  document.querySelector('.mg-seg')!.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
-    if (b) show(b.dataset.view as View);
-  });
-  document.querySelector('.cx-seg')!.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-group]');
-    if (!b) return;
-    groupBy = b.dataset.group as typeof groupBy; showAll = false;
-    document.querySelectorAll('.cx-seg [data-group]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    renderColl();
-  });
   $('cx-more').addEventListener('click', () => { showAll = !showAll; renderColl(); });
   $('mg-almost-a').addEventListener('click', (e) => { e.preventDefault(); show('collection'); window.scrollTo({ top: 0 }); });
   window.addEventListener('hashchange', () => show(viewFromHash(), false));
 
   // Garages (RS-0088): add/remove garages, park and move cars
-  const garPicker = $<HTMLDialogElement>('gr-pick');
-  const openGaragePicker = () => { renderGaragePicker(); garPicker.showModal(); $('gr-pick-list').scrollTop = 0; };
-  $('gr-pick-save').addEventListener('click', saveGaragePicker);
-  $('gr-pick-close').addEventListener('click', () => garPicker.close());
-  garPicker.addEventListener('click', (e) => { if (e.target === garPicker) garPicker.close(); });
+  $('mg-v-gar').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const info = t.closest<HTMLButtonElement>('[data-gr-info]');
+    document.querySelectorAll<HTMLElement>('#gr-others .gr-pop').forEach((p) => { if (!info || p !== info.closest('.gr-tile')?.querySelector('.gr-pop')) { p.hidden = true; p.closest('.gr-tile')?.querySelector('[data-gr-info]')?.setAttribute('aria-expanded', 'false'); } });
+    if (info) { const p = info.closest('.gr-tile')!.querySelector<HTMLElement>('.gr-pop')!; p.hidden = !p.hidden; info.setAttribute('aria-expanded', String(!p.hidden)); return; }
+    if (!me) return;
+    const add = t.closest<HTMLButtonElement>('[data-gr-add]');
+    if (add) { add.disabled = true; addGarage(add.dataset.grAdd!); return; }
+    const del = t.closest<HTMLButtonElement>('[data-gr-del]');
+    if (del) { removeGarage(del.dataset.grDel!); return; }
+  });
   $('mg-v-gar').addEventListener('change', (e) => {
     const s = e.target as HTMLSelectElement;
     if (!me || !s.matches('select')) return;
@@ -676,7 +675,6 @@ const vehicleIndex = [...vehicleOptions]
 
   $('acc-body').addEventListener('click', async (e) => {
     const t = e.target as HTMLElement;
-    if (t.closest('[data-gr-edit]')) { if (me) openGaragePicker(); return; }
     const add = t.closest<HTMLElement>('[data-add]');
     if (add) { openPicker(add.dataset.add as View); return; }
     if (!me) return;
@@ -746,7 +744,7 @@ const vehicleIndex = [...vehicleOptions]
   $('mg-picker-close').addEventListener('click', () => picker.close());
   picker.addEventListener('click', (e) => { if (e.target === picker) picker.close(); }); // click on backdrop
   // band action (DEC-0188/0189): picker for the list on screen; signed out it starts the Discord sign-in
-  cta?.addEventListener('click', () => { if (me) { if (view === 'garages') openGaragePicker(); else openPicker(view === 'wishlist' ? 'wishlist' : 'cars'); } else if (backendConfigured) $('acc-signin').click(); });
+  cta?.addEventListener('click', () => { if (me) { if (view === 'garages') $('gr-more').scrollIntoView({ behavior: 'smooth', block: 'start' }); else openPicker(view === 'wishlist' ? 'wishlist' : 'cars'); } else if (backendConfigured) $('acc-signin').click(); });
 
   async function init(session: any) {
     $('acc-auth').hidden = Boolean(session);

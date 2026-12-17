@@ -51,14 +51,14 @@ export async function setOwned(driverId: string, vehicleId: string, owned: boole
 // error "garage_full"). Removing a garage puts its cars back to "not in a garage" (FK on delete set null).
 
 export type GarageKind = 'purchase' | 'story' | 'bonus';
-export interface Garage { id: string; name: string; area: string | null; kind: GarageKind; capacity: number; unlock: string | null }
+export interface Garage { id: string; name: string; area: string | null; kind: GarageKind; capacity: number; unlock: string | null; price: number | null }
 
 /** all garages in the game, in display order (public table) */
 export async function fetchGarageCatalog(): Promise<Garage[]> {
   if (!backendConfigured) return [];
-  const { data, error } = await getSupabase().from('garages').select('garage_id, name, area, kind, capacity, unlock, sort').order('sort');
+  const { data, error } = await getSupabase().from('garages').select('garage_id, name, area, kind, capacity, unlock, price_gtad, sort').order('sort');
   if (error) return [];
-  return (data ?? []).map((g: any) => ({ id: g.garage_id, name: g.name, area: g.area, kind: g.kind, capacity: g.capacity, unlock: g.unlock }));
+  return (data ?? []).map((g: any) => ({ id: g.garage_id, name: g.name, area: g.area, kind: g.kind, capacity: g.capacity, unlock: g.unlock, price: g.price_gtad ?? null }));
 }
 
 /** garage ids the signed-in driver owns */
