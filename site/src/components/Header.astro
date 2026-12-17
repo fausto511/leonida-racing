@@ -210,7 +210,7 @@ const discordIcon = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
   .account-avatar { width: 36px; height: 36px; border-radius: 999px; object-fit: cover; }
   .account-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2A1F9E, #B12A8C 60%, #F26A3D); color: var(--lr-text); font-weight: 700; font-size: 13px; }
   .account-avatar-fallback:empty::before { content: ''; }
-  .account-dropdown { position: absolute; top: calc(100% + 10px); right: 0; min-width: 13rem; padding: 6px; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(251, 247, 234, .045), rgba(251, 247, 234, 0) 60px), var(--lr-raised); border: 1px solid var(--lr-line-strong); border-radius: 10px; box-shadow: 0 20px 48px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35); } /* same list look as the site dropdown (DEC-0202) */
+  .account-dropdown { position: absolute; top: calc(100% + 10px); right: 0; min-width: 13rem; padding: 6px; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(251, 247, 234, .045), rgba(251, 247, 234, 0) 60px), var(--lr-raised); border: 1px solid var(--lr-line-strong); border-radius: 10px; box-shadow: 0 20px 48px var(--lr-shadow), 0 2px 8px var(--lr-shadow); } /* same list look as the site dropdown (DEC-0202) */
   .account-dropdown[hidden] { display: none; }
   .account-badge { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--lr-line); font-size: 12px; color: var(--lr-muted); line-height: 1.35; }
   .account-badge[hidden] { display: none; }

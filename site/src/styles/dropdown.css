@@ -38,7 +38,7 @@ label.sel:has(.lr-dd-inline)::after { display: none !important; }
   padding: 6px; box-sizing: border-box; overflow: hidden;
   background: linear-gradient(180deg, rgba(251, 247, 234, .045), rgba(251, 247, 234, 0) 60px), var(--lr-raised);
   border: 1px solid var(--lr-line-strong); border-radius: 10px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);
+  box-shadow: 0 20px 48px var(--lr-shadow), 0 2px 8px var(--lr-shadow);
   animation: lr-dd-in .13s ease-out;
   font-family: var(--gh-font-body);
 }
@@ -71,7 +71,7 @@ label.sel:has(.lr-dd-inline)::after { display: none !important; }
 .lr-dd-none { margin: 0; padding: 10px 12px; color: var(--lr-muted); font-size: 13px; }
 
 /* phones: sheet from the bottom, bigger rows */
-.lr-dd-back { position: fixed; inset: 0; z-index: 999; background: rgba(5, 5, 10, .6); animation: lr-dd-fade .15s ease-out; }
+.lr-dd-back { position: fixed; inset: 0; z-index: 999; background: var(--lr-dark-80); animation: lr-dd-fade .15s ease-out; }
 @keyframes lr-dd-fade { from { opacity: 0; } }
 .lr-dd-panel.is-sheet {
   left: 0; right: 0; bottom: 0; top: auto; max-width: none; max-height: 72vh; padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
