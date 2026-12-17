@@ -199,9 +199,6 @@
 }
 
 /* ---- Shared page chrome for /community/* --------------------------------------- */
-.hub-head { padding-block: clamp(2.5rem, 5vw, 3.75rem) clamp(1.5rem, 3vw, 2.25rem); background: linear-gradient(180deg, rgba(20,20,31,.6), transparent); }
-.hub-title { margin: .5rem 0 .8rem; font-size: clamp(2.2rem, 4.5vw, 3rem); }
-.hub-lede { margin: 0; max-width: 58ch; color: var(--gh-muted); font-size: 1rem; line-height: 1.6; }
 .hub-body { padding-bottom: var(--gh-gap-section); }
 .hub-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.25rem; }
 .hub-filters { flex: 1 1 36rem; display: flex; flex-wrap: wrap; gap: .6rem; }
