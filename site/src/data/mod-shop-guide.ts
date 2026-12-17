@@ -77,7 +77,8 @@ export const modShops: ModShop[] = [
     text: 'Ultimate Edition only. Off-road parts like Wasteland, plus bash bars and a mystery livery you only see after you buy it.' },
   { slug: 'two-wheel-fury', name: 'Two Wheel Fury Motorsport', kind: 'bike', specialty: 'Sport bikes', area: 'West of Southside', county: 'Vice-Dale County',
     text: 'Motorcycles only. Bring a car and the shop turns you away.' },
-  { slug: 'dirt-merchants', name: 'Dirt Merchants', kind: 'bike', specialty: 'Dirt bikes', area: 'South of Port Gellhorn', county: 'Kelly County',
+  { slug: 'dirt-merchants', name: 'Dirt Merchants', kind: 'bike', specialty: 'Dirt bikes', area: 'South of Port Gellhorn', county: 'Kelly County', photo: true,
+    photoAlt: 'Dirt Merchants, a brick workshop with two roll-up doors and dirt bikes parked out front, south of Port Gellhorn in GTA VI.', // Fausto photo 16.12.2026; alt = Claude placeholder -> Codex
     wheelKits: ['All-terrain Setup'],
     text: 'Motorcycles only, for dirt bikes.' },
   { slug: 'ledford-motorcycle-workshop', name: 'Ledford Motorcycle Workshop', kind: 'bike', specialty: 'Choppers and classic motorcycles', area: 'Grayson', county: 'Lummox County',
