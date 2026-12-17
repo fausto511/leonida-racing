@@ -433,7 +433,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
               {anySpeed && <div><dt>Top speed</dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
               {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(1)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
-              {vehicle.driftSetup != null && <div><dt>Drift Setup</dt><dd>{vehicle.driftSetup ? <>Available<span class="vs-cond"> · <a href={`${base}guide/drifting/`}>Drifting guide</a></span></> : 'Not available'}</dd></div>}
+              <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': vehicle.driftSetup == null }}>{vehicle.driftSetup === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : vehicle.driftSetup === false ? 'Not available' : 'Not found so far'}</dd></div>
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
               <div><dt><span class="vs-gv" title="Trunk space. Each slot holds one bag of loot." tabindex="0">Storage</span></dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
             </dl>
@@ -454,7 +454,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           {anySpeed && <div><dt>Top speed</dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
           {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(1)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt><span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span></dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
-              {vehicle.driftSetup != null && <div><dt>Drift Setup</dt><dd>{vehicle.driftSetup ? <>Available<span class="vs-cond"> · <a href={`${base}guide/drifting/`}>Drifting guide</a></span></> : 'Not available'}</dd></div>}
+              <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': vehicle.driftSetup == null }}>{vehicle.driftSetup === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : vehicle.driftSetup === false ? 'Not available' : 'Not found so far'}</dd></div>
           <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
           <div><dt><span class="vs-gv" title="Trunk space. Each slot holds one bag of loot." tabindex="0">Storage</span></dt><dd class:list={{ 'is-tba': vehicle.storage == null }}>{vehicle.storage != null ? (vehicle.storage === 0 ? 'None' : `${vehicle.storage} ${vehicle.storage === 1 ? 'slot' : 'slots'}`) : notRecorded}</dd></div>
         </dl>
@@ -847,6 +847,9 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-facts { margin: 0; padding: 4px 18px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
   /* Fausto 17.12.2026: facts box as tall as the stats card (fixed rows, empty space below if fewer); stats chart = link under the card */
   .vst-side .vst-facts { flex: 1; }
+  /* Drift Setup row (Fausto 17.12.2026): on every car; 'Available' links to the drifting guide, unknown = 'Not found so far' */
+  .vst-facts a.vst-link { color: inherit; text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .vst-facts a.vst-link:hover { color: var(--lr-orange); }
   .vst-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 15px; }
   .vst-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
   .vst-facts dt { color: var(--lr-soft); white-space: nowrap; }
