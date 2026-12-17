@@ -104,7 +104,7 @@ let seasons = { list: [], board: [] };
 try {
   const list = await get('public_ta_seasons?select=season_no,vehicle_class,starts_at,ends_at,results_at,state,participants,champion,champion_driver_id,champion_lap_ms,champion_vehicle_id,champion_make,champion_model,champion_logo,champion_variant_name,champion_video_url&order=season_no.asc');
   const live = list.find((x) => x.state === 'live');
-  const sboard = live ? await get(`public_ta_season_board?season_no=eq.${live.season_no}&select=season_no,rank,driver,driver_id,vehicle_id,make,model,manufacturer_logo_slug,variant_name,lap_time_ms,submitted_at,video_url&order=rank.asc&limit=500`) : [];
+  const sboard = live ? await get(`public_ta_season_board?season_no=eq.${live.season_no}&select=season_no,rank,driver,driver_id,vehicle_id,make,model,manufacturer_logo_slug,variant_name,lap_time_ms,submitted_at,video_url,nitro_used,track_limits,body_parts,under_review&order=rank.asc&limit=500`) : [];
   seasons = { list, board: sboard };
 } catch (e) {
   console.log(`fetch-vehicles: no season data (${String(e.message).slice(0, 120)}) -- building without`);

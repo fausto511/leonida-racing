@@ -38,7 +38,7 @@ export interface SeasonBoardRow {
   season_no: number; rank: number; driver: string; driver_id: string | null;
   vehicle_id: string; make: string; model: string; manufacturer_logo_slug: string | null;
   variant_name: string | null; lap_time_ms: number; submitted_at: string; video_url: string | null;
-  nitro_used?: boolean | null; track_limits?: 'respected' | 'violated' | null; body_parts?: 'intact' | 'removed' | null;
+  nitro_used?: boolean | null; track_limits?: 'respected' | 'violated' | null; body_parts?: 'intact' | 'removed' | null; under_review?: boolean | null;
 }
 
 const g = (generated as { seasons?: { list?: Season[]; board?: SeasonBoardRow[] } }).seasons;
@@ -61,7 +61,7 @@ export const boardEntry = (r: SeasonBoardRow): LbEntry => ({
   driver: r.driver, driver_id: r.driver_id ?? `deleted-${r.rank}`, crew: null, icon: false,
   vehicle_id: r.vehicle_id, make: r.make, model: r.model, variant: variantLabel(r.variant_name, r.model), logo: r.manufacturer_logo_slug,
   lap_time_ms: Number(r.lap_time_ms), entries: 0, verified: true, video_url: r.video_url,
-  nitro: r.nitro_used ?? null, tl: r.track_limits ?? null, bp: r.body_parts ?? null,
+  nitro: r.nitro_used ?? null, tl: r.track_limits ?? null, bp: r.body_parts ?? null, ur: r.under_review === true,
 });
 
 const DATE = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' });

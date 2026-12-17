@@ -4,6 +4,7 @@
 .lb .tbl .tm { white-space: nowrap; }
 .lb .tbl .lfs { display: inline-flex; gap: 3px; margin-right: 6px; vertical-align: -2px; color: var(--lr-muted); }
 .lb .tbl .lf { display: inline-flex; font-style: normal; }
+.lb .tbl .lf-ur, .lb .lb-legend .lf-ur { color: var(--lr-orange); } /* under review (DEC-0284, Fausto 17.12.: orange like "In review") */
 .lb .tbl .rk small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--lr-muted); }
 /* ---- table (div grid, rows inserted at runtime -> :global) ---- */
 .lb .tbl { margin-top: 16px; overflow: hidden; padding: 0; }

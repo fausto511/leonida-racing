@@ -44,6 +44,8 @@ export interface LbEntry {
   /** Body parts (bumpers, doors) torn off on this lap, set by a moderator at approval (null = not checked).
    *  Allowed but marked, like track limits (Fausto 04.12.2026). */
   bp?: 'intact' | 'removed' | null;
+  /** Fausto 17.12.2026 (DEC-0284): a moderator is checking this lap; it still counts until a decision. */
+  ur?: boolean;
   /** Submitted on the current game patch (not on its release day). Fausto 30.11.2026: by submission date, not drive date. */
   curPatch?: boolean;
 }
@@ -266,10 +268,13 @@ const ZAP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
 const CONE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.05 10.966a5 2.5 0 0 1-8.1 0"/><path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.91a1 1 0 0 1 0-1.83l4.484-2.04"/><path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z"/><path d="M9.194 6.57a5 2.5 0 0 0 5.61 0"/></svg>';
 // Body parts removed (Fausto 04.12.2026): Lucide wrench.
 const WRENCH = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>';
-// COPY: Claude placeholder 28.11.2026 (tooltips), Codex review pending.
-export const NITRO_ICON = ZAP, TL_ICON = CONE, BP_ICON = WRENCH;
+// Under review (Fausto 17.12.2026, DEC-0284): Lucide circle-alert, amber so it stands out from the neutral marks.
+const ALERT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
+// COPY: Claude placeholder 28.11.2026 / 17.12.2026 (tooltips), Codex review pending.
+export const NITRO_ICON = ZAP, TL_ICON = CONE, BP_ICON = WRENCH, UR_ICON = ALERT;
 function lapFlags(e: LbEntry) {
-  const f = (e.nitro === true ? `<i class="lf" title="Nitrous used">${ZAP}<span class="sr-only">Nitrous used</span></i>` : '')
+  const f = (e.ur === true ? `<i class="lf lf-ur" title="Under review: a moderator is checking this lap">${ALERT}<span class="sr-only">Under review</span></i>` : '')
+    + (e.nitro === true ? `<i class="lf" title="Nitrous used">${ZAP}<span class="sr-only">Nitrous used</span></i>` : '')
     + (e.tl === 'violated' ? `<i class="lf" title="Track limits exceeded">${CONE}<span class="sr-only">Track limits exceeded</span></i>` : '')
     + (e.bp === 'removed' ? `<i class="lf" title="Parts removed">${WRENCH}<span class="sr-only">Parts removed</span></i>` : '');
   return f ? `<span class="lfs">${f}</span>` : '';
