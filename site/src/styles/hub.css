@@ -105,7 +105,7 @@
 .ev-rsvp-btn:hover { background: transparent; border-color: var(--lr-text); color: var(--lr-text); }
 .ev-rsvp-btn.is-in { background: var(--lr-lime-fill); border-color: var(--lr-lime-border); color: var(--lr-lime); }
 .ev-rsvp-btn.is-in:hover { background: var(--lr-lime-fill-hover); color: var(--lr-lime); }
-.ev-full { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border-radius: 6px; border: 1px solid var(--lr-orange-border); color: rgba(255,149,90,.5); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.ev-full { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border-radius: 6px; border: 1px solid var(--lr-orange-border); color: var(--lr-orange); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .ev-going summary, .ev-going-none { font-size: 13px; color: var(--lr-muted); cursor: pointer; white-space: nowrap; list-style: none; text-align: right; }
 .ev-going summary::-webkit-details-marker { display: none; }
 .ev-going[open] summary { color: var(--lr-text); }

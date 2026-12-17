@@ -102,7 +102,7 @@ export function chartSvg(cars: ChartCar[], s: ChartState, base: string, w = 960,
   const Y = (v: number) => h - B - ((fy(v) - y0) / (y1 - y0 || 1)) * (h - T - B);
   const grid = ticks(x0, x1, ax).map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${h - B}" stroke="rgba(200,200,222,.10)"/><text x="${X(t)}" y="${h - B + 18}" text-anchor="middle" fill="#9C9CAB" font-size="12">${fmt(ax, t, true)}</text>`).join('')
     + ticks(y0, y1, ay).map((t) => `<line x1="${L}" x2="${w - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(200,200,222,.10)"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" fill="#9C9CAB" font-size="12">${fmt(ay, t, true)}</text>`).join('');
-  const axes = `<line x1="${L}" x2="${w - R}" y1="${h - B}" y2="${h - B}" stroke="rgba(200,200,222,.28)"/><line x1="${L}" x2="${L}" y1="${T}" y2="${h - B}" stroke="rgba(200,200,222,.28)"/>`
+  const axes = `<line x1="${L}" x2="${w - R}" y1="${h - B}" y2="${h - B}" stroke="rgba(200,200,222,.24)"/><line x1="${L}" x2="${L}" y1="${T}" y2="${h - B}" stroke="rgba(200,200,222,.24)"/>`
     + `<text x="${w - R}" y="${h - 6}" text-anchor="end" fill="#B4B4C2" font-size="13">${esc(ax.label)}${ax.lap ? ' (faster →)' : ax.money && ax.lowerBetter ? ' (lower is cheaper)' : ''}${ax.lap ? '' : ' →'}</text>`
     + `<text x="${L + 8}" y="${T + 14}" fill="#B4B4C2" font-size="13">↑ ${esc(ay.label)}${ay.lap ? ' (faster ↑)' : ''}</text>`;
   // identical positions: spread a little so every car stays clickable

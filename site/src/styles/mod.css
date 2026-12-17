@@ -76,7 +76,7 @@
 .mq-msg.is-ok { color: var(--lr-lime); }
 .mq-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .mq-table th { text-align: left; padding: 8px 10px; color: var(--lr-muted); font-weight: 600; border-bottom: 1px solid var(--lr-line); }
-.mq-table td { padding: 8px 10px; border-bottom: 1px solid rgba(200,200,222,.08); vertical-align: top; }
+.mq-table td { padding: 8px 10px; border-bottom: 1px solid var(--lr-line-soft); vertical-align: top; }
 .mq-intro { margin: -8px 0 0; font-size: 14px; color: var(--lr-muted); max-width: 46rem; }
 
 /* Chart cards (scripts/mod-charts.ts) */
@@ -87,7 +87,7 @@
 .mc-card figcaption span { font-size: 13px; color: var(--lr-muted); }
 .mc-card svg { width: 100%; height: auto; display: block; font-size: 12px; fill: var(--lr-muted); }
 .mc-card .ax { stroke: var(--lr-line-strong); }
-.mc-card .gr { stroke: var(--lr-line-soft, rgba(200,200,222,.08)); }
+.mc-card .gr { stroke: var(--lr-line-soft); }
 .mc-card .ln { fill: none; stroke: var(--lr-orange); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .mc-card .dot { fill: var(--lr-orange); stroke: var(--lr-card); stroke-width: 2; }
 .mc-card .val { fill: var(--lr-text); font-size: 13px; font-weight: 700; }

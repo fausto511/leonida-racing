@@ -395,7 +395,7 @@ const discordPath = 'M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.9
   .mtile-val :global(small) { font-size: 18px; color: var(--lr-muted); }
   .mtile-sub { font-size: 14px; line-height: 1.45; color: var(--lr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* loading state of the dashboard tiles (first visit, Fausto 21.10.): shimmer instead of "…" */
-  .mtile.is-loading [data-val], .mtile.is-loading [data-sub] { color: transparent; border-radius: 4px; background: linear-gradient(90deg, rgba(251,247,234,.06) 0%, rgba(251,247,234,.14) 50%, rgba(251,247,234,.06) 100%); background-size: 200% 100%; animation: mt-shimmer 1.2s ease-in-out infinite; }
+  .mtile.is-loading [data-val], .mtile.is-loading [data-sub] { color: transparent; border-radius: 4px; background: linear-gradient(90deg, rgba(251,247,234,.06) 0%, rgba(251,247,234,.12) 50%, rgba(251,247,234,.06) 100%); background-size: 200% 100%; animation: mt-shimmer 1.2s ease-in-out infinite; }
   .mtile.is-loading [data-val] { width: 60%; }
   .mtile.is-loading [data-sub] { width: 85%; }
   @keyframes mt-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
