@@ -770,9 +770,9 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .so-map.is-video { position: relative; }
   .so-map.is-video::after { content: ''; position: absolute; inset: 0; background: rgba(11,11,20,.28); transition: background .15s; }
   .so-map.is-video:hover::after { background: rgba(11,11,20,.12); }
-  .so-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(11,11,20,.78); border: 2px solid rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; }
-  .so-play svg { width: 26px; height: 26px; margin-left: 4px; fill: #fff; }
-  .so-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: rgba(11,11,20,.78); color: #fff; font-size: 13px; font-weight: 600; }
+  .so-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(11,11,20,.78); border: 2px solid var(--lr-text); display: flex; align-items: center; justify-content: center; }
+  .so-play svg { width: 26px; height: 26px; margin-left: 4px; fill: var(--lr-text); }
+  .so-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: rgba(11,11,20,.78); color: var(--lr-text); font-size: 13px; font-weight: 600; }
   .so-loc-b { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .so-loc-rows { margin: 0; }
   .so-loc-rows > div:first-child { border-top: 0; padding-top: 0; }

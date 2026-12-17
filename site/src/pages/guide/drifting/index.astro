@@ -301,13 +301,13 @@ const jsonLd = [
   .dr-car:hover { border-color: var(--lr-pink); }
   .dr-car .ph { position: relative; aspect-ratio: 16 / 9; display: block; }
   .dr-car img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .dr-badge { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; }
+  .dr-badge { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,.72); color: var(--lr-text); }
   .dr-car .bd { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
   .dr-car small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
   .dr-car b { font-size: 16px; }
   .dr-steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 1000px; }
   .dr-steps li { counter-increment: s; position: relative; background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; padding: 14px 16px 14px 56px; display: flex; flex-direction: column; gap: 4px; }
-  .dr-steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--lr-pink); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .dr-steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--lr-pink); color: var(--lr-on-pink); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
   .dr-steps b, .dr-adv b { font-size: 15px; }
   .dr-steps span, .dr-adv span { font-size: 14px; line-height: 1.55; color: var(--lr-soft); }
   .dr-status { font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--lr-line-strong); color: var(--lr-orange); }
@@ -317,7 +317,7 @@ const jsonLd = [
   .dr-vid { display: flex; gap: 16px; align-items: flex-start; background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; padding: 16px; text-decoration: none; color: var(--lr-text); }
   .dr-vid:hover { border-color: var(--lr-pink); }
   .dr-vid .play { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--lr-pink); position: relative; }
-  .dr-vid .play::after { content: ''; position: absolute; left: 19px; top: 15px; border-style: solid; border-width: 9px 0 9px 14px; border-color: transparent transparent transparent #fff; }
+  .dr-vid .play::after { content: ''; position: absolute; left: 19px; top: 15px; border-style: solid; border-width: 9px 0 9px 14px; border-color: transparent transparent transparent var(--lr-on-pink); }
   .dr-vid .bd { display: flex; flex-direction: column; gap: 4px; }
   .dr-vid small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
   .dr-vid b { font-size: 16px; line-height: 1.35; }
