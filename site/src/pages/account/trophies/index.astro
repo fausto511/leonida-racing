@@ -34,7 +34,7 @@ import AccountHead from '../../../components/AccountHead.astro';
   .acc-auth { margin-bottom: 1.5rem; }
   .tr-wrap:not([hidden]) { display: flex; flex-direction: column; gap: 32px; }
   :global(.tr-wrap .card) { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; }
-  :global(.t-bronze) { --tc: #d08a55; } :global(.t-silver) { --tc: #c3cad6; } :global(.t-gold) { --tc: #f0c24b; } :global(.t-platinum) { --tc: var(--lr-pink); }
+  :global(.t-bronze) { --tc: #8E5A3A; } :global(.t-silver) { --tc: #C7CCD6; } :global(.t-gold) { --tc: #C8962A; } /* Driver Badge base tones, DEC-0230 (Fausto 17.12.) */ :global(.t-platinum) { --tc: var(--lr-pink); }
   :global(.tr-sum) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 22px 24px; }
   :global(.tr-sum-main) { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; }
   :global(.tr-big) { font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 44px; line-height: 1; }
@@ -76,7 +76,7 @@ import AccountHead from '../../../components/AccountHead.astro';
   :global(.tr-name) { font-size: 16px; line-height: 1.25; }
   :global(.tr-how) { font-size: 13px; line-height: 1.45; color: var(--lr-soft); flex: 1; }
   :global(.tr-foot) { display: flex; align-items: center; gap: 10px; min-height: 20px; margin-top: 4px; font-size: 12px; }
-  :global(.tr-got) { color: #6fd39a; font-weight: 700; }
+  :global(.tr-got) { color: var(--lr-lime); font-weight: 700; }
   :global(.tr-lock) { color: var(--lr-muted); font-weight: 600; }
   :global(.tr-card.locked .tr-ph) { filter: grayscale(.85); opacity: .45; }
   :global(.tr-card.locked .tr-name) { color: var(--lr-soft); }
