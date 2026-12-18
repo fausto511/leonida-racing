@@ -119,9 +119,8 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const on = new Set(['standout', 'modshop', 'race', 'garage', 'meet', 'wyman']);
   const SMALL = new Set(['gas', 'ev', 'stunt', 'parking', 'wash']);
   const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-  // Letter icons (Randy, Moses, Wyman): ring from the Codex set + initials in our display font (Fausto 18.12.)
-  const RING = 'M1.4 12a10.6 10.6 0 1 0 21.2 0a10.6 10.6 0 1 0 -21.2 0ZM3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z';
-  const ini = (t: string) => `<svg class="f" viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="${RING}"/><text class="lm-it" x="12" y="12.4" text-anchor="middle" dominant-baseline="central" font-size="${t.length > 1 ? 8.6 : 11}">${t}</text></svg>`;
+  // Letter icons (Randy, Moses, Wyman): initials only, in our display font, no ring (Fausto 18.12.)
+  const ini = (t: string) => `<svg class="f" viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><text class="lm-it" x="12" y="12.6" text-anchor="middle" dominant-baseline="central" font-size="${t.length > 1 ? 12.5 : 17}">${t}</text></svg>`;
   const svg = (k: string) => k === 'wyman' ? ini('W') : F[k] ? `<svg class="f" viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true">${F[k]}</svg>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] ?? ''}</svg>`;
   const initials = (n: string) => (/Randy/.test(n) ? 'RK' : /Moses/.test(n) ? 'MW' : /Wyman/.test(n) ? 'W' : '?');
   const pt = (x: number, y: number) => [-(16384 - y) / 32, (x + 16384) / 32];
@@ -149,7 +148,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
       showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: false, removeOutsideVisibleBounds: true, chunkedLoading: true,
       maxClusterRadius: (z: number) => (z >= 5 ? 24 : z >= 4 ? 36 : 48),
       iconCreateFunction: (cl: any) => { const n = cl.getChildCount();
-        return L.divIcon({ className: '', html: `<div class="lm-cl"><span class="lm-b">${sample(c)}</span><b>${n}</b></div>`, iconSize: [46, 36], iconAnchor: [23, 18] }); },
+        return L.divIcon({ className: '', html: `<div class="lm-cl"><span class="lm-b c-${c}">${sample(c)}</span><b>${n}</b></div>`, iconSize: [46, 36], iconAnchor: [23, 18] }); },
     });
     // click: zoom in; at full zoom, or when the markers sit on (almost) the same spot, a list instead of a fan (Fausto 18.12.)
     g.on('clusterclick', (e: any) => { const cl = e.layer; const b = cl.getBounds(), z = map.getMaxZoom();
@@ -180,7 +179,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     const m = L.marker(pt(o.x, o.y), { title: o.name, keyboard: true, riseOnHover: true });
     m.bindPopup(() => pop(o), { maxWidth: 280 });
     const draw = () => { const own = owns(o) && me.checked, w = wishes(o) && me.checked; const s = SMALL.has(o.c) ? 28 : 32;
-      m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${w ? ' wish' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] })); };
+      m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b c-${o.c}${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${w ? ' wish' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] })); };
     draw();
     return { o, m, draw, n: o.name.toLowerCase() };
   });
@@ -192,7 +191,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     const pre = xs[0].o.name.includes(' - ') ? xs[0].o.name.split(' - ')[0] + ' - ' : '';
     const all = pre && xs.every((x) => x.o.name.startsWith(pre));
     const h = `<div class="lm-pp lm-list"><div class="lm-pk">${xs.length} ${esc(LABEL[xs[0].o.c].toLowerCase())} here</div>${all ? `<div class="lm-pn">${esc(pre.slice(0, -3))}</div>` : ''}<ul>` +
-      xs.map((x) => `<li><button type="button" data-pick="${objs.indexOf(x)}"><span class="lm-b sm${owns(x.o) && me.checked ? ' own' : ''}${wishes(x.o) && me.checked ? ' wish' : ''}">${inner(x.o, owns(x.o))}</span>${esc(all ? x.o.name.slice(pre.length) : x.o.name)}</button></li>`).join('') + '</ul></div>';
+      xs.map((x) => `<li><button type="button" data-pick="${objs.indexOf(x)}"><span class="lm-b sm c-${x.o.c}${owns(x.o) && me.checked ? ' own' : ''}${wishes(x.o) && me.checked ? ' wish' : ''}">${inner(x.o, owns(x.o))}</span>${esc(all ? x.o.name.slice(pre.length) : x.o.name)}</button></li>`).join('') + '</ul></div>';
     L.popup({ maxWidth: 280 }).setLatLng(at).setContent(h).openOn(map);
   }
   // a marker that still sits in a cluster gets its popup at the cluster point
@@ -206,7 +205,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const sample = (k: string) => (k === 'request' ? ini('RK') : svg(k === 'request' ? 'randy' : k === 'modshop' ? 'modshop_car' : k));
   const cats = document.getElementById('lm-cats')!;
   cats.innerHTML = CATS.map((grp) => `<div class="lm-grp"><span>${grp.g}</span><button type="button" data-g="${grp.g}">Toggle all</button></div>` +
-    grp.items.map(([k, l]) => `<button type="button" class="lm-cat" data-k="${k}" aria-pressed="true"><span class="lm-b sm">${sample(k)}</span>${l}<span class="lm-n">${counts[k] || 0}</span></button>`).join('')).join('');
+    grp.items.map(([k, l]) => `<button type="button" class="lm-cat" data-k="${k}" aria-pressed="true"><span class="lm-b sm c-${k}">${sample(k)}</span>${l}<span class="lm-n">${counts[k] || 0}</span></button>`).join('')).join('');
   cats.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement; const g = t.closest<HTMLButtonElement>('button[data-g]');
     if (g) { const its = CATS.find((x) => x.g === g.dataset.g)!.items; const all = its.every(([k]) => on.has(k)); its.forEach(([k]) => (all ? on.delete(k) : on.add(k))); }
@@ -226,7 +225,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     if (!s) { res.innerHTML = ''; return; }
     const hits = objs.filter((x) => x.n.includes(s) && (extra.checked || !x.o.e));
     const shown = new Set(show); const extraHits = hits.filter((x) => !shown.has(x)); extraHits.forEach((x) => groupFor(x.o.c).addLayer(x.m));
-    res.innerHTML = hits.length ? hits.slice(0, 15).map((x) => `<li><button type="button" data-i="${objs.indexOf(x)}"><span class="lm-b sm">${inner(x.o, false)}</span>${esc(x.o.name)}<small>${esc(LABEL[x.o.c])}</small></button></li>`).join('') : '<li class="lm-none">No match</li>';
+    res.innerHTML = hits.length ? hits.slice(0, 15).map((x) => `<li><button type="button" data-i="${objs.indexOf(x)}"><span class="lm-b sm c-${x.o.c}">${inner(x.o, false)}</span>${esc(x.o.name)}<small>${esc(LABEL[x.o.c])}</small></button></li>`).join('') : '<li class="lm-none">No match</li>';
     if (hits.length && hits.length <= 40) map.fitBounds(L.latLngBounds(hits.map((x) => x.m.getLatLng())).pad(0.3), { maxZoom: 4 });
   }
   res.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-i]'); if (!b) return; showObj(objs[+b.dataset.i!]); });
@@ -342,7 +341,13 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm-b.sm { width: 28px; height: 28px; }
   .lm-b.sm svg { width: 16px; height: 16px; }
   .lm-b.sm svg.f { width: 20px; height: 20px; }
-  .lm-b.own { border-color: var(--lr-lime); color: var(--lr-lime); }
+  /* Category plate colours = map-only exception to the token rule (Fausto 18.12.2026): measured from the game's map icons for
+     recognition, glyph dark. Our signal colours stay reserved: lime ring = I own it, pink ring = wishlist, coral = errors, orange = wayfinding. */
+  .c-standout { --pb: #F2E6C9; } .c-modshop, .c-spray { --pb: #DCBCBC; } .c-race { --pb: #8CA4D4; } .c-garage { --pb: #24CCB4; }
+  .c-meet { --pb: #F2C894; } .c-wyman { --pb: #CCACF4; } .c-wash { --pb: #BCCCDC; } .c-gas, .c-ev, .c-stunt { --pb: #F4F4F4; }
+  .c-dealer, .c-rental { --pb: #D6E2F2; } .c-request { --pb: #A4CCA4; } .c-parking { --pb: #C9CEDB; }
+  .lm-b[class*="c-"] { color: #14141F; border-color: rgba(20, 20, 31, .55); }
+  .lm-b.own { border: 2px solid var(--lr-lime); box-shadow: 0 0 0 2px var(--lr-lime), 0 2px 6px var(--lr-shadow); }
   .lm-b.extra { border-style: dashed; }
   /* cluster: same plate, count instead of icon; pink ring on hover like single markers */
   /* cluster: category plate + count pill, so the type stays visible (Fausto 18.12.) */
@@ -368,7 +373,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm-list li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--lr-text); font: 600 13px var(--gh-font-body); text-align: left; cursor: pointer; }
   .lm-list li button:hover, .lm-list li button:focus-visible { background: var(--lr-raised); outline: none; }
   .lm-back { margin: 0 0 6px; padding: 0; border: 0; background: none; color: var(--lr-orange); font: 600 12px var(--gh-font-body); cursor: pointer; }
-  .lm-b.wish { border-color: var(--lr-pink); box-shadow: 0 0 0 2px var(--lr-pink-fill); }
+  .lm-b.wish { border: 2px solid var(--lr-pink); box-shadow: 0 0 0 2px var(--lr-pink), 0 2px 6px var(--lr-shadow); }
   .lm-dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
   .lm-dl dt { color: var(--lr-muted); }
   .lm-dl dd { margin: 0; font-weight: 600; }
