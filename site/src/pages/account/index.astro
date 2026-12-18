@@ -271,7 +271,7 @@ const vehicleIndex = [...vehicleOptions]
   :global(a.gr-car:hover) { color: var(--lr-orange); }
   :global(.gr-car .mg-make) { color: var(--lr-muted); font-size: 13px; }
   :global(.gr-row.is-empty .gr-car) { color: var(--lr-muted); font-style: italic; }
-  :global(.gr-addcar) { flex: none; height: 34px; padding: 0 12px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-raised); color: var(--lr-text); font: 600 13px var(--gh-font-body); cursor: pointer; white-space: nowrap; }
+  :global(.gr-addcar) { flex: none; margin-right: auto; height: 34px; padding: 0 12px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-raised); color: var(--lr-text); font: 600 13px var(--gh-font-body); cursor: pointer; white-space: nowrap; }
   :global(.gr-addcar:hover) { border-color: var(--lr-line-hover); }
   :global(.gr-sel) { flex: none; max-width: 46%; width: 118px; height: 36px; padding: 0 8px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-raised); color: var(--lr-text); font: 500 14px var(--gh-font-body); cursor: pointer; }
   :global(.gr-sel:disabled) { opacity: .5; cursor: default; }
@@ -593,20 +593,21 @@ const vehicleIndex = [...vehicleOptions]
     $('gr-grid').innerHTML = mine.map((g) => {
       const cars = used.get(g.id) ?? [];
       const emptyRows = Math.max(0, g.capacity - cars.length);
-      // Empty space (Fausto 18.12.2026): the button is always there. Free cars first, then cars from your other garages
-      // (moved here), and "Add a car you own…" opens the picker and parks the new car here. No cars at all: a text button.
+      // Empty space (Fausto 18.12.2026): every free space shows "Add a car you own" (picker, the new car is parked here)
+      // and, when you have cars to move, the swap button: free cars first, then cars from your other garages.
       const elsewhere = owned.filter((id) => { const at = carGarage.get(id); return !!at && at !== g.id && used.has(at); });
       const opt = (id: string) => `<option value="${esc(id)}">${esc(name(id))}</option>`;
       const optAway = (id: string) => `<option value="${esc(id)}">${esc(name(id))} (in ${esc(gs.get(carGarage.get(id)!)?.name ?? 'another garage')})</option>`;
-      const parkable = owned.length
-        ? `<span class="gr-selw"><select class="gr-sel is-icon" data-park="${esc(g.id)}" aria-label="Park a car in ${esc(g.name)}" title="Park a car here"><option value="" selected disabled hidden></option>${free.length ? `<optgroup label="Not in a garage">${free.map(opt).join('')}</optgroup>` : ''}${elsewhere.length ? `<optgroup label="In another garage">${elsewhere.map(optAway).join('')}</optgroup>` : ''}<optgroup label="New"><option value="+">Add a car you own…</option></optgroup></select>${MOVE_ICON}</span>`
-        : `<button type="button" class="gr-addcar" data-gr-addcar="${esc(g.id)}">Add a car you own</button>`;
+      const swap = free.length || elsewhere.length
+        ? `<span class="gr-selw"><select class="gr-sel is-icon" data-park="${esc(g.id)}" aria-label="Park a car in ${esc(g.name)}" title="Park a car here"><option value="" selected disabled hidden></option>${free.length ? `<optgroup label="Not in a garage">${free.map(opt).join('')}</optgroup>` : ''}${elsewhere.length ? `<optgroup label="In another garage">${elsewhere.map(optAway).join('')}</optgroup>` : ''}</select>${MOVE_ICON}</span>`
+        : '';
+      const emptyRow = `<li class="gr-row is-empty"><button type="button" class="gr-addcar" data-gr-addcar="${esc(g.id)}" aria-label="Add a car you own to ${esc(g.name)}">Add a car you own</button>${swap}</li>`;
       const full = cars.length >= g.capacity;
       return `<article class="gr-card${full ? ' is-full' : ''}">
         <div class="gr-ph">${garImg(g, 320)}<span class="gr-cap">${cars.length} / ${g.capacity}</span>
           <button type="button" class="gr-x" data-gr-del="${esc(g.id)}" aria-label="Remove ${esc(g.name)} from your garages" title="Remove from your garages">✕</button>
           <div class="gr-ov"><h3>${esc(g.name)}</h3>${g.area ? `<span>${esc(g.area)}</span>` : ''}</div></div>
-        <ul class="gr-rows">${cars.map((id) => `<li class="gr-row">${carLabel(id)}${moveSelect(id, g.id, used)}</li>`).join('')}${Array.from({ length: emptyRows }, () => `<li class="gr-row is-empty"><span class="gr-car">Empty space</span>${parkable}</li>`).join('')}</ul>
+        <ul class="gr-rows">${cars.map((id) => `<li class="gr-row">${carLabel(id)}${moveSelect(id, g.id, used)}</li>`).join('')}${Array.from({ length: emptyRows }, () => emptyRow).join('')}</ul>
       </article>`;
     }).join('');
     $('gr-free').hidden = mine.length === 0 || free.length === 0;
@@ -748,7 +749,6 @@ const vehicleIndex = [...vehicleOptions]
     const s = e.target as HTMLSelectElement;
     if (!me || !s.matches('select')) return;
     if (s.dataset.move && s.value) { s.disabled = true; moveCar(s.dataset.move, s.value === '-' ? null : s.value); }
-    else if (s.dataset.park && s.value === '+') { s.value = ''; openPicker('cars', s.dataset.park); }
     else if (s.dataset.park && s.value) { s.disabled = true; moveCar(s.value, s.dataset.park); }
   });
 
