@@ -436,7 +436,7 @@ function fmtStat(metric: string, value: number): string {
   if (metric.startsWith("rating_")) return String(Math.round(value));
   if (metric.endsWith("_gtad")) return `$${Math.round(value).toLocaleString("en-US")}`;
   if (metric === "top_speed_mph") return `${value.toFixed(1)} mph (${(value * 1.609344).toFixed(1)} km/h)`;
-  if (metric === "quarter_mile_s") return `${value.toFixed(1)} s`;
+  if (metric === "quarter_mile_s") return `${value.toFixed(2)} s`;
   const ms = Math.round(value), m = Math.floor(ms / 60000), s = (ms % 60000) / 1000;
   return `${m}:${s.toFixed(3).padStart(6, "0")}`;
 }

@@ -449,7 +449,7 @@ export function formatVehicleValue(v: VehicleValue): string {
   // always "$", never "GTA$" (Fausto 27.11.2026), as on the vehicle pages
   if (isMoneyMetric(v.metric)) return `$${Math.round(v.value).toLocaleString('en-US')}`;
   if (v.metric === 'top_speed_mph') return `${v.value.toFixed(1)} mph`;
-  if (v.metric === 'quarter_mile_s') return `${v.value.toFixed(1)} s`;
+  if (v.metric === 'quarter_mile_s') return `${v.value.toFixed(2)} s`;
   const ms = Math.round(v.value); const m = Math.floor(ms / 60000); const s = (ms % 60000) / 1000;
   return `${m}:${s.toFixed(3).padStart(6, '0')}`;
 }
