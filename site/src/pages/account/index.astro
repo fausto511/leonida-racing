@@ -271,6 +271,8 @@ const vehicleIndex = [...vehicleOptions]
   :global(a.gr-car:hover) { color: var(--lr-orange); }
   :global(.gr-car .mg-make) { color: var(--lr-muted); font-size: 13px; }
   :global(.gr-row.is-empty .gr-car) { color: var(--lr-muted); font-style: italic; }
+  :global(.gr-addcar) { flex: none; height: 34px; padding: 0 12px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-raised); color: var(--lr-text); font: 600 13px var(--gh-font-body); cursor: pointer; white-space: nowrap; }
+  :global(.gr-addcar:hover) { border-color: var(--lr-line-hover); }
   :global(.gr-sel) { flex: none; max-width: 46%; width: 118px; height: 36px; padding: 0 8px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-raised); color: var(--lr-text); font: 500 14px var(--gh-font-body); cursor: pointer; }
   :global(.gr-sel:disabled) { opacity: .5; cursor: default; }
   :global(.gr-selw) { position: relative; flex: none; width: 34px; height: 34px; }
@@ -389,6 +391,7 @@ const vehicleIndex = [...vehicleOptions]
   let myGarages: string[] = [];
   let carGarage = new Map<string, string | null>();
   let pickFor: View = 'cars';
+  let pickGarage: string | null = null; // picker opened from an empty garage space: park the new car there
 
   const name = (id: string) => { const v = byId.get(id); return v ? (v.so ? v.model : `${v.make} ${v.model}`) : soInfo[id]?.name ?? 'The car'; };
   /** make label in lists: standouts carry their own name, no make in front (DEC-0268) */
@@ -590,9 +593,14 @@ const vehicleIndex = [...vehicleOptions]
     $('gr-grid').innerHTML = mine.map((g) => {
       const cars = used.get(g.id) ?? [];
       const emptyRows = Math.max(0, g.capacity - cars.length);
-      const parkable = free.length
-        ? `<span class="gr-selw"><select class="gr-sel is-icon" data-park="${esc(g.id)}" aria-label="Park a car in ${esc(g.name)}" title="Park a car here"><option value="" selected disabled hidden></option>${free.map((id) => `<option value="${esc(id)}">${esc(name(id))}</option>`).join('')}</select>${MOVE_ICON}</span>`
-        : '';
+      // Empty space (Fausto 18.12.2026): the button is always there. Free cars first, then cars from your other garages
+      // (moved here), and "Add a car you own…" opens the picker and parks the new car here. No cars at all: a text button.
+      const elsewhere = owned.filter((id) => { const at = carGarage.get(id); return !!at && at !== g.id && used.has(at); });
+      const opt = (id: string) => `<option value="${esc(id)}">${esc(name(id))}</option>`;
+      const optAway = (id: string) => `<option value="${esc(id)}">${esc(name(id))} (in ${esc(gs.get(carGarage.get(id)!)?.name ?? 'another garage')})</option>`;
+      const parkable = owned.length
+        ? `<span class="gr-selw"><select class="gr-sel is-icon" data-park="${esc(g.id)}" aria-label="Park a car in ${esc(g.name)}" title="Park a car here"><option value="" selected disabled hidden></option>${free.length ? `<optgroup label="Not in a garage">${free.map(opt).join('')}</optgroup>` : ''}${elsewhere.length ? `<optgroup label="In another garage">${elsewhere.map(optAway).join('')}</optgroup>` : ''}<optgroup label="New"><option value="+">Add a car you own…</option></optgroup></select>${MOVE_ICON}</span>`
+        : `<button type="button" class="gr-addcar" data-gr-addcar="${esc(g.id)}">Add a car you own</button>`;
       const full = cars.length >= g.capacity;
       return `<article class="gr-card${full ? ' is-full' : ''}">
         <div class="gr-ph">${garImg(g, 320)}<span class="gr-cap">${cars.length} / ${g.capacity}</span>
@@ -688,9 +696,11 @@ const vehicleIndex = [...vehicleOptions]
       : '<p class="mg-none">No car matches your search.</p>';
   }
 
-  function openPicker(list: View) {
+  function openPicker(list: View, garage: string | null = null) {
     pickFor = list;
-    $('mg-picker-title').textContent = list === 'cars' ? 'Add a car you own' : 'Add to your wishlist';
+    pickGarage = list === 'cars' ? garage : null;
+    const pg = pickGarage ? gById().get(pickGarage) : null;
+    $('mg-picker-title').textContent = list === 'cars' ? (pg ? `Add a car to ${pg.name}` : 'Add a car you own') : 'Add to your wishlist';
     pq.value = '';
     renderPicker();
     picker.showModal();
@@ -731,11 +741,14 @@ const vehicleIndex = [...vehicleOptions]
     if (add) { add.disabled = true; addGarage(add.dataset.grAdd!); return; }
     const del = t.closest<HTMLButtonElement>('[data-gr-del]');
     if (del) { removeGarage(del.dataset.grDel!); return; }
+    const addCar = t.closest<HTMLButtonElement>('[data-gr-addcar]');
+    if (addCar) { openPicker('cars', addCar.dataset.grAddcar!); return; }
   });
   $('mg-v-gar').addEventListener('change', (e) => {
     const s = e.target as HTMLSelectElement;
     if (!me || !s.matches('select')) return;
     if (s.dataset.move && s.value) { s.disabled = true; moveCar(s.dataset.move, s.value === '-' ? null : s.value); }
+    else if (s.dataset.park && s.value === '+') { s.value = ''; openPicker('cars', s.dataset.park); }
     else if (s.dataset.park && s.value) { s.disabled = true; moveCar(s.value, s.dataset.park); }
   });
 
@@ -787,7 +800,11 @@ const vehicleIndex = [...vehicleOptions]
       if (pickFor === 'cars') {
         const wasWished = wish.includes(id);
         await own(id);
-        msg('cars', `${name(id)} added to My cars${wasWished ? ' and taken off your wishlist' : ''}.`);
+        const pg = pickGarage ? gById().get(pickGarage) : null;
+        if (pg) {
+          try { await setCarGarage(me, id, pg.id); carGarage.set(id, pg.id); msg('garages', `${name(id)} added to My cars and parked in ${pg.name}.`); }
+          catch { carGarage.set(id, null); msg('garages', `${name(id)} added to My cars, but parking it failed. Try the button in the garage.`, true); }
+        } else msg('cars', `${name(id)} added to My cars${wasWished ? ' and taken off your wishlist' : ''}.`);
         try { localStorage.setItem('lr-engaged', '1'); } catch { /* strip save hint on the next visit (Fausto 15.11.) */ }
       } else {
         await setWished(me, id, true);
@@ -808,6 +825,7 @@ const vehicleIndex = [...vehicleOptions]
   // Escape in a search field would only clear the text -- close the picker right away.
   pq.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); picker.close(); } });
   $('mg-picker-close').addEventListener('click', () => picker.close());
+  picker.addEventListener('close', () => { pickGarage = null; });
   picker.addEventListener('click', (e) => { if (e.target === picker) picker.close(); }); // click on backdrop
   // band action (DEC-0188/0189): picker for the list on screen; signed out it starts the Discord sign-in
   cta?.addEventListener('click', () => { if (me) { if (view === 'garages') $('gr-more').scrollIntoView({ behavior: 'smooth', block: 'start' }); else openPicker(view === 'wishlist' ? 'wishlist' : 'cars'); } else if (backendConfigured) $('acc-signin').click(); });
