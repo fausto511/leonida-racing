@@ -12,8 +12,8 @@
 .lb .tbl .rk small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--lr-muted); }
 /* ---- table (div grid, rows inserted at runtime -> :global) ---- */
 .lb .tbl { margin-top: 16px; overflow: hidden; padding: 0; }
-.lb .tbl .tr { display: grid; grid-template-columns: 32px minmax(0,1.3fr) minmax(0,1.4fr) 32px 84px 72px 128px 76px; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 18px; border-top: 1px solid var(--lr-line-soft); font-size: 15px; color: var(--lr-soft); }
-.lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 84px 72px 128px 76px; }
+.lb .tbl .tr { display: grid; grid-template-columns: 28px minmax(0,1.3fr) minmax(0,1.4fr) 32px 84px 72px 128px 76px; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 18px; border-top: 1px solid var(--lr-line-soft); font-size: 15px; color: var(--lr-soft); }
+.lb .tbl.nocar .tr { grid-template-columns: 28px minmax(0,2fr) 32px 84px 72px 128px 76px; }
 .lb .tbl .tr > *, .lb .tbl .mt > * { grid-row: 1; }
 .lb .tbl .mt { display: contents; }
 .lb .tbl .rk { grid-column: 1; }
@@ -70,19 +70,21 @@
 .lb .st.ok { color: var(--lr-lime); }
 .lb .st.ok i { width: 18px; height: 18px; flex: none; border-radius: 999px; background: var(--lr-lime-fill-hover); display: inline-flex; align-items: center; justify-content: center; }
 .lb .st.no { color: var(--lr-muted); }
+.lb .st.ur { color: var(--lr-orange); } /* Under review as a status (Fausto 18.12.2026) */
+.lb .st.ur i { width: 18px; height: 18px; flex: none; border-radius: 999px; background: var(--lr-orange-fill-hover); display: inline-flex; align-items: center; justify-content: center; }
 .lb .st.no i { width: 7px; height: 7px; flex: none; border-radius: 999px; background: var(--lr-disabled); margin: 0 5px; }
 .lb .tbl .vd { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--lr-line-strong); border-radius: 5px; font-size: 12px; font-weight: 600; color: var(--lr-text); text-decoration: none; white-space: nowrap; }
 .lb .tbl a.vd:hover { border-color: var(--lr-orange); }
 .lb .tbl .vd.is-off { opacity: .5; cursor: not-allowed; }
 .lb .tbl .vd.x { border-color: transparent; color: var(--lr-disabled); }
 @media (max-width: 1100px) {
-  .lb .tbl .tr { grid-template-columns: 32px minmax(0,1.2fr) minmax(0,1.4fr) 32px 84px 72px 20px 76px; column-gap: 18px; }
-  .lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 84px 72px 20px 76px; }
+  .lb .tbl .tr { grid-template-columns: 28px minmax(0,1.2fr) minmax(0,1.4fr) 32px 84px 72px 20px 76px; column-gap: 18px; }
+  .lb .tbl.nocar .tr { grid-template-columns: 28px minmax(0,2fr) 32px 84px 72px 20px 76px; }
   .lb .tbl .st-t { display: none; }
 }
 @media (max-width: 760px) {
   /* fixed right column so the car names, flags and PS/XB chips line up from row to row (Fausto 18.12.) */
-  .lb .tbl .tr, .lb .tbl.nocar .tr { grid-template-columns: 30px minmax(0,1fr) 110px; grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; padding: 11px 12px; min-height: 0; }
+  .lb .tbl .tr, .lb .tbl.nocar .tr { grid-template-columns: 28px minmax(0,1fr) 126px; grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; padding: 11px 12px; min-height: 0; }
   .lb .tbl .tr.h { display: none; }
   .lb .tbl .tr > *, .lb .tbl .mt > * { grid-row: auto; grid-column: auto; }
   .lb .tbl .rk { grid-column: 1; grid-row: 1 / 3; align-self: center; }

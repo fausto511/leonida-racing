@@ -260,9 +260,13 @@ function crewTag(c: LbEntry['crew']) {
   return `<a class="crew-tag crew-tag-sm lb-crew-tag" rel="nofollow" style="--crew-color:${c.color}" href="${base}community/crews/?q=${encodeURIComponent(c.tag)}" title="Crew ${esc(c.tag)}">${esc(c.tag)}</a>`;
 }
 const CHECK = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+// Under review in the status column: the mark of circle-alert without the circle, on a round tint like the check (Fausto 18.12.)
+const MARK = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v9"/><path d="M12 19.5h.01"/></svg>';
 const PLAY = '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>';
-function statusCell(verified: boolean) {
-  return verified
+function statusCell(e: LbEntry) {
+  // Under review is a status of the lap (Fausto 18.12.2026, replaces the amber icon in front of the time from DEC-0284)
+  if (e.ur === true) return `<span class="st ur" role="cell" title="Under review: a moderator is checking this lap"><i>${MARK}</i><span class="st-t">Under review</span></span>`;
+  return e.verified
     ? `<span class="st ok" role="cell" title="Video verified"><i>${CHECK}</i><span class="st-t">Video verified</span></span>`
     : '<span class="st no" role="cell" title="Not video verified"><i></i><span class="st-t">Not video verified</span></span>';
 }
@@ -281,8 +285,7 @@ const ALERT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 // COPY: Claude placeholder 28.11.2026 / 17.12.2026 (tooltips), Codex review pending.
 export const NITRO_ICON = ZAP, TL_ICON = CONE, BP_ICON = WRENCH, UR_ICON = ALERT;
 function lapFlags(e: LbEntry) {
-  const f = (e.ur === true ? `<i class="lf lf-ur" title="Under review: a moderator is checking this lap">${ALERT}<span class="sr-only">Under review</span></i>` : '')
-    + (e.nitro === true ? `<i class="lf" title="Nitrous used">${ZAP}<span class="sr-only">Nitrous used</span></i>` : '')
+  const f = (e.nitro === true ? `<i class="lf" title="Nitrous used">${ZAP}<span class="sr-only">Nitrous used</span></i>` : '')
     + (e.tl === 'violated' ? `<i class="lf" title="Track limits exceeded">${CONE}<span class="sr-only">Track limits exceeded</span></i>` : '')
     + (e.bp === 'removed' ? `<i class="lf" title="Parts removed">${WRENCH}<span class="sr-only">Parts removed</span></i>` : '');
   return f ? `<span class="lfs">${f}</span>` : '';
@@ -444,7 +447,7 @@ export function render(all: LbEntry[], s: LbState, sample: boolean, badges?: Map
       if (me) hasMe = true;
       const cls = ['tr', rank === 1 ? 'first' : '', me ? 'me' : '', rank === breakBefore ? 'brk' : ''].filter(Boolean).join(' ');
       const gp = e.lap_time_ms === best ? '' : `+${((e.lap_time_ms - best) / 1000).toFixed(3)}`;
-      return `<div class="${cls}" role="row"${me ? ' id="lb-me"' : ''}><span class="rk" role="cell">${rank}${ov ? `<small title="#${ov} overall">#${ov}</small>` : ''}</span><span class="dr" role="cell">${badgeHtml(badges?.get(e.driver_id))}<span class="n">${esc(e.driver)}</span>${iconTagHtml(e.icon)}${crewTag(e.crew)}${me ? '<span class="you">YOU</span>' : ''}${carCol ? '' : pfChip(e, true)}</span>${carCol ? carCell(e, s.cls) : ''}<span class="pfc" role="cell">${pfChip(e)}</span><span class="mt"><span class="gp" role="cell">${gp}</span>${statusCell(e.verified)}${videoCell(e, sample)}</span><span class="tm" role="cell">${lapFlags(e)}${lapTime(e.lap_time_ms)}</span></div>`;
+      return `<div class="${cls}" role="row"${me ? ' id="lb-me"' : ''}><span class="rk" role="cell">${rank}${ov ? `<small title="#${ov} overall">#${ov}</small>` : ''}</span><span class="dr" role="cell">${badgeHtml(badges?.get(e.driver_id))}<span class="n">${esc(e.driver)}</span>${iconTagHtml(e.icon)}${crewTag(e.crew)}${me ? '<span class="you">YOU</span>' : ''}${carCol ? '' : pfChip(e, true)}</span>${carCol ? carCell(e, s.cls) : ''}<span class="pfc" role="cell">${pfChip(e)}</span><span class="mt"><span class="gp" role="cell">${gp}</span>${statusCell(e)}${videoCell(e, sample)}</span><span class="tm" role="cell">${lapFlags(e)}${lapTime(e.lap_time_ms)}</span></div>`;
     }).join('')
     : empty(ranked.length ? (searchHits(all, s).cars.length || searchHits(all, s).makes.length ? 'No driver with that name. Pick a car or manufacturer above.' : 'No driver, car or manufacturer matches your search.') : s.crew ? `No ${vf}times from this crew in this selection yet.` : s.vehicle || s.cls || s.make ? `No ${vf}times in this selection yet. <a href="${base}time-attack/submit/">Be the first — submit a lap</a>.` : `No ${vf}times yet.`);
   const shownCount = list.length;
