@@ -1,0 +1,191 @@
+---
+// Leonida Map (Fausto 18.12.2026): one interactive map of every vehicle-related place. Base map: GTADB.ORG "day"
+// tiles, self-hosted in public/map/tiles (1024 px tiles = 4x4 GTADB tiles, levels 0-3 = GTADB zoom 2-5).
+// Markers: table map_markers (src/data/map-markers.generated.json, written by scripts/fetch-vehicles.mjs);
+// imported from Open GTA 6 Map (fbritoferreira). Both CC BY 4.0: the credit in the map corner must stay visible
+// and say what we changed. Nothing loads from third-party servers (Leaflet in public/vendor/leaflet).
+// Icons: Lucide (DEC-0162) where approved; standout, Pay 'n' Spray and car meet are placeholders until Fausto
+// delivers icons. noindex + out of the sitemap until Fausto releases the page.
+// COPY: Claude placeholders 18.12.2026 -> Codex (DEC-0088).
+import Base from '../../layouts/Base.astro';
+import data from '../../data/map-markers.generated.json';
+import { standoutPages } from '../../data/vehicles';
+
+const base = import.meta.env.BASE_URL;
+const pages = new Map(standoutPages.map((s) => [s.id, `${base}cars/vehicles/${s.baseId}/${s.id}/`]));
+type M = { category: string; subtype: string; name: string; x: number; y: number; verified: number; primary: number; vehicle_id: string; garage_id: string; ref: string };
+const markers = (data as { markers: M[] }).markers.map((m) => [m.category, m.subtype, m.name, m.x, m.y, m.verified, m.primary, pages.get(m.vehicle_id) ?? '', m.garage_id]);
+const ICONS = {"modshop_car": "<svg class=\"lucide lucide-cog\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 10.27 7 3.34\" /><path d=\"m11 13.73-4 6.93\" /><path d=\"M12 22v-2\" /><path d=\"M12 2v2\" /><path d=\"M14 12h8\" /><path d=\"m17 20.66-1-1.73\" /><path d=\"m17 3.34-1 1.73\" /><path d=\"M2 12h2\" /><path d=\"m20.66 17-1.73-1\" /><path d=\"m20.66 7-1.73 1\" /><path d=\"m3.34 17 1.73-1\" /><path d=\"m3.34 7 1.73 1\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"8\" />", "modshop_bike": "<svg class=\"lucide lucide-motorbike\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m18 14-1-3\" /><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\" /><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\" /><circle cx=\"19\" cy=\"17\" r=\"3\" /><circle cx=\"5\" cy=\"17\" r=\"3\" />", "race": "<svg class=\"lucide lucide-flag\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" />", "trial": "<svg class=\"lucide lucide-timer\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />", "wyman": "<svg class=\"lucide lucide-engine\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 3h6\" /><path d=\"M13 3v4\" /><path d=\"M2 10v6\" /><path d=\"M2 13h4\" /><path d=\"M6 16a2 2 0 0 0 2 2h1a2 2 0 0 1 1.6.8l.3.4a2 2 0 0 0 1.6.8h2.264a2 2 0 0 0 1.789-1.106l1.67-3.341a1 1 0 0 1 .895-.553H21a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-3.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 7h-4a1 1 0 0 0-.8.4l-.9 1.2a1 1 0 0 1-.8.4H7a1 1 0 0 0-1 1z\" />", "gas": "<svg class=\"lucide lucide-fuel\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\" /><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\" /><path d=\"M2 21h13\" /><path d=\"M3 9h11\" />", "wash": "<svg class=\"lucide lucide-droplet\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />", "ev": "<svg class=\"lucide lucide-battery-charging\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m11 7-3 5h4l-3 5\" /><path d=\"M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935\" /><path d=\"M22 14v-4\" /><path d=\"M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936\" />", "rental": "<svg class=\"lucide lucide-key-round\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "dealer": "<svg class=\"lucide lucide-tag\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "stunt": "<svg class=\"lucide lucide-triangle-right\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M22 18a2 2 0 0 1-2 2H3c-1.1 0-1.3-.6-.4-1.3L20.4 4.3c.9-.7 1.6-.4 1.6.7Z\" />", "parking": "<svg class=\"lucide lucide-square-parking\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M9 12h4a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V16\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />", "garage": "<path d=\"M3 21V9l9-6 9 6v12M7 21v-7h10v7\"/>", "garage_own": "<path d=\"M3 21V9l9-6 9 6v12\"/><path d=\"M8.5 14.5l2.5 2.5 4.5-5\"/>", "placeholder": "<circle cx=\"12\" cy=\"12\" r=\"4\"/>"};
+const title = 'GTA 6 Map: Standouts, Mod Shops and Races';
+const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod shops, race venues, garages and more across Leonida, with search and filters.';
+---
+<Base title={title} description={description} section="garage" noindex={true}>
+  <section class="lm" aria-label="Leonida map">
+    <aside class="lm-side">
+      <h1 class="display lm-h">Leonida Map</h1>
+      <p class="lm-lede">Standouts, mod shops, race venues and garages in one place.</p>
+      <label class="lm-search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <input type="search" id="lm-q" placeholder="Search a car or place" aria-label="Search the map" autocomplete="off" /></label>
+      <ul class="lm-res" id="lm-res"></ul>
+      <div id="lm-cats"></div>
+      <div class="lm-opts">
+        <label class="lm-tg"><input type="checkbox" id="lm-onlyv" /> Only verified markers</label>
+        <label class="lm-tg"><input type="checkbox" id="lm-extra" checked /> Show other reported spots</label>
+        <div id="lm-mine" hidden>
+          <label class="lm-tg"><input type="checkbox" id="lm-me" checked /> Highlight my garages</label>
+          <label class="lm-tg"><input type="checkbox" id="lm-onlyme" /> Show only my garages</label>
+        </div>
+      </div>
+    </aside>
+    <div class="lm-mapwrap"><div id="lm-map" role="application" aria-label="Map of Leonida"></div><div class="lm-count" id="lm-count" aria-live="polite"></div></div>
+  </section>
+  <script type="application/json" id="lm-data" set:html={JSON.stringify({ markers, icons: ICONS })} />
+  <link rel="stylesheet" href={`${base}vendor/leaflet/leaflet.css`} />
+  <script is:inline src={`${base}vendor/leaflet/leaflet.js`}></script>
+</Base>
+
+<script>
+  import { fetchMyGarages } from '../../scripts/owned';
+  declare const L: any;
+  type Row = [string, string, string, number, number, number, number, string, string];
+  const { markers: RAW, icons: I } = JSON.parse(document.getElementById('lm-data')!.textContent!) as { markers: Row[]; icons: Record<string, string> };
+  const CATS: { g: string; items: [string, string][] }[] = [
+    { g: 'Core', items: [['standout', 'Standout vehicles'], ['modshop', 'Mod shops'], ['race', 'Race venues'], ['garage', 'Garages'], ['meet', 'Car meet spots'], ['wyman', 'Wyman parts']] },
+    { g: 'Vehicle services', items: [['spray', "Pay 'n' Spray"], ['gas', 'Gas stations'], ['wash', 'Car washes'], ['ev', 'EV chargers']] },
+    { g: 'Getting vehicles', items: [['dealer', 'Showrooms'], ['rental', 'Vehicle rental'], ['request', 'Vehicle requests']] },
+    { g: 'Driving', items: [['stunt', 'Stunt jumps'], ['parking', 'Parking garages']] },
+  ];
+  const LABEL: Record<string, string> = {}; CATS.forEach((c) => c.items.forEach(([k, l]) => (LABEL[k] = l)));
+  const on = new Set(['standout', 'modshop', 'race', 'garage', 'meet', 'wyman']);
+  const SMALL = new Set(['gas', 'ev', 'stunt', 'parking', 'wash']);
+  const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const svg = (k: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] ?? I.placeholder}</svg>`;
+  const initials = (n: string) => (/Randy/.test(n) ? 'RK' : /Moses/.test(n) ? 'MW' : /Wyman/.test(n) ? 'W' : '?');
+  const pt = (x: number, y: number) => [-(16384 - y) / 32, (x + 16384) / 32];
+
+  // races: one marker per start spot (same series within ~130 m), the popup lists the events
+  type Item = { c: string; st: string; name: string; x: number; y: number; v: boolean; e: boolean; link: string; garage: string; list?: string[] };
+  const items: Item[] = []; const spots: (Item & { n: number })[] = [];
+  for (const [c, st, name, x, y, v, p, link, garage] of RAW) {
+    if (c !== 'race') { items.push({ c, st, name, x, y, v: !!v, e: !p, link, garage }); continue; }
+    const pre = name.split(' - ')[0]; const ev = name.includes(' - ') ? name.split(' - ').slice(1).join(' - ') : name;
+    const s = spots.find((o) => o.name === pre && Math.abs(o.x - x) < 130 && Math.abs(o.y - y) < 130);
+    if (s) { s.list!.push(ev); s.x = (s.x * s.n + x) / (s.n + 1); s.y = (s.y * s.n + y) / (s.n + 1); s.n++; s.v = s.v && !!v; }
+    else spots.push({ c, st: '', name: pre, x, y, v: !!v, e: false, link: '', garage: '', list: [ev], n: 1 });
+  }
+  for (const s of spots) { s.st = s.list!.every((n) => /Trial/.test(n)) ? 'trial' : 'race'; if (s.list!.length === 1 && s.list![0] !== s.name) s.name = `${s.name} - ${s.list![0]}`; items.push(s); }
+
+  const iconKey = (o: Item, own: boolean) => o.c === 'modshop' ? (o.st === 'bike' ? 'modshop_bike' : 'modshop_car') : o.c === 'race' ? o.st : o.c === 'garage' ? (own ? 'garage_own' : 'garage') : ['standout', 'spray', 'meet'].includes(o.c) ? 'placeholder' : o.c;
+  const inner = (o: Item, own: boolean) => (o.c === 'request' ? `<span class="lm-ini">${initials(o.name)}</span>` : svg(iconKey(o, own)));
+
+  const bounds = L.latLngBounds([[-828, 136], [-136, 672]]);
+  const map = L.map('lm-map', { crs: L.CRS.Simple, minZoom: 1, maxZoom: 6, zoomSnap: 0.5, maxBounds: bounds.pad(0.15) });
+  L.tileLayer(`${import.meta.env.BASE_URL}map/tiles/{z}/{x}_{y}.jpg`, { tileSize: 1024, zoomOffset: -2, minNativeZoom: 2, maxNativeZoom: 5, minZoom: 1, maxZoom: 6, bounds, noWrap: true,
+    attribution: 'Map tiles: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> (CC BY 4.0) · Markers: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0), filtered, coordinates converted, own icons · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">License</a> · Not affiliated with Rockstar Games' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  map.setView([-439.7, 300.5], 3.5);
+
+  let mine = new Set<string>();
+  const me = document.getElementById('lm-me') as HTMLInputElement, onlyme = document.getElementById('lm-onlyme') as HTMLInputElement;
+  const q = document.getElementById('lm-q') as HTMLInputElement, onlyv = document.getElementById('lm-onlyv') as HTMLInputElement, extra = document.getElementById('lm-extra') as HTMLInputElement;
+  const objs = items.map((o) => {
+    const m = L.marker(pt(o.x, o.y), { title: o.name, keyboard: true, riseOnHover: true });
+    let h = `<div class="lm-pp"><div class="lm-pk">${esc(LABEL[o.c])}${o.e ? ' · other reported spot' : ''}</div><div class="lm-pn">${esc(o.name)}</div>`;
+    if (o.list && o.list.length > 1) h += `<div class="lm-ps">${o.list.length} events start here</div><ul>${o.list.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    h += o.v ? '<span class="lm-st is-v">Verified</span>' : '<span class="lm-st">Unconfirmed</span>';
+    if (o.link) h += `<br><a href="${o.link}">Open car page</a>`;
+    m.bindPopup(h + '</div>', { maxWidth: 280 });
+    const draw = () => { const own = o.c === 'garage' && mine.has(o.garage) && me.checked; const s = SMALL.has(o.c) ? 24 : 28;
+      m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] })); };
+    draw();
+    return { o, m, draw, n: o.name.toLowerCase() };
+  });
+
+  const counts: Record<string, number> = {}; items.forEach((o) => (counts[o.c] = (counts[o.c] || 0) + (o.e ? 0 : 1)));
+  const sample = (k: string) => k === 'request' ? '<span class="lm-ini">RK</span>' : svg(k === 'modshop' ? 'modshop_car' : ['standout', 'spray', 'meet'].includes(k) ? 'placeholder' : k);
+  const cats = document.getElementById('lm-cats')!;
+  cats.innerHTML = CATS.map((grp) => `<div class="lm-grp"><span>${grp.g}</span><button type="button" data-g="${grp.g}">Toggle all</button></div>` +
+    grp.items.map(([k, l]) => `<button type="button" class="lm-cat" data-k="${k}" aria-pressed="true"><span class="lm-b sm">${sample(k)}</span>${l}<span class="lm-n">${counts[k] || 0}</span></button>`).join('')).join('');
+  cats.addEventListener('click', (ev) => {
+    const t = ev.target as HTMLElement; const g = t.closest<HTMLButtonElement>('button[data-g]');
+    if (g) { const its = CATS.find((x) => x.g === g.dataset.g)!.items; const all = its.every(([k]) => on.has(k)); its.forEach(([k]) => (all ? on.delete(k) : on.add(k))); }
+    const c = t.closest<HTMLButtonElement>('.lm-cat'); if (c) { const k = c.dataset.k!; on.has(k) ? on.delete(k) : on.add(k); }
+    sync(); render();
+  });
+  function sync() { cats.querySelectorAll<HTMLButtonElement>('.lm-cat').forEach((el) => { const a = on.has(el.dataset.k!); el.classList.toggle('off', !a); el.setAttribute('aria-pressed', String(a)); }); }
+  const vis = (x: (typeof objs)[number], s: string) => on.has(x.o.c) && (!onlyv.checked || x.o.v) && (extra.checked || !x.o.e) && !(x.o.c === 'garage' && onlyme.checked && !mine.has(x.o.garage)) && (!s || x.n.includes(s));
+  const res = document.getElementById('lm-res')!;
+  function render() {
+    const s = q.value.trim().toLowerCase(); let n = 0;
+    objs.forEach((x) => { if (vis(x, s)) { if (!map.hasLayer(x.m)) x.m.addTo(map); n++; } else if (map.hasLayer(x.m)) map.removeLayer(x.m); });
+    document.getElementById('lm-count')!.textContent = `${n} markers shown`;
+    if (!s) { res.innerHTML = ''; return; }
+    const hits = objs.filter((x) => x.n.includes(s) && (extra.checked || !x.o.e));
+    hits.forEach((x) => { if (!map.hasLayer(x.m)) x.m.addTo(map); });
+    res.innerHTML = hits.length ? hits.slice(0, 15).map((x) => `<li><button type="button" data-i="${objs.indexOf(x)}"><span class="lm-b sm">${inner(x.o, false)}</span>${esc(x.o.name)}<small>${esc(LABEL[x.o.c])}</small></button></li>`).join('') : '<li class="lm-none">No match</li>';
+    if (hits.length && hits.length <= 40) map.fitBounds(L.latLngBounds(hits.map((x) => x.m.getLatLng())).pad(0.3), { maxZoom: 4 });
+  }
+  res.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-i]'); if (!b) return; const x = objs[+b.dataset.i!]; map.setView(x.m.getLatLng(), 4.5); x.m.openPopup(); });
+  q.addEventListener('input', render); onlyv.addEventListener('change', render); extra.addEventListener('change', render);
+  me.addEventListener('change', () => objs.forEach((x) => x.o.c === 'garage' && x.draw()));
+  onlyme.addEventListener('change', () => { if (onlyme.checked && !me.checked) { me.checked = true; me.dispatchEvent(new Event('change')); } render(); });
+  sync(); render();
+  fetchMyGarages().then((ids) => { if (!ids.length) return; mine = new Set(ids); document.getElementById('lm-mine')!.hidden = false; objs.forEach((x) => x.o.c === 'garage' && x.draw()); render(); }).catch(() => {});
+</script>
+
+<style>
+  .lm { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: calc(100vh - 72px); min-height: 560px; border-top: 1px solid var(--lr-line); }
+  .lm-side { background: var(--lr-card); border-right: 1px solid var(--lr-line); overflow: auto; padding: 20px 16px 32px; scrollbar-width: thin; scrollbar-color: var(--lr-raised) transparent; }
+  .lm-h { margin: 0 0 6px; font-size: 28px; line-height: 1.05; }
+  .lm-lede { color: var(--lr-soft); font-size: 14px; margin: 0 0 14px; }
+  .lm-search { display: flex; align-items: center; gap: 8px; height: var(--lr-field-h); padding: 0 12px; background: var(--lr-raised); border: 1px solid var(--lr-line-strong); border-radius: 10px; }
+  .lm-search:focus-within { border-color: var(--lr-field-focus); }
+  .lm-search svg { width: 18px; height: 18px; fill: none; stroke: var(--lr-muted); flex: none; }
+  .lm-search input { flex: 1; min-width: 0; background: none; border: 0; color: var(--lr-text); font: inherit; font-size: 16px; outline: none; }
+  .lm-res { list-style: none; margin: 6px 0 0; padding: 0; max-height: 260px; overflow: auto; }
+  .lm-res button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 0; border-radius: 8px; background: none; color: var(--lr-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .lm-res button:hover { background: var(--lr-white-hover); }
+  .lm-res small { margin-left: auto; color: var(--lr-muted); font-size: 12px; white-space: nowrap; }
+  .lm-none { padding: 7px 8px; color: var(--lr-muted); font-size: 14px; }
+  .lm-grp { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 4px; font-size: 12px; color: var(--lr-muted); }
+  .lm-grp button { background: none; border: 0; color: var(--lr-orange); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0; }
+  .lm-cat { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 8px; border: 0; border-radius: 9px; background: none; color: var(--lr-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .lm-cat:hover { background: var(--lr-white-hover); }
+  .lm-cat.off { color: var(--lr-disabled); }
+  .lm-cat.off .lm-b { opacity: .45; }
+  .lm-n { margin-left: auto; color: var(--lr-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .lm-opts { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--lr-line); }
+  .lm-tg { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 8px; font-size: 14px; cursor: pointer; }
+  .lm-tg input { accent-color: var(--lr-orange); width: 16px; height: 16px; }
+  .lm-mapwrap { position: relative; min-width: 0; }
+  #lm-map { height: 100%; background: #2F90B0; }
+  .lm-count { position: absolute; z-index: 1000; top: 12px; left: 50%; transform: translateX(-50%); background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--lr-soft); pointer-events: none; }
+  /* marker plate: dark card + icon in text colour; own garage = lime (done/confirmed role, DEC-0173) */
+  :global(.lm-b) { width: 28px; height: 28px; border-radius: 50%; background: var(--lr-card); color: var(--lr-text); display: grid; place-items: center; border: 1.5px solid var(--lr-line-hover); box-shadow: 0 2px 6px var(--lr-shadow); flex: none; }
+  :global(.lm-b svg) { width: 17px; height: 17px; fill: none; stroke: currentColor; }
+  :global(.lm-b.sm) { width: 24px; height: 24px; }
+  :global(.lm-b.sm svg) { width: 14px; height: 14px; }
+  :global(.lm-b.own) { border-color: var(--lr-lime); color: var(--lr-lime); }
+  :global(.lm-b.extra) { border-style: dashed; }
+  :global(.lm-ini) { font-family: var(--gh-font-display); font-weight: 800; font-size: 10px; line-height: 1; letter-spacing: .3px; }
+  :global(.leaflet-marker-icon:hover .lm-b), :global(.leaflet-marker-icon:focus-visible .lm-b) { border-color: var(--lr-pink); }
+  :global(.leaflet-popup-content-wrapper), :global(.leaflet-popup-tip) { background: var(--lr-card); color: var(--lr-text); border-radius: 12px; box-shadow: 0 6px 24px var(--lr-shadow); }
+  :global(.leaflet-popup-content) { margin: 12px 14px; font-family: var(--gh-font-body); font-size: 14px; line-height: 1.45; min-width: 200px; }
+  :global(.lm-pk) { font-size: 12px; color: var(--lr-muted); }
+  :global(.lm-pn) { font-family: var(--gh-font-display); font-weight: 800; font-size: 17px; line-height: 1.15; margin: 2px 0 4px; }
+  :global(.lm-ps), :global(.lm-pp ul) { color: var(--lr-soft); }
+  :global(.lm-pp ul) { margin: 6px 0 0; padding-left: 16px; }
+  :global(.lm-st) { display: inline-block; margin-top: 8px; padding: 2px 9px; border-radius: 999px; background: var(--lr-raised); color: var(--lr-soft); font-size: 12px; font-weight: 600; }
+  :global(.lm-st.is-v) { background: var(--lr-lime-fill); color: var(--lr-lime); }
+  :global(.lm-pp a) { display: inline-block; margin-top: 9px; color: var(--lr-orange); font-weight: 600; }
+  :global(.leaflet-container a.leaflet-popup-close-button) { color: var(--lr-muted); }
+  :global(.leaflet-control-attribution) { background: var(--lr-dark-80) !important; color: var(--lr-soft) !important; font-family: var(--gh-font-body); font-size: 11px !important; padding: 3px 8px !important; border-top-left-radius: 8px; }
+  :global(.leaflet-control-attribution a) { color: var(--lr-orange) !important; }
+  :global(.leaflet-bar a) { background: var(--lr-card); color: var(--lr-text); border-color: var(--lr-line); }
+  :global(.leaflet-bar a:hover) { background: var(--lr-raised); }
+  @media (max-width: 760px) {
+    .lm { grid-template-columns: 1fr; grid-template-rows: auto minmax(420px, 1fr); height: auto; }
+    .lm-side { max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--lr-line); }
+    #lm-map { height: 70vh; }
+  }
+</style>
