@@ -104,4 +104,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'bravado-sojourn': 'Silver Bravado Sojourn minivan in a parking space, front three-quarter view',
   // Added 2026-12-15 (Claude, from Fausto's photo):
   'vapid-dominator-asp': 'Yellow Vapid Dominator ASP coupe in front of a tire shop garage, front three-quarter view',
+  // Added 2026-12-18 (Claude, from Fausto's photos):
+  'darkling-dominator': 'Purple Darkling Dominator standout with white racing stripes and a checkered side livery in a rail yard, front three-quarter view',
+  'gunrunner-kamacho': 'Gunrunner Kamacho standout off-road pickup in green hexagon camouflage with a front bull bar and off-road tires, in front of a roller door, front three-quarter view',
 };
