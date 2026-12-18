@@ -56,13 +56,14 @@ function standoutInfo(id: string): RaceInfo | null {
   const val = (k: string) => (sv[k]?.value ?? null) == null ? null : Number(sv[k].value);
   const reg = val(COST_METRIC), sell = standoutSell(id), road = val('rating_road'), off = val('rating_offroad');
   const rows: [string, string][] = [];
-  if (s.tracker) rows.push(['Tracker', s.tracker]);
-  if (s.keyCloner != null) rows.push(['Key Cloner', s.keyCloner ? 'Needed' : 'Not needed']);
+  // Tracker and Key Cloner always shown (Fausto 18.12.): a missing value must not read as 'none'. Values only with 2 sources.
+  rows.push(['Tracker', s.tracker ?? 'Not checked yet']);
+  rows.push(['Key Cloner', s.foundUnlocked ? 'Not needed, found unlocked' : s.keyCloner == null ? 'Not checked yet' : s.keyCloner ? 'Needed' : 'Not needed']);
   if (reg != null) rows.push([COST_LABEL, money(reg)]);
   if (sell != null) rows.push(['Sell value', money(sell)]);
   if (road != null) rows.push(['Road rating', String(Math.round(road))]);
   if (off != null) rows.push(['Off-road rating', String(Math.round(off))]);
-  return rows.length ? { k: s.set ? `Standout vehicle · ${s.set}` : 'Standout vehicle', rows, links: [] } : null;
+  return { k: s.set ? `Standout vehicle · ${s.set}` : 'Standout vehicle', rows, links: [] };
 }
 type M = { category: string; subtype: string; name: string; x: number; y: number; verified: number; primary: number; vehicle_id: string; garage_id: string; ref: string };
 const markers = (data as { markers: M[] }).markers.map((m) => [m.category, m.subtype, m.name, m.x, m.y, m.verified, m.primary, pages.get(m.vehicle_id) ?? '', m.garage_id, m.vehicle_id, m.ref, raceInfo.get(m.name) ?? (m.category === 'standout' && m.vehicle_id ? standoutInfo(m.vehicle_id) : null)]);

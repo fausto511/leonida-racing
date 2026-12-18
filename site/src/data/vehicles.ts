@@ -132,6 +132,8 @@ export interface StandoutOption {
   // fields for the standout's own page (DEC-0256, 02.12.2026); null = not recorded
   logoSlug?: string; classes?: string[]; seats?: number | null; storage?: number | null; gameType?: string | null;
   era?: string | null; specialist?: string | null; tracker?: string | null; keyCloner?: boolean | null; photo?: boolean;
+  /** stands unlocked at its spot, no Key Cloner needed there (2 sources, Fausto 18.12.2026) */
+  foundUnlocked?: boolean | null;
   locationText?: string | null; locationVideoUrl?: string | null; updatedAt?: string | null;
   /** area from the game's vehicle menu, in our words (DEC-0271); locationText = spot we checked */
   locationArea?: string | null;
@@ -141,7 +143,7 @@ export interface StandoutOption {
 type GeneratedStandout = {
   vehicle_id: string; make: string; model: string; base_vehicle_id: string | null; standout_set: string | null;
   manufacturer_logo_slug?: string; classes?: string[]; seats?: number | null; storage?: number | null; game_type?: string | null;
-  era?: string | null; specialist?: string | null; tracker?: string | null; key_cloner_required?: boolean | null; has_photo?: boolean;
+  era?: string | null; specialist?: string | null; tracker?: string | null; key_cloner_required?: boolean | null; found_unlocked?: boolean | null; has_photo?: boolean;
   location_text?: string | null; location_video_url?: string | null; updated_at?: string | null; location_area?: string | null;
   location_needs?: string[] | null; has_location_map?: boolean;
 };
@@ -153,7 +155,7 @@ export const standoutOptions: StandoutOption[] = ((generated as { standouts?: Ge
     return {
     id: s.vehicle_id, make: s.make, model: s.model, baseId: s.base_vehicle_id as string, set: s.standout_set ?? null,
     logoSlug: s.manufacturer_logo_slug, classes: s.classes, seats: s.seats ?? (b?.seats || null), storage: s.storage ?? b?.storage ?? null, gameType: s.game_type ?? null,
-    era: s.era ?? b?.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null,
+    era: s.era ?? b?.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null, foundUnlocked: s.found_unlocked ?? null,
     photo: Boolean(s.has_photo), locationText: s.location_text ?? null, locationVideoUrl: s.location_video_url ?? null, updatedAt: s.updated_at ?? null, locationArea: s.location_area ?? null,
     locationNeeds: s.location_needs ?? [], locationMap: Boolean(s.has_location_map),
   };
