@@ -16,7 +16,7 @@ import { standoutPages } from '../../data/vehicles';
 const base = import.meta.env.BASE_URL;
 const pages = new Map(standoutPages.map((s) => [s.id, `${base}cars/vehicles/${s.baseId}/${s.id}/`]));
 type M = { category: string; subtype: string; name: string; x: number; y: number; verified: number; primary: number; vehicle_id: string; garage_id: string; ref: string };
-const markers = (data as { markers: M[] }).markers.map((m) => [m.category, m.subtype, m.name, m.x, m.y, m.verified, m.primary, pages.get(m.vehicle_id) ?? '', m.garage_id]);
+const markers = (data as { markers: M[] }).markers.map((m) => [m.category, m.subtype, m.name, m.x, m.y, m.verified, m.primary, pages.get(m.vehicle_id) ?? '', m.garage_id, m.vehicle_id]);
 const ICONS = {"modshop_car": "<svg class=\"lucide lucide-cog\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M11 10.27 7 3.34\" /><path d=\"m11 13.73-4 6.93\" /><path d=\"M12 22v-2\" /><path d=\"M12 2v2\" /><path d=\"M14 12h8\" /><path d=\"m17 20.66-1-1.73\" /><path d=\"m17 3.34-1 1.73\" /><path d=\"M2 12h2\" /><path d=\"m20.66 17-1.73-1\" /><path d=\"m20.66 7-1.73 1\" /><path d=\"m3.34 17 1.73-1\" /><path d=\"m3.34 7 1.73 1\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"8\" />", "modshop_bike": "<svg class=\"lucide lucide-motorbike\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m18 14-1-3\" /><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\" /><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\" /><circle cx=\"19\" cy=\"17\" r=\"3\" /><circle cx=\"5\" cy=\"17\" r=\"3\" />", "race": "<svg class=\"lucide lucide-flag\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" />", "trial": "<svg class=\"lucide lucide-timer\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />", "wyman": "<svg class=\"lucide lucide-engine\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M10 3h6\" /><path d=\"M13 3v4\" /><path d=\"M2 10v6\" /><path d=\"M2 13h4\" /><path d=\"M6 16a2 2 0 0 0 2 2h1a2 2 0 0 1 1.6.8l.3.4a2 2 0 0 0 1.6.8h2.264a2 2 0 0 0 1.789-1.106l1.67-3.341a1 1 0 0 1 .895-.553H21a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-3.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 7h-4a1 1 0 0 0-.8.4l-.9 1.2a1 1 0 0 1-.8.4H7a1 1 0 0 0-1 1z\" />", "gas": "<svg class=\"lucide lucide-fuel\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\" /><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\" /><path d=\"M2 21h13\" /><path d=\"M3 9h11\" />", "wash": "<svg class=\"lucide lucide-droplet\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />", "ev": "<svg class=\"lucide lucide-battery-charging\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"m11 7-3 5h4l-3 5\" /><path d=\"M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935\" /><path d=\"M22 14v-4\" /><path d=\"M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936\" />", "rental": "<svg class=\"lucide lucide-key-round\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "dealer": "<svg class=\"lucide lucide-tag\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "stunt": "<svg class=\"lucide lucide-triangle-right\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M22 18a2 2 0 0 1-2 2H3c-1.1 0-1.3-.6-.4-1.3L20.4 4.3c.9-.7 1.6-.4 1.6.7Z\" />", "parking": "<svg class=\"lucide lucide-square-parking\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M9 12h4a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V16\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />", "garage": "<path d=\"M3 21V9l9-6 9 6v12M7 21v-7h10v7\"/>", "garage_own": "<path d=\"M3 21V9l9-6 9 6v12\"/><path d=\"M8.5 14.5l2.5 2.5 4.5-5\"/>", "placeholder": "<circle cx=\"12\" cy=\"12\" r=\"4\"/>"};
 const title = 'GTA 6 Map: Standouts, Mod Shops and Races';
 const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod shops, race venues, garages and more across Leonida, with search and filters.';
@@ -34,8 +34,8 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
         <label class="lm-tg"><input type="checkbox" id="lm-onlyv" /> Only verified markers</label>
         <label class="lm-tg"><input type="checkbox" id="lm-extra" checked /> Show other reported spots</label>
         <div id="lm-mine" hidden>
-          <label class="lm-tg"><input type="checkbox" id="lm-me" checked /> Highlight my garages</label>
-          <label class="lm-tg"><input type="checkbox" id="lm-onlyme" /> Show only my garages</label>
+          <label class="lm-tg"><input type="checkbox" id="lm-me" checked /> Highlight what I own</label>
+          <label class="lm-tg"><input type="checkbox" id="lm-onlyme" /> Garages and standouts: only mine</label>
         </div>
       </div>
     </aside>
@@ -49,9 +49,9 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
 </Base>
 
 <script>
-  import { fetchMyGarages } from '../../scripts/owned';
+  import { fetchMyGarages, fetchOwnedList } from '../../scripts/owned';
   declare const L: any;
-  type Row = [string, string, string, number, number, number, number, string, string];
+  type Row = [string, string, string, number, number, number, number, string, string, string];
   const { markers: RAW, icons: I } = JSON.parse(document.getElementById('lm-data')!.textContent!) as { markers: Row[]; icons: Record<string, string> };
   const CATS: { g: string; items: [string, string][] }[] = [
     { g: 'Core', items: [['standout', 'Standout vehicles'], ['modshop', 'Mod shops'], ['race', 'Races'], ['garage', 'Garages'], ['meet', 'Car meet spots'], ['wyman', 'Wyman parts']] },
@@ -67,9 +67,9 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const initials = (n: string) => (/Randy/.test(n) ? 'RK' : /Moses/.test(n) ? 'MW' : /Wyman/.test(n) ? 'W' : '?');
   const pt = (x: number, y: number) => [-(16384 - y) / 32, (x + 16384) / 32];
 
-  type Item = { c: string; st: string; name: string; x: number; y: number; v: boolean; e: boolean; link: string; garage: string };
+  type Item = { c: string; st: string; name: string; x: number; y: number; v: boolean; e: boolean; link: string; garage: string; car: string };
   // every race keeps its own start point; time trials get the stopwatch (name contains "Trial")
-  const items: Item[] = RAW.map(([c, st, name, x, y, v, p, link, garage]) => ({ c, st: c === 'race' ? (/Trial/.test(name) ? 'trial' : 'race') : st, name, x, y, v: !!v, e: !p, link, garage }));
+  const items: Item[] = RAW.map(([c, st, name, x, y, v, p, link, garage, car]) => ({ c, st: c === 'race' ? (/Trial/.test(name) ? 'trial' : 'race') : st, name, x, y, v: !!v, e: !p, link, garage, car }));
 
   const iconKey = (o: Item, own: boolean) => o.c === 'modshop' ? (o.st === 'bike' ? 'modshop_bike' : 'modshop_car') : o.c === 'race' ? o.st : o.c === 'garage' ? (own ? 'garage_own' : 'garage') : ['standout', 'spray', 'meet'].includes(o.c) ? 'placeholder' : o.c;
   const inner = (o: Item, own: boolean) => (o.c === 'request' ? `<span class="lm-ini">${initials(o.name)}</span>` : svg(iconKey(o, own)));
@@ -93,16 +93,19 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     groups.set(c, g); map.addLayer(g); return g;
   };
 
-  let mine = new Set<string>();
+  // what the signed-in driver owns right now (My Garage): garages + cars; standouts he owns get the lime ring (Fausto 18.12.)
+  let mine = new Set<string>(); let myCars = new Set<string>();
+  const owns = (o: Item) => (o.c === 'garage' && mine.has(o.garage)) || (o.c === 'standout' && !!o.car && myCars.has(o.car));
   const me = document.getElementById('lm-me') as HTMLInputElement, onlyme = document.getElementById('lm-onlyme') as HTMLInputElement;
   const q = document.getElementById('lm-q') as HTMLInputElement, onlyv = document.getElementById('lm-onlyv') as HTMLInputElement, extra = document.getElementById('lm-extra') as HTMLInputElement;
   const objs = items.map((o) => {
     const m = L.marker(pt(o.x, o.y), { title: o.name, keyboard: true, riseOnHover: true });
     let h = `<div class="lm-pp"><div class="lm-pk">${esc(LABEL[o.c])}${o.e ? ' · other reported spot' : ''}</div><div class="lm-pn">${esc(o.name)}</div>`;
     h += o.v ? '<span class="lm-st is-v">Verified</span>' : '<span class="lm-st">Unconfirmed</span>';
+    h += `<span class="lm-own" hidden> · ${o.c === 'garage' ? 'Your garage' : 'In your garage'}</span>`;
     if (o.link) h += `<br><a href="${o.link}">Open car page</a>`;
     m.bindPopup(h + '</div>', { maxWidth: 280 });
-    const draw = () => { const own = o.c === 'garage' && mine.has(o.garage) && me.checked; const s = SMALL.has(o.c) ? 24 : 28;
+    const draw = () => { const own = owns(o) && me.checked; const s = SMALL.has(o.c) ? 24 : 28;
       m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] })); };
     draw();
     return { o, m, draw, n: o.name.toLowerCase() };
@@ -120,7 +123,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     sync(); render();
   });
   function sync() { cats.querySelectorAll<HTMLButtonElement>('.lm-cat').forEach((el) => { const a = on.has(el.dataset.k!); el.classList.toggle('off', !a); el.setAttribute('aria-pressed', String(a)); }); }
-  const vis = (x: (typeof objs)[number], s: string) => on.has(x.o.c) && (!onlyv.checked || x.o.v) && (extra.checked || !x.o.e) && !(x.o.c === 'garage' && onlyme.checked && !mine.has(x.o.garage)) && (!s || x.n.includes(s));
+  const vis = (x: (typeof objs)[number], s: string) => on.has(x.o.c) && (!onlyv.checked || x.o.v) && (extra.checked || !x.o.e) && !((x.o.c === 'garage' || x.o.c === 'standout') && onlyme.checked && !owns(x.o)) && (!s || x.n.includes(s));
   const res = document.getElementById('lm-res')!;
   function render() {
     const s = q.value.trim().toLowerCase(); let n = 0;
@@ -137,10 +140,15 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   }
   res.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-i]'); if (!b) return; const x = objs[+b.dataset.i!]; groupFor(x.o.c).zoomToShowLayer(x.m, () => x.m.openPopup()); });
   q.addEventListener('input', render); onlyv.addEventListener('change', render); extra.addEventListener('change', render);
-  me.addEventListener('change', () => objs.forEach((x) => x.o.c === 'garage' && x.draw()));
+  me.addEventListener('change', () => objs.forEach((x) => (x.o.c === 'garage' || x.o.c === 'standout') && x.draw()));
   onlyme.addEventListener('change', () => { if (onlyme.checked && !me.checked) { me.checked = true; me.dispatchEvent(new Event('change')); } render(); });
   sync(); render();
-  fetchMyGarages().then((ids) => { if (!ids.length) return; mine = new Set(ids); document.getElementById('lm-mine')!.hidden = false; objs.forEach((x) => x.o.c === 'garage' && x.draw()); render(); }).catch(() => {});
+  Promise.all([fetchMyGarages().catch(() => [] as string[]), fetchOwnedList().catch(() => [] as string[])]).then(([g, cars]) => {
+    if (!g.length && !cars.length) return;
+    mine = new Set(g); myCars = new Set(cars); document.getElementById('lm-mine')!.hidden = false;
+    objs.forEach((x) => { if (x.o.c === 'garage' || x.o.c === 'standout') { x.draw(); if (owns(x.o)) x.m.setPopupContent(String(x.m.getPopup().getContent()).replace('<span class="lm-own" hidden>', '<span class="lm-own">')); } });
+    render();
+  });
 </script>
 
 <style is:global>
@@ -195,6 +203,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm-pp ul { margin: 6px 0 0; padding-left: 16px; }
   .lm-st { display: inline-block; margin-top: 8px; padding: 2px 9px; border-radius: 999px; background: var(--lr-raised); color: var(--lr-soft); font-size: 12px; font-weight: 600; }
   .lm-st.is-v { background: var(--lr-lime-fill); color: var(--lr-lime); }
+  .lm-own { color: var(--lr-lime); font-size: 12px; font-weight: 600; }
   .lm-pp a { display: inline-block; margin-top: 9px; color: var(--lr-orange); font-weight: 600; }
   .leaflet-container a.leaflet-popup-close-button { color: var(--lr-muted); }
   .leaflet-control-attribution { background: var(--lr-dark-80) !important; color: var(--lr-soft) !important; font-family: var(--gh-font-body); font-size: 11px !important; padding: 3px 8px !important; border-top-left-radius: 8px; }
