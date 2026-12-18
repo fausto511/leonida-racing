@@ -5,14 +5,15 @@
 /* lap flags (nitrous, track limits, parts, under review) stay right in front of the lap time. Desktop: they hang
    into the space left of it, so the time column keeps its width and the spacing stays even (Fausto 18.12.) */
 .lb .tbl .tm { position: relative; }
-.lb .tbl .lfs { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 2px; display: inline-flex; gap: 4px; color: var(--lr-muted); }
+.lb .tbl .lfs { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 4px; display: inline-flex; gap: 3px; color: var(--lr-muted); }
+/* gap column is 84px (text ~50px, left-aligned) so up to three symbols fit between gap and time (Fausto 18.12.: too tight) */
 .lb .tbl .lf { display: inline-flex; font-style: normal; }
 .lb .tbl .lf-ur, .lb .lb-legend .lf-ur { color: var(--lr-orange); } /* under review (DEC-0284, Fausto 17.12.: orange like "In review") */
 .lb .tbl .rk small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--lr-muted); }
 /* ---- table (div grid, rows inserted at runtime -> :global) ---- */
 .lb .tbl { margin-top: 16px; overflow: hidden; padding: 0; }
-.lb .tbl .tr { display: grid; grid-template-columns: 32px minmax(0,1.3fr) minmax(0,1.4fr) 32px 68px 72px 128px 76px; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 18px; border-top: 1px solid var(--lr-line-soft); font-size: 15px; color: var(--lr-soft); }
-.lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 68px 72px 128px 76px; }
+.lb .tbl .tr { display: grid; grid-template-columns: 32px minmax(0,1.3fr) minmax(0,1.4fr) 32px 84px 72px 128px 76px; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 18px; border-top: 1px solid var(--lr-line-soft); font-size: 15px; color: var(--lr-soft); }
+.lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 84px 72px 128px 76px; }
 .lb .tbl .tr > *, .lb .tbl .mt > * { grid-row: 1; }
 .lb .tbl .mt { display: contents; }
 .lb .tbl .rk { grid-column: 1; }
@@ -75,8 +76,8 @@
 .lb .tbl .vd.is-off { opacity: .5; cursor: not-allowed; }
 .lb .tbl .vd.x { border-color: transparent; color: var(--lr-disabled); }
 @media (max-width: 1100px) {
-  .lb .tbl .tr { grid-template-columns: 32px minmax(0,1.2fr) minmax(0,1.4fr) 32px 68px 72px 20px 76px; column-gap: 18px; }
-  .lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 68px 72px 20px 76px; }
+  .lb .tbl .tr { grid-template-columns: 32px minmax(0,1.2fr) minmax(0,1.4fr) 32px 84px 72px 20px 76px; column-gap: 18px; }
+  .lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 84px 72px 20px 76px; }
   .lb .tbl .st-t { display: none; }
 }
 @media (max-width: 760px) {
