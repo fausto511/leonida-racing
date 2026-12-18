@@ -5,7 +5,7 @@ import { getSupabase, backendConfigured } from './supabase-client';
 
 export interface ModTodo {
   laps_review: number; videos_check: number; events_review: number; event_changes: number;
-  requests: number; tracks: number; time_reports: number; content_reports: number;
+  requests: number; tracks: number; time_reports: number; content_reports: number; map_reports?: number;
 }
 export interface ModOverview {
   todo: ModTodo;
