@@ -220,6 +220,15 @@ const subs = [
   :global(.check-tile strong) { font-size: .95rem; }
   :global(.check-tile.is-warning strong) { color: var(--gh-yellow); }
   :global(.check-tile.is-bad strong) { color: var(--gh-red); }
+  /* RS-0156: same lap from another driver */
+  :global(.same-lap) { margin-top: .9rem; padding: .8rem .9rem; border: 1px solid var(--gh-red); border-radius: var(--gh-radius); background: var(--gh-bg); font-size: .85rem; }
+  :global(.same-lap p) { margin: 0 0 .5rem; }
+  :global(.same-lap ul) { margin: 0 0 .7rem; padding-left: 1.1rem; display: grid; gap: .25rem; }
+  :global(.same-lap a) { color: var(--gh-text); }
+  :global(.same-lap b) { color: var(--gh-red); font-weight: 600; }
+  :global(.same-lap p b) { color: var(--gh-text); }
+  :global(.same-lap-ok) { display: flex; align-items: center; gap: .5rem; font-weight: 600; cursor: pointer; }
+  :global(.same-lap.is-error) { border-color: var(--gh-red); }
 
   :global(.decision-box textarea) { width: 100%; min-height: 4.5rem; margin-top: .8rem; padding: .7rem .9rem; border-radius: var(--gh-radius); border: 1px solid var(--gh-line); background: var(--gh-bg); color: var(--gh-text); font-size: .88rem; font-family: var(--gh-font-body); resize: vertical; }
   :global(.decision-box textarea:focus) { outline: 2px solid var(--gh-yellow); outline-offset: 1px; }
@@ -877,6 +886,7 @@ const subs = [
         <div class="review-box-head"><h3>Automated Checks</h3><span>Decision support only</span></div>
         <div class="checks-grid" id="checks-grid">
           <div class="check-tile"><span>Duplicate</span><strong>Checking…</strong></div>
+          <div class="check-tile"><span>Same time, other driver</span><strong>Checking…</strong></div>
           <div class="check-tile"><span>Driver PB (this vehicle/track)</span><strong>Checking…</strong></div>
           <div class="check-tile"><span>Site record</span><strong>Checking…</strong></div>
         </div>
@@ -887,6 +897,7 @@ const subs = [
         <div class="reason-chips" aria-label="Quick reasons">${QUICK_REASONS.map(([label], i) => `<button type="button" class="reason-chip" data-reason-i="${i}">${label}</button>`).join('')}</div>
         <textarea id="decision-reason" placeholder="Reason for your decision"></textarea>
         <p class="decision-hint">For “Request Correction” the driver sees this reason in My laps – write it to them, e.g. “The screenshot shows a Pfister Comet, please pick that car.”</p>
+        <div id="same-lap-slot"></div>
         <div class="decision-actions">
           ${!isAccepted ? `<button type="button" class="btn btn-s" data-action="request_correction">Request Correction</button>` : ''}
           ${!isAccepted ? `<button type="button" class="btn btn-danger" data-action="reject">Reject</button>` : ''}
@@ -943,12 +954,47 @@ const subs = [
     `;
   }
 
+  let sameLap = { state: 'idle', runId: null, hits: [] };
+  const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const STATUS_TXT = { submitted: 'to review', under_review: 'under review', needs_correction: 'waiting for driver', accepted: 'accepted', rejected: 'rejected', invalidated: 'invalidated' };
+  function renderSameLap(run) {
+    const slot = document.getElementById('same-lap-slot');
+    if (!slot) return;
+    if (sameLap.state === 'error') {
+      slot.innerHTML = `<div class="same-lap is-error"><p>The same-lap check could not run. Reload the page before you accept this lap.</p></div>`;
+      return;
+    }
+    if (!sameLap.hits.length || run.review_status === 'accepted') { slot.innerHTML = ''; return; }
+    const rows = sameLap.hits.map((h) => `<li><a href="?run=${encodeURIComponent(h.run_id)}" target="_blank" rel="noopener">${escapeHtml(h.drivers?.display_name ?? 'Unknown driver')}</a>
+        · ${escapeHtml([h.vehicles?.make, h.vehicles?.model].filter(Boolean).join(' ') || '—')} · ${formatDate(h.submitted_at)} · ${STATUS_TXT[h.review_status] ?? h.review_status} · <b>${escapeHtml(h.why)}</b></li>`).join('');
+    slot.innerHTML = `<div class="same-lap">
+        <p><b>Another driver has the same lap time${sameLap.hits.some((h) => h.why !== 'same time') ? ' or the same evidence' : ''}.</b> Compare both screenshots/videos before you accept: is this really a different lap?</p>
+        <ul>${rows}</ul>
+        <label class="same-lap-ok"><input type="checkbox" id="same-lap-ok" /> I compared them: this is not the same lap.</label>
+      </div>`;
+  }
+
   async function loadAutomatedChecks(run) {
     const sb = getSupabase();
     const grid = document.getElementById('checks-grid');
     if (!grid) return;
 
-    const [dupRes, pbRes, recordRes] = await Promise.all([
+    // RS-0156 (Fausto 18.12.2026): same time to the millisecond, or the same screenshot file / video link,
+    // from ANOTHER driver -> Accept needs an explicit "not the same lap" check. Any car (a copied lap may name another car/variant).
+    sameLap = { state: 'loading', runId: run.run_id, hits: [] };
+    const myEv = run.evidence ?? [];
+    const myVideos = myEv.filter((e) => e.type === 'video_link').map((e) => e.storage_reference).filter(Boolean);
+    const myShaRes = await sb.from('evidence').select('sha256').eq('run_id', run.run_id).not('sha256', 'is', null);
+    const myShas = (myShaRes.data ?? []).map((e) => e.sha256).filter(Boolean);
+    const sameTimeQ = sb.from('runs').select('run_id, driver_id, review_status, submitted_at, drivers(display_name), vehicles(make, model)')
+      .eq('track_id', run.track_id).eq('lap_time_ms', run.lap_time_ms).neq('driver_id', run.driver_id);
+    const sameEvQ = (myShas.length || myVideos.length)
+      ? sb.from('evidence').select('run_id, type, sha256, storage_reference')
+          .or([myShas.length ? `sha256.in.(${myShas.join(',')})` : '', myVideos.length ? `storage_reference.in.(${myVideos.map((u) => `"${u.replace(/"/g, '')}"`).join(',')})` : ''].filter(Boolean).join(','))
+          .neq('run_id', run.run_id)
+      : Promise.resolve({ data: [] });
+
+    const [dupRes, pbRes, recordRes, sameTimeRes, sameEvRes] = await Promise.all([
       sb
         .from('runs')
         .select('run_id, lap_time_ms')
@@ -975,7 +1021,23 @@ const subs = [
         .neq('run_id', run.run_id)
         .order('lap_time_ms', { ascending: true })
         .limit(1),
+      sameTimeQ,
+      sameEvQ,
     ]);
+    if (selectedRunId !== run.run_id) return; // moderator moved on meanwhile
+
+    // same evidence: look up the runs (other drivers only)
+    let evHits = [];
+    const evRunIds = [...new Set((sameEvRes.data ?? []).map((e) => e.run_id))];
+    if (evRunIds.length) {
+      const r = await sb.from('runs').select('run_id, driver_id, review_status, submitted_at, lap_time_ms, drivers(display_name), vehicles(make, model)').in('run_id', evRunIds).neq('driver_id', run.driver_id);
+      evHits = (r.data ?? []).map((x) => ({ ...x, why: (sameEvRes.data ?? []).filter((e) => e.run_id === x.run_id).map((e) => (e.type === 'video_link' ? 'same video link' : 'same screenshot file')).join(', ') }));
+    }
+    const timeHits = (sameTimeRes.data ?? []).map((x) => ({ ...x, why: 'same time' }));
+    const hits = [...timeHits, ...evHits.filter((e) => !timeHits.some((t) => t.run_id === e.run_id))];
+    const failed = Boolean(sameTimeRes.error || sameEvRes.error || myShaRes.error);
+    sameLap = { state: failed ? 'error' : 'done', runId: run.run_id, hits };
+    renderSameLap(run);
 
     const duplicate = (dupRes.data ?? []).find((r) => Math.abs(r.lap_time_ms - run.lap_time_ms) <= 30);
     const pbRow = pbRes.data?.[0];
@@ -998,7 +1060,12 @@ const subs = [
       recordTile = `<div class="check-tile"><span>Site record</span><strong>Outside (${formatDelta(run.lap_time_ms - recordRow.lap_time_ms)})</strong></div>`;
     }
 
-    grid.innerHTML = `${duplicateTile}${pbTile}${recordTile}`;
+    const sameTile = failed
+      ? `<div class="check-tile is-bad"><span>Same time, other driver</span><strong>Check failed</strong></div>`
+      : hits.length
+        ? `<div class="check-tile is-bad"><span>Same time, other driver</span><strong>${hits.length} match${hits.length > 1 ? 'es' : ''} – see below</strong></div>`
+        : `<div class="check-tile"><span>Same time, other driver</span><strong>None found</strong></div>`;
+    grid.innerHTML = `${duplicateTile}${sameTile}${pbTile}${recordTile}`;
   }
 
   function showDecisionMsg(text, isError) {
@@ -1343,6 +1410,16 @@ const subs = [
 
     const reasonInput = document.getElementById('decision-reason');
     const reason = reasonInput ? reasonInput.value.trim() : '';
+
+    if (action === 'accept_provisional' && sameLap.runId === run.run_id) {
+      if (sameLap.state === 'loading') { showDecisionMsg('The automated checks are still running. Try again in a moment.', true); return; }
+      if (sameLap.state === 'error') { showDecisionMsg('The same-lap check could not run. Reload the page before you accept this lap.', true); return; }
+      if (sameLap.hits.length && !document.getElementById('same-lap-ok')?.checked) {
+        showDecisionMsg('Another driver has the same lap time. Compare both laps and tick “not the same lap” first.', true);
+        document.getElementById('same-lap-ok')?.focus();
+        return;
+      }
+    }
 
     if (['reject', 'invalidate', 'request_correction'].includes(action) && !reason) {
       showDecisionMsg('A reason is required for this action.', true);
