@@ -278,6 +278,12 @@ const vehicleIndex = [...vehicleOptions]
   :global(.gr-sel.is-icon) { box-sizing: border-box; width: 34px; min-width: 0; max-width: 34px; height: 34px; padding: 0; overflow: hidden; appearance: none; -webkit-appearance: none; color: transparent; font-size: 0; text-indent: -999px; }
   /* icon-only move/park button: no visible label inside the closed select (Windows Chrome/Edge drew "Move" over the icon, Fausto 18.12.) */
   :global(.gr-sel.is-icon:hover) { border-color: var(--lr-line-hover); }
+  /* Fausto 18.12.2026: the site dropdown (lr-select.ts) wraps these icon selects in its own 44px field button with "—" and a chevron.
+     Make that button the 34px icon square: no value, no chevron, the move icon on top. */
+  :global(.gr-selw .lr-dd) { position: absolute; inset: 0; display: block; width: auto; }
+  :global(.gr-selw .lr-dd-btn) { width: 100%; height: 100%; padding: 0; justify-content: center; background: var(--lr-raised); border-radius: 6px; }
+  :global(.gr-selw .lr-dd-v), :global(.gr-selw .lr-dd-chev) { display: none; }
+  :global(.gr-selw > svg) { z-index: 1; }
   :global(.gr-sel.is-icon option) { color: var(--lr-text); background: var(--lr-card); font-size: 14px; text-indent: 0; }
   .gr-free { margin-top: 28px; }
   .gr-free-h { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--lr-text); }
