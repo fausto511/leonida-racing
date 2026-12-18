@@ -570,7 +570,7 @@ const vehicleIndex = [...vehicleOptions]
   function renderGarages() {
     const gs = gById();
     const used = parked();
-    const mine = myGarages.map((g) => gs.get(g)).filter(Boolean) as Garage[];
+    const mine = (myGarages.map((g) => gs.get(g)).filter(Boolean) as Garage[]).sort((a, b) => a.name.localeCompare(b.name)); // A–Z (Fausto 18.12.2026)
     const others = catalog.filter((g) => !myGarages.includes(g.id));
     const free = owned.filter((id) => { const g = carGarage.get(id); return !g || !used.has(g); });
     const cap = mine.reduce((a, g) => a + g.capacity, 0);

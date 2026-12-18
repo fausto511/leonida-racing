@@ -4,4 +4,6 @@ export const GARAGE_PHOTOS = new Set<string>([
   '7th-avenue-garage', 'atlantic-court-garage', 'bonita-court-garage', 'del-rio-boulevard-garage', 'gta-plus-crosstown-garage',
   'mitchel-auto-center', 'paradise-garage', 'persistence-road-garage', 'port-gellhorn-station-garage', 'scuttlebutt-drive-garage',
   'shore-court-garage', 'store-n-bolt', 'thompson-court-garage', 'vela-rota-drive-garage', 'wyatt-motors',
+  // Fausto 17./18.12.2026: the last six
+  'diablo-roofing', 'domestic-timbers', 'mcclane-garage', 'ne-15th-street-garage', 'pegassi-residences-garage', 'southside-storage',
 ]);
