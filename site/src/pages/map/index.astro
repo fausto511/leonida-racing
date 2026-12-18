@@ -133,7 +133,8 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   fetchMyGarages().then((ids) => { if (!ids.length) return; mine = new Set(ids); document.getElementById('lm-mine')!.hidden = false; objs.forEach((x) => x.o.c === 'garage' && x.draw()); render(); }).catch(() => {});
 </script>
 
-<style>
+<style is:global>
+  /* global on purpose: categories, results and popups are created by the script (no Astro scope attribute); every class starts with lm- */
   .lm { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: calc(100vh - 72px); min-height: 560px; border-top: 1px solid var(--lr-line); }
   .lm-side { background: var(--lr-card); border-right: 1px solid var(--lr-line); overflow: auto; padding: 20px 16px 32px; scrollbar-width: thin; scrollbar-color: var(--lr-raised) transparent; }
   .lm-h { margin: 0 0 6px; font-size: 28px; line-height: 1.05; }
@@ -161,28 +162,28 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   #lm-map { height: 100%; background: #2F90B0; }
   .lm-count { position: absolute; z-index: 1000; top: 12px; left: 50%; transform: translateX(-50%); background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--lr-soft); pointer-events: none; }
   /* marker plate: dark card + icon in text colour; own garage = lime (done/confirmed role, DEC-0173) */
-  :global(.lm-b) { width: 28px; height: 28px; border-radius: 50%; background: var(--lr-card); color: var(--lr-text); display: grid; place-items: center; border: 1.5px solid var(--lr-line-hover); box-shadow: 0 2px 6px var(--lr-shadow); flex: none; }
-  :global(.lm-b svg) { width: 17px; height: 17px; fill: none; stroke: currentColor; }
-  :global(.lm-b.sm) { width: 24px; height: 24px; }
-  :global(.lm-b.sm svg) { width: 14px; height: 14px; }
-  :global(.lm-b.own) { border-color: var(--lr-lime); color: var(--lr-lime); }
-  :global(.lm-b.extra) { border-style: dashed; }
-  :global(.lm-ini) { font-family: var(--gh-font-display); font-weight: 800; font-size: 10px; line-height: 1; letter-spacing: .3px; }
-  :global(.leaflet-marker-icon:hover .lm-b), :global(.leaflet-marker-icon:focus-visible .lm-b) { border-color: var(--lr-pink); }
-  :global(.leaflet-popup-content-wrapper), :global(.leaflet-popup-tip) { background: var(--lr-card); color: var(--lr-text); border-radius: 12px; box-shadow: 0 6px 24px var(--lr-shadow); }
-  :global(.leaflet-popup-content) { margin: 12px 14px; font-family: var(--gh-font-body); font-size: 14px; line-height: 1.45; min-width: 200px; }
-  :global(.lm-pk) { font-size: 12px; color: var(--lr-muted); }
-  :global(.lm-pn) { font-family: var(--gh-font-display); font-weight: 800; font-size: 17px; line-height: 1.15; margin: 2px 0 4px; }
-  :global(.lm-ps), :global(.lm-pp ul) { color: var(--lr-soft); }
-  :global(.lm-pp ul) { margin: 6px 0 0; padding-left: 16px; }
-  :global(.lm-st) { display: inline-block; margin-top: 8px; padding: 2px 9px; border-radius: 999px; background: var(--lr-raised); color: var(--lr-soft); font-size: 12px; font-weight: 600; }
-  :global(.lm-st.is-v) { background: var(--lr-lime-fill); color: var(--lr-lime); }
-  :global(.lm-pp a) { display: inline-block; margin-top: 9px; color: var(--lr-orange); font-weight: 600; }
-  :global(.leaflet-container a.leaflet-popup-close-button) { color: var(--lr-muted); }
-  :global(.leaflet-control-attribution) { background: var(--lr-dark-80) !important; color: var(--lr-soft) !important; font-family: var(--gh-font-body); font-size: 11px !important; padding: 3px 8px !important; border-top-left-radius: 8px; }
-  :global(.leaflet-control-attribution a) { color: var(--lr-orange) !important; }
-  :global(.leaflet-bar a) { background: var(--lr-card); color: var(--lr-text); border-color: var(--lr-line); }
-  :global(.leaflet-bar a:hover) { background: var(--lr-raised); }
+  .lm-b { width: 28px; height: 28px; border-radius: 50%; background: var(--lr-card); color: var(--lr-text); display: grid; place-items: center; border: 1.5px solid var(--lr-line-hover); box-shadow: 0 2px 6px var(--lr-shadow); flex: none; }
+  .lm-b svg { width: 17px; height: 17px; fill: none; stroke: currentColor; }
+  .lm-b.sm { width: 24px; height: 24px; }
+  .lm-b.sm svg { width: 14px; height: 14px; }
+  .lm-b.own { border-color: var(--lr-lime); color: var(--lr-lime); }
+  .lm-b.extra { border-style: dashed; }
+  .lm-ini { font-family: var(--gh-font-display); font-weight: 800; font-size: 10px; line-height: 1; letter-spacing: .3px; }
+  .leaflet-marker-icon:hover .lm-b, .leaflet-marker-icon:focus-visible .lm-b { border-color: var(--lr-pink); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--lr-card); color: var(--lr-text); border-radius: 12px; box-shadow: 0 6px 24px var(--lr-shadow); }
+  .leaflet-popup-content { margin: 12px 14px; font-family: var(--gh-font-body); font-size: 14px; line-height: 1.45; min-width: 200px; }
+  .lm-pk { font-size: 12px; color: var(--lr-muted); }
+  .lm-pn { font-family: var(--gh-font-display); font-weight: 800; font-size: 17px; line-height: 1.15; margin: 2px 0 4px; }
+  .lm-ps, .lm-pp ul { color: var(--lr-soft); }
+  .lm-pp ul { margin: 6px 0 0; padding-left: 16px; }
+  .lm-st { display: inline-block; margin-top: 8px; padding: 2px 9px; border-radius: 999px; background: var(--lr-raised); color: var(--lr-soft); font-size: 12px; font-weight: 600; }
+  .lm-st.is-v { background: var(--lr-lime-fill); color: var(--lr-lime); }
+  .lm-pp a { display: inline-block; margin-top: 9px; color: var(--lr-orange); font-weight: 600; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--lr-muted); }
+  .leaflet-control-attribution { background: var(--lr-dark-80) !important; color: var(--lr-soft) !important; font-family: var(--gh-font-body); font-size: 11px !important; padding: 3px 8px !important; border-top-left-radius: 8px; }
+  .leaflet-control-attribution a { color: var(--lr-orange) !important; }
+  .leaflet-bar a { background: var(--lr-card); color: var(--lr-text); border-color: var(--lr-line); }
+  .leaflet-bar a:hover { background: var(--lr-raised); }
   @media (max-width: 760px) {
     .lm { grid-template-columns: 1fr; grid-template-rows: auto minmax(420px, 1fr); height: auto; }
     .lm-side { max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--lr-line); }
