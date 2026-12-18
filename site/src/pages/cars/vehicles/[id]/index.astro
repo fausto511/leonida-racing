@@ -415,15 +415,16 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
               {showAvg && <span class="vst-legend"><i aria-hidden="true"></i>{cls} average</span>}
             </div>
             <dl class:list={['vst-rows', { 'has-tune': tuneAt > 0 }]}>
-              {STAT_ROWS.map((row, ri) => { const tune = tuneAt > 0 ? setRows[tuneAt][ri].value : null; const stock = setRows[0][ri].value; const gain = tune != null && stock != null && tune > stock ? tune - stock : null; return (
+              {STAT_ROWS.map((row, ri) => { const tune = tuneAt > 0 ? setRows[tuneAt][ri].value : null; const stock = setRows[0][ri].value; const gain = tune != null && stock != null && tune > stock ? tune - stock : null; const drop = tune != null && stock != null && tune < stock ? stock - tune : null; return (
                 <div class="vst-row">
                   <dt>{row.label}</dt>
                   <dd class="vst-bar" aria-hidden="true">
                     {gain != null && <span class="vst-ext" data-m="stock" style={`width:${tune! * 10}%`}></span>}
                     {setRows.map((rows, si) => rows[ri].value != null && <span class="vst-fill" data-m={valueSets[si].key} hidden={si > 0} style={`width:${rows[ri].value! * 10}%`}></span>)}
+                    {drop != null && <span class="vst-loss" data-m="stock" style={`left:${tune! * 10}%;width:${drop * 10}%`}></span>}
                     {setRows.map((rows, si) => rows[ri].avg != null && <span class="vst-avg" data-m={valueSets[si].key} hidden={si > 0} style={`left:${(rows[ri].avg! * 10).toFixed(1)}%`}></span>)}
                   </dd>
-                  <dd class="vst-v tnum">{setRows.map((rows, si) => { const r = rows[ri]; return <span data-m={valueSets[si].key} hidden={si > 0} class:list={{ 'is-top': r.top, 'is-tba': r.value == null }}>{r.value != null ? r.value.toFixed(1) : '–'}{si === 0 && gain != null && <em class="vst-gain">+{gain.toFixed(1)}</em>}</span>; })}</dd>
+                  <dd class="vst-v tnum">{setRows.map((rows, si) => { const r = rows[ri]; return <span data-m={valueSets[si].key} hidden={si > 0} class:list={{ 'is-top': r.top, 'is-tba': r.value == null }}>{r.value != null ? r.value.toFixed(1) : '–'}{si === 0 && gain != null && <em class="vst-gain">+{gain.toFixed(1)}</em>}{si === 0 && drop != null && <em class="vst-drop">−{drop.toFixed(1)}</em>}</span>; })}</dd>
                   <dd class="vst-rk">{setRows.map((rows, si) => { const r = rows[ri]; return <span data-m={valueSets[si].key} hidden={si > 0}>{r.rank != null ? `#${r.rank} of ${r.n}` : ''}</span>; })}</dd>
                 </div>); })}
             </dl>
@@ -828,6 +829,8 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-rows.has-tune .vst-row { grid-template-columns: 150px minmax(0, 1fr) 84px 84px; }
   .vst-ext { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--lr-pink-border); }
   .vst-gain { margin-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; color: var(--lr-pink); }
+  .vst-loss { position: absolute; top: 0; bottom: 0; border-radius: 0 999px 999px 0; background: repeating-linear-gradient(135deg, var(--lr-muted) 0 3px, var(--lr-raised) 3px 6px); }
+  .vst-drop { margin-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; color: var(--lr-muted); }
   #stats [hidden] { display: none !important; }
   .vst-sw { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--lr-orange-fill); }
   .vst-sw button { height: 22px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--lr-orange); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
