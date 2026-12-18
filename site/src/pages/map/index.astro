@@ -4,8 +4,8 @@
 // Markers: table map_markers (src/data/map-markers.generated.json, written by scripts/fetch-vehicles.mjs);
 // imported from Open GTA 6 Map (fbritoferreira). Both CC BY 4.0: the credit in the map corner must stay visible
 // and say what we changed. Nothing loads from third-party servers (Leaflet in public/vendor/leaflet).
-// Clustering (Fausto 18.12.): Leaflet.markercluster (MIT, public/vendor/leaflet) merges nearby markers into one
-// numbered point when zoomed out; a click zooms in and splits it, identical spots fan out at full zoom.
+// Clustering (Fausto 18.12.): Leaflet.markercluster (MIT, public/vendor/leaflet), one group per category, so only
+// markers of the same type merge into one numbered point when zoomed out; a click zooms in and splits it, identical spots fan out at full zoom.
 // Icons: Lucide (DEC-0162) where approved; standout, Pay 'n' Spray and car meet are placeholders until Fausto
 // delivers icons. noindex + out of the sitemap until Fausto releases the page.
 // COPY: Claude placeholders 18.12.2026 -> Codex (DEC-0088).
@@ -80,13 +80,18 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     attribution: 'Map tiles: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> (CC BY 4.0) · Markers: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0), filtered, coordinates converted, own icons · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">License</a> · Not affiliated with Rockstar Games' }).addTo(map);
   map.attributionControl.setPrefix(false);
   map.setView([-439.7, 300.5], 3.5);
-  const cluster = L.markerClusterGroup({
-    showCoverageOnHover: false, spiderfyOnMaxZoom: true, removeOutsideVisibleBounds: true, chunkedLoading: true,
-    maxClusterRadius: (z: number) => (z >= 5 ? 24 : z >= 4 ? 36 : 48),
-    iconCreateFunction: (c: any) => { const n = c.getChildCount(); const s = n < 10 ? 30 : n < 100 ? 36 : 42;
-      return L.divIcon({ className: '', html: `<div class="lm-cl" style="width:${s}px;height:${s}px">${n}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }); },
-  });
-  map.addLayer(cluster);
+  // one cluster group per category: only markers of the same type merge (Fausto 18.12.)
+  const groups = new Map<string, any>();
+  const groupFor = (c: string) => {
+    let g = groups.get(c); if (g) return g;
+    g = L.markerClusterGroup({
+      showCoverageOnHover: false, spiderfyOnMaxZoom: true, removeOutsideVisibleBounds: true, chunkedLoading: true,
+      maxClusterRadius: (z: number) => (z >= 5 ? 24 : z >= 4 ? 36 : 48),
+      iconCreateFunction: (cl: any) => { const n = cl.getChildCount();
+        return L.divIcon({ className: '', html: `<div class="lm-cl"><span class="lm-b">${sample(c)}</span><b>${n}</b></div>`, iconSize: [40, 32], iconAnchor: [20, 16] }); },
+    });
+    groups.set(c, g); map.addLayer(g); return g;
+  };
 
   let mine = new Set<string>();
   const me = document.getElementById('lm-me') as HTMLInputElement, onlyme = document.getElementById('lm-onlyme') as HTMLInputElement;
@@ -120,15 +125,17 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   function render() {
     const s = q.value.trim().toLowerCase(); let n = 0;
     const show = objs.filter((x) => vis(x, s)); n = show.length;
-    cluster.clearLayers(); cluster.addLayers(show.map((x) => x.m));
+    groups.forEach((g) => g.clearLayers());
+    const byCat = new Map<string, any[]>(); show.forEach((x) => { const a = byCat.get(x.o.c) ?? []; a.push(x.m); byCat.set(x.o.c, a); });
+    byCat.forEach((ms, c) => groupFor(c).addLayers(ms));
     document.getElementById('lm-count')!.textContent = `${n} markers shown`;
     if (!s) { res.innerHTML = ''; return; }
     const hits = objs.filter((x) => x.n.includes(s) && (extra.checked || !x.o.e));
-    const shown = new Set(show); const extraHits = hits.filter((x) => !shown.has(x)); if (extraHits.length) cluster.addLayers(extraHits.map((x) => x.m));
+    const shown = new Set(show); const extraHits = hits.filter((x) => !shown.has(x)); extraHits.forEach((x) => groupFor(x.o.c).addLayer(x.m));
     res.innerHTML = hits.length ? hits.slice(0, 15).map((x) => `<li><button type="button" data-i="${objs.indexOf(x)}"><span class="lm-b sm">${inner(x.o, false)}</span>${esc(x.o.name)}<small>${esc(LABEL[x.o.c])}</small></button></li>`).join('') : '<li class="lm-none">No match</li>';
     if (hits.length && hits.length <= 40) map.fitBounds(L.latLngBounds(hits.map((x) => x.m.getLatLng())).pad(0.3), { maxZoom: 4 });
   }
-  res.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-i]'); if (!b) return; const x = objs[+b.dataset.i!]; cluster.zoomToShowLayer(x.m, () => x.m.openPopup()); });
+  res.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-i]'); if (!b) return; const x = objs[+b.dataset.i!]; groupFor(x.o.c).zoomToShowLayer(x.m, () => x.m.openPopup()); });
   q.addEventListener('input', render); onlyv.addEventListener('change', render); extra.addEventListener('change', render);
   me.addEventListener('change', () => objs.forEach((x) => x.o.c === 'garage' && x.draw()));
   onlyme.addEventListener('change', () => { if (onlyme.checked && !me.checked) { me.checked = true; me.dispatchEvent(new Event('change')); } render(); });
@@ -172,8 +179,11 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm-b.own { border-color: var(--lr-lime); color: var(--lr-lime); }
   .lm-b.extra { border-style: dashed; }
   /* cluster: same plate, count instead of icon; pink ring on hover like single markers */
-  .lm-cl { display: grid; place-items: center; border-radius: 50%; background: var(--lr-card); color: var(--lr-text); border: 2px solid var(--lr-text); box-shadow: 0 2px 6px var(--lr-shadow); font-family: var(--gh-font-display); font-weight: 800; font-size: 13px; }
-  .leaflet-marker-icon:hover .lm-cl { border-color: var(--lr-pink); }
+  /* cluster: category plate + count pill, so the type stays visible (Fausto 18.12.) */
+  .lm-cl { position: relative; width: 40px; height: 32px; }
+  .lm-cl .lm-b { position: absolute; left: 0; top: 2px; }
+  .lm-cl b { position: absolute; right: 0; top: 0; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--lr-text); color: var(--lr-bg); font-family: var(--gh-font-display); font-weight: 800; font-size: 11px; line-height: 18px; text-align: center; box-shadow: 0 1px 4px var(--lr-shadow); }
+  .leaflet-marker-icon:hover .lm-cl .lm-b { border-color: var(--lr-pink); }
   .leaflet-cluster-spider-leg { stroke: var(--lr-card); stroke-opacity: .8; }
   .lm-ini { font-family: var(--gh-font-display); font-weight: 800; font-size: 10px; line-height: 1; letter-spacing: .3px; }
   .leaflet-marker-icon:hover .lm-b, .leaflet-marker-icon:focus-visible .lm-b { border-color: var(--lr-pink); }
