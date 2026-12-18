@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-17';
+export const GUIDE_UPDATED = '2026-12-18';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -237,7 +237,7 @@ export const guideSections: GuideSection[] = [
     status: 'Tested in the game',
     paragraphs: [
       `The vehicle stat panel shows five values on a 0–10 scale: <strong>Speed</strong>, <strong>Acceleration</strong>, <strong>Asphalt Handling</strong>, <strong>Off-Road Handling</strong>, and <strong>Strength</strong>. It also shows separate road and off-road ratings. Asphalt and off-road handling describe different strengths, so a lifted 4x4 and a lowered sports car can both look strong for different jobs.`,
-      `Speed is a 0–10 stat, not a top speed in mph or km/h. How the two relate isn’t clear yet.`,
+      `Speed is a 0–10 stat, not a top speed in mph or km/h. Treat the panel as a rough guide: two cars with the same Speed and Acceleration can be clearly different on the road. In creator tests, cars with matching values were up to 3 seconds apart from 0 to 200 km/h and reached different top speeds. If two cars look equal on paper, drive both before you decide.`,
       `A small mark on each bar shows the car’s stock value, so you can see what upgrades have changed. You can also open the panel from the vehicle menu while driving, or pop the hood of a car you own or have stolen. When you change parts, compare the road and off-road ratings directly.`,
       `The <a href="{base}cars/vehicles/dinka-chavos-xs/">Dinka Chavos XS</a> shows how much a race build can change a car. Stock, it has {dinka-chavos-xs.speed} Speed, {dinka-chavos-xs.acceleration} Acceleration, {dinka-chavos-xs.asphalt} Asphalt Handling, and a road rating of {dinka-chavos-xs.road}. The race-prepared rental at Gellhorn has 7.7 Speed, 7.9 Acceleration, 6.7 Asphalt Handling, and a road rating of 743. Its Off-Road Handling drops from {dinka-chavos-xs.offroad} to 1.6.`,
       `The road rating comes mainly from three stats: Speed, Acceleration, and Asphalt Handling. Off-Road Handling doesn’t count. Acceleration and Asphalt Handling weigh about twice as much as Speed, so an engine or handling upgrade moves the rating more than you might expect.`,
@@ -251,6 +251,7 @@ export const guideSections: GuideSection[] = [
       { label: 'EenGamer — The Most USEFUL Cars in GTA 6 (You Need These!)', url: 'https://www.youtube.com/watch?v=7AhIsF5xsQQ', note: 'Pickups hold six loot bags and vans ten, matching the storage slots we recorded; source transcript supplied to Leonida Racing. Transcript checked December 14, 2026.' },
       { label: 'EenGamer — 50 Hidden Car Details I Found After 160 Hours in GTA 6', url: 'https://www.youtube.com/watch?v=TL7HSlX1Nxc', note: 'Trunk space by vehicle type; source transcript supplied to Leonida Racing. Transcript checked November 30, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: vehicle stat panels checked on Jason’s ’70 Ganado, the Cypher, the Buffalo ’19, and the Chavos XS. Stock-value marks confirmed on stock cars. Stock Chavos XS compared with the race-prepared Gellhorn rental; Keep It PG entry range checked in the event menu. November 23, 2026: stat panel opened from the hood of an owned car. November 26, 2026: the same pickup showed 4 seats with a loaded bed and 6 with an empty bed. November 30, 2026: a large delivery van showed 10 storage slots. November 27, 2026: road ratings of 106 stock cars compared with their Speed, Acceleration, and Asphalt Handling; all fit one weighting within ±5 points. Strength read as 3.0 on all 113 stock cars in our database.' },
+      { label: 'R-Byte Gaming Hub — TESTED: How Accurate Are the Car Stats in GTA 6?', url: 'https://www.youtube.com/watch?v=KV6sYzLCnBI', note: 'Cars tuned to the same Speed and Acceleration values, then timed on acceleration and top speed.' },
       { label: 'EenGamer — I Tested the Top Speed of EVERY Supercar in GTA 6', url: 'https://www.youtube.com/watch?v=utIBay_8BBY', note: 'Top speeds of all nine supercars, with upgrades fitted; source transcript supplied to Leonida Racing. Transcript checked November 27, 2026.' },
       { label: 'EenGamer — Nobody knows how Strength works in GTA 6', url: 'https://www.youtube.com/watch?v=5DjY0Q6L7DE', note: 'Strength upgrades, their stat changes, and crash tests; source transcript supplied to Leonida Racing. Transcript checked November 28, 2026.' },
       { label: 'EenGamer — The BEST Cars in GTA 6 if You never Want to Repair your Car', url: 'https://www.youtube.com/watch?v=jVHYBmt8fQ4', note: 'Tough pickups and SUVs compared; source transcript supplied to Leonida Racing. Transcript checked November 28, 2026.' },
