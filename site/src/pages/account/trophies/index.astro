@@ -19,17 +19,54 @@ import AccountHead from '../../../components/AccountHead.astro';
     </div>
     <p class="lr-note is-error" id="tr-err" role="status" hidden>Could not load your trophies. Please try again.</p>
     <div id="acc-body" class="tr-wrap" hidden>
+      <div id="tr-newbar"></div>
       <div class="tr-sum card" id="tr-sum"></div>
       <div id="tr-next"></div>
       <div class="tr-filter" role="group" aria-label="Show" id="tr-filter"></div>
       <div id="tr-root"></div>
       <p class="tr-later card">Event trophies and Crew of the Week arrive with GTA Online.</p>
     </div>
+    <!-- Share as image (Fausto 18.12.2026). COPY: Claude placeholders -> Codex. -->
+    <dialog class="tr-dlg" id="tr-dlg" aria-labelledby="tr-dlg-h">
+      <div class="tr-dlg-in">
+        <h2 class="tr-dlg-h" id="tr-dlg-h">Share your trophies</h2>
+        <img id="tr-dlg-img" class="tr-dlg-img" alt="Preview of the image you are about to share" width="1080" height="1350" />
+        <p class="tr-dlg-t" id="tr-dlg-t"></p>
+        <div class="tr-dlg-a">
+          <button type="button" class="btn btn-p" id="tr-dlg-share">Share</button>
+          <button type="button" class="btn btn-s" id="tr-dlg-copy">Copy text with link</button>
+          <button type="button" class="btn btn-ghost" id="tr-dlg-close">Close</button>
+        </div>
+        <p class="tr-dlg-msg" id="tr-dlg-msg" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
   </section>
 </Base>
 
 <style>
   [hidden] { display: none !important; }
+  /* share (Fausto 18.12.2026) */
+  :global(.tr-sum) { position: relative; }
+  :global(.tr-sum) { grid-template-columns: minmax(0, 1fr) auto auto !important; }
+  :global(.tr-share) { order: 3; }
+  @media (max-width: 860px) {
+    :global(.tr-sum) { grid-template-columns: 1fr !important; }
+    :global(.tr-share) { position: absolute; top: 16px; right: 16px; }
+  }
+  :global(.tr-newbar) { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-color: var(--tc) !important; }
+  :global(.tr-newbar .tr-ph) { flex: none; width: 48px; height: 48px; }
+  :global(.tr-newbar .tr-ph svg) { width: 28px; height: 28px; }
+  :global(.tr-newbar-t) { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  :global(.tr-newbar-t span) { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-orange); }
+  :global(.tr-newbar-t b) { font-size: 18px; }
+  .tr-dlg { width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--lr-line); border-radius: 12px; background: var(--lr-card); color: var(--lr-text); box-shadow: 0 24px 60px var(--lr-shadow); }
+  .tr-dlg::backdrop { background: var(--lr-dark-80); }
+  .tr-dlg-in { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+  .tr-dlg-h { margin: 0; font-size: 20px; }
+  .tr-dlg-img { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; border-radius: 8px; border: 1px solid var(--lr-line); }
+  .tr-dlg-t { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--lr-white-hover); font-size: 13px; line-height: 1.5; color: var(--lr-soft); word-break: break-word; }
+  .tr-dlg-a { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tr-dlg-msg { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--lr-lime); }
   .account-wrap { padding-top: var(--lr-gap-head); }
   .acc-auth { margin-bottom: 1.5rem; }
   .tr-wrap:not([hidden]) { display: flex; flex-direction: column; gap: 32px; }
@@ -76,6 +113,11 @@ import AccountHead from '../../../components/AccountHead.astro';
   :global(.tr-name) { font-size: 16px; line-height: 1.25; }
   :global(.tr-how) { font-size: 13px; line-height: 1.45; color: var(--lr-soft); flex: 1; }
   :global(.tr-foot) { display: flex; align-items: center; gap: 10px; min-height: 20px; margin-top: 4px; font-size: 12px; }
+  :global(.tr-foot:has(.tr-cshare)) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  :global(.tr-foot:has(.tr-cshare) .tr-got) { white-space: nowrap; }
+  :global(.tr-cshare) { flex: none; padding: 3px 10px; border: 1px solid var(--lr-line); border-radius: 99px; background: none; color: var(--lr-soft); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  :global(.tr-cshare:hover) { border-color: var(--lr-line-hover); background: var(--lr-white-hover); color: var(--lr-text); }
+  :global(.tr-cshare:focus-visible) { outline: 2px solid var(--lr-orange); outline-offset: 2px; }
   :global(.tr-got) { color: var(--lr-lime); font-weight: 700; }
   :global(.tr-lock) { color: var(--lr-muted); font-weight: 600; }
   :global(.tr-card.locked .tr-ph) { filter: grayscale(.85); opacity: .45; }
@@ -95,6 +137,8 @@ import AccountHead from '../../../components/AccountHead.astro';
 
 <script>
   import { backendConfigured, getSupabase } from '../../../scripts/supabase-client';
+  import { loadBadges, type Badge } from '../../../data/badge';
+  import { drawCollection, drawNew, shareImage, bestOf } from '../../../scripts/trophy-share';
   interface Row { key: string; name: string; tier: Tier; category: string; sort: number; description: string; have: number | null; need: number | null; earned_at: string | null; is_new: boolean }
   type Tier = 'bronze' | 'silver' | 'gold' | 'platinum';
   const TIERS: Tier[] = ['bronze', 'silver', 'gold', 'platinum'];
@@ -126,16 +170,20 @@ import AccountHead from '../../../components/AccountHead.astro';
       <span class="tr-tag"><i></i>${TIER_LABEL[r.tier]}</span>
       <b class="tr-name">${esc(r.name)}</b>
       <span class="tr-how">${esc(r.description)}</span>
-      <span class="tr-foot">${foot}</span>
+      <span class="tr-foot">${foot}${r.earned_at ? `<button type="button" class="tr-cshare" data-share="${esc(r.key)}" aria-label="Share ${esc(r.name)}">Share</button>` : ''}</span>
     </div>`;
   }
 
   function render(rows: Row[]) {
     const got = rows.filter((r) => r.earned_at).length;
     const sum = document.getElementById('tr-sum')!;
-    sum.innerHTML = `<div class="tr-sum-main"><span class="tr-big">${got}<small> / ${rows.length}</small></span><span class="tr-sum-l">trophies earned</span>
+    sum.innerHTML = `<button type="button" class="btn btn-s btn-sm tr-share" data-share="all">Share</button><div class="tr-sum-main"><span class="tr-big">${got}<small> / ${rows.length}</small></span><span class="tr-sum-l">trophies earned</span>
       <span class="tr-bar"><i style="width:${Math.round(got / Math.max(1, rows.length) * 100)}%"></i></span></div>
       <div class="tr-tiers">${TIERS.map((t) => { const l = rows.filter((r) => r.tier === t); return `<span class="tr-tier t-${t}"><i></i><b>${l.filter((r) => r.earned_at).length}<small> / ${l.length}</small></b><span>${TIER_LABEL[t]}</span></span>`; }).join('')}</div>`;
+    // newly earned (my_trophies.is_new): offer to share the best of them (Fausto 18.12.2026)
+    const fresh = bestOf(rows.filter((r) => r.is_new))[0];
+    document.getElementById('tr-newbar')!.innerHTML = fresh ? `<div class="tr-newbar card t-${fresh.tier}"><span class="tr-ph">${TROPHY}</span><span class="tr-newbar-t"><span>New trophy unlocked</span><b>${esc(fresh.name)}</b></span><button type="button" class="btn btn-p btn-sm" data-share="${esc(fresh.key)}">Share</button></div>` : '';
+    allRows = rows;
     // closest to unlocking: counted trophies with some progress
     const next = rows.filter((r) => !r.earned_at && r.need && r.need > 1 && (r.have ?? 0) > 0)
       .sort((a, b) => pct(b) - pct(a) || (a.need! - a.have!) - (b.need! - b.have!)).slice(0, 3);
@@ -161,6 +209,57 @@ import AccountHead from '../../../components/AccountHead.astro';
     document.querySelectorAll<HTMLElement>('.tr-sec').forEach((s) => s.classList.toggle('tr-hide', !s.querySelector('.tr-card:not(.tr-hide)')));
   });
 
+  // ---- share as image
+  let allRows: Row[] = [];
+  let me: { name: string; badge: Badge | undefined } = { name: 'Driver', badge: undefined };
+  let current: { cv: HTMLCanvasElement; text: string; file: string } | null = null;
+  const SITE = `${location.origin}${import.meta.env.BASE_URL}`;
+  const dlg = document.getElementById('tr-dlg') as HTMLDialogElement;
+  const dlgMsg = document.getElementById('tr-dlg-msg')!;
+  const canShareFiles = () => { try { return Boolean((navigator as any).canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })); } catch { return false; } };
+  document.getElementById('acc-body')!.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-share]');
+    if (!b || !allRows.length) return;
+    b.disabled = true; const label = b.textContent; b.textContent = 'Preparing…';
+    try {
+      const logo = `${import.meta.env.BASE_URL}images/brand/lr-logo-color.png`;
+      const got = allRows.filter((r) => r.earned_at).length;
+      if (b.dataset.share === 'all') {
+        current = { cv: await drawCollection(allRows, me.name, me.badge, logo), file: 'leonida-racing-trophies.png',
+          text: `${got} of ${allRows.length} trophies on Leonida Racing. How many have you got? ${SITE}` };
+        document.getElementById('tr-dlg-h')!.textContent = 'Share your trophies';
+      } else {
+        const r = allRows.find((x) => x.key === b.dataset.share); if (!r) return;
+        current = { cv: await drawNew(r, allRows, me.name, me.badge, logo, r.is_new), file: `leonida-racing-${r.key.replace(/_/g, '-')}.png`,
+          text: `${r.is_new ? 'New trophy' : 'Trophy'}: ${r.name} (${r.tier[0].toUpperCase()}${r.tier.slice(1)}) on Leonida Racing. ${SITE}` };
+        document.getElementById('tr-dlg-h')!.textContent = r.is_new ? 'Share your new trophy' : 'Share this trophy';
+      }
+      (document.getElementById('tr-dlg-img') as HTMLImageElement).src = current.cv.toDataURL('image/png');
+      document.getElementById('tr-dlg-t')!.textContent = current.text;
+      document.getElementById('tr-dlg-share')!.textContent = canShareFiles() ? 'Share' : 'Download image';
+      dlgMsg.textContent = '';
+      dlg.showModal();
+    } finally { b.disabled = false; b.textContent = label; }
+  });
+  document.getElementById('tr-dlg-share')!.addEventListener('click', async () => {
+    if (!current) return;
+    const r = await shareImage(current.cv, current.file, current.text);
+    dlgMsg.textContent = r === 'saved' ? 'Image saved. The text with the link is copied: paste it next to the image.' : r === 'shared' ? 'Shared. Thanks for spreading the word!' : '';
+  });
+  document.getElementById('tr-dlg-copy')!.addEventListener('click', async () => {
+    if (!current) return;
+    try { await navigator.clipboard.writeText(current.text); dlgMsg.textContent = 'Text with link copied.'; } catch { dlgMsg.textContent = 'Could not copy. Select the text above and copy it.'; }
+  });
+  document.getElementById('tr-dlg-close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  async function loadMe(session: any) {
+    const sb = getSupabase();
+    const d = await sb.from('drivers').select('driver_id, display_name').eq('auth_user_id', session.user.id).maybeSingle();
+    if (!d.data) return;
+    me.name = d.data.display_name || 'Driver';
+    try { me.badge = (await loadBadges(sb, [d.data.driver_id]))?.get(d.data.driver_id); } catch { /* badge is optional */ }
+  }
+
   async function load() {
     const { data, error } = await getSupabase().rpc('my_trophies');
     const err = document.getElementById('tr-err')!;
@@ -171,7 +270,7 @@ import AccountHead from '../../../components/AccountHead.astro';
   function init(session: any) {
     document.getElementById('acc-auth')!.hidden = Boolean(session);
     document.getElementById('acc-body')!.hidden = !session;
-    if (session) load();
+    if (session) { load(); loadMe(session); }
   }
   if (backendConfigured) {
     const sb = getSupabase();
