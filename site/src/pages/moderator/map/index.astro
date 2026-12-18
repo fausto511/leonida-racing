@@ -1,0 +1,142 @@
+---
+// Moderator: map marker reports (Fausto 18.12.2026). Drivers send them from a popup on /map/ ("Position wrong?").
+// "Open on map" opens the marker (/map/?m=<ref>). The marker itself is still changed in the database (no editor yet);
+// here the report is closed: Fixed (marker corrected) or Dismiss (marker is right), with an optional internal note.
+import Base from '../../../layouts/Base.astro';
+import ModeratorShell from '../../../components/ModeratorShell.astro';
+const subs = [{ key: 'open', label: 'Open' }, { key: 'closed', label: 'Closed' }];
+---
+<Base title="Map reports — Moderator" description="Internal: map markers reported by drivers." section="moderator" noindex>
+  <section class="wrap mod-wrap">
+    <ModeratorShell active="map" subs={subs}>
+    <h1 class="display mod-title">Reported map markers</h1>
+    <p class="mod-lede">Drivers report a marker from its popup on the map. Check it in the game or against the source, have the marker corrected, then close the report here. Reporters only see the status, not your note.</p>
+    <div id="rp-backend" class="notice" hidden><strong>Backend not connected.</strong><span>Reports cannot be loaded from this build.</span></div>
+    <div id="rp-auth" class="panel rp-box" hidden><p>Log in as a moderator to see reports.</p></div>
+    <div id="rp-notmod" class="panel rp-box" hidden><p>This page is for moderators only.</p></div>
+    <div id="rp-body" hidden>
+      <p id="rp-error" class="rp-error" hidden></p>
+      <div id="rp-list"></div>
+    </div>
+  </ModeratorShell>
+  </section>
+</Base>
+
+<style>
+  [hidden] { display: none !important; }
+  .mod-wrap { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem); }
+  .mod-title { margin: .4rem 0 .6rem; font-size: clamp(2rem, 4vw, 2.8rem); }
+  .mod-lede { margin: 0 0 1.5rem; color: var(--gh-muted); font-size: .92rem; max-width: 46rem; }
+  .rp-box { padding: 1rem 1.2rem; }
+  .rp-box p { margin: 0; font-size: .88rem; }
+  .rp-tabs { display: flex; gap: .4rem; margin-bottom: 1rem; max-width: 22rem; }
+  .rp-tab { flex: 1; padding: .5rem .6rem; border-radius: var(--gh-radius); border: 1px solid var(--gh-line); background: transparent; color: var(--gh-muted); font-weight: 700; font-size: .74rem; cursor: pointer; font-family: var(--gh-font-body); }
+  .rp-tab.is-active { background: var(--gh-surface-soft); color: var(--gh-text); border-color: var(--gh-muted); }
+  .rp-error { color: var(--lr-coral); font-size: .85rem; }
+  :global(.rp-card) { border: 1px solid var(--gh-line); border-radius: var(--gh-radius); background: var(--gh-surface); padding: 1rem 1.1rem; margin-bottom: .75rem; }
+  :global(.rp-card h3) { margin: 0 0 .25rem; font-size: 1rem; }
+  :global(.rp-meta) { margin: 0 0 .6rem; color: var(--gh-muted); font-size: .8rem; }
+  :global(.rp-reason) { display: inline-block; margin-bottom: .5rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--gh-line); font-size: .72rem; font-weight: 700; }
+  :global(.rp-details) { margin: 0 0 .8rem; font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  :global(.rp-actions) { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  :global(.rp-actions input) { flex: 1 1 14rem; min-width: 0; padding: .45rem .6rem; border-radius: var(--gh-radius); border: 1px solid var(--gh-line); background: var(--gh-bg); color: var(--gh-text); font: inherit; font-size: .85rem; }
+  :global(.rp-actions .btn) { min-height: 36px; font-size: .76rem; padding: .45rem .85rem; }
+  :global(.rp-note) { margin: .4rem 0 0; color: var(--gh-muted); font-size: .82rem; }
+  :global(.rp-empty) { color: var(--gh-muted); font-size: .88rem; }
+</style>
+
+<script>
+  import { initModSubs } from '../../../scripts/mod-shell';
+  import { backendConfigured, getSupabase } from '../../../scripts/supabase-client';
+  import { esc } from '../../../data/hub';
+
+  const base = import.meta.env.BASE_URL;
+  const $ = (id: string) => document.getElementById(id)!;
+  const REASONS: Record<string, string> = { wrong_position: 'Wrong position', not_there: "It's not there", wrong_info: 'Wrong name or info', other: 'Other' };
+  const STATUS: Record<string, string> = { open: 'Open', fixed: 'Fixed', rejected: 'Dismissed' };
+  let me: string | null = null;
+  let filter: 'open' | 'closed' = 'open';
+  const subs = initModSubs('open', (k) => { filter = k as 'open' | 'closed'; render(); });
+  filter = subs.current as 'open' | 'closed';
+  let rows: any[] = [];
+  const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+  function render() {
+    const list = rows.filter((r) => (filter === 'open' ? r.status === 'open' : r.status !== 'open'));
+    const openCount = rows.filter((r) => r.status === 'open').length;
+    subs.count('open', openCount); subs.count('closed', rows.length - openCount);
+    const perMarker = new Map<string, number>();
+    rows.forEach((r) => r.status === 'open' && perMarker.set(r.marker_id, (perMarker.get(r.marker_id) ?? 0) + 1));
+    $('rp-list').innerHTML = list.length
+      ? list.map((r) => {
+          const mk = r.marker ?? {};
+          const open = `<a class="btn btn-s" href="${base}map/?m=${encodeURIComponent(mk.source_ref ?? '')}" target="_blank" rel="noopener">Open on map</a>`;
+          const n = perMarker.get(r.marker_id) ?? 0;
+          const actions = r.status === 'open'
+            ? `<div class="rp-actions">${open}
+                 <input type="text" maxlength="500" placeholder="Internal note (optional)" data-note="${esc(r.report_id)}" />
+                 <button type="button" class="btn btn-p" data-act="fixed" data-id="${esc(r.report_id)}">Fixed</button>
+                 <button type="button" class="btn btn-s" data-act="rejected" data-id="${esc(r.report_id)}">Dismiss</button>
+               </div>`
+            : `<div class="rp-actions">${open}<span class="rp-meta">${STATUS[r.status]} · ${r.handled_at ? esc(when(r.handled_at)) : ''}${r.handler?.display_name ? ` · by ${esc(r.handler.display_name)}` : ''}</span></div>
+               ${r.moderator_note ? `<p class="rp-note">Note: ${esc(r.moderator_note)}</p>` : ''}`;
+          return `<article class="rp-card">
+            <h3>${esc(mk.name ?? 'Unknown marker')}</h3>
+            <p class="rp-meta">${esc(mk.category ?? '?')} · ${esc(mk.source_ref ?? '?')} · marker ${esc(mk.status ?? '?')} · reported ${esc(when(r.created_at))} by ${esc(r.reporter?.display_name ?? 'unknown')}${n > 1 ? ` · <strong>${n} open reports on this marker</strong>` : ''}</p>
+            <span class="rp-reason">${esc(REASONS[r.reason] ?? r.reason)}</span>
+            ${r.details ? `<p class="rp-details">${esc(r.details)}</p>` : ''}
+            ${actions}
+          </article>`;
+        }).join('')
+      : `<p class="rp-empty">${filter === 'open' ? 'No open reports.' : 'No closed reports yet.'}</p>`;
+  }
+
+  async function load() {
+    $('rp-error').hidden = true;
+    const { data, error } = await getSupabase()
+      .from('map_marker_reports')
+      .select(`report_id, marker_id, reason, details, status, created_at, handled_at, moderator_note,
+        marker:map_markers(name, category, source_ref, status),
+        reporter:drivers!map_marker_reports_reporter_driver_id_fkey(display_name),
+        handler:drivers!map_marker_reports_handled_by_fkey(display_name)`)
+      .order('created_at', { ascending: false })
+      .limit(300);
+    if (error) { $('rp-error').hidden = false; $('rp-error').textContent = `Could not load reports: ${error.message}`; rows = []; }
+    else rows = data ?? [];
+    render();
+  }
+
+  $('rp-list').addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+    if (!b) return;
+    const id = b.dataset.id!;
+    const note = document.querySelector<HTMLInputElement>(`[data-note="${id}"]`)?.value.trim() || null;
+    b.disabled = true;
+    const { error } = await getSupabase().from('map_marker_reports')
+      .update({ status: b.dataset.act, handled_at: new Date().toISOString(), handled_by: me, moderator_note: note })
+      .eq('report_id', id);
+    if (error) { $('rp-error').hidden = false; $('rp-error').textContent = `Could not update the report: ${error.message}`; b.disabled = false; return; }
+    await load();
+  });
+
+  async function init(session: any) {
+    $('rp-auth').hidden = Boolean(session);
+    $('rp-body').hidden = true;
+    $('rp-notmod').hidden = true;
+    if (!session) return;
+    const sb = getSupabase();
+    const mod = await sb.from('moderators').select('driver_id').limit(1);
+    if (mod.error || !mod.data?.length) { $('rp-notmod').hidden = false; return; }
+    const own = await sb.from('drivers').select('driver_id').eq('auth_user_id', session.user.id).maybeSingle();
+    me = own.data?.driver_id ?? null;
+    $('rp-body').hidden = false;
+    await load();
+  }
+
+  if (!backendConfigured) $('rp-backend').hidden = false;
+  else {
+    const sb = getSupabase();
+    sb.auth.getSession().then(({ data }) => init(data?.session ?? null));
+    sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') init(s); });
+  }
+</script>

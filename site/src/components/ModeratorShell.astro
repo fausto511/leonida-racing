@@ -5,7 +5,7 @@
 // driven by scripts/mod-shell.ts. Counters come from mod_overview(). Phones: the column folds
 // into a "Moderator menu" button above the page (folded by CSS from the first paint: no jump).
 import '../styles/mod.css';
-export type ModKey = 'overview' | 'laps' | 'events' | 'tracks' | 'times' | 'content' | 'crews' | 'calendar' | 'track-list' | 'roles' | 'vehicles' | 'drivers' | 'channels' | 'framerate';
+export type ModKey = 'overview' | 'laps' | 'events' | 'tracks' | 'times' | 'content' | 'crews' | 'calendar' | 'track-list' | 'roles' | 'vehicles' | 'drivers' | 'channels' | 'framerate' | 'map';
 interface Props { active: ModKey; subs?: { key: string; label: string }[]; }
 const { active, subs = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -21,6 +21,7 @@ const groups: { name: string; items: { key: ModKey; label: string; href: string;
   { name: 'Reports', items: [
     { key: 'times', label: 'Times', href: `${m}reports/`, count: 'time_reports' },
     { key: 'content', label: 'Content', href: `${m}content/`, count: 'content_reports' },
+    { key: 'map', label: 'Map markers', href: `${m}map/` },
   ] },
   { name: 'Community', items: [
     { key: 'crews', label: 'Crews', href: `${m}crews/` },
