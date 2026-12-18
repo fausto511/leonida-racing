@@ -134,7 +134,7 @@ async function crewTags(ids: string[]) {
   }
   return tags;
 }
-const ranks = () => getSupabase().from('public_leaderboard_ranks').select(RANK_COLS).eq('track_id', TRACK).eq('platform', LEADERBOARD_PLATFORM);
+const ranks = () => getSupabase().from('public_leaderboard_ranks').select(RANK_COLS).eq('track_id', TRACK);   // PS5 + Xbox on one board (DEC-0288)
 
 type BandExtras = { tags: Map<string, { tag: string; color: string }>; icons: Set<string>; bm: Map<string, Badge> | null };
 async function renderBand(rows: RankRow[], title: string, me: string | null, pre?: BandExtras) {

@@ -48,6 +48,8 @@ export interface LbEntry {
   ur?: boolean;
   /** Submitted on the current game patch (not on its release day). Fausto 30.11.2026: by submission date, not drive date. */
   curPatch?: boolean;
+  /** runs.platform of this lap ('ps5' | 'xbox_series'); one board for both (DEC-0288, Fausto 18.12.2026) */
+  platform?: string | null;
 }
 
 export interface LbCrew { tag: string; color: string; slug?: string; name?: string; id?: string }
@@ -182,7 +184,7 @@ export const sampleEntries: LbEntry[] = buildSample();
 
 // Real leaderboard rows fetched at build time (scripts/fetch-vehicles.mjs, SEO Fausto 27.11.2026).
 // Rendered into the HTML; the browser reloads them live (crew tags, ICON badges come from the live load).
-type BoardRow = { driver: string; driver_id: string; vehicle_id: string; make: string; model: string; manufacturer_logo_slug: string | null; lap_time_ms: number; track_entries: number; video_verified: boolean; video_url: string | null; variant_name?: string | null };
+type BoardRow = { platform?: string | null; driver: string; driver_id: string; vehicle_id: string; make: string; model: string; manufacturer_logo_slug: string | null; lap_time_ms: number; track_entries: number; video_verified: boolean; video_url: string | null; variant_name?: string | null };
 /** "Purple Drank Emerus" on the Emerus -> "Purple Drank" (standout label next to the base model) */
 export const variantLabel = (variantName: string | null | undefined, model: string): string | null =>
   !variantName ? null : variantName.endsWith(` ${model}`) ? variantName.slice(0, -(model.length + 1)) : variantName;
@@ -190,7 +192,7 @@ const boardEntry = (r: BoardRow): LbEntry => ({
   driver: r.driver, driver_id: r.driver_id, crew: null, icon: false,
   vehicle_id: r.vehicle_id, make: r.make, model: r.model, variant: variantLabel(r.variant_name, r.model), logo: r.manufacturer_logo_slug,
   lap_time_ms: Number(r.lap_time_ms), entries: Number(r.track_entries) || 0,
-  verified: Boolean(r.video_verified), video_url: r.video_url,
+  verified: Boolean(r.video_verified), video_url: r.video_url, platform: r.platform ?? null,
 });
 const gBoard = (generated as { board?: { all?: BoardRow[]; verified?: BoardRow[] } }).board;
 export const buildBoard = { all: (gBoard?.all ?? []).map(boardEntry), verified: (gBoard?.verified ?? []).map(boardEntry) };
@@ -239,13 +241,19 @@ export function logoChip(e: { logo: string | null }, lg = false) {
   return u ? `<span class="logo-chip${lg ? ' logo-chip-lg' : ''}"><img src="${u}" alt="" width="${px}" height="${px}" loading="lazy" /></span>` : '<span class="logo-chip"></span>';
 }
 /** Car cell: logo + "Make Model" (link to the car page) + class underneath. */
+/** Platform of the lap as a small grey text chip (no logos, DEC-0288). */
+export function pfChip(e: LbEntry, inline = false): string {
+  const t = e.platform === 'xbox_series' ? ['XBOX', 'XB', 'Xbox Series X|S'] : e.platform === 'ps5' ? ['PS5', 'PS', 'PlayStation 5'] : null;
+  // inline = copy inside the car/driver cell for phones; desktop shows its own column (Fausto 18.12.: own column, centred)
+  return t ? `<span class="pf${inline ? ' pf-m' : ''}" title="Driven on ${t[2]}"${inline ? ' aria-hidden="true"' : ''}>${t[1]}</span>` : '';   // PS / XB everywhere, full name as tooltip (Fausto 18.12.: same width, clear enough)
+}
 function carCell(e: LbEntry, cls: string | null) {
   const v = vById.get(e.vehicle_id);
   const klass = cls && v?.classes.includes(cls) ? cls : v?.classes[0] ?? '';
   const name = `${esc(e.make)} ${esc(e.model)}`;
   const nm = (inGarage(e.vehicle_id) ? `<a href="${garageUrl(e.vehicle_id)}">${name}</a>` : `<span>${name}</span>`)
     + (e.variant ? ` <span class="var">(${esc(e.variant)})</span>` : '');
-  return `<span class="car" role="cell">${logoChip(e)}<span class="nm"><b>${nm}</b>${klass ? `<small>${esc(klass)}</small>` : ''}</span></span>`;
+  return `<span class="car" role="cell">${logoChip(e)}<span class="nm"><b>${nm}</b>${klass ? `<small>${esc(klass)}</small>` : ''}</span>${pfChip(e, true)}</span>`;
 }
 function crewTag(c: LbEntry['crew']) {
   if (!c || !/^#[0-9a-fA-F]{6}$/.test(c.color)) return '';
@@ -387,7 +395,7 @@ export function render(all: LbEntry[], s: LbState, sample: boolean, badges?: Map
   const vf = activeFilters(s) ? 'matching ' : '';
   const driverCount = new Set(all.map((e) => e.driver_id)).size;
   const laps = [...new Map(all.map((e) => [e.driver_id, e.entries])).values()].reduce((a, b) => a + b, 0);
-  const meta = `Best lap per driver · Gellhorn Raceway Time Trial · PS5 · ${driverCount} driver${driverCount === 1 ? '' : 's'} · ${laps} accepted lap${laps === 1 ? '' : 's'}`;
+  const meta = `Best lap per driver · Gellhorn Raceway Time Trial · PS5 + Xbox · ${driverCount} driver${driverCount === 1 ? '' : 's'} · ${laps} accepted lap${laps === 1 ? '' : 's'}`;
 
   let ranked: Ranked;
   let context = '';
@@ -436,7 +444,7 @@ export function render(all: LbEntry[], s: LbState, sample: boolean, badges?: Map
       if (me) hasMe = true;
       const cls = ['tr', rank === 1 ? 'first' : '', me ? 'me' : '', rank === breakBefore ? 'brk' : ''].filter(Boolean).join(' ');
       const gp = e.lap_time_ms === best ? '' : `+${((e.lap_time_ms - best) / 1000).toFixed(3)}`;
-      return `<div class="${cls}" role="row"${me ? ' id="lb-me"' : ''}><span class="rk" role="cell">${rank}${ov ? `<small title="#${ov} overall">#${ov}</small>` : ''}</span><span class="dr" role="cell">${badgeHtml(badges?.get(e.driver_id))}<span class="n">${esc(e.driver)}</span>${iconTagHtml(e.icon)}${crewTag(e.crew)}${me ? '<span class="you">YOU</span>' : ''}</span>${carCol ? carCell(e, s.cls) : ''}<span class="mt"><span class="gp" role="cell">${gp}</span>${statusCell(e.verified)}${videoCell(e, sample)}</span><span class="tm" role="cell">${lapFlags(e)}${lapTime(e.lap_time_ms)}</span></div>`;
+      return `<div class="${cls}" role="row"${me ? ' id="lb-me"' : ''}><span class="rk" role="cell">${rank}${ov ? `<small title="#${ov} overall">#${ov}</small>` : ''}</span><span class="dr" role="cell">${badgeHtml(badges?.get(e.driver_id))}<span class="n">${esc(e.driver)}</span>${iconTagHtml(e.icon)}${crewTag(e.crew)}${me ? '<span class="you">YOU</span>' : ''}${carCol ? '' : pfChip(e, true)}</span>${carCol ? carCell(e, s.cls) : ''}<span class="pfc" role="cell">${pfChip(e)}</span><span class="mt"><span class="gp" role="cell">${gp}</span>${statusCell(e.verified)}${videoCell(e, sample)}</span><span class="tm" role="cell">${lapFlags(e)}${lapTime(e.lap_time_ms)}</span></div>`;
     }).join('')
     : empty(ranked.length ? (searchHits(all, s).cars.length || searchHits(all, s).makes.length ? 'No driver with that name. Pick a car or manufacturer above.' : 'No driver, car or manufacturer matches your search.') : s.crew ? `No ${vf}times from this crew in this selection yet.` : s.vehicle || s.cls || s.make ? `No ${vf}times in this selection yet. <a href="${base}time-attack/submit/">Be the first — submit a lap</a>.` : `No ${vf}times yet.`);
   const shownCount = list.length;
@@ -446,7 +454,7 @@ export function render(all: LbEntry[], s: LbState, sample: boolean, badges?: Map
 
 /** Header row (Car column only when the table spans several cars). */
 export function headHtml(carCol: boolean): string {
-  return `<div class="tr h" role="row"><span role="columnheader">#</span><span role="columnheader">Driver</span>${carCol ? '<span role="columnheader">Car</span>' : ''}<span class="mt"><span class="gp" role="columnheader">Gap</span><span role="columnheader">Status</span><span class="vd-h" role="columnheader">Video</span></span><span class="tm" role="columnheader">Lap time</span></div>`;
+  return `<div class="tr h" role="row"><span role="columnheader">#</span><span role="columnheader">Driver</span>${carCol ? '<span role="columnheader">Car</span>' : ''}<span class="pfc" role="columnheader"><span class="sr-only">Platform</span></span><span class="mt"><span class="gp" role="columnheader">Gap</span><span role="columnheader">Status</span><span class="vd-h" role="columnheader">Video</span></span><span class="tm" role="columnheader">Lap time</span></div>`;
 }
 
 /** Car dropdown ("By car"): every garage car grouped by class, with the number of drivers. */

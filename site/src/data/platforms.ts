@@ -18,5 +18,7 @@ export const PLATFORMS: PlatformDef[] = [
   { id: 'pc', label: 'PC', short: 'PC', runValue: 'pc', active: false },
 ];
 export const ACTIVE_PLATFORMS = PLATFORMS.filter((p) => p.active).map((p) => p.id);
-export const LEADERBOARD_PLATFORM = 'ps5';
+// One leaderboard for PS5 + Xbox (DEC-0288, Fausto 18.12.2026): 'all' = both platforms in the page_* RPCs.
+// Crews/events/vehicle data stay PS5 (the active flags above are unchanged).
+export const LEADERBOARD_PLATFORM = 'all';
 export const comingLater = (p: PlatformDef) => `${p.label} support is coming later — not available yet.`;

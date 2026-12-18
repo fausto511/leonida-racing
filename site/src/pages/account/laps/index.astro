@@ -588,7 +588,7 @@ const carsByMake = makes.map((m) => ({ make: m, cars: vehicleOptions.filter((v) 
     let carBest = new Map();
     if ([...bestByVehicle.values()].some((r) => r.publication_status === 'provisional' || r.publication_status === 'official')) {
       const { data: tops } = await sb.from('public_leaderboard_ranks').select('scope_key, lap_time_ms')
-        .eq('track_id', 'gellhorn-international-raceway').eq('platform', 'ps5').eq('scope', 'vehicle').eq('rank', 1);
+        .eq('track_id', 'gellhorn-international-raceway').eq('scope', 'vehicle').eq('rank', 1);
       if (seq !== loadSeq) return;
       carBest = new Map((tops ?? []).map((t) => [t.scope_key, t.lap_time_ms]));
     }
@@ -609,8 +609,7 @@ const carsByMake = makes.map((m) => ({ make: m, cars: vehicleOptions.filter((v) 
           const { data: lbRows } = await sb
             .from('public_leaderboard')
             .select('driver_id, lap_time_ms')
-            .eq('vehicle_id', run.vehicle_id)
-            .eq('platform', 'ps5'); // DEC-0073: PS5 board only
+            .eq('vehicle_id', run.vehicle_id); // one board for PS5 + Xbox (DEC-0288)
           if (seq !== loadSeq) return;
           const bestPerDriver = new Map();
           for (const row of lbRows ?? []) {

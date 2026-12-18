@@ -71,7 +71,7 @@ export function loadLive(): Promise<Live> {
       sb.from('crews').select('crew_id,name,tag,member_count').eq('is_published', true).limit(500),
       sb.from('hub_events').select('event_id,title,starts_at,location,members_only').eq('is_published', true).gte('starts_at', since).order('starts_at', { ascending: true }).limit(300),
       sb.from('community_tracks').select('track_id,title').eq('is_published', true).limit(500),
-      sb.from('public_leaderboard').select('driver,driver_id,lap_time_ms').eq('track_id', 'gellhorn-international-raceway').eq('platform', 'ps5').limit(2000),
+      sb.from('public_leaderboard').select('driver,driver_id,lap_time_ms').eq('track_id', 'gellhorn-international-raceway').limit(2000),
     ].map((p) => Promise.resolve(p).then((r: any) => (r.error ? [] : r.data ?? [])).catch(() => [])));
     const now = Date.now();
     const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });

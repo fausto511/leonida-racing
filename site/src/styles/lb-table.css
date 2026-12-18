@@ -2,27 +2,32 @@
    and the Season leaderboard (pages/time-attack/seasons/), RS-0118 13.12.2026. Moved 1:1 out of
    Leaderboard.astro; every rule is scoped to .lb (both sections carry it). */
 .lb .tbl .tm { white-space: nowrap; }
-.lb .tbl .lfs { display: inline-flex; gap: 3px; margin-right: 6px; vertical-align: -2px; color: var(--lr-muted); }
+/* lap flags (nitrous, track limits, parts, under review) stay right in front of the lap time. Desktop: they hang
+   into the space left of it, so the time column keeps its width and the spacing stays even (Fausto 18.12.) */
+.lb .tbl .tm { position: relative; }
+.lb .tbl .lfs { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 2px; display: inline-flex; gap: 4px; color: var(--lr-muted); }
 .lb .tbl .lf { display: inline-flex; font-style: normal; }
 .lb .tbl .lf-ur, .lb .lb-legend .lf-ur { color: var(--lr-orange); } /* under review (DEC-0284, Fausto 17.12.: orange like "In review") */
 .lb .tbl .rk small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: var(--lr-muted); }
 /* ---- table (div grid, rows inserted at runtime -> :global) ---- */
 .lb .tbl { margin-top: 16px; overflow: hidden; padding: 0; }
-.lb .tbl .tr { display: grid; grid-template-columns: 56px minmax(0,1.3fr) minmax(0,1.4fr) 80px 136px 150px 80px; align-items: center; column-gap: 12px; min-height: 56px; padding: 0 18px; border-top: 1px solid var(--lr-line-soft); font-size: 15px; color: var(--lr-soft); }
-.lb .tbl.nocar .tr { grid-template-columns: 56px minmax(0,2fr) 80px 136px 150px 80px; }
+.lb .tbl .tr { display: grid; grid-template-columns: 32px minmax(0,1.3fr) minmax(0,1.4fr) 32px 68px 72px 128px 76px; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 18px; border-top: 1px solid var(--lr-line-soft); font-size: 15px; color: var(--lr-soft); }
+.lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 68px 72px 128px 76px; }
 .lb .tbl .tr > *, .lb .tbl .mt > * { grid-row: 1; }
 .lb .tbl .mt { display: contents; }
 .lb .tbl .rk { grid-column: 1; }
 .lb .tbl .dr { grid-column: 2; }
 .lb .tbl .car { grid-column: 3; }
-.lb .tbl .gp { grid-column: 4; }
-.lb .tbl .tm { grid-column: 5; }
-.lb .tbl .st, .lb .tbl .tr.h .mt > :nth-child(2) { grid-column: 6; }
-.lb .tbl .vd, .lb .tbl .vd-h { grid-column: 7; }
-.lb .tbl.nocar .gp { grid-column: 3; }
-.lb .tbl.nocar .tm { grid-column: 4; }
-.lb .tbl.nocar .st, .lb .tbl.nocar .tr.h .mt > :nth-child(2) { grid-column: 5; }
-.lb .tbl.nocar .vd, .lb .tbl.nocar .vd-h { grid-column: 6; }
+.lb .tbl .pfc { grid-column: 4; display: flex; justify-content: center; }
+.lb .tbl .gp { grid-column: 5; }
+.lb .tbl .tm { grid-column: 6; }
+.lb .tbl .st, .lb .tbl .tr.h .mt > :nth-child(2) { grid-column: 7; }
+.lb .tbl .vd, .lb .tbl .vd-h { grid-column: 8; justify-self: end; }
+.lb .tbl.nocar .pfc { grid-column: 3; }
+.lb .tbl.nocar .gp { grid-column: 4; }
+.lb .tbl.nocar .tm { grid-column: 5; }
+.lb .tbl.nocar .st, .lb .tbl.nocar .tr.h .mt > :nth-child(2) { grid-column: 6; }
+.lb .tbl.nocar .vd, .lb .tbl.nocar .vd-h { grid-column: 7; }
 .lb .tbl .tr.h { min-height: 40px; border-top: 0; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-muted); }
 .lb .tbl .rk { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lr-muted); }
 .lb .tbl .dr { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--lr-text); font-weight: 600; }
@@ -30,13 +35,16 @@
 .lb .tbl .dr .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb .tbl .lb-crew-tag { flex: none; text-decoration: none; color: var(--lr-bg); }
 .lb .tbl .car { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* platform of the lap (DEC-0288): small grey text chip, own centred column (desktop) / end of the car line (phone), no logos */
+.lb .tbl .pf-m { display: none !important; margin-left: auto; }
+.lb .tbl .pf { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border: 1px solid var(--lr-line); border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: .06em; line-height: 1; color: var(--lr-muted); }
 .lb .tbl .nm { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .lb .tbl .nm b { font-weight: 600; color: var(--lr-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb .tbl .nm a { color: inherit; text-decoration: none; }
 .lb .tbl .nm a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--lr-pink); }
 .lb .tbl .nm small { font-size: 12px; color: var(--lr-muted); }
 .lb .tbl .nm .var { font-weight: 400; color: var(--lr-muted); } /* standout next to the base model (DEC-0256) */
-.lb .tbl .gp { text-align: right; font-size: 13px; color: var(--lr-muted); font-variant-numeric: tabular-nums; }
+.lb .tbl .gp { text-align: left; font-size: 13px; color: var(--lr-muted); font-variant-numeric: tabular-nums; }
 .lb .tbl .tm { text-align: right; font-weight: 700; color: var(--lr-text); font-variant-numeric: tabular-nums; font-size: 16px; }
 .lb .tbl .tr.h .gp, .lb .tbl .tr.h .tm { font-size: 11px; font-weight: 600; color: var(--lr-muted); }
 .lb .tbl .vd, .lb .tbl .vd-h { justify-self: end; }
@@ -67,12 +75,13 @@
 .lb .tbl .vd.is-off { opacity: .5; cursor: not-allowed; }
 .lb .tbl .vd.x { border-color: transparent; color: var(--lr-disabled); }
 @media (max-width: 1100px) {
-  .lb .tbl .tr { grid-template-columns: 44px minmax(0,1.2fr) minmax(0,1.4fr) 64px 128px 40px 74px; }
-  .lb .tbl.nocar .tr { grid-template-columns: 44px minmax(0,2fr) 64px 128px 40px 74px; }
+  .lb .tbl .tr { grid-template-columns: 32px minmax(0,1.2fr) minmax(0,1.4fr) 32px 68px 72px 20px 76px; column-gap: 18px; }
+  .lb .tbl.nocar .tr { grid-template-columns: 32px minmax(0,2fr) 32px 68px 72px 20px 76px; }
   .lb .tbl .st-t { display: none; }
 }
 @media (max-width: 760px) {
-  .lb .tbl .tr, .lb .tbl.nocar .tr { grid-template-columns: 30px minmax(0,1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; padding: 11px 12px; min-height: 0; }
+  /* fixed right column so the car names, flags and PS/XB chips line up from row to row (Fausto 18.12.) */
+  .lb .tbl .tr, .lb .tbl.nocar .tr { grid-template-columns: 30px minmax(0,1fr) 110px; grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; padding: 11px 12px; min-height: 0; }
   .lb .tbl .tr.h { display: none; }
   .lb .tbl .tr > *, .lb .tbl .mt > * { grid-row: auto; grid-column: auto; }
   .lb .tbl .rk { grid-column: 1; grid-row: 1 / 3; align-self: center; }
@@ -87,7 +96,11 @@
   .lb .tbl .gp { font-size: 12px; }
   .lb .tbl .st-t, .lb .tbl .vd-t { display: none; }
   .lb .tbl .vd { height: 22px; width: 22px; padding: 0; justify-content: center; }
-  .lb .tbl .vd.x { display: none; }
+  .lb .tbl .vd.x { visibility: hidden; }
+  .lb .tbl .st.no { visibility: hidden; } /* phone: only verified laps get a mark; the slot stays so the gaps line up (Fausto 18.12.) */
+  .lb .tbl .lfs { position: static; transform: none; margin-right: 6px; vertical-align: -2px; }
+  .lb .tbl .pfc { display: none; }
+  .lb .tbl .pf-m { display: inline-flex !important; }
   .lb .tbl .st.no i { margin: 0 4px; }
   .lb .tbl .st.ok i { width: 16px; height: 16px; }
 }

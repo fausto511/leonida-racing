@@ -27,6 +27,8 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const PLATFORMS = ["ps5", "xbox_series"] as const;
 type Platform = (typeof PLATFORMS)[number];
+// DEC-0288 (18.12.2026): console model, self-reported, internal only. Must match the platform (DB check too).
+const CONSOLE_MODELS: Record<string, Platform> = { ps5: "ps5", ps5_pro: "ps5", xbox_series_x: "xbox_series", xbox_series_s: "xbox_series" };
 
 // Simple fixed-window rate limit: at most this many submissions per driver
 // per window. Deliberately conservative for v0; revisit once real traffic
@@ -48,6 +50,7 @@ interface SubmitLapBody {
   vehicle_text_observed?: string;
   lap_time_ms: number;
   platform: Platform;
+  console_model?: string;
   standard_version: string;
   conditions?: Record<string, unknown>;
   game_version?: string;
@@ -89,6 +92,9 @@ function validateBody(body: Partial<SubmitLapBody>): string[] {
   }
   if (!body.platform || !PLATFORMS.includes(body.platform)) {
     errors.push(`platform must be one of: ${PLATFORMS.join(", ")}`);
+  }
+  if (body.console_model != null && CONSOLE_MODELS[body.console_model] !== body.platform) {
+    errors.push("console_model must be one of ps5, ps5_pro (PS5) or xbox_series_x, xbox_series_s (Xbox) and match the platform");
   }
   if (!body.standard_version) errors.push("standard_version is required");
   if (body.display_name_consent !== true && body.display_name_consent !== false) {
@@ -218,6 +224,7 @@ Deno.serve(async (req) => {
       vehicle_text_observed: ocrResult ?? input.vehicle_text_observed ?? null,
       lap_time_ms: input.lap_time_ms,
       platform: input.platform,
+      console_model: input.console_model ?? null,
       standard_version: input.standard_version,
       conditions: input.conditions ?? {},
       game_version: input.game_version ?? null,

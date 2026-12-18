@@ -375,7 +375,10 @@ const subs = [
     return `${v.make} ${v.model}`;
   }
 
-  function platformLabel(p) {
+  function platformLabel(p, model) {
+    // DEC-0288: console model is self-reported (internal only); older laps have none
+    const M = { ps5: 'PS5', ps5_pro: 'PS5 Pro', xbox_series_x: 'Xbox Series X', xbox_series_s: 'Xbox Series S' };
+    if (model && M[model]) return M[model];
     if (p === 'ps5') return 'PS5';
     if (p === 'xbox_series') return 'Xbox Series X|S';
     return p ?? '—';
@@ -539,7 +542,7 @@ const subs = [
     const { data, error } = await sb
       .from('runs')
       .select(
-        `run_id, driver_id, vehicle_id, track_id, lap_time_ms, platform,
+        `run_id, driver_id, vehicle_id, track_id, lap_time_ms, platform, console_model,
          vehicle_text_observed, vehicle_state, game_version, standard_version, nitro_used, track_limits, body_parts, under_review_at, game_mode,
          review_status, publication_status, verification_tier, display_name_consent, video_use_ok,
          correction_note, corrected_at, correction_prev,
@@ -874,7 +877,7 @@ const subs = [
           <div class="fact-row"><span>Under review (public mark)</span><strong class="nitro-set" id="ur-set">${underReviewButtonsHtml(run.under_review_at)}</strong></div>
           <div class="fact-row"><span>Mode · estimated patch</span><strong>${run.game_mode === 'online' ? 'Online' : 'Story'} · ${patchAt(run.submitted_at ?? run.created_at)}</strong></div>
           <div class="fact-row"><span>Track</span><strong>${run.tracks?.name ?? '—'}</strong></div>
-          <div class="fact-row"><span>Platform</span><strong>${platformLabel(run.platform)}</strong></div>
+          <div class="fact-row"><span>Console</span><strong>${platformLabel(run.platform, run.console_model)}</strong></div>
           <div class="fact-row"><span>Game version</span><strong>${releaseLabel(run.game_version)}</strong></div>
           <div class="fact-row"><span>Standard</span><strong>${run.standard_version || '—'}</strong></div>
           <div class="fact-row"><span>Display name consent</span><strong>${run.display_name_consent ? 'Yes' : 'No'}</strong></div>
@@ -921,7 +924,7 @@ const subs = [
           <label>Platform
             <select id="override-platform">
               <option value="ps5" ${run.platform === 'ps5' ? 'selected' : ''}>PS5</option>
-              <option value="xbox_series" ${run.platform === 'xbox_series' ? 'selected' : 'disabled'}>Xbox Series X|S${run.platform === 'xbox_series' ? '' : ' — coming later'}</option>
+              <option value="xbox_series" ${run.platform === 'xbox_series' ? 'selected' : ''}>Xbox Series X|S</option>
               <option value="pc" disabled>PC — coming later</option>
             </select>
           </label>
@@ -1141,6 +1144,8 @@ const subs = [
       vehicle_id: vehicleId,
       lap_time_ms: lapTimeMs,
       platform,
+      // a model from the other platform would break the DB check -> unknown (DEC-0288)
+      ...(platform !== run.platform ? { console_model: null } : {}),
       game_version: gameVersion,
       standard_version: standardVersion,
       display_name_consent: consent,
@@ -1152,6 +1157,7 @@ const subs = [
       vehicle_id: run.vehicle_id,
       lap_time_ms: run.lap_time_ms,
       platform: run.platform,
+      ...(platform !== run.platform ? { console_model: run.console_model ?? null } : {}),
       game_version: run.game_version,
       standard_version: run.standard_version,
       display_name_consent: run.display_name_consent,

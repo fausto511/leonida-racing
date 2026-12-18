@@ -76,7 +76,7 @@ const rules = [
     <div class="lb-head">
       <div>
         <h2 class="lr-h2 display" id="ss-lb-h">Season {cur.season_no} leaderboard</h2>
-        <p id="ss-meta">Best lap per driver · {cur.vehicle_class} · video-verified laps · PS5</p>
+        <p id="ss-meta">Best lap per driver · {cur.vehicle_class} · video-verified laps · {cur.platform === 'all' ? 'PS5 + Xbox' : 'PS5'}</p>
       </div>
       <!-- the full board one click away, so the season page leads into the main leaderboard (Fausto 14.12.2026) -->
       <a href={`${base}time-attack/gellhorn-international-raceway/`} class="arrow ss-all">Full Gellhorn leaderboard, all classes →</a>
@@ -232,7 +232,7 @@ const rules = [
     $('ss-cls').textContent = cur.vehicle_class;
     $('ss-next').textContent = nextSeason(list)?.vehicle_class ?? seasonClass(cur.season_no + 1);
     $('ss-lb-h').textContent = `Season ${cur.season_no} leaderboard`;
-    $('ss-meta').textContent = `Best lap per driver · ${cur.vehicle_class} · video-verified laps · PS5 · ${rows.length} driver${rows.length === 1 ? '' : 's'}`;
+    $('ss-meta').textContent = `Best lap per driver · ${cur.vehicle_class} · video-verified laps · ${cur.platform === 'all' ? 'PS5 + Xbox' : 'PS5'} · ${rows.length} driver${rows.length === 1 ? '' : 's'}`;
     document.querySelectorAll<HTMLElement>('#ss-chips li').forEach((li) => li.classList.toggle('on', li.dataset.cls === cur!.vehicle_class));
   }
   function drawBoard() {

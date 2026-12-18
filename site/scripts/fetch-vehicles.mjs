@@ -90,8 +90,8 @@ try {
 // track record, drivers and times (the browser still reloads them live). Optional like the laps above.
 let board = { all: [], verified: [] };
 try {
-  const cols = 'driver,driver_id,vehicle_id,make,model,manufacturer_logo_slug,lap_time_ms,track_entries,video_verified,video_url,variant_name,submitted_at';
-  const q = (view) => get(`${view}?track_id=eq.gellhorn-international-raceway&platform=eq.ps5&select=${cols}&order=lap_time_ms.asc`);
+  const cols = 'driver,driver_id,vehicle_id,make,model,manufacturer_logo_slug,lap_time_ms,track_entries,video_verified,video_url,variant_name,submitted_at,platform';
+  const q = (view) => get(`${view}?track_id=eq.gellhorn-international-raceway&select=${cols}&order=lap_time_ms.asc`);
   const [all, verified] = await Promise.all([q('public_leaderboard'), q('public_leaderboard_verified')]);
   board = { all, verified };
 } catch (e) {
@@ -102,7 +102,7 @@ try {
 // static HTML of /time-attack/seasons/ (the browser reloads them live). Optional like the board above.
 let seasons = { list: [], board: [] };
 try {
-  const list = await get('public_ta_seasons?select=season_no,vehicle_class,starts_at,ends_at,results_at,state,participants,champion,champion_driver_id,champion_lap_ms,champion_vehicle_id,champion_make,champion_model,champion_logo,champion_variant_name,champion_video_url&order=season_no.asc');
+  const list = await get('public_ta_seasons?select=season_no,platform,vehicle_class,starts_at,ends_at,results_at,state,participants,champion,champion_driver_id,champion_lap_ms,champion_vehicle_id,champion_make,champion_model,champion_logo,champion_variant_name,champion_video_url&order=season_no.asc');
   const live = list.find((x) => x.state === 'live');
   const sboard = live ? await get(`public_ta_season_board?season_no=eq.${live.season_no}&select=season_no,rank,driver,driver_id,vehicle_id,make,model,manufacturer_logo_slug,variant_name,lap_time_ms,submitted_at,video_url,nitro_used,track_limits,body_parts,under_review&order=rank.asc&limit=500`) : [];
   seasons = { list, board: sboard };

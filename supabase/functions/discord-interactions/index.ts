@@ -472,7 +472,7 @@ async function cmdCar(i: any) {
 
 // ---------- /leaderboard (RS-0101) ----------
 // COPY STATUS: texts are Claude placeholders, Codex review pending.
-const LB_TRACK = "gellhorn-international-raceway", LB_PLATFORM = "ps5"; // website board: PS5 only (DEC-0073)
+const LB_TRACK = "gellhorn-international-raceway"; // website board: PS5 + Xbox on one board (DEC-0288)
 const LB_TOP = 10;
 const LB_URL = `${SITE}/time-attack/gellhorn-international-raceway/`;
 // LB-PURE-START (pure helpers, tested outside Discord)
@@ -523,7 +523,7 @@ async function cmdLeaderboard(i: any) {
     }
   }
   const { data: raw, error } = await db.from(verified ? "public_leaderboard_verified" : "public_leaderboard")
-    .select("driver,driver_id,vehicle_id,make,model,lap_time_ms,video_verified").eq("track_id", LB_TRACK).eq("platform", LB_PLATFORM).order("lap_time_ms");
+    .select("driver,driver_id,vehicle_id,make,model,lap_time_ms,video_verified").eq("track_id", LB_TRACK).order("lap_time_ms");
   if (error) throw error;
   const ranked = lbRank((raw ?? []) as LbRow[], car?.vehicle_id ?? null, allowed);
   const scope = car ? `${car.make} ${car.model}` : [makeName, cls && `${cls} class`].filter(Boolean).join(" \u00b7 ") || "Overall";
@@ -550,7 +550,7 @@ async function cmdLeaderboard(i: any) {
   if (myRank >= LB_TOP) lines.push("…", lbLine(ranked[myRank], myRank + 1, leader, !car, tags.get(ranked[myRank].driver_id), true));
   const anyVerified = shown.some((r) => r.video_verified) || (myRank >= LB_TOP && ranked[myRank].video_verified);
   return { embeds: [{ author: { name: "Gellhorn International Raceway · PS5" }, title, url, color: ORANGE, description: clip(lines.join("\n"), 4000),
-    footer: { text: `${ranked.length} driver${ranked.length === 1 ? "" : "s"}${anyVerified ? " · ✅ = video checked" : ""} · ${PLATFORMS[LB_PLATFORM] ?? LB_PLATFORM}` } }], components: [buttons] };
+    footer: { text: `${ranked.length} driver${ranked.length === 1 ? "" : "s"}${anyVerified ? " · ✅ = video checked" : ""} · PS5 + Xbox` } }], components: [buttons] };
 }
 // Public deferred reply (the leaderboard needs a few queries): answer within 3 s, fill in afterwards.
 function deferPublic(i: any, work: () => Promise<Record<string, unknown>>) {
@@ -565,7 +565,7 @@ function deferPublic(i: any, work: () => Promise<Record<string, unknown>>) {
 }
 
 // ---------- /compare ----------
-const COMPARE_TRACK = "gellhorn-international-raceway", COMPARE_PLATFORM = "ps5"; // same as the compare page
+const COMPARE_TRACK = "gellhorn-international-raceway"; // same as the compare page (PS5 + Xbox, DEC-0288)
 const lapTime = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
 async function cmdCompare(i: any) {
   const ids = [...new Set([1, 2, 3, 4].map((n) => String(opt(i, `car${n}`) ?? "").trim()).filter(Boolean))];
@@ -575,7 +575,7 @@ async function cmdCompare(i: any) {
   const cars = ids.map((id) => byId.get(id)).filter(Boolean) as any[];
   if (cars.length < 2) return ephemeral("I couldn't find those cars. Pick them from the suggestions while typing.");
   const { data: laps } = await db.from("public_leaderboard_ranks").select("scope_key,lap_time_ms,driver").eq("track_id", COMPARE_TRACK)
-    .eq("platform", COMPARE_PLATFORM).eq("scope", "vehicle").eq("rank", 1).in("scope_key", cars.map((c) => c.vehicle_id));
+    .eq("scope", "vehicle").eq("rank", 1).in("scope_key", cars.map((c) => c.vehicle_id));
   const best = new Map((laps ?? []).map((l: any) => [l.scope_key, l]));
   const fastest = Math.min(...[...best.values()].map((l: any) => l.lap_time_ms));
   // Values in the order of the car page (Fausto 23.11.2026); \u25B2 = best of these cars (higher is better).

@@ -1,17 +1,15 @@
 ---
 // Submit a Lap (redesign 19.10.2026, DEC-0141): three-step wizard
-// 1 Proof (screenshot and/or YouTube link, PS5 notice) -> 2 Your lap (PSN name,
+// 1 Proof (screenshot and/or YouTube link, PS5 notice) -> 2 Your lap (console, PSN name / Xbox gamertag (DEC-0288),
 // car search, lap time) -> 3 Check & submit (summary, leaderboard name Discord/PSN).
 // Backend contract unchanged (submit-lap v7: >= 1 evidence item, vehicle_id + lap_time_ms required).
 // COPY: Codex 21.10.2026 (Codex Zuarbeit/Texte-Submit-HowItWorks-Tracks-NewCars-2026-10-21.md), DEC-0088.
 import Base from '../../../layouts/Base.astro';
 import { isLaunched } from '../../../data/launch';
 import { vehicleOptions, standoutsByBase } from '../../../data/vehicles';
-import { PLATFORMS } from '../../../data/platforms';
 import { CLOSE_SVG } from '../../../data/site';
 
 const base = import.meta.env.BASE_URL;
-const active = PLATFORMS.find((p) => p.active)!;
 const vehicles = [...vehicleOptions]
   .sort((a, b) => a.make.localeCompare(b.make) || a.model.localeCompare(b.model))
   .map((v) => {
@@ -51,10 +49,10 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         <h2 class="lr-h2 lr-h2-s sb-h2">Log in, then three short steps</h2>
         <ol class="sb-steps-preview">
           <li><b class="lr-step-n">1</b><span><strong>Proof</strong>A results screenshot, a YouTube link to your full lap, or both.</span></li>
-          <li><b class="lr-step-n">2</b><span><strong>Your lap</strong>PSN name, car and lap time.</span></li>
+          <li><b class="lr-step-n">2</b><span><strong>Your lap</strong>Console, PSN name or Xbox gamertag, car and lap time.</span></li>
           <li><b class="lr-step-n">3</b><span><strong>Submit</strong>Check it once and send. A moderator reviews it.</span></li>
         </ol>
-        <p class="sb-ps"><span class="sb-plat">PS5</span>PS5 laps only for now. Xbox and PC support is planned.</p>
+        <p class="sb-ps"><span class="sb-plat">PS5</span><span class="sb-plat">XBOX</span>PS5 and Xbox Series X|S laps, on one leaderboard. <!-- DEC-0288, Claude placeholder -> Codex --></p>
         <button type="button" id="discord-signin-btn" class="btn btn-discord sb-login">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.33 4.23C18.78 3.5 17.12 2.97 15.38 2.67C15.17 3.06 14.92 3.58 14.74 3.99C12.9 3.71 11.07 3.71 9.26 3.99C9.09 3.58 8.83 3.06 8.62 2.67C6.88 2.97 5.21 3.5 3.66 4.23C0.53 8.97 -0.32 13.58 0.1 18.14C2.18 19.69 4.19 20.63 6.17 21.25C6.66 20.58 7.1 19.86 7.48 19.11C6.76 18.83 6.07 18.5 5.43 18.11C5.6 17.98 5.77 17.85 5.93 17.71C9.88 19.56 14.17 19.56 18.07 17.71C18.23 17.85 18.4 17.98 18.57 18.11C17.92 18.5 17.24 18.84 16.52 19.11C16.9 19.86 17.33 20.58 17.82 21.25C19.8 20.63 21.82 19.69 23.9 18.14C24.4 12.86 23.05 8.28 20.33 4.23ZM8.01 15.34C6.83 15.34 5.86 14.23 5.86 12.88C5.86 11.53 6.81 10.43 8.01 10.43C9.22 10.43 10.19 11.53 10.17 12.88C10.17 14.23 9.22 15.34 8.01 15.34ZM15.99 15.34C14.8 15.34 13.83 14.23 13.83 12.88C13.83 11.53 14.78 10.43 15.99 10.43C17.19 10.43 18.17 11.53 18.14 12.88C18.14 14.23 17.19 15.34 15.99 15.34Z"/></svg>
           Log in with Discord
@@ -75,7 +73,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         <!-- Step 1: proof -->
         <fieldset class="sb-step" data-step="1">
           <legend class="sb-h2">Prove your lap</legend>
-          <p class="sb-ps"><span class="sb-plat">{active.label}</span>{active.label} laps only for now. Xbox and PC support is planned.</p>
+          <p class="sb-ps"><span class="sb-plat">PS5</span><span class="sb-plat">XBOX</span>PS5 and Xbox Series X|S laps, on one leaderboard. <!-- DEC-0288, Claude placeholder -> Codex --></p>
           <p class="sb-alt">Add a results screenshot, a full-lap YouTube link, or both.</p>
 
           <div class="sb-proof">
@@ -150,6 +148,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
               <ul class="sb-need-l">
                 <li><strong>Screenshot:</strong> the results screen, with your car recognizable and the lap time readable. Stored privately, never published.</li>
                 <li><strong>On PS5:</strong> upload the screenshot to PlayStation App, save it to your phone, then add it here.</li>
+                <li><strong>On Xbox:</strong> upload the capture to the Xbox app, save it to your phone, then add it here. <!-- DEC-0288, Claude placeholder -> Codex --></li>
                 <li><strong>Video:</strong> link your full, uncut lap on YouTube. A moderator must verify it before it is marked Video verified.</li>
                 <li><strong>Tip:</strong> after the finish line, turn the camera to the front so we can see your bumpers. <!-- DEC-0282, Claude placeholder -> Codex --></li>
               </ul>
@@ -170,10 +169,20 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
           <div class="sb-lap">
             <div class="sb-mini" id="mini-2"></div>
             <div class="sb-fields">
+              <!-- Console (DEC-0288, Fausto 18.12.2026): required, nothing preselected; model only stored internally. COPY: Claude placeholder -> Codex -->
               <div class="field">
-                <label class="field-label" for="psn_name">PSN name <span class="sb-lab-x">(as on the results screen)</span></label>
-                <input id="psn_name" name="psn_name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="e.g. Racer_01" />
-                <p class="hint">Use the PSN name shown in your proof so a moderator can identify your lap.</p>
+                <p class="field-label" id="console-label">Console</p>
+                <div class="sb-name-opts sb-console" role="radiogroup" aria-labelledby="console-label" id="console-opts">
+                  <label><input type="radio" name="console" value="ps5" /><span>PS5</span></label>
+                  <label><input type="radio" name="console" value="ps5_pro" /><span>PS5 Pro</span></label>
+                  <label><input type="radio" name="console" value="xbox_series_x" /><span>Xbox Series X</span></label>
+                  <label><input type="radio" name="console" value="xbox_series_s" /><span>Xbox Series S</span></label>
+                </div>
+              </div>
+              <div class="field" id="gname-field" hidden>
+                <label class="field-label" for="psn_name"><span id="gname-label">PSN name</span> <span class="sb-lab-x">(as in your proof)</span></label>
+                <input id="psn_name" name="psn_name" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="e.g. Racer_01" />
+                <p class="hint" id="gname-hint">Use the PSN name shown in your proof so a moderator can identify your lap.</p>
               </div>
               <div class="field sb-combo" id="veh-combo">
                 <label class="field-label" for="veh-q">Car</label>
@@ -445,8 +454,31 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   const SUBMIT_LAP_URL = import.meta.env.PUBLIC_SUBMIT_LAP_URL ?? '';
   const backendConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && SUBMIT_LAP_URL);
   const TRACK = 'gellhorn-international-raceway';
-  const PLATFORM = 'ps5';
   const PSN_RE = /^[A-Za-z][A-Za-z0-9_-]{2,15}$/;
+  const XBL_RE = /^[A-Za-z0-9][A-Za-z0-9 ]{0,14}(#[0-9]{1,4})?$/;   // same rule as drivers.xbox_gamertag
+  // Console (DEC-0288): no default. Platform = what the leaderboard knows; model = internal only.
+  const CONSOLES = {
+    ps5: { platform: 'ps5', label: 'PS5' }, ps5_pro: { platform: 'ps5', label: 'PS5 Pro' },
+    xbox_series_x: { platform: 'xbox_series', label: 'Xbox Series X' }, xbox_series_s: { platform: 'xbox_series', label: 'Xbox Series S' },
+  };
+  const consoleVal = () => (form.querySelector('input[name="console"]:checked')?.value ?? '');
+  const isXbox = () => CONSOLES[consoleVal()]?.platform === 'xbox_series';
+  const nameKind = () => (isXbox() ? 'Xbox gamertag' : 'PSN name');
+  let lastPlat = '';
+  function syncConsole() {
+    const c = consoleVal();
+    $('gname-field').hidden = !c;
+    if (!c) return;
+    const plat = CONSOLES[c].platform;
+    $('gname-label').textContent = nameKind();
+    $('psn_name').placeholder = plat === 'xbox_series' ? 'e.g. Fast Racer' : 'e.g. Racer_01';
+    $('gname-hint').textContent = `Use the ${nameKind()} shown in your proof so a moderator can identify your lap.`;
+    if (plat !== lastPlat) {   // switching platform: show the saved name for that platform
+      const saved = plat === 'xbox_series' ? driver?.xbox_gamertag : driver?.psn_name;
+      if (lastPlat || !$('psn_name').value) $('psn_name').value = saved ?? '';
+      lastPlat = plat;
+    }
+  }
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const VEH = JSON.parse($('veh-data').textContent || '[]');
@@ -501,10 +533,9 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     const meta = session.user.user_metadata ?? {};
     discordName = meta.full_name ?? meta.name ?? meta.user_name ?? '';
     const sb = getSupabase();
-    const { data } = await sb.from('drivers').select('driver_id, display_name, psn_name').eq('auth_user_id', session.user.id).maybeSingle();
+    const { data } = await sb.from('drivers').select('driver_id, display_name, psn_name, xbox_gamertag').eq('auth_user_id', session.user.id).maybeSingle();
     driver = data ?? null;
-    const psnEl = $('psn_name');
-    if (driver?.psn_name && !psnEl.value) psnEl.value = driver.psn_name;
+    syncConsole();
     if (driver?.driver_id && !$('vehicle_id').value) {
       const { data: last } = await sb.from('runs').select('vehicle_id').eq('driver_id', driver.driver_id).order('created_at', { ascending: false }).limit(1);
       const lastId = last?.[0]?.vehicle_id;
@@ -550,7 +581,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     refresh();
     const top = form.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gh-header-h')) || 76) - 12;
     if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
-    if (n === 2 && !$('psn_name').value) $('psn_name').focus({ preventScroll: true });
+    if (n === 2 && consoleVal() && !$('psn_name').value) $('psn_name').focus({ preventScroll: true });
   }
   function errs(n, list) {
     const el = form.querySelector(`[data-err="${n}"]`);
@@ -562,8 +593,9 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   function missing(n) {
     if (n === 1) return screenshot || videoId ? null : 'Add proof';
     if (n === 2) {
+      if (!consoleVal()) return 'Pick your console';
       const psn = $('psn_name').value.trim();
-      if (!psn) return 'Add PSN name';
+      if (!psn) return `Add ${nameKind()}`;
       if (!$('vehicle_id').value) return 'Pick your car';
       if (parseLapTimeToMs($('lap_time').value) === null) return 'Enter lap time';
       if (!nitroVal()) return 'Nitrous: yes or no?';
@@ -589,6 +621,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   }));
   form.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.back) - 1)));
   form.addEventListener('input', (e) => { e.target.removeAttribute?.('aria-invalid'); refresh(); });
+  $('console-opts').addEventListener('change', () => { syncConsole(); refresh(); });
 
   function validate(n) {
     const list = [];
@@ -599,8 +632,10 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     }
     if (n === 2) {
       const psn = $('psn_name').value.trim();
-      if (!psn) { list.push('Add your PSN name, so we can find you on the results screen.'); $('psn_name').setAttribute('aria-invalid', 'true'); }
-      else if (!PSN_RE.test(psn)) { list.push('PSN name: 3–16 characters, starts with a letter; letters, digits, - and _ only.'); $('psn_name').setAttribute('aria-invalid', 'true'); }
+      if (!consoleVal()) list.push('Pick the console you played on.');
+      else if (!psn) { list.push(`Add your ${nameKind()}, so we can match you to your proof.`); $('psn_name').setAttribute('aria-invalid', 'true'); }
+      else if (!isXbox() && !PSN_RE.test(psn)) { list.push('PSN name: 3–16 characters, starts with a letter; letters, digits, - and _ only.'); $('psn_name').setAttribute('aria-invalid', 'true'); }
+      else if (isXbox() && !XBL_RE.test(psn)) { list.push('Xbox gamertag: up to 15 characters, letters, digits and spaces, optionally #1234 at the end.'); $('psn_name').setAttribute('aria-invalid', 'true'); }
       if (!$('vehicle_id').value) { list.push('Pick the car you drove.'); $('veh-q').setAttribute('aria-invalid', 'true'); }
       if (parseLapTimeToMs($('lap_time').value) === null) { list.push('Enter the lap time, e.g. 124683 or 1:24.683.'); $('lap_time').setAttribute('aria-invalid', 'true'); }
       if (!nitroVal()) list.push('Tell us if you used nitrous on this lap.');
@@ -812,11 +847,11 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     const variant = v?.variants?.find((x) => x.id === variantVal());
     const rows = [
       ['Proof', [screenshot && 'Screenshot', videoId && 'Video'].filter(Boolean).join(' + '), 1],
-      ['PSN name', $('psn_name').value.trim(), 2],
+      [nameKind(), $('psn_name').value.trim(), 2],
       ['Car', v ? `${v.make} ${v.model}${variant ? ` (${variant.label})` : ''}` : '', 2],
       ['Lap time', normalizeLapTime($('lap_time').value) ?? '', 2, 't'],
       ['Nitrous', nitroVal() === 'yes' ? 'Used' : nitroVal() === 'no' ? 'Not used' : '', 2],
-      ['Platform', 'PS5', 0],
+      ['Console', CONSOLES[consoleVal()]?.label ?? '', 2],
     ];
     $('sum-list').innerHTML = rows.map(([k, val, s, cls]) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ''}>${esc(val)}</dd><dd class="e">${s ? `<button type="button" class="link-btn" data-edit="${s}">Edit</button>` : ''}</dd>`).join('');
   }
@@ -829,7 +864,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     const cur = driver?.display_name ?? '';
     const opts = [];
     if (discordName) opts.push({ k: 'discord', label: 'Discord name', val: discordName });
-    if (psn && psn !== discordName) opts.push({ k: 'psn', label: 'PSN name', val: psn });
+    if (psn && psn !== discordName) opts.push({ k: 'psn', label: nameKind(), val: psn });
     if (cur && !opts.some((o) => o.val === cur)) opts.unshift({ k: 'current', label: 'Current name', val: cur });
     if (!opts.length) opts.push({ k: 'current', label: 'Current name', val: cur || 'Driver' });
     if (!nameChoice || !opts.some((o) => o.k === nameChoice)) nameChoice = (opts.find((o) => o.val === cur) ?? opts[0]).k;
@@ -865,9 +900,10 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       const token = fresh?.session?.access_token ?? session?.access_token;
       if (!token) throw new Error('Your login expired. Please log in again.');
 
-      // Profile: PSN name + leaderboard name (same table/rules as Settings).
+      // Profile: PSN name or Xbox gamertag + leaderboard name (same table/rules as Settings).
       const upd = {};
-      if (psn !== (driver?.psn_name ?? '')) upd.psn_name = psn;
+      const nameCol = isXbox() ? 'xbox_gamertag' : 'psn_name';
+      if (psn !== (driver?.[nameCol] ?? '')) upd[nameCol] = psn;
       if (lbName && lbName !== (driver?.display_name ?? '')) upd.display_name = lbName;
       if (Object.keys(upd).length) {
         const { error } = await sb.from('drivers').update(upd).eq('auth_user_id', session.user.id);
@@ -890,7 +926,8 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY },
         body: JSON.stringify({
-          track_id: TRACK, vehicle_id: vehicleId, lap_time_ms: lapTimeMs, platform: PLATFORM,
+          track_id: TRACK, vehicle_id: vehicleId, lap_time_ms: lapTimeMs,
+          platform: CONSOLES[consoleVal()].platform, console_model: consoleVal(),
           standard_version: 'v0-draft', conditions: { nitro: nitroVal() === 'yes' },
           // The leaderboard always shows the driver's display name; the name is chosen in step 3.
           display_name_consent: true,
@@ -930,7 +967,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     const el = $('success-rank');
     el.hidden = true;
     try {
-      const { data } = await getSupabase().from('public_leaderboard_ranks').select('driver_id,lap_time_ms').eq('track_id', TRACK).eq('platform', PLATFORM).eq('scope', 'overall');
+      const { data } = await getSupabase().from('public_leaderboard_ranks').select('driver_id,lap_time_ms').eq('track_id', TRACK).eq('scope', 'overall');   // one board for PS5 + Xbox (DEC-0288)
       if (!data) return;
       const mine = data.find((r) => r.driver_id === driver?.driver_id);
       const faster = data.filter((r) => r.driver_id !== driver?.driver_id && r.lap_time_ms < ms).length;
@@ -969,7 +1006,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   });
 
   $('submit-another').addEventListener('click', () => {
-    // Keep PSN name and car; clear proof and time.
+    // Keep console, name and car; clear proof and time.
     clearScreenshot();
     $('video_url').value = ''; videoId = null; $('vid-ok').hidden = true;
     $('lap_time').value = '';

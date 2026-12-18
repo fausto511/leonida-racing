@@ -36,7 +36,13 @@ import VerifyRequest from '../../../components/VerifyRequest.astro';
             <label class="set-field">
               <span class="set-label">PSN name <span class="set-opt">optional</span></span>
               <input id="psn-name-input" type="text" maxlength="16" placeholder="e.g. Racer_01" autocomplete="off" spellcheck="false" />
-              <small class="set-hint">Only used so others can add you on PlayStation: it is filled in for you when you create an event. Leave it empty to keep it to yourself.</small>
+              <small class="set-hint">Used to match your PS5 laps to your proof, and so others can add you on PlayStation: it is filled in for you when you create an event. Leave it empty to keep it to yourself.</small>
+            </label>
+            <!-- DEC-0288 (Fausto 18.12.2026). COPY: Claude placeholder -> Codex -->
+            <label class="set-field">
+              <span class="set-label">Xbox gamertag <span class="set-opt">optional</span></span>
+              <input id="xbl-name-input" type="text" maxlength="20" placeholder="e.g. Fast Racer" autocomplete="off" spellcheck="false" />
+              <small class="set-hint">Used to match your Xbox laps to your proof. Leave it empty if you don't play on Xbox.</small>
             </label>
           </div>
           <div class="set-acts"><button type="button" id="save-name-btn" class="btn btn-p">Save</button></div>
@@ -149,6 +155,8 @@ import VerifyRequest from '../../../components/VerifyRequest.astro';
   const psnEl = $<HTMLInputElement>('psn-name-input');
   // Same rule as the DB check (drivers.psn_name, hub_events.host_name).
   const PSN_RE = /^[A-Za-z][A-Za-z0-9_-]{2,15}$/;
+  const xblEl = $<HTMLInputElement>('xbl-name-input');
+  const XBL_RE = /^[A-Za-z0-9][A-Za-z0-9 ]{0,14}(#[0-9]{1,4})?$/;   // same rule as drivers.xbox_gamertag
   const msgEl = $('settings-msg');
   const confirmEl = $<HTMLInputElement>('del-confirm');
   const delBtn = $<HTMLButtonElement>('del-btn');
@@ -170,8 +178,8 @@ import VerifyRequest from '../../../components/VerifyRequest.astro';
     $('acc-body').hidden = !s;
     if (!s) return;
     $('auth-user-label').textContent = s.user.user_metadata?.full_name ?? s.user.user_metadata?.name ?? s.user.email ?? s.user.id;
-    const { data } = await getSupabase().from('drivers').select('display_name, psn_name').eq('auth_user_id', s.user.id).maybeSingle();
-    if (data) { nameEl.value = data.display_name ?? ''; psnEl.value = data.psn_name ?? ''; }
+    const { data } = await getSupabase().from('drivers').select('display_name, psn_name, xbox_gamertag').eq('auth_user_id', s.user.id).maybeSingle();
+    if (data) { nameEl.value = data.display_name ?? ''; psnEl.value = data.psn_name ?? ''; xblEl.value = data.xbox_gamertag ?? ''; }
   }
 
   confirmEl.addEventListener('input', () => { delBtn.disabled = confirmEl.value.trim() !== 'DELETE'; });
@@ -191,7 +199,9 @@ import VerifyRequest from '../../../components/VerifyRequest.astro';
       if (!name) return msg(msgEl, 'Display name cannot be empty.', false);
       const psn = psnEl.value.trim();
       if (psn && !PSN_RE.test(psn)) return msg(msgEl, 'PSN name: 3–16 characters, starts with a letter; letters, digits, - and _ only.', false);
-      const { error } = await sb.from('drivers').update({ display_name: name, psn_name: psn || null }).eq('auth_user_id', session.user.id);
+      const xbl = xblEl.value.trim();
+      if (xbl && !XBL_RE.test(xbl)) return msg(msgEl, 'Xbox gamertag: up to 15 characters, letters, digits and spaces, optionally #1234 at the end.', false);
+      const { error } = await sb.from('drivers').update({ display_name: name, psn_name: psn || null, xbox_gamertag: xbl || null }).eq('auth_user_id', session.user.id);
       msg(msgEl, error ? 'Could not save — please try again.' : 'Saved.', !error);
     });
 

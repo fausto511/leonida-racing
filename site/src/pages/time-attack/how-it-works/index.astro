@@ -8,9 +8,9 @@ import Base from '../../../layouts/Base.astro';
 const base = import.meta.env.BASE_URL;
 
 const steps = [
-  { t: 'Drive your lap', c: 'Set your best time in the Gellhorn Raceway Time Trial on PS5.' },
+  { t: 'Drive your lap', c: 'Set your best time in the Gellhorn Raceway Time Trial on PS5 or Xbox Series X|S.' },
   { t: 'Save your proof', c: 'A results screenshot, a full, uncut lap video on YouTube, or both.' },
-  { t: 'Submit in three steps', c: 'Add your proof, enter your PSN name, car, nitrous use and time, then check and submit.' },
+  { t: 'Submit in three steps', c: 'Add your proof, pick your console, enter your PSN name or Xbox gamertag, car, nitrous use and time, then check and submit.' }, // DEC-0288, Claude placeholder -> Codex
   { t: 'We check it', c: 'A moderator compares your entry with the proof. If accepted, it can appear on the leaderboard.' },
 ];
 const flow = [
@@ -22,7 +22,7 @@ const faq = [
   {
     // Rules: DEC-0259 (Fausto 26.11.2026), run-up and nitrous wording DEC-0273 (Fausto 06.12.2026); wording Codex 05.12. + Claude, decided by Fausto 06.12.2026.
     q: 'What counts as a Gellhorn lap?',
-    a: ['Drive the game’s Gellhorn Raceway Time Trial on the Full Loop, in Story Mode on PS5. The lap runs from the start-finish line back to it, and the time that counts is the one the game shows. The pit lane is not part of the track: laps that cut through it are not accepted.'],
+    a: ['Drive the game’s Gellhorn Raceway Time Trial on the Full Loop, in Story Mode on PS5 or Xbox Series X|S. The lap runs from the start-finish line back to it, and the time that counts is the one the game shows. The pit lane is not part of the track: laps that cut through it are not accepted.'],
   },
   {
     q: 'Can I tune my car or use nitrous?',
@@ -31,8 +31,9 @@ const faq = [
   // Unmodified game / standard frame rate: DEC-0283 (Fausto 17.12.2026). COPY: Claude placeholder -> Codex.
   // Deliberately not public: how moderators check the frame rate.
   {
-    q: 'Can I use mods, patches or save editors?',
-    a: ['No. Laps only count on the unmodified game at its standard frame rate, which is 30 fps on console. Patches that unlock the frame rate, edited save files and any other changes to the game are not allowed. We check laps for this. A lap that doesn\'t meet it is taken off the leaderboard, and drivers who break this rule can be excluded from Time Attack.'],
+    // Fausto 18.12.2026: name no ways to change the game (no "patches", "mods", "save editors"), only the standard.
+    q: 'Which version of the game counts?',
+    a: ['Only the unmodified game at the console standard of 30 fps. Anything else is not accepted. We check laps for this. A lap that doesn\'t meet it is taken off the leaderboard, and drivers who break this rule can be excluded from Time Attack.'],
   },
   // Track limits / parts removed / tips: DEC-0280, DEC-0281, DEC-0282 (Fausto 16.12.2026). COPY: Claude placeholder -> Codex.
   // Deliberately not public: how moderators decide when a part is not visible in the video (DEC-0282).
@@ -61,7 +62,7 @@ const faq = [
   },
   {
     q: 'What proof do I need?',
-    a: ['Submit a results screenshot, a full, uncut YouTube video, or both. Screenshots must be original, full-size PS5 screenshots of the results screen, with your car recognizable and the lap time readable. Records and top-three places require a video showing the full lap and the results screen. A moderator must verify it.'],
+    a: ['Submit a results screenshot, a full, uncut YouTube video, or both. Screenshots must be original, full-size console screenshots of the results screen, with your car recognizable and the lap time readable. Records and top-three places require a video showing the full lap and the results screen. A moderator must verify it.'],
   },
   {
     q: 'How do you check a submission?',
@@ -83,7 +84,8 @@ const faq = [
   },
   {
     q: 'Can I submit from Xbox or PC?',
-    a: ['Not yet. Time Attack accepts PS5 laps only for now. Xbox and PC support is planned.'],
+    // DEC-0288 (Fausto 18.12.2026). COPY: Claude placeholder -> Codex
+    a: ['Xbox, yes: PS5 and Xbox Series X|S laps share one leaderboard, and each lap shows the platform it was driven on. Pick your console when you submit. PC is not supported yet.'],
   },
   // Lap Analyzer link (Fausto 17.12.2026). COPY: Claude placeholder -> Codex.
   {
@@ -137,6 +139,7 @@ const video = 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 
             <li>Not eligible for an <strong>official record</strong></li>
           </ul>
           <p class="hw-tip"><strong>On PS5:</strong> upload the screenshot to PlayStation App, save it to your phone, then add it to your submission.</p>
+          <p class="hw-tip"><strong>On Xbox:</strong> upload the capture to the Xbox app, save it to your phone, then add it to your submission. <!-- DEC-0288, Claude placeholder -> Codex --></p>
         </div>
         <div class="hw-card is-top">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={video} /></svg>
