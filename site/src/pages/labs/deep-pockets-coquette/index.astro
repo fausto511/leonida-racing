@@ -72,7 +72,7 @@ const method = [
 ];
 const jsonLd = [{
   '@context': 'https://schema.org', '@type': 'TechArticle',
-  headline: 'GTA 6 Deep Pockets Coquette D10: a hidden variant tested', url: pageUrl,
+  headline: 'GTA 6 hidden variants: faster cars that aren’t Standouts', url: pageUrl,
   datePublished: t.published, dateModified: t.updated ?? t.published,
   author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
   publisher: { '@type': 'Organization', name: 'Leonida Racing' },
@@ -80,9 +80,9 @@ const jsonLd = [{
 }];
 ---
 <Base
-  title="GTA 6 Deep Pockets Coquette D10: Hidden Variant Tested"
-  description="The blacked-out Coquette D10 with the Deep Pockets plate is no Standout, but it is faster. Panel values as found and fully upgraded, against a regular D10."
-  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Deep Pockets Coquette', path: 'labs/deep-pockets-coquette/' }]}
+  title="GTA 6 Hidden Variants: Faster Cars That Aren't Standouts"
+  description="Not every faster car in GTA 6 is a Standout. We tested the Deep Pockets Coquette step by step against a regular D10: as found, upgraded and fully tuned."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Hidden variants', path: 'labs/deep-pockets-coquette/' }]}
   noindex={t.draft}
   ogImage="images/labs/deep-pockets-coquette/og.jpg"
   ogImageAlt={t.imageAlt}
@@ -92,9 +92,9 @@ const jsonLd = [{
 >
   <section class="wr-band lr-band-plain">
     <div class="wrap lr-band-in wr-band-in">
-      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Deep Pockets Coquette</span></nav>
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Hidden variants</span></nav>
       <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
-      <h1 class="display lr-t2">The Deep Pockets Coquette</h1>
+      <h1 class="display lr-t2">{t.title}</h1>
       <p class="lr-lede">{t.result}</p>
     </div>
   </section>
@@ -109,7 +109,13 @@ const jsonLd = [{
 
     <section class="wr-sec" aria-labelledby="wr-q-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
-      <p class="wr-p">A blacked-out <a href={`${base}cars/vehicles/invetero-coquette-d10/deep-pockets-coquette-d10/`}>Invetero Coquette D10</a> with a DEEPCKTS (“deep pockets”) license plate sits in a mansion garage on Starfish Island. It was reported as a faster version of the <a href={`${base}cars/vehicles/invetero-coquette-d10/`}>regular car</a>, and one of our drivers submitted a lap in it. We wanted to know three things: is it a Standout, is it really faster, and does the difference survive a full upgrade?</p>
+      <p class="wr-p">Some regular cars in GTA VI turn up in a faster version that isn’t in any Standout set. You won’t find them in the game’s menus, only by their custom license plate and where they’re parked. Is that real, how much faster are they, and does the edge survive a full upgrade? We tested the first one: a blacked-out <a href={`${base}cars/vehicles/invetero-coquette-d10/deep-pockets-coquette-d10/`}>Invetero Coquette D10</a> with a DEEPCKTS (“deep pockets”) plate from a mansion garage on Starfish Island, against a <a href={`${base}cars/vehicles/invetero-coquette-d10/`}>regular Coquette D10</a>.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-w-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-w-h">Why it matters</h2>
+      <p class="wr-p">Standouts are listed in the game’s Progress menu and in every guide. Hidden variants aren’t listed anywhere: they belong to no set, and a WAiNK scan shows only the regular name. Earlier reports showed the end result in a few stat panels. This test records every step, from the parts the car comes with to each upgrade, so the result can be checked and cited.</p>
+      <p class="wr-p">Reports name about a dozen cars with custom plates. Four of them turned out to be Standouts; we are testing the others next. In Time Attack, a lap in a hidden variant counts under the base car, like a Standout lap, and the leaderboard shows which variant was driven.</p>
     </section>
 
     <section class="wr-sec" aria-labelledby="wr-a-h">

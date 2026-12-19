@@ -63,9 +63,10 @@ export const LAB_TESTS: LabTest[] = [
   {
     no: '004',
     slug: 'deep-pockets-coquette',
-    title: 'The Deep Pockets Coquette: a hidden variant',
-    question: 'Is the blacked-out Coquette D10 with the Deep Pockets plate a Standout, is it faster, and does the edge survive a full upgrade?',
-    result: 'It is no Standout, but it is faster: road rating 748 as found against 707 for a regular Coquette D10. Fully upgraded with single parts it stays 4 points ahead, and an Elite kit takes the edge away.',
+    // reframed 19.12.2026 (Fausto): the finding is the kind of car, not this one car
+    title: 'Hidden variants: faster cars that aren’t Standouts',
+    question: 'Are there faster versions of regular cars outside the Standout sets, how much faster are they, and does the edge survive a full upgrade?',
+    result: 'Yes. The Deep Pockets Coquette is no Standout, yet it comes with a part you can’t buy: road rating 748 as found against 707 for a regular Coquette D10. Fully upgraded with single parts it stays 4 points ahead. An Elite kit takes the edge away.',
     kind: 'Panel test',
     date: '2026-12-19',
     published: '2026-12-19',
