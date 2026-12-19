@@ -107,4 +107,6 @@ export const vehiclePhotoAlt: Record<string, string> = {
   // Added 2026-12-18 (Claude, from Fausto's photos):
   'darkling-dominator': 'Purple Darkling Dominator standout with white racing stripes and a checkered side livery in a rail yard, front three-quarter view',
   'gunrunner-kamacho': 'Gunrunner Kamacho standout off-road pickup in green hexagon camouflage with a front bull bar and off-road tires, in front of a roller door, front three-quarter view',
+  // Added 2026-12-19 (Claude, from Fausto's photo):
+  'deep-pockets-coquette-d10': 'Blacked-out Invetero Coquette D10 with carbon trim and a DEEPCKTS license plate on a mansion driveway, front three-quarter view',
 };

@@ -41,6 +41,10 @@ import { chartHref } from '../../../../../data/stats-chart';
 import { speedHtml } from '../../../../../data/units';
 const statsChartHref = chartHref(base, { cars: [baseCar.id] });
 const pageHref = standoutHref(s);
+// Hidden variant (Fausto 19.12.2026): a special version the game does not list as a Standout (no set, plain name
+// in the WAiNK scan), e.g. the DEEPCKTS Coquette D10. Same page; only the wording changes. Standouts always have a set.
+const hidden = !s.set;
+const kindLabel = hidden ? 'Hidden variant' : 'Standout';
 const logoSlug = s.logoSlug ?? baseCar.logoSlug;
 const logo = `${base}images/logos/${logoSlug}-gta-6-logo.svg`;
 const photo = s.photo ? `${base}images/vehicles/${s.id}` : null;
@@ -77,7 +81,7 @@ const hasStockStats = statRows.some((r) => r.stock != null);
 // A standout's tuned values are its own (some go past the tuned base model). The tick and the "vs" column
 // compare with the base model in the same set (stock base for Pre-tuned). Swapped by scripts/value-sets.ts.
 const soSets = [
-  { key: 'stock', label: 'Pre-tuned', sub: `In-game values as you find the car. Standouts come with special parts, so their bars can go past the stock ${baseCar.model}.`, sv: sv as Record<string, any>, bv: bv as Record<string, any>, vs: 'vs stock', legend: `${baseCar.model} stock` },
+  { key: 'stock', label: 'Pre-tuned', sub: hidden ? `In-game values as you find the car. It comes with parts the mod shop doesn’t list, so its bars go past the stock ${baseCar.model}. The game doesn’t mark it as a Standout.` : `In-game values as you find the car. Standouts come with special parts, so their bars can go past the stock ${baseCar.model}.`, sv: sv as Record<string, any>, bv: bv as Record<string, any>, vs: 'vs stock', legend: `${baseCar.model} stock` },
   ...TUNE_SETS.map((t) => ({ key: t.key as string, label: t.label as string, sub: t.sub as string,
     sv: (standoutValuesByTuning[t.key]?.[s.id] ?? {}) as Record<string, any>, bv: (vehicleValuesByTuning[t.key]?.[baseCar.id] ?? {}) as Record<string, any>,
     vs: 'vs base', legend: `${baseCar.model} ${t.label.toLowerCase()}` })),
@@ -152,11 +156,11 @@ const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.l
 // ---- SEO ----
 // Title ≤ 60 / description ≤ 160 (RS-0111 rule, seo-meta.ts): same approved wording, shortened in steps (Fausto 03.12.2026).
 const metaTitle = firstFit([
-  `${s.model} in GTA 6: Standout ${baseCar.model} Stats & Value`,
+  `${s.model} in GTA 6: ${hidden ? 'Hidden' : 'Standout'} ${baseCar.model} Stats & Value`,
   `${s.model} in GTA 6: Stats & Value`,
   `${s.model} in GTA 6`,
 ], TITLE_MAX);
-const descHead = `${s.model} is a standout version of the ${baseName} in GTA 6`;
+const descHead = hidden ? `${s.model} is a hidden, faster version of the ${baseName} in GTA 6` : `${s.model} is a standout version of the ${baseName} in GTA 6`;
 const descCost = price != null ? `costs ${money(price)} to register` : null;
 const descSell = sell != null ? `sells for ${money(sell)}` : null;
 const joinBits = (bits: (string | null)[]) => bits.filter(Boolean).join(', ');
@@ -215,13 +219,13 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vh-id">
           <div class="vh-make">
             {!MAKES_WITHOUT_LOGO.has(logoSlug) && <img src={logo} alt="" width="22" height="22" />}
-            <span class="vh-make-n">{baseCar.make} · Standout</span>
+            <span class="vh-make-n">{baseCar.make} · {kindLabel}</span>
           </div>
           <h1 class="vh-h1 display">{s.model}</h1>
           <div class="vh-meta">
             {classLink ? <a class="vh-pill" href={`${base}${classLink}`}>{cls}</a> : <span class="vh-pill">{cls}</span>}
             {s.set && <a class="vh-pill" href="#set">{s.set} set</a>}
-            <span class="vh-based">Standout of the <a class="so-link" href={baseHref}><b>{baseName}</b></a></span>
+            <span class="vh-based">{hidden ? 'Hidden variant of the' : 'Standout of the'} <a class="so-link" href={baseHref}><b>{baseName}</b></a></span>
           </div>
         </div>
         <div class="vh-actions">
@@ -359,7 +363,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vsec-titles">
           <p class="eyebrow">Time Attack</p>
           <h2 class="lr-h2 vsec-title display">{s.model} at Gellhorn</h2>
-          <p class="vsec-sub">Laps in this standout count for the {baseCar.model}. Here is where the {baseCar.model} stands in its class.</p>
+          <p class="vsec-sub">Laps in this {hidden ? 'car' : 'standout'} count for the {baseCar.model}. Here is where the {baseCar.model} stands in its class.</p>
         </div>
       </div>
       <div class="vg">
