@@ -10,8 +10,8 @@ import { vehicleOptions } from '../../../data/vehicles';
 import { modShops, SPECIALIST_SLUGS, ALSO, CHECKED_AT, TESTED_CARS } from '../../../data/mod-shop-guide';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-09';
-const updatedLabel = 'December 9, 2026';
+const UPDATED = '2026-12-19';
+const updatedLabel = 'December 19, 2026';
 const path = 'guide/mod-shops/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'GTA 6 Mod Shops: All 14 Locations, Upgrades & What They Do';
@@ -95,8 +95,8 @@ const prices: [string, string][] = [
 
 const watch: [string, string][] = [
   ['Upgrades don’t raise the sell price.', 'A fully tuned Blista ’85 and Coquette ’64 sold for exactly what they’re worth untuned. Tune the cars you keep.'],
-  ['Wheel kits replace your tires.', 'The Track Racing Setup fits its own race tires and still costs $9,000 if you already have them.'],
-  ['Your stock tires may be gone for good.', 'Not every shop sells them. Our Blista ’85 couldn’t get its stock tires back at Vice Auto Customs.'],
+  ['Wheel kits reset your tires and wheel size.', 'Set them again after every kit change. The Track Racing Setup fits its own race tires and still costs $9,000 if you already have them.'],
+  ['Your stock tires and wheels may be gone for good.', 'There’s no option to go back to stock, and not every shop sells them. Our Blista ’85 couldn’t get its stock tires back at Vice Auto Customs.'],
   ['Cambered Stance costs grip.', 'On a Blista ’85: −0.7 Asphalt Handling and −22 road rating.'],
   ['Track tires and grass don’t mix.', 'One wheel off the track at Gellhorn and you’re stuck.'],
   ['Standouts lose their unique parts.', 'Swap out a standout’s livery or signature parts, and you won’t get them back.'],
@@ -123,6 +123,7 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
 
 const sources: { label: string; url: string; note: string }[] = [
   { label: 'Leonida Racing — In-game checks (PS5)', url: '', note: 'December 8–9, 2026: every upgrade, kit, and price measured from stock on a Blista ’85, Carbonizzare, and Coquette ’64, plus a Furia; Elite kits rebuilt part by part; sell prices after tuning; underglow at Euroform. Earlier: Coastal Auto Care and the ’70 Ganado (November 19), nitrous and the rating (November 26 and December 7).' },
+  { label: 'Digital Car Addict — Everything WRONG With GTA 6 Car Customization', url: 'https://www.youtube.com/watch?v=5TfUQZgjiuA', note: 'Wheel kits resetting tires and wheel size, and no way back to stock wheels. Matches our own experience in the game.' },
   { label: 'KeenGamer — GTA 6: All 14 Mod Shop Locations and Vehicle Customization', url: 'https://www.keengamer.com/articles/guides/gta-6-all-14-mod-shop-locations-and-vehicle-customization/', note: 'Shop list, specialties, full kit tiers, and shops appearing once discovered.' },
   { label: 'TheGamesWiki — Mod Shops', url: 'https://thegameswiki.com/gta6/wiki/mod-shops', note: 'Shop list and locations; Willie’s mystery livery.' },
   { label: 'GTA Boss — GTA 6 Car Customization', url: 'https://www.gtaboss.gg/gta-6/guides/gta-6-car-customization', note: 'Motorcycle-only shops, repairs before modifications.' },
