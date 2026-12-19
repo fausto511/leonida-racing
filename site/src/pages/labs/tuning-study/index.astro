@@ -13,7 +13,7 @@ const t = LAB_TESTS.find((x) => x.slug === 'tuning-study')!;
 const pageUrl = new URL(`${base}labs/tuning-study/`, Astro.site).href;
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-const cars = ['Dinka Blista ’85', 'Grotti Carbonizzare', 'Invetero Coquette ’64', 'Pegassi Furia', 'Progen Emerus', 'Truffade Thrax', 'Karin Sultan', 'Maibatsu Penumbra'];
+const cars = ['Dinka Blista ’85', 'Grotti Carbonizzare', 'Invetero Coquette ’64', 'Piccia Furia', 'Progen Emerus', 'Truffade Thrax', 'Emperor Sultan', 'Maibatsu Penumbra'];
 // each test car links to its vehicle page (Fausto 19.12.2026: every report links the models it tests)
 const carIds = ['dinka-blista-compact', 'grotti-carbonizzare', 'invetero-coquette-64', 'piccia-furia', 'progen-emerus', 'truffade-thrax', 'emperor-sultan', 'maibatsu-penumbra'];
 
@@ -58,13 +58,13 @@ const fixedPrices = [
 const stage4 = [
   { car: 'Dinka Blista ’85', from: '4.5 / 4.7', d: '+1.5 / +1.8', r: 104 },
   { car: 'Invetero Coquette ’64', from: '5.9 / 5.7', d: '+0.8 / +0.8', r: 50 },
-  { car: 'Pegassi Furia', from: '7.8 / 8.2', d: '+0.7 / +0.4', r: 29 },
+  { car: 'Piccia Furia', from: '7.8 / 8.2', d: '+0.7 / +0.4', r: 29 },
   { car: 'Progen Emerus', from: '8.3 / 8.3', d: '+0.3 / +0.1', r: 15 },
   { car: 'Truffade Thrax', from: '8.7 / 8.6', d: '+0.2 / +0.1', r: 9 },
 ];
 const induction = [
   { car: 'Dinka Blista ’85', sc: '+0.8 / +0.9 · +51', tu: '+0.8 / +1.0 · +55' },
-  { car: 'Pegassi Furia', sc: '+0.6 / +0.4 · +26', tu: '+0.7 / +0.4 · +28' },
+  { car: 'Piccia Furia', sc: '+0.6 / +0.4 · +26', tu: '+0.7 / +0.4 · +28' },
   { car: 'Grotti Carbonizzare*', sc: '+0.4 / +0.2 · +18', tu: '+0.4 / +0.3 · +22' },
   { car: 'Truffade Thrax', sc: '+0.3 / +0.2 · +12', tu: '+0.3 / +0.2 · +13' },
   { car: 'Progen Emerus', sc: '+0.3 / +0.1 · +12', tu: '+0.3 / +0.1 · +13' },
