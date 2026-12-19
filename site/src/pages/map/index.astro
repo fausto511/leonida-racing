@@ -7,7 +7,7 @@
 // Clustering (Fausto 18.12.): Leaflet.markercluster (MIT, public/vendor/leaflet), one group per category, so only
 // markers of the same type merge into one numbered point when zoomed out; a click zooms in and splits it, identical spots fan out at full zoom.
 // Icons: filled map icons by Codex, approved by Fausto 18.12.2026 (FILLED); garage = own house icon; letter icons = ring + initials in LR Display; showroom = Claude proposal (car + price tag), pending Fausto.
-// noindex + out of the sitemap until Fausto releases the page.
+// Indexable and in the sitemap since Fausto released it (19.12.2026).
 // COPY: Claude placeholders 18.12.2026 -> Codex (DEC-0088).
 import Base from '../../layouts/Base.astro';
 import data from '../../data/map-markers.generated.json';
@@ -84,7 +84,7 @@ const FILLED = {"home": "<path d=\"M2.4 21.6V9L12 2.4L21.6 9V21.6Z M7.2 21.6V14H
 const title = 'GTA 6 Map: Standouts, Mod Shops and Races';
 const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod shops, race venues, garages and more across Leonida, with search and filters.';
 ---
-<Base title={title} description={description} section="garage" noindex={true}>
+<Base title={title} description={description} section="garage">
   <section class="lm" aria-label="Leonida map">
     <aside class="lm-side">
       <h1 class="display lm-h">Leonida Map</h1>

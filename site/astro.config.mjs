@@ -65,7 +65,6 @@ export default defineConfig({
         !noindexVehiclePaths.some((p) => page.endsWith(p)) && !noindexDataPaths.some((p) => page.endsWith(p))
           && !noindexStandoutPaths.some((p) => page.endsWith(p))
           && !labDraftPaths().some((p) => page.endsWith(p)) // Labs drafts (Fausto 10.12.2026)
-          && !page.endsWith('/map/'), // Leonida Map: noindex until Fausto releases it (18.12.2026)
     }),
   ],
   // Forwarding URLs (/time-attack/ and the old /tracks/gellhorn-international-raceway/)
