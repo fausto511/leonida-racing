@@ -26,7 +26,7 @@ const f3 = (n: number) => n.toFixed(3);
 const sgn = (n: number, d = 3) => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(d)}`;
 
 const build = [
-  { k: 'Car', v: 'Progen Emerus' },
+  { k: 'Car', v: 'Progen Emerus', href: `${base}cars/vehicles/progen-emerus/` },
   { k: 'Engine', v: 'Stage 4 (highest)' },
   { k: 'Induction', v: 'Stage 3 (highest)' },
   { k: 'Transmission', v: 'Stage 3 (highest)' },
@@ -153,7 +153,7 @@ const jsonLd = [
       <h2 class="lr-h2 lr-h2-s" id="wr-m-h">How we tested</h2>
       <ol class="wr-ol">{method.map((s) => <li>{s}</li>)}</ol>
       <h3 class="wr-h3">Test car</h3>
-      <dl class="wr-facts card wr-build">{build.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+      <dl class="wr-facts card wr-build">{build.map((r: { k: string; v: string; href?: string }) => <div><dt>{r.k}</dt><dd>{r.href ? <a href={r.href}>{r.v}</a> : r.v}</dd></div>)}</dl>
     </section>
 
     <section class="wr-sec" aria-labelledby="wr-lb-h">

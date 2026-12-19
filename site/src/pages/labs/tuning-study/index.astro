@@ -14,6 +14,8 @@ const pageUrl = new URL(`${base}labs/tuning-study/`, Astro.site).href;
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 const cars = ['Dinka Blista ’85', 'Grotti Carbonizzare', 'Invetero Coquette ’64', 'Pegassi Furia', 'Progen Emerus', 'Truffade Thrax', 'Karin Sultan', 'Maibatsu Penumbra'];
+// each test car links to its vehicle page (Fausto 19.12.2026: every report links the models it tests)
+const carIds = ['dinka-blista-compact', 'grotti-carbonizzare', 'invetero-coquette-64', 'piccia-furia', 'progen-emerus', 'truffade-thrax', 'emperor-sultan', 'maibatsu-penumbra'];
 
 const keyFindings = [
   { a: '#kits', t: 'An Elite kit gives exactly the same stats as its single parts.', c: 'Checked on 4 cars.' },
@@ -122,7 +124,7 @@ const jsonLd = [{
         <div><dt>Game version</dt><dd>01.003.000 and 01.003.001 (no vehicle changes between them)</dd></div>
         <div><dt>Platform</dt><dd>PS5 Pro, story mode</dd></div>
         <div><dt>Method</dt><dd>Mod shop preview, all five stats and both ratings; key builds installed to confirm</dd></div>
-        <div><dt>Cars</dt><dd>{cars.join(', ')}</dd></div>
+        <div><dt>Cars</dt><dd>{cars.map((c, i) => <>{i > 0 && ', '}<a href={`${base}cars/vehicles/${carIds[i]}/`}>{c}</a></>)}</dd></div>
       </dl>
     </section>
 
