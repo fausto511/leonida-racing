@@ -18,6 +18,8 @@ import { SPECIALIST_SHOP, SPECIALIST_SHOP_SLUG } from '../../../../../data/mod-s
 import { standoutCopy } from '../../../../../data/standout-copy';
 import { fillCopy, reportCopyChecks } from '../../../../../data/copy-values';
 import { firstFit, TITLE_MAX, DESC_MAX } from '../../../../../data/seo-meta';
+import mapData from '../../../../../data/map-markers.generated.json';
+import { existsSync } from 'node:fs';
 
 export function getStaticPaths() {
   return standoutPages
@@ -129,8 +131,23 @@ const ico = {
 // checked spot (ours) first; until then the area the game's vehicle menu names (DEC-0271, Fausto 02.12.2026)
 const loc = s.locationText ?? null;
 const area = s.locationArea ?? null;
-const hasLoc = Boolean(loc || area);
 const locVideo = s.locationVideoUrl ?? null;
+// Map crop (Fausto 19.12.2026): the car's main marker on our self-hosted GTADB tiles (CC BY 4.0, credited on the crop),
+// built at build time from level-3 tiles (1 px = 1 m), no JS. Click opens /map/ on that marker. Several spots -> main one.
+type MapM = { category: string; x: number; y: number; primary: number; vehicle_id: string; ref: string };
+const mk = ((mapData as { markers: MapM[] }).markers ?? []).filter((m) => m.category === 'standout' && m.vehicle_id === s.id)
+  .sort((a, b) => b.primary - a.primary)[0] ?? null;
+const CROP_W = 880, CROP_H = 560, TILE = 1024;
+const mapCrop = mk ? (() => {
+  const px = mk.x + 16384, py = 16384 - mk.y;          // level-3 pixel position, same transform as the map page
+  const x0 = px - CROP_W / 2, y0 = py - CROP_H / 2;
+  const tiles: { src: string; l: number; t: number }[] = [];
+  for (let tx = Math.floor(x0 / TILE); tx <= Math.floor((x0 + CROP_W - 1) / TILE); tx++)
+    for (let ty = Math.floor(y0 / TILE); ty <= Math.floor((y0 + CROP_H - 1) / TILE); ty++)
+      if (existsSync(`public/map/tiles/3/${tx}_${ty}.jpg`)) tiles.push({ src: `${base}map/tiles/3/${tx}_${ty}.jpg`, l: ((tx * TILE - x0) / CROP_W) * 100, t: ((ty * TILE - y0) / CROP_H) * 100 });
+  return tiles.length ? { tiles, href: `${base}map/?m=${encodeURIComponent(mk.ref)}` } : null;
+})() : null;
+const hasLoc = Boolean(loc || area || mapCrop);
 // what you need (Fausto 03.12.2026): Key Cloner from its own column first, then location_needs
 const needs = [...(s.keyCloner ? ['Key Cloner'] : []), ...(s.locationNeeds ?? []).filter((n) => !(s.keyCloner && /key cloner/i.test(n)))];
 const locMap = s.locationMap ? `${base}images/locations/${s.id}.webp` : null;
@@ -182,7 +199,7 @@ const jsonLd: Record<string, unknown>[] = [{
 type Faq = { q: string; a: string; link?: [string, string] };
 const speedS = statRows[0];
 const faqs: Faq[] = ([
-  hasLoc && { q: `Where do you find ${s.model} in GTA 6?`, a: loc ?? `According to the game's vehicle menu: ${area}.` },
+  (loc || area) && { q: `Where do you find ${s.model} in GTA 6?`, a: loc ?? `According to the game's vehicle menu: ${area}.` },
   speedS.value != null && speedS.stock != null && { q: `Is ${s.model} faster than the normal ${baseCar.model}?`,
     a: speedS.diff! > 0 ? `Yes. ${s.model} has ${speedS.value.toFixed(1)} Speed, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
       : speedS.diff! < 0 ? `No. ${s.model} has ${speedS.value.toFixed(1)} Speed, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
@@ -284,12 +301,19 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vsec-titles">
           <p class="eyebrow">Location</p>
           <h2 class="lr-h2 vsec-title display">Where to find {s.model}</h2>
-          {loc ? <p class="vsec-sub">Checked in the game.</p> : area && <p class="vsec-sub">From the game's vehicle menu. We add the exact spot once we have checked it.</p>}
+          {loc ? <p class="vsec-sub">Checked in the game.</p> : area && !mapCrop && <p class="vsec-sub">From the game's vehicle menu. We add the exact spot once we have checked it.</p>}
         </div>
       </div>
       {hasLoc ? (
-        <div class:list={['vg-card so-loc', { 'has-map': locMap }]}>
-          {locMap && (
+        <div class:list={['vg-card so-loc', { 'has-map': mapCrop || locMap }]}>
+          {mapCrop ? (
+            <a class="so-map so-crop" href={mapCrop.href} aria-label={`Open ${s.model} on the Leonida map`}>
+              {mapCrop.tiles.map((t) => <img src={t.src} alt="" loading="lazy" decoding="async" style={`left:${t.l.toFixed(3)}%;top:${t.t.toFixed(3)}%;width:${(TILE / CROP_W * 100).toFixed(3)}%;height:${(TILE / CROP_H * 100).toFixed(3)}%`} />)}
+              <span class="so-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.000 8.000 L5.600 5.700 Q6.700 4.000 8.300 4.000 L15.700 4.000 Q17.300 4.000 18.400 5.700 L20.000 8.000 L20.400 7.200 L22.200 7.200 Q23.000 7.200 23.000 8.000 Q23.000 8.800 22.200 8.800 L20.800 8.800 L22.000 10.200 Q22.600 10.900 22.600 12.000 L22.600 18.500 Q22.600 19.200 21.900 19.200 L19.700 19.200 Q19.000 19.200 19.000 18.500 L19.000 17.400 L5.000 17.400 L5.000 18.500 Q5.000 19.200 4.300 19.200 L2.100 19.200 Q1.400 19.200 1.400 18.500 L1.400 12.000 Q1.400 10.900 2.000 10.200 L3.200 8.800 L1.800 8.800 Q1.000 8.800 1.000 8.000 Q1.000 7.200 1.800 7.200 L3.600 7.200 ZM5.600 9.300 L7.400 6.400 Q8.000 5.600 9.000 5.600 L15.000 5.600 Q16.000 5.600 16.600 6.400 L18.400 9.300 ZM3.100 11.000 L8.200 12.600 L7.000 13.500 L4.000 12.900 Q3.100 12.700 3.100 11.000 Z M20.900 11.000 L15.800 12.600 L17.000 13.500 L20.000 12.900 Q20.900 12.700 20.900 11.000 ZM9.200 14.200 L14.800 14.200 L14.800 15.800 L9.200 15.800 Z"/></svg></span>
+              <span class="so-play-l" aria-hidden="true">Open on the map</span>
+              <span class="so-attr">Map: GTADB.ORG (CC BY 4.0)</span>
+            </a>
+          ) : locMap && (
             <a class:list={['so-map', { 'is-video': locVideo }]} href={locVideo ?? locMap} target="_blank" rel="noopener" aria-label={locVideo ? `Watch the location video for ${s.model} on YouTube` : undefined}>
               <img src={locMap} alt={`Map of ${area ?? 'the area'} in GTA VI, the car symbol marks where to find ${s.model}`} loading="lazy" decoding="async" />
               {locVideo && <span class="so-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg></span>}
@@ -794,6 +818,13 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .so-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: var(--lr-dark-80); border: 2px solid var(--lr-text); display: flex; align-items: center; justify-content: center; }
   .so-play svg { width: 26px; height: 26px; margin-left: 4px; fill: var(--lr-text); }
   .so-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: var(--lr-dark-80); color: var(--lr-text); font-size: 13px; font-weight: 600; }
+  /* map crop (Fausto 19.12.2026): tiles placed in % so it scales with the card; pin = the map's standout marker */
+  .so-crop { position: relative; aspect-ratio: 880 / 560; }
+  .so-crop img { position: absolute; display: block; max-width: none; }
+  .so-pin { position: absolute; left: 50%; top: 50%; z-index: 1; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: #F2CC3A; color: #14141F; border: 1.5px solid rgba(20, 20, 31, .55); box-shadow: 0 2px 6px var(--lr-shadow); display: grid; place-items: center; } /* same yellow plate as on /map/ */
+  .so-pin svg { width: 25px; height: 25px; fill: currentColor; fill-rule: evenodd; }
+  .so-attr { position: absolute; right: 0; bottom: 0; z-index: 1; padding: 2px 6px; font-size: 11px; color: var(--lr-muted); background: var(--lr-dark-80); border-top-left-radius: 4px; }
+  .so-crop:hover .so-play-l { color: var(--lr-text); text-decoration: underline; text-underline-offset: 3px; }
   .so-loc-b { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .so-loc-rows { margin: 0; }
   .so-loc-rows > div:first-child { border-top: 0; padding-top: 0; }
