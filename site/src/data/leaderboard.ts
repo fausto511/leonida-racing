@@ -259,6 +259,12 @@ function carCell(e: LbEntry, cls: string | null) {
     + (e.variant ? ` <span class="var">(${esc(e.variant)})</span>` : '');
   return `<span class="car" role="cell">${logoChip(e)}<span class="nm"><b>${nm}</b>${klass ? `<small>${esc(klass)}</small>` : ''}</span>${pfChip(e, true)}</span>`;
 }
+// Car view (Fausto 19.12.2026): the car column becomes "Variant" as soon as one lap in this car was driven in a
+// standout or hidden variant; regular laps read "Stock". Without variants the view stays as it was.
+function variantCell(e: LbEntry) {
+  const nm = e.variant ? esc(e.variant) : '<span class="var">Stock</span>';
+  return `<span class="car vc" role="cell"><span class="nm"><b>${nm}</b></span>${pfChip(e, true)}</span>`;
+}
 function crewTag(c: LbEntry['crew']) {
   if (!c || !/^#[0-9a-fA-F]{6}$/.test(c.color)) return '';
   return `<a class="crew-tag crew-tag-sm lb-crew-tag" rel="nofollow" style="--crew-color:${c.color}" href="${base}community/crews/?q=${encodeURIComponent(c.tag)}" title="Crew ${esc(c.tag)}">${esc(c.tag)}</a>`;
@@ -382,7 +388,7 @@ export function searchSuggestHtml(h: LbSearchHits, s: LbState): string {
   return items ? `<p class="lb-sg-h">Cars and manufacturers</p><div class="lb-sg-l">${items}</div>` : '';
 }
 
-export interface Rendered { body: string; context: string; more: string; meta: string; hasMe: boolean }
+export interface Rendered { body: string; context: string; more: string; meta: string; hasMe: boolean; varCol?: boolean }
 
 type Ranked = { e: LbEntry; rank: number; ov?: number }[];
 /** Rows to show: Top 12; logged in and further down -> the driver ahead, own row, the driver behind
@@ -442,6 +448,7 @@ export function render(all: LbEntry[], s: LbState, sample: boolean, badges?: Map
     context = `<div class="lb-context"><div class="lb-context-title">${cxLogo}<div><p class="lb-context-kicker">${cxKicker} · ${n}${hint}</p><h3>${cxTitle}</h3></div></div>${cxLink}</div>`;
   }
   const rows = ranked.filter(({ e }) => matchDriver(e, qd));
+  const varCol = !carCol && ranked.some(({ e }) => Boolean(e.variant));
   const { list, breakBefore } = pick(rows, s, Boolean(qd));
   const best = ranked[0]?.e.lap_time_ms ?? 0;
   let hasMe = false;
@@ -451,17 +458,17 @@ export function render(all: LbEntry[], s: LbState, sample: boolean, badges?: Map
       if (me) hasMe = true;
       const cls = ['tr', rank === 1 ? 'first' : '', me ? 'me' : '', rank === breakBefore ? 'brk' : ''].filter(Boolean).join(' ');
       const gp = e.lap_time_ms === best ? '' : `+${((e.lap_time_ms - best) / 1000).toFixed(3)}`;
-      return `<div class="${cls}" role="row"${me ? ' id="lb-me"' : ''}><span class="rk" role="cell">${rank}${ov ? `<small title="#${ov} overall">#${ov}</small>` : ''}</span><span class="dr" role="cell">${badgeHtml(badges?.get(e.driver_id))}<span class="n">${esc(e.driver)}</span>${iconTagHtml(e.icon)}${crewTag(e.crew)}${me ? '<span class="you">YOU</span>' : ''}${carCol ? '' : pfChip(e, true)}</span>${carCol ? carCell(e, s.cls) : ''}<span class="pfc" role="cell">${pfChip(e)}</span><span class="mt"><span class="gp" role="cell">${gp}</span>${statusCell(e)}${videoCell(e, sample)}</span><span class="tm" role="cell">${lapFlags(e)}${lapTime(e.lap_time_ms)}</span></div>`;
+      return `<div class="${cls}" role="row"${me ? ' id="lb-me"' : ''}><span class="rk" role="cell">${rank}${ov ? `<small title="#${ov} overall">#${ov}</small>` : ''}</span><span class="dr" role="cell">${badgeHtml(badges?.get(e.driver_id))}<span class="n">${esc(e.driver)}</span>${iconTagHtml(e.icon)}${crewTag(e.crew)}${me ? '<span class="you">YOU</span>' : ''}${carCol || varCol ? '' : pfChip(e, true)}</span>${carCol ? carCell(e, s.cls) : varCol ? variantCell(e) : ''}<span class="pfc" role="cell">${pfChip(e)}</span><span class="mt"><span class="gp" role="cell">${gp}</span>${statusCell(e)}${videoCell(e, sample)}</span><span class="tm" role="cell">${lapFlags(e)}${lapTime(e.lap_time_ms)}</span></div>`;
     }).join('')
     : empty(ranked.length ? (searchHits(all, s).cars.length || searchHits(all, s).makes.length ? 'No driver with that name. Pick a car or manufacturer above.' : 'No driver, car or manufacturer matches your search.') : s.crew ? `No ${vf}times from this crew in this selection yet.` : s.vehicle || s.cls || s.make ? `No ${vf}times in this selection yet. <a href="${base}time-attack/submit/">Be the first — submit a lap</a>.` : `No ${vf}times yet.`);
   const shownCount = list.length;
   const more = !qd && !s.showAll && shownCount < rows.length ? `<button type="button" class="btn btn-s lb-more-btn" data-lb-more>Show all ${rows.length} ${vf}drivers</button>` : '';
-  return { body, context, more, meta, hasMe };
+  return { body, context, more, meta, hasMe, varCol };
 }
 
-/** Header row (Car column only when the table spans several cars). */
-export function headHtml(carCol: boolean): string {
-  return `<div class="tr h" role="row"><span role="columnheader">#</span><span role="columnheader">Driver</span>${carCol ? '<span role="columnheader">Car</span>' : ''}<span class="pfc" role="columnheader"><span class="sr-only">Platform</span></span><span class="mt"><span class="gp" role="columnheader">Gap</span><span role="columnheader">Status</span><span class="vd-h" role="columnheader">Video</span></span><span class="tm" role="columnheader">Lap time</span></div>`;
+/** Header row (Car column only when the table spans several cars; Variant in the car view when a variant was driven). */
+export function headHtml(carCol: boolean, varCol = false): string {
+  return `<div class="tr h" role="row"><span role="columnheader">#</span><span role="columnheader">Driver</span>${carCol ? '<span role="columnheader">Car</span>' : varCol ? '<span role="columnheader">Variant</span>' : ''}<span class="pfc" role="columnheader"><span class="sr-only">Platform</span></span><span class="mt"><span class="gp" role="columnheader">Gap</span><span role="columnheader">Status</span><span class="vd-h" role="columnheader">Video</span></span><span class="tm" role="columnheader">Lap time</span></div>`;
 }
 
 /** Car dropdown ("By car"): every garage car grouped by class, with the number of drivers. */

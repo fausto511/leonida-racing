@@ -321,8 +321,8 @@ const stopwatch = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
   const tbl = $('lb-tbl');
   function draw() {
     const r = render(current(), state, sample, badges);
-    tbl.classList.toggle('nocar', Boolean(state.vehicle));
-    $('lb-thead').innerHTML = headHtml(!state.vehicle);
+    tbl.classList.toggle('nocar', Boolean(state.vehicle) && !r.varCol);
+    $('lb-thead').innerHTML = headHtml(!state.vehicle, Boolean(r.varCol));
     $('lb-tbody').innerHTML = r.body;
     $('lb-context').innerHTML = r.context;
     $('lb-more').innerHTML = r.more;

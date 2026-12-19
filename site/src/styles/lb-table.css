@@ -46,6 +46,7 @@
 .lb .tbl .nm a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--lr-pink); }
 .lb .tbl .nm small { font-size: 12px; color: var(--lr-muted); }
 .lb .tbl .nm .var { font-weight: 400; color: var(--lr-muted); } /* standout next to the base model (DEC-0256) */
+.lb .tbl .car.vc .nm b { font-weight: 400; } /* Variant column in the car view (Fausto 19.12.2026) */
 .lb .tbl .gp { text-align: left; font-size: 13px; color: var(--lr-muted); font-variant-numeric: tabular-nums; }
 .lb .tbl .tm { text-align: right; font-weight: 700; color: var(--lr-text); font-variant-numeric: tabular-nums; font-size: 16px; }
 .lb .tbl .tr.h .gp, .lb .tbl .tr.h .tm { font-size: 11px; font-weight: 600; color: var(--lr-muted); }
