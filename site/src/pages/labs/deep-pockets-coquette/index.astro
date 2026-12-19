@@ -2,7 +2,7 @@
 // Leonida Labs Test 004: the Deep Pockets Coquette D10, a hidden variant that is not a Standout (test Fausto 19.12.2026).
 // Data: Gellhorn Labs/RECHERCHE-Versteckte-Varianten-Kennzeichen-2026-12-19.md. One car of each kind, values read from the stat panel.
 // COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
-// draft until Fausto's screenshots are in (hero image + panel shots).
+// Published 19.12.2026. WAiNK scan and Elite preview were read in game, no screenshot (noted under Screenshots).
 import Base from '../../../layouts/Base.astro';
 import { LAB_TESTS, fmtDate } from '../../../data/labs';
 const base = import.meta.env.BASE_URL;
@@ -165,6 +165,7 @@ const jsonLd = [{
       <div class="wr-shots">
         {shots.map((x) => <figure><img src={`${IMG}/${x.f}.webp`} alt={`Stat panel in GTA VI: ${x.c}`} width="900" height="960" loading="lazy" decoding="async" /><figcaption>{x.c}</figcaption></figure>)}
       </div>
+      <p class="wr-cap">The WAiNK scan and the Luxury Build Elite preview were read in the game but not captured. We’ll add them when we repeat the check.</p>
     </section>
 
     <section class="wr-sec" aria-labelledby="wr-c-h">

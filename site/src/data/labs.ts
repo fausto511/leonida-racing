@@ -71,7 +71,7 @@ export const LAB_TESTS: LabTest[] = [
     published: '2026-12-19',
     image: 'images/labs/deep-pockets-coquette/hero.webp',
     imageAlt: 'A blacked-out Invetero Coquette D10 with a DEEPCKTS license plate on a mansion driveway in GTA VI, front three-quarter view',
-    draft: true, // until Fausto's screenshots are in (19.12.2026)
+    // published 19.12.2026 (Fausto): screenshots in; WAiNK scan and Elite preview read in game, not photographed
   },
 ];
 
