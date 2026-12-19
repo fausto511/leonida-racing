@@ -8,6 +8,17 @@ import { LAB_TESTS, fmtDate } from '../../../data/labs';
 const base = import.meta.env.BASE_URL;
 const t = LAB_TESTS.find((x) => x.slug === 'deep-pockets-coquette')!;
 const pageUrl = new URL(`${base}labs/deep-pockets-coquette/`, Astro.site).href;
+const IMG = `${base}images/labs/deep-pockets-coquette`;
+// Stat-panel crops from Fausto's screenshots (Visual/Labs/deep-pockets, 19.12.2026)
+const shots = [
+  { f: 'panel-as-found', c: 'Deep Pockets as found: 748' },
+  { f: 'panel-stock-induction', c: 'Deep Pockets, “Stock” induction previewed: −19' },
+  { f: 'panel-supercharger', c: 'Deep Pockets, Supercharger previewed: no change' },
+  { f: 'panel-dp-exhaust', c: 'Deep Pockets, exhaust previewed: no stat change, +3' },
+  { f: 'panel-d10-exhaust', c: 'Regular D10, exhaust previewed: +0.1 Speed, +2' },
+  { f: 'panel-dp-max', c: 'Deep Pockets fully upgraded: 815' },
+  { f: 'panel-d10-max', c: 'Regular D10 fully upgraded: 811' },
+];
 
 // Stat panel: Speed, Acceleration, Asphalt, Off-road, Strength, Off-road rating, Road rating
 type Row = [number, number, number, number, number, number, number];
@@ -45,11 +56,11 @@ const shows = [
   'Part of that comes from Engine Stage 2. The rest sits in the induction: the menu offers Stock, Supercharger and Turbo for sale, so none of them is marked as fitted. Choosing “Stock” lowers the car by 0.5 Speed, 0.2 Acceleration and 19 rating points, and the Supercharger changes nothing.',
   'Fully upgraded with the same single parts, it ends 4 points ahead (815 against 811). The five stats look the same, the gap only shows in the road rating.',
   'The Luxury Build Elite takes it back to 811, the value of a regular D10. Build it with single parts if you want to keep the edge.',
+  'Registering it swaps the DEEPCKTS plate for a regular one, but the hidden part stays: all upgrades in this test were made on the registered car.',
 ];
 const notShown = [
   'What the hidden part is. Its effect is close to a supercharger plus a little extra, but the game doesn’t name it.',
   'Whether the 4 points change lap or dragstrip times. We only read the panel.',
-  'Whether registering the car keeps the part and the plate.',
   'The other plated cars from the same reports. We have tested only this one so far.',
 ];
 const method = [
@@ -73,6 +84,10 @@ const jsonLd = [{
   description="The blacked-out Coquette D10 with the Deep Pockets plate is no Standout, but it is faster. Panel values as found and fully upgraded, against a regular D10."
   breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Deep Pockets Coquette', path: 'labs/deep-pockets-coquette/' }]}
   noindex={t.draft}
+  ogImage="images/labs/deep-pockets-coquette/og.jpg"
+  ogImageAlt={t.imageAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
   jsonLd={jsonLd}
 >
   <section class="wr-band lr-band-plain">
@@ -85,7 +100,8 @@ const jsonLd = [{
   </section>
 
   <div class="wrap wr">
-    <section class="wr-top wr-top-solo">
+    <section class="wr-top">
+      <figure class="wr-hero"><img src={`${IMG}/hero.webp`} srcset={`${IMG}/hero.webp 1280w, ${IMG}/hero-1920.webp 1920w`} sizes="(max-width: 860px) 100vw, 590px" alt={t.imageAlt} width="1280" height="720" decoding="async" /></figure>
       <dl class="wr-facts card">
         {conditions.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
       </dl>
@@ -93,7 +109,7 @@ const jsonLd = [{
 
     <section class="wr-sec" aria-labelledby="wr-q-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
-      <p class="wr-p">A blacked-out Invetero Coquette D10 with red headlights and a Deep Pockets license plate sits in a mansion garage on Starfish Island. It was reported as a faster version of the regular car, and one of our drivers submitted a lap in it. We wanted to know three things: is it a Standout, is it really faster, and does the difference survive a full upgrade?</p>
+      <p class="wr-p">A blacked-out Invetero Coquette D10 with a DEEPCKTS (“deep pockets”) license plate sits in a mansion garage on Starfish Island. It was reported as a faster version of the regular car, and one of our drivers submitted a lap in it. We wanted to know three things: is it a Standout, is it really faster, and does the difference survive a full upgrade?</p>
     </section>
 
     <section class="wr-sec" aria-labelledby="wr-a-h">
@@ -144,6 +160,13 @@ const jsonLd = [{
       <ol class="wr-ol">{method.map((s) => <li>{s}</li>)}</ol>
     </section>
 
+    <section class="wr-sec" aria-labelledby="wr-sh-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-sh-h">Screenshots</h2>
+      <div class="wr-shots">
+        {shots.map((x) => <figure><img src={`${IMG}/${x.f}.webp`} alt={`Stat panel in GTA VI: ${x.c}`} width="900" height="960" loading="lazy" decoding="async" /><figcaption>{x.c}</figcaption></figure>)}
+      </div>
+    </section>
+
     <section class="wr-sec" aria-labelledby="wr-c-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
       <p class="wr-cite card">Leonida Labs, Test {t.no}: The Deep Pockets Coquette. Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
@@ -157,7 +180,12 @@ const jsonLd = [{
   .wr { padding-top: var(--lr-gap-head); }
   .wr > section { max-width: 980px; }
   .wr-sec { padding-top: var(--lr-gap-sec); }
-  .wr-top-solo { grid-template-columns: minmax(0, 620px); }
+  .wr-hero { margin: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .wr-hero img { display: block; width: 100%; height: auto; }
+  .wr-shots { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .wr-shots figure { margin: 0; }
+  .wr-shots img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--lr-line); }
+  .wr-shots figcaption { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--lr-muted); }
   .wr-note { display: block; font-size: 12px; font-weight: 400; color: var(--lr-muted); }
   .wr-tbl-narrow { max-width: 620px; }
   .wr-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
