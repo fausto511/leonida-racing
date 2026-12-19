@@ -550,19 +550,24 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
 
     <!-- ---- More from <make> (+ model family) ---- -->
     <section class="wrap vsec vmore">
-      {standouts.length > 0 && (
+      {/* Standouts and hidden variants in one card (Fausto 19.12.2026); hidden ones carry a small "hidden" tag */}
+      {(standouts.length > 0 || hiddenVariants.length > 0) && (
         <div class="vmore-card" id="v-standouts">
           <div class="vmore-main">
-            <p class="vmore-t"><b>Standouts of the {vehicle.model}</b><span>{' · '}{standouts.length} rare {standouts.length === 1 ? 'version' : 'versions'} in GTA VI</span></p>
-            <div class="vmore-chips">{standouts.map((s) => hasStandoutPage(s) ? <a class="chip" href={`${base}${standoutHref(s)}`}>{s.model}</a> : <span class="chip">{s.model}</span>)}</div>
-          </div>
-        </div>
-      )}
-      {hiddenVariants.length > 0 && (
-        <div class="vmore-card" id="v-hidden">
-          <div class="vmore-main">
-            <p class="vmore-t"><b>Hidden {hiddenVariants.length === 1 ? 'variant' : 'variants'} of the {vehicle.model}</b><span>{' · '}faster than stock, not a Standout in the game</span></p>
-            <div class="vmore-chips">{hiddenVariants.map((s) => hasStandoutPage(s) ? <a class="chip" href={`${base}${standoutHref(s)}`}>{s.model}</a> : <span class="chip">{s.model}</span>)}</div>
+            <p class="vmore-t">
+              <b>{standouts.length > 0 && hiddenVariants.length > 0
+                ? `Standouts and hidden ${hiddenVariants.length === 1 ? 'variant' : 'variants'} of the ${vehicle.model}`
+                : standouts.length > 0 ? `Standouts of the ${vehicle.model}`
+                : `Hidden ${hiddenVariants.length === 1 ? 'variant' : 'variants'} of the ${vehicle.model}`}</b>
+              <span>{' · '}{[
+                standouts.length > 0 ? `${standouts.length} rare ${standouts.length === 1 ? 'version' : 'versions'} in GTA VI` : '',
+                hiddenVariants.length > 0 ? `${hiddenVariants.length} hidden, not a Standout in the game` : '',
+              ].filter(Boolean).join(' · ')}</span>
+            </p>
+            <div class="vmore-chips">
+              {standouts.map((s) => hasStandoutPage(s) ? <a class="chip" href={`${base}${standoutHref(s)}`}>{s.model}</a> : <span class="chip">{s.model}</span>)}
+              {hiddenVariants.map((s) => hasStandoutPage(s) ? <a class="chip" href={`${base}${standoutHref(s)}`}>{s.model}<small class="chip-h">hidden</small></a> : <span class="chip">{s.model}<small class="chip-h">hidden</small></span>)}
+            </div>
           </div>
         </div>
       )}
@@ -823,6 +828,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vmore-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--lr-line-strong); font-size: 14px; font-weight: 500; color: var(--lr-text); text-decoration: none; white-space: nowrap; }
   .chip:hover { border-color: var(--lr-line-hover); color: var(--lr-text); }
+  .chip-h { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--lr-muted); } /* hidden variant tag (Fausto 19.12.2026) */
   .vmore-all { flex: none; }
 
   /* ---- tablet ---- */
