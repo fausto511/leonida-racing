@@ -72,7 +72,7 @@ function standoutInfo(id: string): RaceInfo | null {
   if (sell != null) rows.push(['Sell value', money(sell)]);
   if (road != null) rows.push(['Road rating', String(Math.round(road))]);
   if (off != null) rows.push(['Off-road rating', String(Math.round(off))]);
-  return { k: s.set ? `Standout vehicle · ${s.set}` : 'Standout vehicle', rows, links: [] };
+  return { k: s.set ? `Standout vehicle · ${s.set}` : 'Hidden variant · not a Standout in the game', rows, links: [] };
 }
 type M = { category: string; subtype: string; name: string; x: number; y: number; verified: number; primary: number; vehicle_id: string; garage_id: string; ref: string };
 // Motorcycle races (Gellhorn Superbikes, motocross) get the bike race icon
