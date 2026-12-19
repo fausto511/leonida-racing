@@ -186,8 +186,12 @@ export const sampleEntries: LbEntry[] = buildSample();
 // Rendered into the HTML; the browser reloads them live (crew tags, ICON badges come from the live load).
 type BoardRow = { platform?: string | null; driver: string; driver_id: string; vehicle_id: string; make: string; model: string; manufacturer_logo_slug: string | null; lap_time_ms: number; track_entries: number; video_verified: boolean; video_url: string | null; variant_name?: string | null };
 /** "Purple Drank Emerus" on the Emerus -> "Purple Drank" (standout label next to the base model) */
+// "Black Widow Emerus" -> "Black Widow"; hidden variants are named "Coquette D10 (Deep Pockets)" -> "Deep Pockets" (Fausto 19.12.2026)
 export const variantLabel = (variantName: string | null | undefined, model: string): string | null =>
-  !variantName ? null : variantName.endsWith(` ${model}`) ? variantName.slice(0, -(model.length + 1)) : variantName;
+  !variantName ? null
+    : variantName.endsWith(` ${model}`) ? variantName.slice(0, -(model.length + 1))
+    : variantName.startsWith(`${model} (`) && variantName.endsWith(')') ? variantName.slice(model.length + 2, -1)
+    : variantName;
 const boardEntry = (r: BoardRow): LbEntry => ({
   driver: r.driver, driver_id: r.driver_id, crew: null, icon: false,
   vehicle_id: r.vehicle_id, make: r.make, model: r.model, variant: variantLabel(r.variant_name, r.model), logo: r.manufacturer_logo_slug,
