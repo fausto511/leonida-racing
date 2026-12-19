@@ -60,6 +60,19 @@ export const LAB_TESTS: LabTest[] = [
     image: 'images/labs/emerus-vs-thrax/hero.webp',
     imageAlt: 'A red Progen Emerus and a blue Truffade Thrax side by side at the start of the Gellhorn dragstrip in GTA VI',
   },
+  {
+    no: '004',
+    slug: 'deep-pockets-coquette',
+    title: 'The Deep Pockets Coquette: a hidden variant',
+    question: 'Is the blacked-out Coquette D10 with the Deep Pockets plate a Standout, is it faster, and does the edge survive a full upgrade?',
+    result: 'It is no Standout, but it is faster: road rating 748 as found against 707 for a regular Coquette D10. Fully upgraded with single parts it stays 4 points ahead, and an Elite kit takes the edge away.',
+    kind: 'Panel test',
+    date: '2026-12-19',
+    published: '2026-12-19',
+    image: 'images/labs/deep-pockets-coquette/hero.webp',
+    imageAlt: 'A blacked-out Invetero Coquette D10 with red headlights in GTA VI',
+    draft: true, // until Fausto's screenshots are in (19.12.2026)
+  },
 ];
 
 export const LAB_PUBLISHED = LAB_TESTS.filter((t) => !t.draft);

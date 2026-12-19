@@ -1,0 +1,205 @@
+---
+// Leonida Labs Test 004: the Deep Pockets Coquette D10, a hidden variant that is not a Standout (test Fausto 19.12.2026).
+// Data: Gellhorn Labs/RECHERCHE-Versteckte-Varianten-Kennzeichen-2026-12-19.md. One car of each kind, values read from the stat panel.
+// COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
+// draft until Fausto's screenshots are in (hero image + panel shots).
+import Base from '../../../layouts/Base.astro';
+import { LAB_TESTS, fmtDate } from '../../../data/labs';
+const base = import.meta.env.BASE_URL;
+const t = LAB_TESTS.find((x) => x.slug === 'deep-pockets-coquette')!;
+const pageUrl = new URL(`${base}labs/deep-pockets-coquette/`, Astro.site).href;
+
+// Stat panel: Speed, Acceleration, Asphalt, Off-road, Strength, Off-road rating, Road rating
+type Row = [number, number, number, number, number, number, number];
+const fmt = (r: Row) => [r[0].toFixed(1), r[1].toFixed(1), r[2].toFixed(1), r[3].toFixed(1), r[4].toFixed(1), String(r[5]), String(r[6])];
+const COLS = ['Speed', 'Acceleration', 'Asphalt', 'Off-road', 'Strength', 'Off-road rating', 'Road rating'];
+const asFound = [
+  { k: 'Regular Coquette D10', v: [7.0, 7.5, 6.5, 3.6, 3.0, 238, 707] as Row, note: 'Nothing fitted' },
+  { k: 'Deep Pockets, without its engine upgrade', v: [7.7, 7.9, 6.5, 3.6, 3.0, 238, 736] as Row, note: 'Mod-shop preview with a stock engine' },
+  { k: 'Deep Pockets as found', v: [8.0, 8.1, 6.5, 3.6, 3.0, 242, 748] as Row, note: 'Engine Stage 2 and an unlisted induction part' },
+];
+// Same parts, same order, road rating after each step
+const steps = [
+  { k: 'Engine Stage 4', reg: 736, dp: 758 },
+  { k: 'Transmission Level 3', reg: 741, dp: 765 },
+  { k: 'Turbo', reg: 768, dp: 771 },
+  { k: 'Track Racing Setup', reg: 805, dp: 808 },
+  { k: 'Spoiler', reg: 809, dp: 812 },
+  { k: 'Non-stock exhaust', reg: 811, dp: 815 },
+];
+const finals = [
+  { k: 'Regular Coquette D10, single parts', v: [8.5, 8.5, 7.4, 1.8, 3.0, 88, 811] as Row },
+  { k: 'Deep Pockets, single parts', v: [8.5, 8.5, 7.4, 1.8, 3.0, 88, 815] as Row },
+  { k: 'Deep Pockets, Luxury Build Elite (preview)', v: [8.4, 8.5, 7.4, 1.8, 3.0, 88, 811] as Row },
+];
+const conditions = [
+  { k: 'Test date', v: fmtDate(t.date) },
+  { k: 'Platform', v: 'PS5, story mode' },
+  { k: 'Mod shop', v: 'Euroform Automotive' },
+  { k: 'Values', v: 'The game’s stat panel and mod-shop preview' },
+  { k: 'Cars', v: 'One Deep Pockets, one regular Coquette D10' },
+];
+const shows = [
+  'The Deep Pockets is not a Standout. A WAiNK scan shows only “Coquette D10”, and after the scan it appears in no Standout set.',
+  'As found it is far stronger than a regular Coquette D10: road rating 748 against 707, with the same handling and strength.',
+  'Part of that comes from Engine Stage 2. The rest sits in the induction: the menu offers Stock, Supercharger and Turbo for sale, so none of them is marked as fitted. Choosing “Stock” lowers the car by 0.5 Speed, 0.2 Acceleration and 19 rating points, and the Supercharger changes nothing.',
+  'Fully upgraded with the same single parts, it ends 4 points ahead (815 against 811). The five stats look the same, the gap only shows in the road rating.',
+  'The Luxury Build Elite takes it back to 811, the value of a regular D10. Build it with single parts if you want to keep the edge.',
+];
+const notShown = [
+  'What the hidden part is. Its effect is close to a supercharger plus a little extra, but the game doesn’t name it.',
+  'Whether the 4 points change lap or dragstrip times. We only read the panel.',
+  'Whether registering the car keeps the part and the plate.',
+  'The other plated cars from the same reports. We have tested only this one so far.',
+];
+const method = [
+  'We found the Deep Pockets where it was first reported: a mansion on Starfish Island, in the garages on the right.',
+  'We scanned it with WAiNK and checked the Standout sets in the Progress menu.',
+  'At Euroform we noted what was fitted and previewed a stock engine and stock induction without buying them.',
+  'We then fitted Engine Stage 4, Transmission Level 3, Turbo, Track Racing Setup, a spoiler and a non-stock exhaust, in that order, and read the panel after each part.',
+  'A regular Coquette D10 got the same parts in the same order.',
+];
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'TechArticle',
+  headline: 'GTA 6 Deep Pockets Coquette D10: a hidden variant tested', url: pageUrl,
+  datePublished: t.published, dateModified: t.updated ?? t.published,
+  author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
+  publisher: { '@type': 'Organization', name: 'Leonida Racing' },
+  about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
+}];
+---
+<Base
+  title="GTA 6 Deep Pockets Coquette D10: Hidden Variant Tested"
+  description="The blacked-out Coquette D10 with the Deep Pockets plate is no Standout, but it is faster. Panel values as found and fully upgraded, against a regular D10."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Deep Pockets Coquette', path: 'labs/deep-pockets-coquette/' }]}
+  noindex={t.draft}
+  jsonLd={jsonLd}
+>
+  <section class="wr-band lr-band-plain">
+    <div class="wrap lr-band-in wr-band-in">
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Deep Pockets Coquette</span></nav>
+      <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
+      <h1 class="display lr-t2">The Deep Pockets Coquette</h1>
+      <p class="lr-lede">{t.result}</p>
+    </div>
+  </section>
+
+  <div class="wrap wr">
+    <section class="wr-top wr-top-solo">
+      <dl class="wr-facts card">
+        {conditions.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-q-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
+      <p class="wr-p">A blacked-out Invetero Coquette D10 with red headlights and a Deep Pockets license plate sits in a mansion garage on Starfish Island. It was reported as a faster version of the regular car, and one of our drivers submitted a lap in it. We wanted to know three things: is it a Standout, is it really faster, and does the difference survive a full upgrade?</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-a-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-a-h">As found</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl">
+          <thead><tr><th scope="col">Car</th>{COLS.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>{asFound.map((r) => <tr><th scope="row">{r.k}<span class="wr-note">{r.note}</span></th>{fmt(r.v).map((x) => <td>{x}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-s-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-s-h">Upgrade by upgrade</h2>
+      <div class="wr-tbl-wrap wr-tbl-narrow">
+        <table class="wr-tbl">
+          <thead><tr><th scope="col">Part fitted</th><th scope="col">Regular D10</th><th scope="col">Deep Pockets</th><th scope="col">Gap</th></tr></thead>
+          <tbody>{steps.map((s) => <tr><th scope="row">{s.k}</th><td>{s.reg}</td><td>{s.dp}</td><td>+{s.dp - s.reg}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="wr-cap">Road rating after each part, same parts in the same order on both cars.</p>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl">
+          <thead><tr><th scope="col">Fully upgraded</th>{COLS.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>{finals.map((r) => <tr><th scope="row">{r.k}</th>{fmt(r.v).map((x) => <td>{x}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wr-sec wr-two" aria-label="What the test shows and what it doesn't">
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What the test shows</h2>
+        <ul class="wr-ul">{shows.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What it doesn’t show</h2>
+        <ul class="wr-ul is-open">{notShown.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-m-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-m-h">How we tested</h2>
+      <ol class="wr-ol">{method.map((s) => <li>{s}</li>)}</ol>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-c-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
+      <p class="wr-cite card">Leonida Labs, Test {t.no}: The Deep Pockets Coquette. Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
+      <p class="wr-cap">Data free to use with credit (CC BY 4.0). If a game update changes the result, we test again and note it here.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wr-band-in.lr-band-in { min-height: 0; padding-bottom: 32px; }
+  .wr { padding-top: var(--lr-gap-head); }
+  .wr > section { max-width: 980px; }
+  .wr-sec { padding-top: var(--lr-gap-sec); }
+  .wr-top-solo { grid-template-columns: minmax(0, 620px); }
+  .wr-note { display: block; font-size: 12px; font-weight: 400; color: var(--lr-muted); }
+  .wr-tbl-narrow { max-width: 620px; }
+  .wr-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+  .wr-video { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .wr-video img { display: block; width: 100%; height: auto; }
+  /* link only, no embed (no YouTube cookies), Fausto 04.12.2026 */
+  .wr-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: var(--lr-dark-80); border: 2px solid var(--lr-text); display: flex; align-items: center; justify-content: center; }
+  .wr-play svg { width: 26px; height: 26px; margin-left: 4px; fill: var(--lr-text); }
+  .wr-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: var(--lr-dark-80); color: var(--lr-text); font-size: 13px; font-weight: 600; }
+  .wr-facts { margin: 0; padding: 4px 18px; }
+  .wr-facts > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 11px 0; }
+  .wr-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
+  .wr-facts dt { font-size: 14px; color: var(--lr-muted); }
+  .wr-facts dd { margin: 0; font-size: 15px; color: var(--lr-text); }
+  .wr-build { margin-top: 12px; max-width: 620px; }
+  .wr-build > div { grid-template-columns: 160px 1fr; }
+  .wr-p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--lr-soft); max-width: 760px; }
+  .wr-p a, .wr-cap a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .wr-tbl-wrap { margin: 16px 0 0; overflow-x: auto; border: 1px solid var(--lr-line); border-radius: 8px; }
+  .wr-tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .wr-tbl th, .wr-tbl td { padding: 11px 16px; text-align: right; border-top: 1px solid var(--lr-line-soft); white-space: nowrap; }
+  .wr-tbl th:first-child { text-align: left; }
+  .wr-tbl thead th { border-top: 0; color: var(--lr-muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--lr-card); white-space: normal; }
+  .wr-tbl tbody th { font-weight: 600; color: var(--lr-muted); }
+  .wr-tbl td { color: var(--lr-text); }
+  .wr-tbl tfoot th, .wr-tbl tfoot td { border-top: 1px solid var(--lr-line); font-weight: 700; background: var(--lr-card); }
+  .wr-tbl tfoot tr + tr th, .wr-tbl tfoot tr + tr td { font-weight: 600; color: var(--lr-soft); border-top-color: var(--lr-line-soft); }
+  .wr-tbl td.is-best, .wr-key.is-best { color: var(--lr-lime); }
+  .wr-tbl td.is-slow, .wr-key.is-slow { color: var(--lr-coral); }
+  .wr-key { font-weight: 600; }
+  .wr-d { display: block; }
+  .wr-cap { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lr-muted); max-width: 760px; }
+  .wr-dl { margin: 16px 0 0; }
+  .wr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .wr-ul, .wr-ol { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .wr-ul li::marker { color: var(--lr-lime); }
+  .wr-ul.is-open li::marker { color: var(--lr-muted); }
+  .wr-ol { max-width: 760px; }
+  .wr-ol li::marker { color: var(--lr-orange); font-weight: 700; }
+  .wr-h3 { margin: 28px 0 0; font-size: 16px; }
+  .wr-cite { margin: 14px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.55; color: var(--lr-text); overflow-wrap: anywhere; }
+  @media (max-width: 860px) {
+    .wr-top, .wr-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wr-tbl th, .wr-tbl td { padding: 9px 8px; font-size: 14px; }
+    .wr-tbl thead th { font-size: 11px; letter-spacing: .03em; }
+    .wr-facts > div, .wr-build > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
