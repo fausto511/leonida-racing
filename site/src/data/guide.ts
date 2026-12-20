@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-18';
+export const GUIDE_UPDATED = '2026-12-20';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -372,6 +372,7 @@ export const guideSections: GuideSection[] = [
     paragraphs: [
       `Suspension comes as <strong>wheel kits</strong>, found under Pro Builds in the mod shop. There are 17 in total, but each car and shop offers only some of them. Jason’s ’70 Ganado at Coastal Auto Care, for example, has three: stock, raised, and lowered.`,
       `Lower kits give more grip on asphalt and less off-road. Higher kits do the opposite. Wheel kits also change a car’s ratings. On the Ganado, the lowered kit raised the road rating from 486 to 504, so a different kit can push a car out of a race’s rating range. For Gellhorn and other asphalt races, take Street Racing or Track Racing if your car and shop offer them.`,
+      `You can mix a wheel kit from one shop with tires from another, for example a Track Racing kit with off-road tires.`,
       // Short since 17.12.2026 (Fausto): the car list lives on guide/drifting/ (from the database).
       `The <strong>Drift Setup</strong> wheel kit is only sold at Vice Auto Customs, and only some cars can take it. See the <a href="{base}guide/drifting/#cars">cars that take it</a> in our drifting guide.`,
     ],
@@ -397,6 +398,7 @@ export const guideSections: GuideSection[] = [
       { label: 'StevieWunderKid — ALL Confirmed Drift Setup Cars in GTA 6 (So Far!)', url: 'https://www.youtube.com/watch?v=kIVp5xY_WRg', note: 'Thirteen cars that take the Drift Setup wheel kit, found by the creator and his community; Vice Auto Customs only; the list may not be complete. Source transcript supplied to Leonida Racing. Transcript checked December 4, 2026.' },
       { label: 'StxnceUK — How Good Is GTA 6’s DRIFT Upgrade?', url: 'https://www.youtube.com/watch?v=qV2CFIpBpl8', note: 'Drift Setup on a stock Futo and a Sentinel ’85, before and after engine, transmission, and turbo upgrades; source transcript supplied to Leonida Racing. Transcript checked December 4, 2026.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'December 8, 2026: Blista ’85 with engine, turbo, and transmission upgrades: Track Racing Setup instead of Street Racing Setup added 0.6 Asphalt Handling and 34 road rating.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'December 20, 2026: a wheel kit from one shop combined with tires from another.' },
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Wheel Kits under Pro Builds on Jason’s ’70 Ganado at Coastal Auto Care: Stock Calibration, Raised Suspension Kit, and Lowered Suspension Kit, with stat and rating previews.' },
       { label: 'EenGamer — I Tested all 17 Wheel Kits in GTA 6', url: 'https://www.youtube.com/watch?v=5oc35fKqtlQ', note: 'Handling of all 17 wheel kits, Street Racing versus Track Racing, and Donk kits in the Ultimate Edition; source transcript supplied to Leonida Racing. Transcript checked November 26, 2026.' },
     ],
