@@ -958,6 +958,17 @@ const subs = [
   }
 
   let sameLap = { state: 'idle', runId: null, hits: [] };
+  // RS-0156: Accept, Verify video and publishing overrides need the "not the same lap" tick when there are matches.
+  function sameLapCleared(run, say = showDecisionMsg) {
+    if (sameLap.runId !== run.run_id || sameLap.state === 'loading') { say('The automated checks are still running. Try again in a moment.', true); return false; }
+    if (sameLap.state === 'error') { say('The same-lap check could not run. Reload the page first.', true); return false; }
+    if (sameLap.hits.length && !document.getElementById('same-lap-ok')?.checked) {
+      say('Another driver has the same lap time. Compare both laps and tick “not the same lap” first.', true);
+      document.getElementById('same-lap-ok')?.focus();
+      return false;
+    }
+    return true;
+  }
   const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const STATUS_TXT = { submitted: 'to review', under_review: 'under review', needs_correction: 'waiting for driver', accepted: 'accepted', rejected: 'rejected', invalidated: 'invalidated' };
   function renderSameLap(run) {
@@ -967,11 +978,12 @@ const subs = [
       slot.innerHTML = `<div class="same-lap is-error"><p>The same-lap check could not run. Reload the page before you accept this lap.</p></div>`;
       return;
     }
-    if (!sameLap.hits.length || run.review_status === 'accepted') { slot.innerHTML = ''; return; }
+    // shown for accepted laps too: Verify video publishes as well (Fausto 21.12.2026)
+    if (!sameLap.hits.length) { slot.innerHTML = ''; return; }
     const rows = sameLap.hits.map((h) => `<li><a href="?run=${encodeURIComponent(h.run_id)}" target="_blank" rel="noopener">${escapeHtml(h.drivers?.display_name ?? 'Unknown driver')}</a>
         · ${escapeHtml([h.vehicles?.make, h.vehicles?.model].filter(Boolean).join(' ') || '—')} · ${formatDate(h.submitted_at)} · ${STATUS_TXT[h.review_status] ?? h.review_status} · <b>${escapeHtml(h.why)}</b></li>`).join('');
     slot.innerHTML = `<div class="same-lap">
-        <p><b>Another driver has the same lap time${sameLap.hits.some((h) => h.why !== 'same time') ? ' or the same evidence' : ''}.</b> Compare both screenshots/videos before you accept: is this really a different lap?</p>
+        <p><b>Another driver has the same lap time${sameLap.hits.some((h) => h.why !== 'same time') ? ' or the same evidence' : ''}.</b> Compare both screenshots/videos before you accept or verify: is this really a different lap?</p>
         <ul>${rows}</ul>
         <label class="same-lap-ok"><input type="checkbox" id="same-lap-ok" /> I compared them: this is not the same lap.</label>
       </div>`;
@@ -1394,6 +1406,12 @@ const subs = [
     if (!run) return;
 
     if (action === 'save-override') {
+      // an override that publishes or verifies needs the same check (Fausto 21.12.2026)
+      const rs = document.getElementById('override-review-status')?.value;
+      const ps = document.getElementById('override-publication-status')?.value;
+      const vt = document.getElementById('override-verification-tier')?.value;
+      const publishes = rs === 'accepted' || vt === 'verified' || ['provisional', 'official'].includes(ps);
+      if (publishes && !sameLapCleared(run, showOverrideMsg)) return;
       await saveOverride(run, actionBtn);
       return;
     }
@@ -1417,15 +1435,7 @@ const subs = [
     const reasonInput = document.getElementById('decision-reason');
     const reason = reasonInput ? reasonInput.value.trim() : '';
 
-    if (action === 'accept_provisional' && sameLap.runId === run.run_id) {
-      if (sameLap.state === 'loading') { showDecisionMsg('The automated checks are still running. Try again in a moment.', true); return; }
-      if (sameLap.state === 'error') { showDecisionMsg('The same-lap check could not run. Reload the page before you accept this lap.', true); return; }
-      if (sameLap.hits.length && !document.getElementById('same-lap-ok')?.checked) {
-        showDecisionMsg('Another driver has the same lap time. Compare both laps and tick “not the same lap” first.', true);
-        document.getElementById('same-lap-ok')?.focus();
-        return;
-      }
-    }
+    if (['accept_provisional', 'verify'].includes(action) && !sameLapCleared(run)) return;
 
     if (['reject', 'invalidate', 'request_correction'].includes(action) && !reason) {
       showDecisionMsg('A reason is required for this action.', true);
