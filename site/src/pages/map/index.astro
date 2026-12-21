@@ -106,7 +106,8 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
         </div>
       </div>
     </aside>
-    <div class="lm-mapwrap"><div id="lm-map" role="application" aria-label="Map of Leonida"></div><div class="lm-count" id="lm-count" aria-live="polite"></div></div>
+    <div class="lm-mapwrap"><div id="lm-map" role="application" aria-label="Map of Leonida"></div><div class="lm-count" id="lm-count" aria-live="polite"></div>
+      <div class="lm-mv" id="lm-mv" hidden><span id="lm-mv-t">Drag the marker to the right spot.</span><label class="lm-tg"><input type="checkbox" id="lm-mv-v" /> Mark as verified</label><button type="button" class="is-p" id="lm-mv-save">Save</button><button type="button" id="lm-mv-cancel">Cancel</button></div></div>
   </section>
   <script type="application/json" id="lm-data" set:html={JSON.stringify({ markers, icons: ICONS, filled: FILLED })} />
   <link rel="stylesheet" href={`${base}vendor/leaflet/leaflet.css`} />
@@ -178,7 +179,9 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const wishes = (o: Item) => (o.c === 'standout' || o.c === 'hidden') && !!o.car && wish.has(o.car) && !owns(o);
   const me = document.getElementById('lm-me') as HTMLInputElement, onlyme = document.getElementById('lm-onlyme') as HTMLInputElement;
   const q = document.getElementById('lm-q') as HTMLInputElement, onlyv = document.getElementById('lm-onlyv') as HTMLInputElement, extra = document.getElementById('lm-extra') as HTMLInputElement;
-  const ACT = '<div class="lm-act"><button type="button" data-share>Copy link</button><button type="button" data-rep>Position wrong?</button></div>';
+  // Moderators can move a marker right on the map (Fausto 21.12.2026). RLS allows updates for moderators only.
+  let isMod = false;
+  const act = () => '<div class="lm-act"><button type="button" data-share>Copy link</button><button type="button" data-rep>Position wrong?</button>' + (isMod ? '<button type="button" data-move>Move</button>' : '') + '</div>';
   function pop(o: Item, back = '') {
     let h = `<div class="lm-pp" data-ref="${esc(o.ref)}">${back}<div class="lm-pk">${esc(o.info?.k ?? LABEL[o.c])}${o.e ? ' · other reported spot' : ''}</div><div class="lm-pn">${esc(o.name)}</div>`;
     h += o.v ? '<span class="lm-st is-v">Verified</span>' : '<span class="lm-st">Unconfirmed</span>';
@@ -187,7 +190,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     if (o.info) h += `<dl class="lm-dl">${o.info.rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
     const links: [string, string][] = [...(o.link ? [['Open car page', o.link] as [string, string]] : []), ...(o.info?.links ?? [])];
     if (links.length) h += `<div class="lm-links">${links.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join('')}</div>`;
-    return h + ACT + '</div>';
+    return h + act() + '</div>';
   }
   const objs = items.map((o) => {
     const m = L.marker(pt(o.x, o.y), { title: o.name, keyboard: true, riseOnHover: true });
@@ -206,7 +209,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     spreadQ = 0;
     const want = new Map<(typeof objs)[number], [number, number]>();
     if (map.getZoom() >= map.getMaxZoom() - 0.5) {
-      const vis = objs.filter((x) => (x.m as any)._icon && map.hasLayer(x.m));
+      const vis = objs.filter((x) => x !== moving && (x.m as any)._icon && map.hasLayer(x.m));
       const pts = vis.map((x) => map.latLngToLayerPoint(x.m.getLatLng()));
       const par = vis.map((_, i) => i);
       const root = (i: number): number => (par[i] === i ? i : (par[i] = root(par[i])));
@@ -322,6 +325,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     }
     const pp = t.closest<HTMLElement>('.lm-pp'); if (!pp) return;
     const ref = pp.dataset.ref!;
+    if (t.closest('[data-move]')) { startMove(ref); return; }
     const share = t.closest<HTMLButtonElement>('[data-share]');
     if (share) {
       const url = linkFor(ref);
@@ -340,7 +344,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     if (t.closest('[data-login]')) {
       getSupabase().auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: linkFor(ref), scopes: 'identify email guilds.join' } }); return;
     }
-    if (t.closest('[data-cancel]')) { t.closest('.lm-rep')!.outerHTML = ACT; }
+    if (t.closest('[data-cancel]')) { t.closest('.lm-rep')!.outerHTML = act(); }
   }, true); // capture: Leaflet stops click bubbling inside popups
   mapEl.addEventListener('submit', async (ev) => {
     const f = (ev.target as HTMLElement).closest<HTMLFormElement>('.lm-rep'); if (!f) return; ev.preventDefault();
@@ -355,6 +359,42 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     if (error) { say(pp, /row-level security/i.test(error.message) ? 'You already have 5 open map reports. Please wait until a moderator has checked them.' : 'Sending failed. Please try again later.', true); btn.disabled = false; return; }
     f.querySelector('label')?.remove(); f.querySelector('textarea')?.remove(); f.querySelector('.lm-act')?.remove();
     say(pp, 'Thanks! A moderator will check this marker.');
+  });
+
+  // ---- Moderator: move a marker (Fausto 21.12.2026) ----
+  // The marker leaves its cluster group while it is moved, then goes back. Game coords = inverse of pt().
+  if (backendConfigured) currentDriverId().then(async (id) => {
+    if (!id) return;
+    const { data } = await getSupabase().from('moderators').select('driver_id').limit(1);
+    isMod = !!data?.length;
+  }).catch(() => {});
+  const mv = document.getElementById('lm-mv')!, mvT = document.getElementById('lm-mv-t')!, mvV = document.getElementById('lm-mv-v') as HTMLInputElement;
+  const mvSave = document.getElementById('lm-mv-save') as HTMLButtonElement;
+  let moving: (typeof objs)[number] | null = null; let from: any = null;
+  const toGame = (ll: any) => ({ x: Math.round((ll.lng * 32 - 16384) * 10) / 10, y: Math.round((16384 + ll.lat * 32) * 10) / 10 });
+  function endMove() {
+    if (!moving) return; const x = moving;
+    x.m.dragging.disable(); map.removeLayer(x.m); x.nd[0] = 0; x.nd[1] = 0; x.draw(); groupFor(x.o.c).addLayer(x.m);
+    moving = null; mv.hidden = true; mvSave.disabled = false;
+  }
+  function startMove(ref: string) {
+    const x = objs.find((y) => y.o.ref === ref); if (!x || !isMod) return;
+    if (moving) { moving.m.setLatLng(from); endMove(); }
+    map.closePopup(); moving = x; from = x.m.getLatLng();
+    groupFor(x.o.c).removeLayer(x.m); x.nd[0] = 0; x.nd[1] = 0; x.draw(); x.m.addTo(map); x.m.dragging.enable();
+    map.setView(from, Math.max(map.getZoom(), map.getMaxZoom() - 1));
+    mvV.checked = x.o.v; mvT.textContent = `Drag “${x.o.name}” to the right spot.`; mv.hidden = false;
+  }
+  document.getElementById('lm-mv-cancel')!.addEventListener('click', () => { if (moving) { moving.m.setLatLng(from); endMove(); } });
+  mvSave.addEventListener('click', async () => {
+    if (!moving) return; const x = moving; mvSave.disabled = true;
+    const g = toGame(x.m.getLatLng());
+    const patch: Record<string, unknown> = { x: g.x, y: g.y };
+    if (mvV.checked && !x.o.v) { patch.status = 'verified'; patch.verified_at = new Date().toISOString(); }
+    const { data, error } = await getSupabase().from('map_markers').update(patch).eq('source_ref', x.o.ref).select('id');
+    if (error || !data?.length) { mvT.textContent = 'Saving failed. Please try again.'; mvSave.disabled = false; return; }
+    x.o.x = g.x; x.o.y = g.y; if (patch.status) x.o.v = true;
+    endMove(); document.getElementById('lm-count')!.textContent = 'Saved. Everyone sees it after the next site build.';
   });
 </script>
 
@@ -434,6 +474,10 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm-dl dd { margin: 0; font-weight: 600; }
   .leaflet-container .lm-pp a { color: var(--lr-orange); }
   .lm-links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .lm-mv { position: absolute; z-index: 1001; left: 50%; top: 52px; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: calc(100% - 24px); background: var(--lr-card); border: 1px solid var(--lr-line-strong); border-radius: 12px; padding: 10px 14px; box-shadow: 0 4px 16px var(--lr-shadow); font-size: 13px; color: var(--lr-text); }
+  .lm-mv[hidden] { display: none; }
+  .lm-mv button { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--lr-line-strong); background: transparent; color: var(--lr-text); font: 600 13px var(--gh-font-body); cursor: pointer; }
+  .lm-mv button.is-p { background: var(--lr-pink); border-color: var(--lr-pink); color: var(--lr-on-pink); }
   .lm-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--lr-line); }
   .lm-act button { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--lr-line-strong); background: transparent; color: var(--lr-text); font: 600 12px var(--gh-font-body); cursor: pointer; }
   .lm-act button:hover { border-color: var(--lr-pink); color: var(--lr-text); }
