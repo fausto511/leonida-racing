@@ -1,0 +1,2 @@
+alter table public.vehicles add column found_unlocked boolean;
+comment on column public.vehicles.found_unlocked is 'Standout: stands unlocked at its spot (security deactivated), so no Key Cloner is needed there. Only set with 2 matching sources (Fausto 18.12.2026, outputs/SECURITY-ABGLEICH-Standouts-2026-12-18.md).';

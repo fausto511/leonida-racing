@@ -1,0 +1,3 @@
+alter table public.vehicles add column if not exists drive_gta6 boolean not null default false;
+comment on column public.vehicles.drive_gta6 is 'true = drive value comes from GTA VI data (2 sources or own check); false = taken over from GTA V (Fausto 17.12.2026)';
+update public.vehicles set drive_gta6 = true where vehicle_id in ('albany-hermes-50','benefactor-schutzen','bf-bandito-77','bravado-bison','bravado-youga-xl-79','declasse-bobcat-500-55','declasse-bobcat-xl-84','declasse-burrito-98','declasse-parkland-71','declasse-picador-72','declasse-yosemite-67','mer-can-outlaw','vapid-marshall','vapid-reclaimer','vapid-riata','vapid-rumpo','vapid-sandking-xl','vapid-speedo','vapid-stanier-g2');

@@ -128,3 +128,22 @@ Zeitstempeln). Abgleich gegen `supabase_migrations.schema_migrations`:
 - `20261201200500_leaderboard_standouts_under_base.sql` als Sonderfall eingetragen (s. oben), nicht umbenannt.
 - Ergebnis: 126 Live-Zeilen, jede hat genau eine Datei `<version>_<name>.sql`; jede übrige Datei steht unter Sonderfälle.
 - Keine Änderung an der Datenbank.
+
+## Abgleich 21.12.2026 (RS-0075, Claude)
+
+- Die tägliche Prüfung (check-migrations) meldete 12 Live-Migrationen ohne Datei. Sie lagen weder auf GitHub noch lokal auf public-mirror und sind aus `schema_migrations.statements` wiederhergestellt; jede Datei byte-genau gegen die Datenbank geprüft (MD5 über `array_to_string(statements, E'\n')`, je 1 Statement-Block):
+  - `20261215110551_vehicle_values_tuning_offroad.sql` (12fbdd37295543ef79b0235bf747efc0, 487 Bytes)
+  - `20261216234843_vehicles_drift_setup.sql` (eed043fd143dd11cbc1125dfdd98748a, 1127 Bytes)
+  - `20261217104807_vehicles_drive_gta6.sql` (c47b706201d736b4436d6d6ad3991011, 700 Bytes)
+  - `20261218010328_create_map_markers.sql` (c4f013d9716bbb306ffbb88b9210843c, 2517 Bytes)
+  - `20261218014227_map_markers_wyman_parking_subtype.sql` (aedec767f15750adac342b0b82b29c1a, 4768 Bytes)
+  - `20261218022650_map_markers_grants.sql` (6f121fb71775eb6ca89171cf80fd5e6a, 127 Bytes)
+  - `20261218031815_map_marker_reports.sql` (b67c1f620b536ce182963899d9bb643b, 2029 Bytes)
+  - `20261218033627_map_marker_reports_handled_by_set_null.sql` (06b33c89d0b4ae29c26bf9a7f598a6dd, 223 Bytes)
+  - `20261218080043_mod_overview_map_reports.sql` (10a530015734cd66f155a9174d0fc57e, 403 Bytes)
+  - `20261218103224_vehicles_found_unlocked.sql` (a80086b4510a25c332cca7c3bf2fdc55, 318 Bytes)
+  - `20261218134534_map_markers_home_category.sql` (0a6dc3ef571cedc5f927266671d05fde, 1225 Bytes)
+  - `20261218135653_map_markers_collectibles.sql` (fd7e8f3f8f735d5189b7c1f3a126c0e9, 16266 Bytes)
+- Keine Datei musste umbenannt werden; keine andere Datei trägt einen dieser Namen.
+- Ergebnis: 154 Live-Zeilen, jede hat genau eine Datei `<version>_<name>.sql`; jede übrige Datei steht unter Sonderfälle.
+- Keine Änderung an der Datenbank.

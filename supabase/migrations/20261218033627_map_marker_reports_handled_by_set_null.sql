@@ -1,0 +1,2 @@
+alter table public.map_marker_reports drop constraint map_marker_reports_handled_by_fkey,
+  add constraint map_marker_reports_handled_by_fkey foreign key (handled_by) references public.drivers(driver_id) on delete set null;

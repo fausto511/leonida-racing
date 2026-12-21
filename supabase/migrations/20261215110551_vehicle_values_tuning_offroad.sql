@@ -1,0 +1,3 @@
+alter table public.vehicle_values drop constraint vehicle_values_tuning_check;
+alter table public.vehicle_values add constraint vehicle_values_tuning_check check (tuning = any (array['stock','tuned','tuned-offroad']));
+comment on constraint vehicle_values_tuning_check on public.vehicle_values is 'Fausto 15.12.2026: stock (standouts: as found/pre-tuned), tuned = track or street racing wheel kit + all performance parts, spoiler, exhaust, tires (kit in method), tuned-offroad = later.';
