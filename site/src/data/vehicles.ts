@@ -277,8 +277,7 @@ export function typicalSell(id: string): { value: number; rk: boolean } | null {
   const list = vehicleSellValues[id];
   if (!list?.length) return null;
   const reg = vehicleValues[id]?.register_cost_gtad?.value;
-  // method 'checked-intact': read off an undamaged car and confirmed (e.g. by video), so the damage rule doesn't apply (Fausto 21.12.2026, Emerus)
-  const regular = list.filter((v) => !isRkSell(v) && (!reg || v.value >= reg * SELL_MIN_SHARE || v.method === 'checked-intact')).map((v) => v.value);
+  const regular = list.filter((v) => !isRkSell(v) && (!reg || v.value >= reg * SELL_MIN_SHARE)).map((v) => v.value);
   if (regular.length) return { value: Math.max(...regular), rk: false };
   const rk = list.filter(isRkSell).map((v) => v.value);
   return rk.length ? { value: Math.max(...rk), rk: true } : null;
