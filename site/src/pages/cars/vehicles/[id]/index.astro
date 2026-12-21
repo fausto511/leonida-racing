@@ -561,7 +561,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
                 : `Hidden ${hiddenVariants.length === 1 ? 'variant' : 'variants'} of the ${vehicle.model}`}</b>
               <span>{' · '}{[
                 standouts.length > 0 ? `${standouts.length} rare ${standouts.length === 1 ? 'version' : 'versions'} in GTA VI` : '',
-                hiddenVariants.length > 0 ? `${hiddenVariants.length} hidden, not a Standout in the game` : '',
+                hiddenVariants.length > 0 ? `${hiddenVariants.length} hidden, not a Standout` : '',
               ].filter(Boolean).join(' · ')}</span>
             </p>
             <div class="vmore-chips">

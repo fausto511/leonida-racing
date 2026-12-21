@@ -135,7 +135,7 @@ const locVideo = s.locationVideoUrl ?? null;
 // Map crop (Fausto 19.12.2026): the car's main marker on our self-hosted GTADB tiles (CC BY 4.0, credited on the crop),
 // built at build time from level-3 tiles (1 px = 1 m), no JS. Click opens /map/ on that marker. Several spots -> main one.
 type MapM = { category: string; x: number; y: number; primary: number; vehicle_id: string; ref: string };
-const mk = ((mapData as { markers: MapM[] }).markers ?? []).filter((m) => m.category === 'standout' && m.vehicle_id === s.id)
+const mk = ((mapData as { markers: MapM[] }).markers ?? []).filter((m) => (m.category === 'standout' || m.category === 'hidden') && m.vehicle_id === s.id)
   .sort((a, b) => b.primary - a.primary)[0] ?? null;
 const CROP_W = 880, CROP_H = 560, TILE = 1024;
 const mapCrop = mk ? (() => {
@@ -309,7 +309,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
           {mapCrop ? (
             <a class="so-map so-crop" href={mapCrop.href} aria-label={`Open ${s.model} on the Leonida map`}>
               {mapCrop.tiles.map((t) => <img src={t.src} alt="" loading="lazy" decoding="async" style={`left:${t.l.toFixed(3)}%;top:${t.t.toFixed(3)}%;width:${(TILE / CROP_W * 100).toFixed(3)}%;height:${(TILE / CROP_H * 100).toFixed(3)}%`} />)}
-              <span class="so-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.000 8.000 L5.600 5.700 Q6.700 4.000 8.300 4.000 L15.700 4.000 Q17.300 4.000 18.400 5.700 L20.000 8.000 L20.400 7.200 L22.200 7.200 Q23.000 7.200 23.000 8.000 Q23.000 8.800 22.200 8.800 L20.800 8.800 L22.000 10.200 Q22.600 10.900 22.600 12.000 L22.600 18.500 Q22.600 19.200 21.900 19.200 L19.700 19.200 Q19.000 19.200 19.000 18.500 L19.000 17.400 L5.000 17.400 L5.000 18.500 Q5.000 19.200 4.300 19.200 L2.100 19.200 Q1.400 19.200 1.400 18.500 L1.400 12.000 Q1.400 10.900 2.000 10.200 L3.200 8.800 L1.800 8.800 Q1.000 8.800 1.000 8.000 Q1.000 7.200 1.800 7.200 L3.600 7.200 ZM5.600 9.300 L7.400 6.400 Q8.000 5.600 9.000 5.600 L15.000 5.600 Q16.000 5.600 16.600 6.400 L18.400 9.300 ZM3.100 11.000 L8.200 12.600 L7.000 13.500 L4.000 12.900 Q3.100 12.700 3.100 11.000 Z M20.900 11.000 L15.800 12.600 L17.000 13.500 L20.000 12.900 Q20.900 12.700 20.900 11.000 ZM9.200 14.200 L14.800 14.200 L14.800 15.800 L9.200 15.800 Z"/></svg></span>
+              <span class={`so-pin${hidden ? ' hid' : ''}`} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.000 8.000 L5.600 5.700 Q6.700 4.000 8.300 4.000 L15.700 4.000 Q17.300 4.000 18.400 5.700 L20.000 8.000 L20.400 7.200 L22.200 7.200 Q23.000 7.200 23.000 8.000 Q23.000 8.800 22.200 8.800 L20.800 8.800 L22.000 10.200 Q22.600 10.900 22.600 12.000 L22.600 18.500 Q22.600 19.200 21.900 19.200 L19.700 19.200 Q19.000 19.200 19.000 18.500 L19.000 17.400 L5.000 17.400 L5.000 18.500 Q5.000 19.200 4.300 19.200 L2.100 19.200 Q1.400 19.200 1.400 18.500 L1.400 12.000 Q1.400 10.900 2.000 10.200 L3.200 8.800 L1.800 8.800 Q1.000 8.800 1.000 8.000 Q1.000 7.200 1.800 7.200 L3.600 7.200 ZM5.600 9.300 L7.400 6.400 Q8.000 5.600 9.000 5.600 L15.000 5.600 Q16.000 5.600 16.600 6.400 L18.400 9.300 ZM3.100 11.000 L8.200 12.600 L7.000 13.500 L4.000 12.900 Q3.100 12.700 3.100 11.000 Z M20.900 11.000 L15.800 12.600 L17.000 13.500 L20.000 12.900 Q20.900 12.700 20.900 11.000 ZM9.200 14.200 L14.800 14.200 L14.800 15.800 L9.200 15.800 Z"/></svg></span>
               <span class="so-play-l" aria-hidden="true">Open on the map</span>
               <span class="so-attr">Map: GTADB.ORG (CC BY 4.0)</span>
             </a>
@@ -822,6 +822,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .so-crop { position: relative; aspect-ratio: 880 / 560; }
   .so-crop img { position: absolute; display: block; max-width: none; }
   .so-pin { position: absolute; left: 50%; top: 50%; z-index: 1; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: #F2CC3A; color: #14141F; border: 1.5px solid rgba(20, 20, 31, .55); box-shadow: 0 2px 6px var(--lr-shadow); display: grid; place-items: center; } /* same yellow plate as on /map/ */
+  .so-pin.hid { background: #E8DDA8; } /* hidden variant plate, as on /map/ */
   .so-pin svg { width: 25px; height: 25px; fill: currentColor; fill-rule: evenodd; }
   .so-attr { position: absolute; right: 0; bottom: 0; z-index: 1; padding: 2px 6px; font-size: 11px; color: var(--lr-muted); background: var(--lr-dark-80); border-top-left-radius: 4px; }
   .so-crop:hover .so-play-l { color: var(--lr-text); text-decoration: underline; text-underline-offset: 3px; }
