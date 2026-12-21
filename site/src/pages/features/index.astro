@@ -2,6 +2,7 @@
 // Features page (RS-0127, Fausto 15.11.2026): everything a free account can do, so search engines and
 // AI assistants can see the full feature set. Linked from the footer (More) and the phone menu for guests.
 // Facts checked against the code on 15.11.2026 (account/*, community/*, discord/*, RoleApply, VerifyRequest).
+// 21.12.2026 (Fausto): added Trophies, Map, Labs, Lap Analyzer, Racing License card; PS5 or Xbox; PSN or Xbox name.
 // COPY STATUS: Codex review 15.11. (Codex Zuarbeit/Features-Seite-Review-2026-11-15.md) applied 16.11. with Claude's
 // counter-proposals, all approved by Fausto 16.11. (DEC-0088/0103).
 // Time Attack note: Fausto 16.11. -- submissions open on launch day; the date-based note stays.
@@ -46,6 +47,8 @@ const I = {
   trash: 'M3 6h18 M8 6V4h8v2 M6 6l1 15h10l1-15',
   flag: 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528', // Lucide flag
   award: 'm15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526 M18 8a6 6 0 1 1-12 0a6 6 0 0 1 12 0', // Lucide award
+  medal: 'M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15 M11 12 5.12 2.2 M13 12l5.88-9.8 M8 7h8 M17 17a5 5 0 1 1-10 0a5 5 0 0 1 10 0', // Lucide medal
+  idcard: 'M16 10h2 M16 14h2 M6.17 15a3 3 0 0 1 5.66 0 M11 11a2 2 0 1 1-4 0a2 2 0 0 1 4 0 M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', // Lucide id-card
   parking: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M9 17V7h4a3 3 0 0 1 0 6H9',
 };
 
@@ -65,17 +68,21 @@ const sections: Section[] = [
     { t: 'Car ratings', c: 'Rate GTA VI cars. Each car shows the average rating once enough players have rated it.', href: 'cars/', go: 'Browse cars', i: I.star },
   ] },
   { id: 'laps', h: 'Lap times', tone: 'pink', cards: [
-    { t: 'Time Attack', c: `Submit your lap at Gellhorn International Raceway with a results screenshot or a full lap video. A moderator checks it before it goes live on the leaderboard.${taNote}`, href: 'time-attack/submit/', go: 'Submit a lap', i: I.timer },
+    { t: 'Time Attack', c: `Submit your lap at Gellhorn International Raceway on PS5 or Xbox with a results screenshot or a full lap video. A moderator checks it before it goes live on the leaderboard.${taNote}`, href: 'time-attack/submit/', go: 'Submit a lap', i: I.timer },
     // Seasons + Driver Badge (Fausto 14.12.2026). COPY: Claude placeholders -> Codex (DEC-0088).
     { t: 'Time Attack Seasons', c: 'Every two weeks, one car class goes head to head at Gellhorn. Your fastest video-verified lap in that class goes on the season board, and the fastest driver takes the title.', href: 'time-attack/seasons/', go: 'See the current season', i: I.flag },
     { t: 'Driver Badge', c: 'Every driver with an accepted lap gets a badge next to their name. The number counts the cars you’ve set a lap with. The colour shows how you stack up against other drivers in those cars.', href: 'time-attack/gellhorn-international-raceway/', go: 'See the leaderboard', i: I.award },
     { t: 'My records', c: 'Your personal best for each car you’ve submitted a lap with.', href: 'account/laps/', go: 'Open My records', i: I.trophy },
     { t: 'My submissions', c: 'Every lap you’ve sent, including the ones still in review.', list: ['Correct a lap when asked, or withdraw it before review', 'Add a video later'], href: 'account/laps/', go: 'Open My submissions', i: I.list },
+    // Trophies (DEC-0287 sharing; added to Features 21.12.2026, Fausto). COPY: Claude placeholder -> Codex (DEC-0088).
+    { t: 'Trophies', c: 'Earn trophies for your laps, pace, seasons, garage and crews. See what’s next, and share your collection or a single trophy as an image.', href: 'account/trophies/', go: 'Open My trophies', i: I.medal },
   ] },
   { id: 'discord', h: 'Discord', intro: 'The site and our Discord server work together.', tone: 'discord', cards: [
     { t: 'Sign up from Discord', c: 'Published events appear as cards in #events. Hit I’m in to sign up through your linked account.', href: 'discord/', go: 'See the server', i: I.check },
     { t: 'Find Players', c: 'Start a search in #lfg for a race, cruise, car meet or photo session. The bot opens a temporary voice channel for your group.', href: 'discord/', go: 'See the server', i: I.search },
     { t: '/car and /compare', c: 'Look up car data and compare cars right in Discord.', href: 'discord/bot/', go: 'See the commands', i: I.term },
+    // Racing License (RS-0159, DEC-0290; Fausto 21.12.2026: small extra, own card in the Discord section). COPY: Claude placeholder -> Codex.
+    { t: 'Racing License', c: 'A small extra on our server: type /license and the bot prints your own Racing License with your licence number and stats. New members get theirs when they join.', href: 'discord/', go: 'See the server', i: I.idcard },
     { t: 'Event bot for your server', c: 'Add the Leonida Racing bot to your own server and pick a feed: events, new cars, records or videos.', href: 'discord/bot/', go: 'Add the bot', i: I.bot },
     { t: '!car in your stream chat', c: 'Streamers can add a !car command with Nightbot or StreamElements.', href: 'discord/bot/', go: 'Set it up', i: I.video },
   ] },
@@ -92,7 +99,7 @@ const sections: Section[] = [
   ] },
   { id: 'account', h: 'Your account', tone: 'soft', cards: [
     { t: 'Discord login', c: 'No new password. You also join our Discord server automatically.', href: 'discord/', go: 'About the server', i: I.lock },
-    { t: 'Display name', c: 'The name shown on leaderboards, crews and events. Add your PSN name if you like.', href: 'account/settings/', go: 'Open Settings', i: I.user },
+    { t: 'Display name', c: 'The name shown on leaderboards, crews and events. Add your PSN name or Xbox gamertag if you like.', href: 'account/settings/', go: 'Open Settings', i: I.user },
     { t: 'km/h or mph', c: 'Pick the units you’re used to.', href: 'account/settings/', go: 'Open Settings', i: I.gauge },
     { t: 'Verified badge', c: 'Known in the scene? Request a verified badge in Settings. Crew leaders can request one for their crew.', href: 'account/settings/', go: 'Request it', i: I.shield },
     { t: 'Delete your account', c: 'Deletes your login, garage, crews and other personal data. Published lap times stay on the leaderboard as Deleted driver.', href: 'account/settings/', go: 'Open Settings', i: I.trash },
@@ -120,6 +127,10 @@ const open = [
   { t: 'Gellhorn guide', c: 'Every race at the track with buy-ins, rentals, ratings, and prizes.', href: 'guide/gellhorn-motorsports-park/' },
   { t: 'Real-life cars', c: 'Which real car each GTA VI car is modeled on.', href: 'cars/real-life-cars/' },
   { t: 'Guide', c: 'Sourced overview of GTA VI cars, tuning, garages, and racing.', href: 'guide/' },
+  // Added 21.12.2026 (Fausto): map, labs, lap analyzer. Claude placeholders -> Codex (DEC-0088).
+  { t: 'Leonida Map', c: 'Standout vehicles, mod shops, race venues, garages and more on one map, with search and filters.', href: 'map/' },
+  { t: 'Leonida Labs', c: 'Controlled car tests with the method, the raw data and what each test doesn’t prove.', href: 'labs/' },
+  { t: 'Lap Analyzer', c: 'Pick your Gellhorn Time Trial video and compare all 26 sectors with the world record. Runs in your browser.', href: 'time-attack/lap-analyzer/' },
 ];
 
 const jump = [...sections.map((s) => ({ id: s.id, h: s.h })), { id: 'faq', h: 'FAQ' }, { id: 'open', h: 'No account needed' }];
