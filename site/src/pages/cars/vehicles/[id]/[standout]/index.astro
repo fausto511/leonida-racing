@@ -148,6 +148,7 @@ const mapCrop = mk ? (() => {
   return tiles.length ? { tiles, href: `${base}map/?m=${encodeURIComponent(mk.ref)}` } : null;
 })() : null;
 const hasLoc = Boolean(loc || area || mapCrop);
+// Indexing (Fausto 21.12.2026): only with an area or location text; a map marker alone shows the crop but keeps the page noindex.
 // what you need (Fausto 03.12.2026): Key Cloner from its own column first, then location_needs
 const needs = [...(s.keyCloner ? ['Key Cloner'] : []), ...(s.locationNeeds ?? []).filter((n) => !(s.keyCloner && /key cloner/i.test(n)))];
 const locMap = s.locationMap ? `${base}images/locations/${s.id}.webp` : null;
@@ -223,7 +224,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   brandSuffix={false}
   description={metaDescription}
   section="garage"
-  noindex={!hasLoc}
+  noindex={!(loc || area)}
   jsonLd={jsonLd}
   {...(photo ? { ogImage: `images/vehicles/${s.id}-1280.webp`, ogImageAlt: photoAlt, ogImageWidth: 1280, ogImageHeight: 720 } : {})}
   breadcrumbs={[{ name: 'Cars', path: 'cars/' }, ...(classLink ? [{ name: cls, path: classLink }] : []), { name: baseName, path: `cars/vehicles/${baseCar.id}/` }, { name: s.model, path: pageHref }]}
