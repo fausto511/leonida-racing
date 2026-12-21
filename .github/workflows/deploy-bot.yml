@@ -13,6 +13,7 @@ name: Deploy Discord bot to Supabase
 # Alle laufen mit verify_jwt = false (Discord signiert selbst; Cron ruft
 # discord-dispatch ohne Login auf; chat-car ist öffentlich für Chat-Bots) – wie live.
 # chat-car seit 23.11.2026 dabei (Fausto, DEC-0247).
+# racing-license seit 21.12.2026 dabei (Racing License, RS-0159); prüft selbst Job-Token bzw. Service-Key.
 #
 # Ablauf: geänderte Funktion ermitteln → Syntax prüfen (esbuild, nur Parsen)
 # → hochladen. Schlägt die Prüfung fehl, wird nichts hochgeladen.
@@ -25,12 +26,13 @@ on:
       - 'supabase/functions/discord-interactions/**'
       - 'supabase/functions/discord-dispatch/**'
       - 'supabase/functions/chat-car/**'
+      - 'supabase/functions/racing-license/**'
   workflow_dispatch:
     inputs:
       function:
         description: 'Which function to deploy'
         type: choice
-        options: [both, discord-interactions, discord-dispatch, chat-car]
+        options: [both, discord-interactions, discord-dispatch, chat-car, racing-license]
         default: both
 
 permissions:
@@ -56,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ALL="discord-interactions discord-dispatch chat-car"
+          ALL="discord-interactions discord-dispatch chat-car racing-license"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             choice="${{ github.event.inputs.function }}"
             if [ "$choice" = "both" ]; then list="$ALL"; else list="$choice"; fi

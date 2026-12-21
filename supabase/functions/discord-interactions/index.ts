@@ -29,6 +29,7 @@
 // the reply shows them in the user's own time zone. Named like /create-event (not "/event edit", because
 // /event already takes an event option and can't also have subcommands).
 // /ping (DEC-0129, 15.10.2026): official server only (registered as a guild command).
+// /license (RS-0159, 21.12.2026): official server only; card rendered by the edge function racing-license.
 // Verified Event Host pings Event / Playlist / LFG Pings in #events or #playlists;
 // allowed_mentions limits the ping to exactly that role (never @everyone/@here).
 // Role picker (15.10.2026, replaces Discord onboarding): select menus in #roles,
@@ -94,6 +95,11 @@ const GUILD_COMMANDS = [
       { type: 3, name: "audience", description: "Who should get the ping?", required: true, choices: Object.entries(PING_TARGETS).map(([value, t]) => ({ name: t.label, value })) },
       { type: 3, name: "message", description: "What do you want them to know?", required: true, max_length: 500 },
     ] },
+  // Racing License (RS-0159): the number is the member number on this server, so official server only.
+  { name: "license", description: "Show your Leonida Racing Racing License", dm_permission: false },
+  // Staff only (Manage Server; Discord hides it from everyone else, server admins can add roles under Integrations).
+  { name: "license-for", description: "Show the Racing License of another member (staff)", dm_permission: false, default_member_permissions: "32",
+    options: [{ type: 6, name: "driver", description: "Whose licence?", required: true }] },
 ];
 
 // Classes for /leaderboard (same as vehicles.classes / the website's class chips).
@@ -165,7 +171,7 @@ const COMMANDS = [
     ] }] },
 ];
 // Bump whenever COMMANDS changes -> re-registered automatically after deploy.
-const COMMANDS_VERSION = "2026-11-23.1"; // /leaderboard class choices = in-game types (DEC-0253)
+const COMMANDS_VERSION = "2026-12-21.2"; // /license on the official server (RS-0159)
 
 // ---------- helpers ----------
 const hex = (h: string) => new Uint8Array(h.match(/.{1,2}/g)!.map((b) => parseInt(b, 16)));
@@ -561,6 +567,31 @@ function deferPublic(i: any, work: () => Promise<Record<string, unknown>>) {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ components: [], allowed_mentions: { parse: [] }, ...out }),
     });
   })());
+  return json({ type: 5 });
+}
+
+// ---------- /license (RS-0159) ----------
+// Public deferred reply; the card is rendered by the edge function racing-license (resvg, fonts), which fills
+// the reply through the interaction token. Kept out of this function so its cold start stays small.
+// /license = always the caller's own card. /license-for = any member, staff only (checked here as well,
+// not only by Discord's command permissions).
+function cmdLicense(i: any, forOther = false) {
+  let user = i.member?.user ?? i.user;
+  let member = i.member;
+  if (forOther) {
+    if (!canManage(i)) return ephemeral("Only staff can show another member's licence. Use /license for your own.");
+    const id = String(i.data?.options?.find((o: any) => o.name === "driver")?.value ?? "");
+    user = i.data?.resolved?.users?.[id];
+    member = i.data?.resolved?.members?.[id];
+    if (!user?.id || !member) return ephemeral("That member isn't on this server.");
+    if (user.bot) return ephemeral("Bots don't get a licence.");
+  }
+  if (!user?.id) return ephemeral("This command only works on the Leonida Racing server.");
+  bg(fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/racing-license`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
+    body: JSON.stringify({ render: { token: i.token, user, member: member ? { nick: member.nick ?? null, avatar: member.avatar ?? null, joined_at: member.joined_at ?? null } : null } }),
+  }).then(async (r) => { if (!r.ok) console.log("racing-license", r.status, (await r.text()).slice(0, 200)); }));
   return json({ type: 5 });
 }
 
@@ -1368,6 +1399,8 @@ Deno.serve(async (req) => {
         case "help": return cmdHelp(i);
         case "leonida": return await cmdLeonida(i);
         case "ping": return await cmdPing(i);
+        case "license": return cmdLicense(i);
+        case "license-for": return cmdLicense(i, true);
       }
     }
     return ephemeral("This action isn't available yet.");
