@@ -87,7 +87,7 @@ const soSets = [
   ...TUNE_SETS.map((t) => ({ key: t.key as string, label: t.label as string, sub: t.sub as string,
     sv: (standoutValuesByTuning[t.key]?.[s.id] ?? {}) as Record<string, any>, bv: (vehicleValuesByTuning[t.key]?.[baseCar.id] ?? {}) as Record<string, any>,
     vs: 'vs base', legend: `${baseCar.model} ${t.label.toLowerCase()}` })),
-].filter((m, i) => i === 0 || Object.keys(m.sv).length > 0);
+].filter((m, i) => i === 0 || STAT_ROWS.some((r) => num(m.sv[r.key]) != null)); // switch only for the stat bars (Fausto 21.12.2026)
 const soRows = soSets.map((m) => STAT_ROWS.map((r) => {
   const value = num(m.sv[r.key]); const ref = num(m.bv[r.key]);
   return { value, ref, diff: value != null && ref != null ? Math.round((value - ref) * 10) / 10 : null };
@@ -95,15 +95,15 @@ const soRows = soSets.map((m) => STAT_ROWS.map((r) => {
 const soTuneAt = soSets.length > 1 ? 1 : -1;
 // ---- facts box, same rows and order as regular car pages (Fausto 17.12.2026) ----
 // The standout's own value when we have one, otherwise the base car's (they are the same on almost every standout).
-const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), no nitrous';
+const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), fully upgraded, no nitrous';
 const SPEED_TIP = 'Highest speed in the vehicle menu after a full-throttle run on the airport runway, fully upgraded, nitrous allowed to reach top speed'; // Fausto 21.12.2026: menu value is the standard
-const soFacts = soSets.map((m) => {
-  const sp = num(m.sv.top_speed_mph) ?? num(m.bv.top_speed_mph);
-  const q0 = num(m.sv.quarter_mile_s) ?? num(m.bv.quarter_mile_s);
-  return { sp, q: q0 == null ? null : Math.round(q0 * 10) / 10 };
-});
-const soAnySpeed = soFacts.some((f) => f.sp != null);
-const soAnyQm = soFacts.some((f) => f.q != null);
+// Top speed + quarter mile: the standout's own fully tuned values only (DEC-0292, Fausto 21.12.2026). No fallback to the
+// base car: tuned standouts can go past it (Black Widow 909 vs. 906), so the base car's figure would not be this car's.
+const soTuned = (standoutValuesByTuning['tuned']?.[s.id] ?? {}) as Record<string, any>;
+const soSp = num(soTuned.top_speed_mph);
+const soQ = num(soTuned.quarter_mile_s);
+const soAnySpeed = soSp != null;
+const soAnyQm = soQ != null;
 const soDrive = baseCar.drive && baseCar.drive !== 'n/a' ? baseCar.drive : null;
 const soSeatsText = s.seats != null ? String(s.seats)
   : !baseCar.seats ? notRecorded
@@ -350,15 +350,17 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
           <h2 class="lr-h2 vsec-title display">{s.model} by the numbers</h2>
           {soSets.map((m, si) => <p class="vsec-sub" data-m={m.key} hidden={si > 0}>{m.sub}</p>)}
         </div>
-        <div class="vst-meta">{soSets.length > 1
-          ? <div class="vst-sw" role="group" aria-label="Values">{soSets.map((m, si) => <button type="button" data-set={m.key} aria-pressed={si === 0 ? 'true' : 'false'}>{m.label}</button>)}</div>
-          : <span class="vst-tag">Pre-tuned</span>}</div>
       </div>
       <div class="vst">
         <div class="vst-card">
           <div class="vst-h">
             <h3>Stats</h3>
-            {soSets.map((m, si) => soRows[si].some((r) => r.ref != null) && <span class="vst-legend" data-m={m.key} hidden={si > 0}><i aria-hidden="true"></i>{m.legend}</span>)}
+            <div class="vst-h-r">
+              {soSets.map((m, si) => soRows[si].some((r) => r.ref != null) && <span class="vst-legend" data-m={m.key} hidden={si > 0}><i aria-hidden="true"></i>{m.legend}</span>)}
+              {soSets.length > 1
+                ? <div class="vst-sw" role="group" aria-label="Stat values">{soSets.map((m, si) => <button type="button" data-set={m.key} aria-pressed={si === 0 ? 'true' : 'false'}>{m.label}</button>)}</div>
+                : <span class="vst-tag">Pre-tuned</span>}
+            </div>
           </div>
           <dl class:list={['vst-rows', { 'has-tune': soTuneAt > 0 }]}>
             {STAT_ROWS.map((row, ri) => { const pre = soRows[0][ri].value; const tune = soTuneAt > 0 ? soRows[soTuneAt][ri].value : null; const gain = tune != null && pre != null && tune > pre ? tune - pre : null; const drop = tune != null && pre != null && tune < pre ? pre - tune : null; return (
@@ -377,8 +379,8 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         </div>
         <div class="vst-side">
           <dl class="vst-facts">
-            {soAnySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{soFacts.map((f, si) => <span data-m={soSets[si].key} hidden={si > 0}>{f.sp != null ? <Fragment set:html={speedHtml(f.sp)} /> : '–'}</span>)}</dd></div>}
-            {soAnyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{soFacts.map((f, si) => <span data-m={soSets[si].key} hidden={si > 0}>{f.q != null ? `${f.q.toFixed(1)} s` : '–'}</span>)}</dd></div>}
+            {soAnySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span> <span class="vs-cond">· tuned</span></dt><dd><Fragment set:html={speedHtml(soSp!)} /></dd></div>}
+            {soAnyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span> <span class="vs-cond">· tuned</span></dt><dd>{soQ!.toFixed(2)} s</dd></div>}
             <div><dt>{baseCar.driveGta6 ? 'Drive' : <span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span>}</dt><dd class:list={{ 'is-tba': !soDrive }}>{soDrive ?? notRecorded}</dd></div>
             <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': soDrift == null }}>{soDrift === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : soDrift === false ? 'Not available' : 'Not found so far'}</dd></div>
             <div><dt>Seats</dt><dd class:list={{ 'is-tba': !soSeatsKnown }}>{soSeatsText}</dd></div>
@@ -694,6 +696,8 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .vst-card { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 20px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
   .vst-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .vst-h h3 { margin: 0; font-size: 20px; font-weight: 700; }
+  .vst-h-r { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; } /* switch sits on the stats card: it only switches the bars (Fausto 21.12.2026) */
+  .vst-h { align-items: center; }
   .vst-legend { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--lr-muted); white-space: nowrap; }
   .vst-legend i { display: inline-block; width: 2px; height: 14px; border-radius: 1px; background: var(--lr-muted); }
   .vst-rows { margin: 0; display: flex; flex-direction: column; gap: 18px; }
