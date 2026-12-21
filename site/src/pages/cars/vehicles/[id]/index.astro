@@ -148,6 +148,15 @@ const tf = (() => {
   const qr = q == null ? null : 1 + classCars.filter((v) => { const t = q1(v.id); return t != null && t < q; }).length;
   return { sp, spN: spCars.length, spRank, q, qn, qr };
 })();
+// Stats table columns (Fausto 21.12.2026): value + rank per set; a rank column only when the card has a rank in that set.
+const rankCol = valueSets.map((_, si) => setRows[si].some((r) => r.rank != null));
+const RATING_ROWS = [{ key: 'rating_road', label: 'Road rating' }, { key: 'rating_offroad', label: 'Off-road rating' }];
+const ratingRows = tuneAt > 0 ? RATING_ROWS.map((r) => ({ ...r, cells: valueSets.map((m) => { const value = valOf(vehicle.id, r.key, m.map); return { value, ...classInfo(r.key, value, m.map) }; }) }))
+  .filter((r) => r.cells.slice(1).some((c) => c.value != null)) : [];
+ratingRows.forEach((r) => r.cells.forEach((c, si) => { if (c.rank != null) rankCol[si] = true; }));
+const colsD = ['150px', 'minmax(0, 1fr)', ...valueSets.flatMap((_, si) => [si === 0 ? '44px' : '44px', ...(rankCol[si] ? ['76px'] : [])])].join(' ');
+const colsM = ['minmax(0, 1fr)', ...(rankCol[0] ? ['auto'] : []), '44px', ...(valueSets.length > 1 ? ['44px'] : [])].join(' ');
+const statsSub = valueSets.length > 1 ? `In-game values, stock and ${valueSets.slice(1).map((m) => m.key === 'tuned' ? 'fully tuned' : 'tuned for off-road').join(' and ')}.` : valueSets[0].sub;
 const anySpeed = tf.sp != null;
 const anyQm = tf.q != null;
 const ratingTiles = [
@@ -404,7 +413,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           <div class="vsec-titles">
             <p class="eyebrow">In-game stats</p>
             <h2 class="lr-h2 vsec-title display">{vehicle.model} by the numbers</h2>
-            {valueSets.map((m, si) => <p class="vsec-sub" data-m={m.key} hidden={si > 0}>{m.sub}</p>)}
+            <p class="vsec-sub">{statsSub}</p>
           </div>
           <div class="vst-meta">
             {statsAt && <span class="vst-upd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Stats updated <time datetime={statsAt}>{statsDate}</time></span>}
@@ -416,24 +425,33 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
               <h3>Stats</h3>
               <div class="vst-h-r">
                 {showAvg && <span class="vst-legend"><i aria-hidden="true"></i>{cls} average</span>}
-                {valueSets.length > 1
-                  ? <div class="vst-sw" role="group" aria-label="Stat values">{valueSets.map((m, si) => <button type="button" data-set={m.key} aria-pressed={si === 0 ? 'true' : 'false'}>{m.label}</button>)}</div>
-                  : <span class="vst-tag">Stock</span>}
+                {valueSets.length === 1 && <span class="vst-tag">Stock</span>}
               </div>
             </div>
-            <dl class:list={['vst-rows', { 'has-tune': tuneAt > 0 }]}>
-              {STAT_ROWS.map((row, ri) => { const tune = tuneAt > 0 ? setRows[tuneAt][ri].value : null; const stock = setRows[0][ri].value; const gain = tune != null && stock != null && tune > stock ? tune - stock : null; const drop = tune != null && stock != null && tune < stock ? stock - tune : null; return (
+            <dl class="vst-rows" style={`--cols:${colsD};--cols-m:${colsM}`}>
+              {valueSets.length > 1 && (
+                <div class="vst-row vst-hd" aria-hidden="true">
+                  <dt></dt><dd class="vst-sp"></dd>
+                  {valueSets.map((m, si) => <><dd class:list={['vst-v', `s${si}`]}>{m.label}</dd>{rankCol[si] && <dd class:list={['vst-rk', `s${si}`]}></dd>}</>)}
+                </div>
+              )}
+              {STAT_ROWS.map((row, ri) => { const tune = tuneAt > 0 ? setRows[tuneAt][ri].value : null; const stock = setRows[0][ri].value; const gain = tune != null && stock != null && tune > stock; const drop = tune != null && stock != null && tune < stock; return (
                 <div class="vst-row">
                   <dt>{row.label}</dt>
                   <dd class="vst-bar" aria-hidden="true">
-                    {gain != null && <span class="vst-ext" data-m="stock" style={`width:${tune! * 10}%`}></span>}
-                    {setRows.map((rows, si) => rows[ri].value != null && <span class="vst-fill" data-m={valueSets[si].key} hidden={si > 0} style={`width:${rows[ri].value! * 10}%`}></span>)}
-                    {drop != null && <span class="vst-loss" data-m="stock" style={`left:${tune! * 10}%;width:${drop * 10}%`}></span>}
-                    {setRows.map((rows, si) => rows[ri].avg != null && <span class="vst-avg" data-m={valueSets[si].key} hidden={si > 0} style={`left:${(rows[ri].avg! * 10).toFixed(1)}%`}></span>)}
+                    {gain && <span class="vst-ext" style={`width:${tune! * 10}%`}></span>}
+                    {stock != null && <span class="vst-fill" style={`width:${stock * 10}%`}></span>}
+                    {drop && <span class="vst-loss" style={`left:${tune! * 10}%;width:${(stock! - tune!) * 10}%`}></span>}
+                    {setRows[0][ri].avg != null && <span class="vst-avg" style={`left:${(setRows[0][ri].avg! * 10).toFixed(1)}%`}></span>}
                   </dd>
-                  <dd class="vst-v tnum">{setRows.map((rows, si) => { const r = rows[ri]; return <span data-m={valueSets[si].key} hidden={si > 0} class:list={{ 'is-top': r.top, 'is-tba': r.value == null }}>{r.value != null ? r.value.toFixed(1) : '–'}{si === 0 && gain != null && <em class="vst-gain">+{gain.toFixed(1)}</em>}{si === 0 && drop != null && <em class="vst-drop">−{drop.toFixed(1)}</em>}</span>; })}</dd>
-                  <dd class="vst-rk">{setRows.map((rows, si) => { const r = rows[ri]; return <span data-m={valueSets[si].key} hidden={si > 0}>{r.rank != null ? `#${r.rank} of ${r.n}` : ''}</span>; })}</dd>
+                  {setRows.map((rows, si) => { const r = rows[ri]; return <><dd class:list={['vst-v tnum', `s${si}`, { 'is-top': si === 0 && r.top, 'is-t': si === 1 && valueSets[si].key === 'tuned', 'is-o': valueSets[si].key === 'tuned-offroad', 'is-tba': r.value == null }]}>{r.value != null ? r.value.toFixed(1) : '–'}</dd>{rankCol[si] && <dd class:list={['vst-rk', `s${si}`]}>{r.rank != null ? `#${r.rank} of ${r.n}` : ''}</dd>}</>; })}
                 </div>); })}
+              {ratingRows.map((row, i) => (
+                <div class:list={['vst-row', { 'vst-rt-row': i === 0 }]}>
+                  <dt>{row.label}</dt><dd class="vst-sp"></dd>
+                  {row.cells.map((c, si) => <><dd class:list={['vst-v tnum', `s${si}`, { 'is-t': si === 1 && valueSets[si].key === 'tuned', 'is-o': valueSets[si].key === 'tuned-offroad', 'is-tba': c.value == null }]}>{c.value != null ? String(Math.round(c.value)) : '–'}</dd>{rankCol[si] && <dd class:list={['vst-rk', `s${si}`]}>{c.rank != null ? `#${c.rank} of ${c.n}` : ''}</dd>}</>)}
+                </div>
+              ))}
             </dl>
           </div>
           <div class="vst-side">
@@ -842,21 +860,24 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-card { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 20px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
   .vst-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .vst-h h3 { margin: 0; font-size: 20px; font-weight: 700; }
-  .vst-h-r { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; } /* switch sits on the stats card: it only switches the bars (Fausto 21.12.2026) */
   .vst-h { align-items: center; }
   .vst-legend { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--lr-muted); white-space: nowrap; }
   .vst-legend i { display: inline-block; width: 2px; height: 14px; border-radius: 1px; background: var(--lr-muted); }
+  /* Stats table (Fausto 21.12.2026, variant C): no switch; one value column per set (Stock | Tuned | Off-road), each with
+     its rank or comparison. Bars show stock, the first tune as a pink extension or a grey loss. Ratings as extra rows. */
   .vst-rows { margin: 0; display: flex; flex-direction: column; gap: 18px; }
-  .vst-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px 84px; align-items: center; gap: 8px 16px; }
-  .vst-rows.has-tune .vst-row { grid-template-columns: 150px minmax(0, 1fr) 84px 84px; }
+  .vst-row { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 8px 14px; }
+  .vst-row.vst-hd { margin-bottom: -8px; }
+  .vst-hd dd, .vst-hd dt { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lr-muted); }
+  .vst-hd .vst-v, .vst-hd .vst-rk { font-size: 12px; font-weight: 600; white-space: nowrap; justify-self: end; }
+  .vst-hd .vst-rk { justify-self: start; }
+  .vst-row.vst-rt-row { padding-top: 14px; border-top: 1px solid var(--lr-line-soft); }
+  .vst-hd .vst-v.s1 { color: var(--lr-pink); } /* the Tuned column label matches the pink bar extension */
+  .vst-v.is-o { color: var(--lr-soft); }
   .vst-ext { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--lr-pink-border); }
-  .vst-gain { margin-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; color: var(--lr-pink); }
   .vst-loss { position: absolute; top: 0; bottom: 0; border-radius: 0 999px 999px 0; background: var(--lr-line-strong); } /* what tuning costs: one tone lighter than the track (Fausto 18.12.2026) */
-  .vst-drop { margin-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; color: var(--lr-muted); }
   #stats [hidden] { display: none !important; }
-  .vst-sw { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--lr-orange-fill); }
-  .vst-sw button { white-space: nowrap; height: 22px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--lr-orange); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .vst-sw button[aria-pressed="true"] { background: var(--lr-orange); color: var(--lr-on-orange); }
+  .vst-h-r { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
   .vst-row dt { font-size: 15px; color: var(--lr-soft); }
   .vst-row dd { margin: 0; }
   .vst-bar { position: relative; height: 8px; border-radius: 999px; background: var(--lr-raised); }
@@ -891,12 +912,14 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
   .vst-src a:hover { color: var(--lr-orange); }
   @media (max-width: 900px) {
     .vst { grid-template-columns: minmax(0, 1fr); }
-    .vst-row { grid-template-columns: minmax(0, 1fr) auto 44px; }
-    .vst-rows.has-tune .vst-row { grid-template-columns: minmax(0, 1fr) auto 84px; }
-    .vst-row dt { grid-column: 1; grid-row: 1; }
-    .vst-rk { grid-column: 2; grid-row: 1; }
-    .vst-v { grid-column: 3; grid-row: 1; }
-    .vst-bar { grid-column: 1 / -1; grid-row: 2; }
+    .vst-row { grid-template-columns: var(--cols-m); }
+    .vst-row dt { order: 0; }
+    .vst-row .vst-rk.s0 { order: 1; }
+    .vst-row .vst-v.s0 { order: 2; }
+    .vst-row .vst-v.s1 { order: 3; }
+    .vst-row .s2, .vst-row .vst-rk:not(.s0), .vst-row .vst-sp { display: none; }
+    .vst-hd .vst-rk { font-size: 0; } /* phone: no 'vs stock' label above the comparison, it would collide with the value label */
+    .vst-bar { order: 4; grid-column: 1 / -1; grid-row: 2; }
   }
   @media (max-width: 1100px) {
     .vm-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
