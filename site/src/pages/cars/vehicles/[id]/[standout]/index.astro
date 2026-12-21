@@ -172,7 +172,13 @@ const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.l
 
 // ---- SEO ----
 // Title ≤ 60 / description ≤ 160 (RS-0111 rule, seo-meta.ts): same approved wording, shortened in steps (Fausto 03.12.2026).
-const metaTitle = firstFit([
+// Location first when we have one (Fausto 21.12.2026): finding and getting the car is what the page is for.
+const metaTitle = firstFit(hasLoc ? [
+  `${s.model} in GTA 6: Location, Stats & Value`,
+  `${s.model} in GTA 6: Location & Stats`,
+  `${s.model} in GTA 6: Location`,
+  `${s.model} in GTA 6`,
+] : [
   `${s.model} in GTA 6: ${hidden ? 'Hidden' : 'Standout'} ${baseCar.model} Stats & Value`,
   `${s.model} in GTA 6: Stats & Value`,
   `${s.model} in GTA 6`,
@@ -182,7 +188,7 @@ const descCost = price != null ? `costs ${money(price)} to register` : null;
 const descSell = sell != null ? `sells for ${money(sell)}` : null;
 const joinBits = (bits: (string | null)[]) => bits.filter(Boolean).join(', ');
 const metaDescription = firstFit([
-  `${joinBits([descHead, descCost, descSell])}. Pre-tuned stats, ratings${hasLoc ? ' and where to find it' : ''}.`,
+  `${joinBits([descHead, descCost, descSell])}. ${hasLoc ? 'Where to find it, how to get it, pre-tuned stats and ratings' : 'Pre-tuned stats and ratings'}.`,
   `${joinBits([descHead, descCost, descSell])}.`,
   `${joinBits([descHead, descCost])}.`,
   `${descHead}.`,

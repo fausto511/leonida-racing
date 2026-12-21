@@ -12,7 +12,7 @@
   <div class="lerr-ico" aria-hidden="true">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
   </div>
-  <h2 id="login-error-title">We couldn't log you in</h2>
+  <p class="lerr-t" id="login-error-title">We couldn't log you in</p>
   <p id="login-error-text"></p>
   <div class="lerr-btns">
     <button type="button" class="btn btn-discord btn-md" id="login-error-retry">Try again</button>
@@ -25,8 +25,8 @@
   .lerr:focus { outline: none; }
   .lerr::backdrop { background: var(--lr-dark-80); }
   .lerr-ico { width: 40px; height: 40px; margin-bottom: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--lr-coral-fill); color: var(--lr-coral); }
-  .lerr h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; color: var(--lr-text); }
-  .lerr p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--lr-soft); }
+  .lerr .lerr-t { margin: 0 0 8px; font-weight: 700; font-size: 20px; line-height: 1.25; color: var(--lr-text); }
+  .lerr #login-error-text { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--lr-soft); }
   .lerr-btns { display: flex; flex-wrap: wrap; gap: 8px; }
   .lerr-btns .btn { flex: 1 1 140px; justify-content: center; }
   .lerr-x { position: absolute; top: 10px; right: 10px; display: flex; padding: 6px; border: 0; border-radius: 6px; background: none; color: var(--lr-muted); cursor: pointer; }
