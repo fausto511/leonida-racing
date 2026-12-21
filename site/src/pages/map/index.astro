@@ -379,7 +379,8 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm-opts { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--lr-line); }
   .lm-tg { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 8px; font-size: 14px; cursor: pointer; }
   .lm-tg input { accent-color: var(--lr-orange); width: 16px; height: 16px; }
-  .lm-mapwrap { position: relative; min-width: 0; }
+  /* own stacking context: Leaflet's panes and controls (z-index up to 1000) stay below the header menus (Fausto 21.12.) */
+  .lm-mapwrap { position: relative; min-width: 0; isolation: isolate; z-index: 0; }
   #lm-map { height: 100%; background: #2F90B0; }
   .lm-count { position: absolute; z-index: 1000; top: 12px; left: 50%; transform: translateX(-50%); background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--lr-soft); pointer-events: none; }
   /* marker plate: dark card + icon in text colour; own garage = lime (done/confirmed role, DEC-0173) */
