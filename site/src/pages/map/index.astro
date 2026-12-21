@@ -188,11 +188,50 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const objs = items.map((o) => {
     const m = L.marker(pt(o.x, o.y), { title: o.name, keyboard: true, riseOnHover: true });
     m.bindPopup(() => pop(o), { maxWidth: 280 });
+    const nd: [number, number] = [0, 0]; // display nudge in px (see spread below); the stored position stays exact
     const draw = () => { const own = owns(o) && me.checked, w = wishes(o) && me.checked; const s = SMALL.has(o.c) ? 28 : 32;
-      m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b c-${o.c}${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${w ? ' wish' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] })); };
+      m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b c-${o.c}${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${w ? ' wish' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2 - nd[0], s / 2 - nd[1]] })); };
     draw();
-    return { o, m, draw, n: o.name.toLowerCase() };
+    return { o, m, draw, nd, n: o.name.toLowerCase() };
   });
+  // Overlap (Fausto 21.12.): markers of different categories don't cluster with each other, so near the
+  // highest zoom they could hide one another (a garage under its standout). There, markers closer than half a
+  // marker (16 px) get nudged apart on screen, about 24 px between centres; the stored positions don't move.
+  let spreadQ = 0;
+  function spread() {
+    spreadQ = 0;
+    const want = new Map<(typeof objs)[number], [number, number]>();
+    if (map.getZoom() >= map.getMaxZoom() - 0.5) {
+      const vis = objs.filter((x) => (x.m as any)._icon && map.hasLayer(x.m));
+      const pts = vis.map((x) => map.latLngToLayerPoint(x.m.getLatLng()));
+      const par = vis.map((_, i) => i);
+      const root = (i: number): number => (par[i] === i ? i : (par[i] = root(par[i])));
+      for (let a = 0; a < vis.length; a++) for (let b = a + 1; b < vis.length; b++)
+        if (vis[a].o.c !== vis[b].o.c && pts[a].distanceTo(pts[b]) < 16) par[root(a)] = root(b);
+      const sets = new Map<number, number[]>();
+      vis.forEach((_, i) => { const r = root(i); sets.set(r, [...(sets.get(r) ?? []), i]); });
+      for (const ids of sets.values()) {
+        if (ids.length < 2) continue;
+        const cx = ids.reduce((t, i) => t + pts[i].x, 0) / ids.length, cy = ids.reduce((t, i) => t + pts[i].y, 0) / ids.length;
+        const n = ids.length, R = 12 / Math.sin(Math.PI / n);
+        if (n === 2) { // two: push apart along the line between them (side by side if they share the spot)
+          const [i0, i1] = ids; let dx = pts[i1].x - pts[i0].x, dy = pts[i1].y - pts[i0].y; const l = Math.hypot(dx, dy);
+          if (l > 0.5) { dx /= l; dy /= l; } else { dx = 1; dy = 0; }
+          want.set(vis[i0], [Math.round(cx - 12 * dx - pts[i0].x), Math.round(cy - 12 * dy - pts[i0].y)]);
+          want.set(vis[i1], [Math.round(cx + 12 * dx - pts[i1].x), Math.round(cy + 12 * dy - pts[i1].y)]);
+          continue;
+        }
+        const a0 = -Math.PI / 2;
+        const order = [...ids].sort((p, q) => Math.atan2(pts[p].y - cy, pts[p].x - cx) - Math.atan2(pts[q].y - cy, pts[q].x - cx) || p - q);
+        order.forEach((i, k) => { const ang = a0 + (2 * Math.PI * k) / n;
+          want.set(vis[i], [Math.round(cx + R * Math.cos(ang) - pts[i].x), Math.round(cy + R * Math.sin(ang) - pts[i].y)]); });
+      }
+    }
+    for (const x of objs) { const t = want.get(x) ?? [0, 0];
+      if (t[0] !== x.nd[0] || t[1] !== x.nd[1]) { x.nd[0] = t[0]; x.nd[1] = t[1]; x.draw(); } }
+  }
+  const queueSpread = () => { if (!spreadQ) spreadQ = requestAnimationFrame(spread); };
+  map.on('zoomend moveend layeradd layerremove', queueSpread);
   const byMarker = new Map(objs.map((x) => [x.m, x]));
   let lastList: { at: any; kids: any[] } | null = null;
   function showList(at: any, kids: any[]) {
