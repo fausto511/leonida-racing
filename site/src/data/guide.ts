@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-20';
+export const GUIDE_UPDATED = '2026-12-21';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -498,10 +498,12 @@ export const guideSections: GuideSection[] = [
       `To sell a stolen car, check its tracker first. Moses buys cars without one, and Pay ’n’ Spray shops take cars with a standard tracker from Chapter 3. Randy in Balsero buys selected high-end cars after his Zorrusso job. The scan shows which buyers want the car.`,
       `An <strong>advanced tracker</strong> can turn a slow getaway into a police alert: Nelson says it pings your location when you drive too slowly. Condition matters at delivery, too. A car fence pays less for damage, and you can repair the car before selling it.`,
       `<strong>Pay ’n’ Spray</strong> repairs engine and body damage. It can also respray a car the police are looking for, which clears its vehicle heat. That respray is a quick fix in a basic color, not a custom paint job; for that, go to a mod shop. You can’t pull in while the police can see you.`,
+      `If the police have your description but not your car’s, a dark window tint won’t hide you. In tests with and without the darkest tint, officers took about as long to recognize the driver either way. Ducking works better: hold Circle on PS5 while driving, and police standing right next to the car take noticeably longer to spot you.`,
       `The driver can be a problem before you even reach the ignition. Edge describes motorists who flee and others who fight back with a weapon. An owner can also report a theft after you have driven away.`,
       `A car fence can also point you toward a specific job. In the demo, one has supplied a door code for a <strong>police impound lot</strong>, where Jason and Lucia can steal the requested car together or alone. This is a theft job, not an explanation of how to recover your own impounded vehicle. Nelson also says there are points in the story where earning money through activities such as stealing and selling cars is needed to advance the mission flow.`,
     ],
     sources: [
+      { label: 'TheXclusiveAce — The Truth About Tinted Windows in GTA 6', url: 'https://www.youtube.com/watch?v=Jb1IYHk6bPw', note: 'Repeated tests with no tint and the darkest tint, with and without ducking, while police have the player’s description. Transcript checked December 21, 2026.' },
       { label: 'KhrazeGaming — GTA 6 How To Actually Remove Advanced Tracker', url: 'https://www.youtube.com/watch?v=RlUnos2T69M', note: 'Randy’s questline from the key cloner to “¡Dale Mamba!”; Pay ’n’ Spray registers advanced-tracker cars after Randy’s call; source transcript supplied to Leonida Racing. Transcript checked December 7, 2026.' },
       { label: 'VICE — GTA 6 Advanced Tracker Removal Explained', url: 'https://www.vice.com/en/article/gta-6-advanced-tracker-removal/', note: 'Deliver the Mamba GT to Randy in Chapter 4, wait for his call, then register or sell advanced-tracker cars at any Pay ’n’ Spray. Checked December 7, 2026.' },
       { label: 'PowerPyx — GTA 6 How to Register Advanced Tracker Cars', url: 'https://www.powerpyx.com/?p=380683', note: 'Randy’s questline: Clonin’ Keys, Makin’ G’s, Randy’s Wish List, then Dale Mamba. Checked December 7, 2026.' },
