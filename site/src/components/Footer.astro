@@ -8,7 +8,7 @@ import { SITE_NAME, SITE_DISCLAIMER } from '../data/site';
 const base = import.meta.env.BASE_URL;
 const year = new Date().getFullYear();
 const DISCORD_INVITE_URL = 'https://discord.gg/hPGuBwXRqT';
-const YOUTUBE_URL = 'https://www.youtube.com/@LeonidaRacingSociety';
+const YOUTUBE_URL = 'https://www.youtube.com/@LeonidaRacingSociety?sub_confirmation=1'; // opens the subscribe prompt (Fausto 21.12.2026)
 
 const columns: { head: string; href?: string; links: { label: string; href: string; consent?: boolean; badge?: string }[] }[] = [
   { head: 'Cars', href: `${base}cars/`, links: [

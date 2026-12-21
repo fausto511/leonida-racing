@@ -260,6 +260,8 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         </div>
         <!-- Lap Analyzer hint (Fausto 17.12.2026): only after submitting, Gellhorn only (the submit page is Gellhorn-only). COPY: Claude placeholder -> Codex. -->
         <p class="sb-done-la">Want to see where you lose time? Check your recording against the world record in the <a href={`${base}time-attack/lap-analyzer/`}>Lap Analyzer</a>.</p>
+        <!-- YouTube follow ask (Fausto 21.12.2026). COPY: Claude placeholder -> Codex. -->
+        <p class="sb-done-la">We put lap guides, tests and new records on YouTube. <a href="https://www.youtube.com/@LeonidaRacingSociety?sub_confirmation=1" target="_blank" rel="noopener">Subscribe to Leonida Racing</a>.</p>
         <div class="sb-done-a">
           <button type="button" class="btn btn-p" id="submit-another">Submit another lap</button>
           <a class="btn btn-s" href={`${base}time-attack/gellhorn-international-raceway/`}>Leaderboard</a>
@@ -946,12 +948,13 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       }
 
       const v = vById.get(baseId);
-      $('success-text').textContent = `${fmtMs(lapTimeMs)} in the ${variant ? `${v?.make ?? ''} ${variant.name}`.trim() : v ? `${v.make} ${v.model}` : 'car you picked'}. Your lap is awaiting moderator review and is not public yet.${videoUrl ? ' Video verified status requires a moderator to verify the full video.' : ''}`;
+      const carName = variant ? `${v?.make ?? ''} ${variant.name}`.trim() : v ? `${v.make} ${v.model}` : '';
+      $('success-text').textContent = `${fmtMs(lapTimeMs)} in the ${carName || 'car you picked'}. Your lap is awaiting moderator review and is not public yet.${videoUrl ? ' Video verified status requires a moderator to verify the full video.' : ''}`;
       if (featNote) $('success-text').textContent += featNote;
       show('done');
       try { localStorage.setItem('lr-engaged', '1'); } catch { /* strip save hint on the next visit (Fausto 15.11.) */ }
       successEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      placement(lapTimeMs);
+      placement(lapTimeMs, vehicleId, carName);
       seasonHint(vehicleId, Boolean(videoUrl));
       $('success-share').hidden = !videoUrl;
     } catch (err) {
@@ -962,19 +965,41 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     }
   });
 
-  // Where the time would land overall once accepted (accepted laps only; best per driver).
-  async function placement(ms) {
+  // Where the time would land once accepted (accepted laps only; best per driver).
+  // Overall improvement -> overall place. Otherwise the car's own ranking, so a lap in a slower car
+  // isn't just "your best is faster" (Fausto 21.12.2026). COPY: Claude placeholder -> Codex.
+  async function placement(ms, vehicle, carName) {
     const el = $('success-rank');
     el.hidden = true;
     try {
-      const { data } = await getSupabase().from('public_leaderboard_ranks').select('driver_id,lap_time_ms').eq('track_id', TRACK).eq('scope', 'overall');   // one board for PS5 + Xbox (DEC-0288)
-      if (!data) return;
-      const mine = data.find((r) => r.driver_id === driver?.driver_id);
-      const faster = data.filter((r) => r.driver_id !== driver?.driver_id && r.lap_time_ms < ms).length;
-      // Preview based on current accepted times (Codex 21.10.); delta always in seconds.
-      let txt = `Based on current times, this lap would place <b>P${faster + 1}</b> overall at Gellhorn if accepted.`;
-      if (mine && ms < mine.lap_time_ms) txt += ` That would improve your accepted best by <b>${((mine.lap_time_ms - ms) / 1000).toFixed(3)}s</b>.`;
-      else if (mine) txt = `Your current accepted best is <b>${fmtMs(mine.lap_time_ms)}</b> (P${data.filter((r) => r.lap_time_ms < mine.lap_time_ms).length + 1} overall).`;
+      const sb = getSupabase();
+      const [all, car] = await Promise.all([
+        sb.from('public_leaderboard_ranks').select('driver_id,lap_time_ms').eq('track_id', TRACK).eq('scope', 'overall'),   // one board for PS5 + Xbox (DEC-0288)
+        sb.from('public_leaderboard_ranks').select('driver_id,lap_time_ms').eq('track_id', TRACK).eq('scope', 'vehicle').eq('scope_key', vehicle),
+      ]);
+      const me = driver?.driver_id;
+      const sec = (d) => `<b>${(d / 1000).toFixed(3)}s</b>`;
+      let txt = '';
+      const rows = all.data ?? [];
+      const mine = rows.find((r) => r.driver_id === me);
+      if (!mine || ms < mine.lap_time_ms) {
+        const faster = rows.filter((r) => r.driver_id !== me && r.lap_time_ms < ms).length;
+        txt = `Based on current times, this lap would place <b>P${faster + 1}</b> overall at Gellhorn if accepted.`;
+        if (mine) txt += ` That would improve your accepted best by ${sec(mine.lap_time_ms - ms)}.`;
+      } else {
+        const cRows = car.data ?? [];
+        const name = esc(carName || 'this car');
+        const cMine = cRows.find((r) => r.driver_id === me);
+        const cFaster = cRows.filter((r) => r.driver_id !== me && r.lap_time_ms < ms).length;
+        if (cMine && ms >= cMine.lap_time_ms) {
+          txt = `Your accepted best in the ${name} is <b>${fmtMs(cMine.lap_time_ms)}</b> (P${cRows.filter((r) => r.lap_time_ms < cMine.lap_time_ms).length + 1} of ${cRows.length} in its ranking).`;
+        } else if (!cRows.some((r) => r.driver_id !== me)) {
+          txt = `If accepted, this would be the first ${name} lap on the board, so you would lead its ranking.`;
+        } else {
+          txt = `Based on current times, this lap would place <b>P${cFaster + 1}</b> in the ${name} ranking if accepted.`;
+          if (cMine) txt += ` That would improve your best in it by ${sec(cMine.lap_time_ms - ms)}.`;
+        }
+      }
       el.innerHTML = txt;
       el.hidden = false;
     } catch {}
