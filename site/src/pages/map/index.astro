@@ -75,7 +75,9 @@ function standoutInfo(id: string): RaceInfo | null {
   return { k: s.set ? `Standout vehicle · ${s.set}` : 'Hidden variant · not a Standout', rows, links: [] };
 }
 // Hidden variants without a car page (Fausto 21.12.2026): popup text per marker, keyed by source_ref. Public wording, approve with Fausto.
-const HIDDEN_INFO: Record<string, [string, string][]> = {};
+const HIDDEN_INFO: Record<string, [string, string][]> = {
+  'lr-whisler-elegy': [['Where', 'On the lift inside the shop'], ['Heads-up', "Not there every time, and getting it down is tricky"]],
+};
 type M = { category: string; subtype: string; name: string; x: number; y: number; verified: number; primary: number; vehicle_id: string; garage_id: string; ref: string };
 // Motorcycle races (Gellhorn Superbikes, motocross) get the bike race icon
 const BIKE_RACES = new Set([...(GELLHORN_SERIES.find((x) => x.name === 'Superbikes')?.races ?? []).map(([r]) => `Gellhorn Raceway - ${r}`)]);
