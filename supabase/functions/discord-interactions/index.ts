@@ -702,19 +702,20 @@ function cmdHelp(i: any) {
     "\u2022 **/event** \u2014 one event with start time, host and sign-ups",
     "\u2022 **/car** \u2014 a car's card \u00b7 **/compare** \u2014 2 to 4 cars side by side",
     "\u2022 **/crew** \u2014 a crew's card with its next event",
-    "\u2022 **/leaderboard** \u2014 Gellhorn top 10, by class, car or manufacturer",
+    "\u2022 **/leaderboard** \u2014 Gellhorn top 10, by class, car or manufacturer, optionally only video-verified laps, with your own place",
     "\u2022 **/create-event** \u2014 create an event on the website \u00b7 **/edit-event** \u2014 change one of your events",
     "",
     "**Buttons**",
     "\u2022 **I'm in / Withdraw** \u2014 sign up for an event or drop out",
     "\u2022 **Rate this car** \u2014 give a car 1\u20135 stars",
   ];
-  if (OFFICIAL_GUILD && i.guild_id === OFFICIAL_GUILD) lines.push("\u2022 **Find Players** in #lfg \u2014 find people to race with", "\u2022 Role menus in #roles \u2014 pick region, platform, language and pings", "\u2022 **/ping** \u2014 event hosts can ping members about their event");
+  if (OFFICIAL_GUILD && i.guild_id === OFFICIAL_GUILD) lines.push("\u2022 **Find Players** in #lfg \u2014 find people to race with", "\u2022 Role menus in #roles \u2014 pick region, platform, language and pings", "\u2022 **/ping** \u2014 event hosts can ping members about their event", "\u2022 **/license** \u2014 your Racing License with your number and stats");
   if (canManage(i)) lines.push("", "**Server setup** (you have Manage Server)",
     "\u2022 **/leonida feed events** \u2014 post events from the public calendar, your crew or your host profile",
-    "\u2022 **/leonida feed vehicles** \u2014 new cars", "\u2022 **/leonida feed videos** \u2014 new GTA videos and live streams from creators we follow",
+    "\u2022 **/leonida feed vehicles** \u2014 new cars and new stats", "\u2022 **/leonida feed videos** \u2014 new GTA videos and live streams from creators we follow",
     "\u2022 **/leonida feed gellhorn** \u2014 new lap records on Gellhorn International Raceway, all or just your crew's",
     "\u2022 **/leonida feed list / edit / remove** \u2014 check, change or stop a feed");
+  if (canManage(i) && OFFICIAL_GUILD && i.guild_id === OFFICIAL_GUILD) lines.push("\u2022 **/license-for** \u2014 show any member's Racing License");
   return ephemeral(lines.join("\n"), [row(linkButton("Bot guide", BOT_GUIDE), addButton)]);
 }
 
