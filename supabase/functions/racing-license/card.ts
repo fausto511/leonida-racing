@@ -26,6 +26,36 @@ export interface CardData {
   trophiesTotal: number;
   garage: number;
   qr: boolean[][];           // QR modules, true = dark
+  dotm?: { month: string; times: number } | null; // Driver of the Month: latest month ("DEC 2026") + how often (RS-0161)
+  season?: { label: string; times: number } | null; // Season Champion: latest title ("S2 · SUPER") + how often
+  record?: { current: boolean } | null;           // held the overall Gellhorn record at some point (King of Gellhorn rule)
+  launchWeek?: boolean;                           // Leonida Racing account by 26.11.2026 (Fausto 21.12.)
+}
+const GOLD = "#C8962A";
+// round stamp: text on a circle path (top + bottom), centre lines
+function roundStamp(id: string, cx: number, cy: number, r: number, rot: number, col: string, top: string, bottom: string, mid: string[], op = ".85") {
+  const ro = r - 13;
+  const lines = mid.map((t, i) => `<text x="${cx}" y="${cy + (i - (mid.length - 1) / 2) * 16 + 5}" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="${i === 0 ? 18 : 12.5}" fill="${col}" letter-spacing="1.4">${esc(t)}</text>`).join("");
+  return `<g transform="rotate(${rot} ${cx} ${cy})" opacity="${op}">
+  <path id="${id}t" d="M ${cx - ro} ${cy} A ${ro} ${ro} 0 0 1 ${cx + ro} ${cy}" fill="none"/>
+  <path id="${id}b" d="M ${cx - ro - 9} ${cy} A ${ro + 9} ${ro + 9} 0 0 0 ${cx + ro + 9} ${cy}" fill="none"/>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="3"/>
+  <circle cx="${cx}" cy="${cy}" r="${r - 24}" fill="none" stroke="${col}" stroke-width="1.2"/>
+  <text font-family="LR Display" font-weight="800" font-size="11" fill="${col}" letter-spacing="1.6" text-anchor="middle"><textPath href="#${id}t" xlink:href="#${id}t" startOffset="50%">${esc(top)}</textPath></text>
+  <text font-family="LR Display" font-weight="800" font-size="11" fill="${col}" letter-spacing="1.6" text-anchor="middle"><textPath href="#${id}b" xlink:href="#${id}b" startOffset="50%">${esc(bottom)}</textPath></text>
+  ${lines}</g>`;
+}
+function stamps(d: CardData) {
+  let s = "";
+  if (d.season) s += roundStamp("ss", 1092, 402, 66, -10, GOLD, "SEASON CHAMPION", "GELLHORN", [...d.season.label.split(" · "), ...(d.season.times > 1 ? [`×${d.season.times}`] : [])]);
+  if (d.launchWeek) s += roundStamp("lw", 1098, 236, 50, 12, C.pink, "LAUNCH WEEK", "LEONIDA RACING", ["NOV", "2026"], ".8");
+  if (d.record) s += `<g transform="rotate(7 895 588)" opacity=".8">
+  <ellipse cx="895" cy="588" rx="104" ry="46" fill="none" stroke="${C.bg}" stroke-width="3"/>
+  <ellipse cx="895" cy="588" rx="96" ry="38" fill="none" stroke="${C.bg}" stroke-width="1.2"/>
+  <text x="895" y="${d.record.current ? 576 : 582}" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="13" fill="${C.bg}" letter-spacing="2">GELLHORN</text>
+  <text x="895" y="${d.record.current ? 595 : 601}" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="16" fill="${C.bg}" letter-spacing="1.5">RECORD HOLDER</text>
+  ${d.record.current ? `<text x="895" y="612" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="11" fill="${C.pink}" letter-spacing="2.4">CURRENT</text>` : ""}</g>`;
+  return s;
 }
 
 const W = 1200, H = 756;
@@ -181,6 +211,12 @@ export function licenseSvg(d: CardData): string {
   <text x="476" y="555" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="17" fill="${C.pink}" letter-spacing="3">ISSUED</text>
   <text x="476" y="578" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="17" fill="${C.pink}" letter-spacing="2">${d.issued}</text>
  </g>
+ ${d.dotm ? `<g transform="rotate(-5 185 616)" opacity=".88">
+  <rect x="60" y="592" width="250" height="52" rx="9" fill="none" stroke="${C.orange}" stroke-width="3"/>
+  <rect x="65" y="597" width="240" height="42" rx="6" fill="none" stroke="${C.orange}" stroke-width="1.2"/>
+  <text x="185" y="614" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="12.5" fill="${C.orange}" letter-spacing="1.8">DRIVER OF THE MONTH</text>
+  <text x="185" y="632" text-anchor="middle" font-family="LR Display" font-weight="800" font-size="15" fill="${C.orange}" letter-spacing="2">${esc(d.dotm.month)}${d.dotm.times > 1 ? ` · ×${d.dotm.times}` : ""}</text>
+ </g>` : ""}
  <circle cx="710" cy="582" r="78" fill="url(#holo)" opacity=".9"/>
  <circle cx="710" cy="582" r="78" fill="none" stroke="${C.bg}" stroke-opacity=".25"/>
  <circle cx="710" cy="582" r="56" fill="none" stroke="#FBF7EA" stroke-opacity=".9" stroke-width="1.5"/>
@@ -188,6 +224,7 @@ export function licenseSvg(d: CardData): string {
  <circle cx="710" cy="582" r="44" fill="${C.bg}"/>
  <image href="${d.logo}" xlink:href="${d.logo}" x="676" y="571" width="70" height="21"/>
  ${qrSvg(d.qr, W - 178, H - 238, 116)}
+ ${stamps(d)}
  <rect width="${W}" height="${H}" fill="url(#sheen)"/>
  <rect y="${H - 88}" width="${W}" height="88" fill="${C.bg}"/>
  ${bc.svg}

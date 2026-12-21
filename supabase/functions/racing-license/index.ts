@@ -108,6 +108,11 @@ async function renderCard(user: any, member: any, lic: { license_no: number; iss
     bestSeason: s.best_season ? { rank: s.best_season.rank, season: s.best_season.season_no } : null,
     trophies: Number(s.trophies ?? 0), trophiesTotal: Number(s.trophies_total ?? 0), garage: Number(s.garage ?? 0),
     qr: qrMatrix(SITE),
+    // stamps (RS-0161): only for registered drivers
+    record: s.stamps?.record ? { current: !!s.stamps.record.current } : null,
+    season: s.stamps?.season ? { label: `S${s.stamps.season.no} · ${String(s.stamps.season.class ?? "").toUpperCase()}`, times: Number(s.stamps.season.times) } : null,
+    dotm: s.stamps?.dotm ? { month: `${MONTHS[new Date(s.stamps.dotm.month).getUTCMonth()].toUpperCase()} ${new Date(s.stamps.dotm.month).getUTCFullYear()}`, times: Number(s.stamps.dotm.times) } : null,
+    launchWeek: !!s.stamps?.launch_week,
   };
   const svg = licenseSvg(data);
   const png = new Resvg(svg, { font: { fontBuffers: fonts, defaultFontFamily: "LR Text", loadSystemFonts: false } }).render().asPng();

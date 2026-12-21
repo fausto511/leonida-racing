@@ -55,6 +55,7 @@
 // of that crew's active members). Outbox 'record' (lap became video-verified; the DB re-checks the record when
 // posting, only times that beat an existing time) and 'record_sync' (posted lap invalidated / renamed driver ->
 // edit or delete the post). Several records at once -> one summary post. See "Gellhorn records" below.
+// Driver of the Month (RS-0161, 21.12.2026): body {"monthly": "driver"}, see "Driver of the Month" below.
 // Time Attack seasons (RS-0118, 13.12.2026): outbox 'season_start' / 'season_mid' / 'season_final' / 'season_end' to every 'gellhorn' feed, see "Time Attack seasons" below.
 // COPY STATUS: all user-facing texts are Claude placeholders, Codex review pending.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -597,6 +598,47 @@ async function weeklyRecords(): Promise<number> {
     await feedError(f, describeFail(r, "post in the channel"));
   }
   return n;
+}
+
+
+// ---------- Driver of the Month (RS-0161, Fausto 21.12.2026) ----------
+// Body {"monthly": "driver"} (cron "discord-driver-of-month", 1st of the month 17:07 UTC, same time as the weekly recap).
+// rpc driver_of_month_close stores the winner of the previous month once (most different cars with video-verified
+// Gellhorn laps, at least 3; tie: who got there first); posted to every 'gellhorn' feed without a crew filter.
+// The winner is mentioned on the official server only. No winner (nobody with 3 cars) -> no post.
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+async function driverOfMonth() {
+  const now = new Date();
+  const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const month = prev.toISOString().slice(0, 10);
+  const { data: win, error } = await db.rpc("driver_of_month_close", { p_month: month });
+  if (error) throw new Error(error.message);
+  if (!win?.driver_id) return { month, winner: null };
+  if (win.posted_at) return { month, already_posted: true };
+  const ids = [win.driver_id, ...((win.runner_up ?? []) as any[]).map((x) => x.driver_id)];
+  const { data: ds } = await db.from("drivers").select("driver_id,display_name,discord_user_id").in("driver_id", ids);
+  const by = new Map((ds ?? []).map((d: any) => [d.driver_id, d]));
+  const label = `${MONTH_NAMES[prev.getUTCMonth()]} ${prev.getUTCFullYear()}`;
+  const w: any = by.get(win.driver_id) ?? { display_name: "Deleted driver" };
+  const others = ((win.runner_up ?? []) as any[]).map((x, i) => `${i === 0 ? "2nd" : "3rd"}: ${esc((by.get(x.driver_id) as any)?.display_name ?? "Deleted driver")} · ${x.cars} cars`);
+  const { data: feeds } = await db.from("discord_feeds").select("*").eq("source", "gellhorn").is("crew_id", null);
+  let posted = 0;
+  for (const f of feeds ?? []) {
+    const mention = f.guild_id === ROLE_GUILD && w.discord_user_id;
+    const who = mention ? `<@${w.discord_user_id}>` : `**${esc(w.display_name)}**`;
+    const r = await discord("POST", `/channels/${f.channel_id}/messages`, {
+      allowed_mentions: mention ? { users: [w.discord_user_id] } : { parse: [] },
+      embeds: [{ author: { name: "Gellhorn International Raceway" }, title: `Driver of the Month · ${label}`, url: TRACK_URL, color: ORANGE,
+        description: clip([`${who} set video-verified laps in **${win.cars} different cars** this month. Congratulations!`, ...(others.length ? ["", ...others] : [])].join("\n"), 4000),
+        footer: { text: "Leonida Racing · most different cars with video-verified laps in a month" } }],
+      components: [row(linkButton("All times", TRACK_URL), linkButton("Add to your server", INVITE))],
+    });
+    if (r.ok) { posted++; if (f.last_error) await feedError(f, null); continue; }
+    if (await handleGone(f, r)) continue;
+    await feedError(f, describeFail(r, "post in the channel"));
+  }
+  if (posted || !(feeds ?? []).length) await db.from("driver_of_month").update({ posted_at: new Date().toISOString() }).eq("month", month);
+  return { month, winner: w.display_name, cars: win.cars, posted };
 }
 
 async function driverNames(runIds: string[]): Promise<Record<string, string>> {
@@ -1458,6 +1500,7 @@ Deno.serve(async (req) => {
   if (body?.housekeeping === "cleanup") return json(await housekeepingCleanup());
   if (body?.weekly === "records") return json({ posted: await weeklyRecords() });
   if (body?.videos === true) return json(await handleVideos());
+  if (body?.monthly === "driver") return json(await driverOfMonth());
   if (body?.channels === true) {
     const r = await discord("GET", `/guilds/${ROLE_GUILD}/channels`);
     return json(r.ok ? (r.data as any[]).map((c) => ({ id: c.id, name: c.name, type: c.type, parent: c.parent_id })) : { error: r.status });
