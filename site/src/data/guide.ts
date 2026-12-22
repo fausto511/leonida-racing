@@ -410,6 +410,8 @@ export const guideSections: GuideSection[] = [
     status: 'Tested in the game',
     paragraphs: [
       `GTA VI has circuit, street, off-road, elimination, and demolition races in story mode.`,
+      // Link to the race locations page (Fausto 22.12.2026).
+      `Every race with its rating, laps and field size, plus a map link for each, is in our <a href="{base}guide/races/">race locations guide</a>.`,
       // Six series + table: draft-claude 27.11.2026 (Fausto: reliable data belongs in the guide), Codex review pending (DEC-0088)
       `Story mode groups its races into six series: <strong>Hit and Run VC</strong> street races in Vice City, <strong>Animal Crackers</strong>, the events at <strong>Gellhorn International Raceway</strong>, elimination races at <strong>Boone Speedway</strong>, demolition races at <strong>Ambrosia Raceway</strong>, and the <strong>Thrillbilly Mud Club</strong>. The table below shows where each series races. Race venues show up on the map as blue icons once you get close.`,
       `Story mode has <strong>40 unique races</strong>. Win 20 different races for <strong>Earn Cash, Not Kudos</strong>, or 30 for the racing requirement toward 100% completion. Repeating the same race does not add another unique win.`,
