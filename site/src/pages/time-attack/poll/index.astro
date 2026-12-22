@@ -155,7 +155,12 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
     if (!me) return;
     let draft = null;
     try { draft = sessionStorage.getItem(DRAFT); sessionStorage.removeItem(DRAFT); } catch { /* private mode */ }
-    if (draft) { fill(JSON.parse(draft)); return; }   // back from the login with answers already picked
+    if (draft) {   // back from "Log in with Discord and vote": send the answers right away (Fausto 22.12.2026)
+      const { at, ...a } = JSON.parse(draft);
+      fill(a);
+      if (Date.now() - at < 30 * 60e3) await vote(a);   // older draft: only filled in, the driver sends it
+      return;
+    }
     const { data: mine } = await sb.from('record_poll_votes').select('rec_nitrous, rec_cutting, rec_missing_parts, own_plan, comment').eq('driver_id', me).maybeSingle();
     if (mine) { fill(mine); if (!closed) show('done'); }
   }
@@ -188,15 +193,19 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
     if (!backendConfigured) { fail('Voting is unavailable in this preview.'); return; }
     const sb = getSupabase();
     if (!loggedIn) {
-      try { sessionStorage.setItem(DRAFT, JSON.stringify(a)); } catch { /* private mode */ }
+      try { sessionStorage.setItem(DRAFT, JSON.stringify({ ...a, at: Date.now() })); } catch { /* private mode */ }
       sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify email guilds.join' } });
       return;
     }
+    await vote(a);
+  });
+
+  async function vote(a: Record<string, string | null>) {
     if (!me) { fail('We couldn’t load your driver account. Please reload the page and try again.'); return; }
     send.disabled = true;
-    const { error } = await sb.from('record_poll_votes').upsert({ driver_id: me, ...a }, { onConflict: 'driver_id' });
+    const { error } = await getSupabase().from('record_poll_votes').upsert({ driver_id: me, ...a }, { onConflict: 'driver_id' });
     send.disabled = false;
     if (error) { console.error('record_poll_votes', error); fail('Could not save your vote. Please try again.'); return; }
     loadStatus(); show('done'); $('pl').scrollIntoView({ block: 'start', behavior: 'smooth' });
-  });
+  }
 </script>
