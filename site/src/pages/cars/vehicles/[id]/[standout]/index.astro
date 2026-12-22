@@ -178,6 +178,9 @@ const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.l
 // Per-car title where the search term matters (Fausto 22.12.2026: Thrax = highest supercar top speed, not fastest overall).
 // bulletproof standouts link to the comparison page (Fausto 22.12.2026)
 const BULLETPROOF = new Set(['emancipator-stallion', 'devils-rope-gauntlet', 'bourbon-windsor', 'tsunami-zorrusso']);
+// standouts unlocked by a map collectible: button to that map layer (/map/?c=<category>, Fausto 22.12.2026)
+const MAP_TRAIL: Record<string, [string, string]> = { 'andrew-nodes-thrax': ['noflusher', 'Show all 15 No Flusher tags on the map'], '1010-cheetah': ['mural', 'Show all five 1010 murals on the map'] };
+const trail = MAP_TRAIL[s.id];
 const TITLE_OVERRIDE: Record<string, string> = { 'andrew-nodes-thrax': "Andrew Node's Thrax in GTA 6: Fastest Supercar? Location" };
 const metaTitle = TITLE_OVERRIDE[s.id] ?? firstFit(hasLoc ? [
   `${s.model} in GTA 6: Location, Stats & Value`,
@@ -340,6 +343,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
               {needs.length > 0 && <div><dt>You need</dt><dd class="so-needs">{needs.map((n) => <span>{n}</span>)}</dd></div>}
             </dl>
             {loc && <><p class="so-loc-h">How to get it</p><p class="so-p">{loc}</p></>}
+            {trail && <div class="vg-btns"><a class="btn btn-s" href={`${base}map/?c=${trail[0]}`}>{trail[1]}</a></div>}
             {locVideo && <div class="vg-btns"><a class="btn btn-s" href={locVideo} target="_blank" rel="noopener">Watch the location video</a></div>}
           </div>
         </div>

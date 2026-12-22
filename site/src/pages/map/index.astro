@@ -305,6 +305,15 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     sync(); render(); showObj(x);
   };
   openRef(new URLSearchParams(location.search).get('m'));
+  // /map/?c=<category> shows only that layer, fitted to its markers (e.g. No Flusher tags from the Thrax page, Fausto 22.12.)
+  const openCat = (c: string | null) => {
+    if (!c || !(c in LABEL)) return;
+    on.clear(); on.add(c); onlyv.checked = false; onlyme.checked = false; q.value = '';
+    sync(); render();
+    const pts = objs.filter((x) => x.o.c === c && (extra.checked || !x.o.e)).map((x) => x.m.getLatLng());
+    if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 4 });
+  };
+  if (!new URLSearchParams(location.search).get('m')) openCat(new URLSearchParams(location.search).get('c'));
   const linkFor = (ref: string) => `${location.origin}${location.pathname}?m=${encodeURIComponent(ref)}`;
 
   // "Position wrong?" -> map_marker_reports (signed-in drivers, max 5 open, moderators handle them in moderator/map/)
