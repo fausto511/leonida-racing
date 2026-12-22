@@ -8,7 +8,7 @@
 export type Reading = { t: number; clk: number | null };
 export type ClockEvent = { at: number; clock: number; gap: number };
 export type ClockCheck = { rate: number | null; events: ClockEvent[]; readable: number; used: number; from: { t: number; clock: number } | null };
-export type Finding = { code: 'rate' | 'slowmo' | 'cut' | 'finish' | 'start' | 'unreadable'; level: 'look' | 'problem'; at?: number; text: string };
+export type Finding = { code: 'rate' | 'slowmo' | 'cut' | 'finish' | 'start' | 'unreadable'; level: 'info' | 'look' | 'problem'; at?: number; text: string };
 
 /** measured on the Gellhorn leaderboard videos, 388 videos, 22.12.2026: 0.13 to 0.43 %, modified game -0.01 % */
 export const RATE_MIN = 0.08, RATE_MAX = 0.5;   // percent
@@ -82,7 +82,8 @@ export function findings(readings: Reading[], entered: number | null, finish: nu
   if (c.rate === null) { list.push({ code: 'unreadable', level: 'look', text: 'The race clock could not be read well enough. Check this lap by eye.' }); return { check: c, list }; }
   if (c.rate < RATE_MIN || c.rate > RATE_MAX) list.push({ code: 'rate', level: 'problem', text: `Clock speed: ${c.rate > 0 ? '+' : ''}${c.rate.toFixed(2)} % against the video. Normal is +0.1 to +0.4 %. The game or the video may be modified.` });
   for (const e of c.events) list.push(e.gap > 0
-    ? { code: 'slowmo', level: 'problem', at: e.at, text: `The race clock stands still or runs slow for ${e.gap.toFixed(1)} s (at ${lapfmt(e.clock)}). Pause, map, weapon wheel or a hang.` }
+    // allowed (Fausto 22.12.2026, DEC-0296): information only, never a finding
+    ? { code: 'slowmo', level: 'info', at: e.at, text: `Info: the game was paused or slowed for ${e.gap.toFixed(1)} s (at ${lapfmt(e.clock)}), e.g. pause, map, phone or weapon wheel. This is allowed.` }
     : { code: 'cut', level: 'problem', at: e.at, text: `The race clock jumps ${(-e.gap).toFixed(1)} s ahead (at ${lapfmt(e.clock)}). Cut, or the recording is missing frames.` });
   if (c.from && c.from.clock > 6) list.push({ code: 'start', level: 'look', at: c.from.t, text: `The start is missing. The clock is first readable at ${lapfmt(c.from.clock)}.` });
   if (finish === null) list.push({ code: 'finish', level: 'look', text: 'The final time could not be read. Compare it by eye.' });

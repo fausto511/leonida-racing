@@ -182,14 +182,14 @@ export function initFramerateCheck() {
     const seq = ev ? ev.seq.map((c, i) => `<li><span>${c.toFixed(3)}</span>${i ? `<em>+${Math.round((c - ev.seq[i - 1]) * 1000)} ms</em>` : ''}</li>`).join('') : '';
     // summary first: what a moderator has to look at
     const rateBad = tot.pairs >= 60 && verdict(tot.off) !== 'standard'; const rateThin = tot.pairs < 60;
-    const problems = res.list.filter((x) => x.level === 'problem').length + (rateBad ? 1 : 0); const looks = res.list.length - res.list.filter((x) => x.level === 'problem').length + (rateThin ? 1 : 0);
+    const problems = res.list.filter((x) => x.level === 'problem').length + (rateBad ? 1 : 0); const looks = res.list.filter((x) => x.level === 'look').length + (rateThin ? 1 : 0);
     const top = problems ? `<p class="fr-v fr-bad"><b>${problems === 1 ? '1 finding' : `${problems} findings`}.</b> Watch the spots below before you decide.</p>`
       : looks ? '<p class="fr-v fr-unclear"><b>Nothing suspicious found, but not everything could be read.</b> See below.</p>'
         : '<p class="fr-v fr-ok"><b>Nothing suspicious found.</b></p>';
     const li = res.list.map((x) => `<li class="is-${x.level}"><span>${x.text}</span>${x.at !== undefined ? `<button type="button" class="btn btn-s btn-sm" data-at="${x.at.toFixed(2)}">Watch at ${mmss(x.at)}</button>` : ''}</li>`);
     const has = (...k: Finding['code'][]) => res.list.some((x) => k.includes(x.code));
     if (!has('unreadable')) {
-      if (!has('slowmo', 'cut')) li.push('<li class="is-ok"><span>No pause, slow motion or cut found.</span></li>');
+      if (!has('cut')) li.push(`<li class="is-ok"><span>${has('slowmo') ? 'No cut found.' : 'No cut or pause found.'}</span></li>`);
       if (!has('rate')) li.push(`<li class="is-ok"><span>Clock speed normal (+${res.check.rate!.toFixed(2)} % against the video).</span></li>`);
       if (finish !== null && !has('finish')) li.push(`<li class="is-ok"><span>${entered !== null ? 'Final time matches' : 'Final time in the video'}: <b class="tnum">${lapfmt(finish)}</b></span></li>`);
     }

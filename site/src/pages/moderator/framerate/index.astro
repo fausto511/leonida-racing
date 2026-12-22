@@ -11,7 +11,7 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
   <section class="wrap mod-wrap">
     <ModeratorShell active="framerate">
     <h1 class="display mod-title">Lap check</h1>
-    <p class="mod-lede">Checks a Gellhorn lap video for pauses, slow motion, cuts, the 30 fps standard and the final time. Download the video (at least 720p), pick it here and keep this tab open for 2 to 3 minutes. The video stays on your device.</p>
+    <p class="mod-lede">Checks a Gellhorn lap video for cuts, clock speed, the 30 fps standard and the final time. Pauses are shown as information, they are allowed. Download the video (at least 720p), pick it here and keep this tab open for 2 to 3 minutes. The video stays on your device.</p>
 
     <div id="fr-backend" class="notice" hidden><strong>Backend not connected.</strong><span>The moderator check cannot run in this build.</span></div>
     <div id="fr-auth" class="panel fr-box" hidden><p>Log in as a moderator to use this tool.</p></div>
@@ -40,6 +40,7 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
   :global(.fr-list) { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .5rem; }
   :global(.fr-list li) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem .9rem; border: 1px solid var(--lr-line); border-left-width: 4px; border-radius: 6px; line-height: 1.45; }
   :global(.fr-list .is-ok) { border-left-color: var(--lr-lime-border); }
+  :global(.fr-list .is-info) { border-left-color: var(--lr-muted); }
   :global(.fr-list .is-look) { border-left-color: var(--lr-orange-border); }
   :global(.fr-list .is-problem) { border-left-color: var(--lr-coral-border); }
   .fr-status { margin: .8rem 0 .4rem; color: var(--lr-soft); font-size: 14px; }
