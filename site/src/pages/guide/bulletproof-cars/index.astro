@@ -1,0 +1,177 @@
+---
+// Guide sub-page: the bulletproof cars of GTA VI (Fausto 22.12.2026, SEO: "gta 6 bulletproof cars", trend searches).
+// Protection: seven creator tests compared (vehicle_knowledge, 22.12.); a part counts as bulletproof only where the
+// tests agree, disputed parts are named as disputed. Not shot at in our own test yet.
+// Where/needs/cost: same DB fields as the standout pages (location_text, location_needs, register_cost_gtad).
+// Photos: three of four cars have none yet, CarCard shows its placeholder (Fausto 22.12.: "fotos fehlen").
+// COPY STATUS: Claude 22.12.2026, pending Fausto's OK.
+import Base from '../../../layouts/Base.astro';
+import CarCard from '../../../components/CarCard.astro';
+import { SITE_NAME } from '../../../data/site';
+import { standoutCarById, standoutOptions, carPath, carValues, COST_METRIC } from '../../../data/vehicles';
+
+const base = import.meta.env.BASE_URL;
+const UPDATED = '2026-12-22';
+const updatedLabel = 'December 22, 2026';
+const path = 'guide/bulletproof-cars/';
+const pageUrl = new URL(`${base}${path}`, Astro.site).href;
+const title = 'GTA 6 Bulletproof Cars: All 4 and Where to Find Them';
+const description = 'The 4 bulletproof cars in GTA 6 compared: which windows and tires stop bullets, the weak spots, where to find each one and what it costs to register.';
+
+type Car = { id: string; mapRef: string; windows: string; tires: string; weak: string; text: string };
+const CARS: Car[] = [
+  { id: 'emancipator-stallion', mapRef: 'standout-vehicle-028', windows: 'Hold under fire', tires: 'Bulletproof', weak: 'Soft top',
+    text: 'The best protected car you can keep. The windows hold under fire, the tires cannot be shot out and even the engine shrugs off bullets. The weak spot is the soft top, so shots from above and behind can still get through.' },
+  { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: 'Stop most gunfire', tires: 'Disputed', weak: 'Roof, damaged doors',
+    text: "The windows stop most gunfire, from the police and gangs alike. The tires are a different story, so don't count on them, and heavy crashes still take their toll: once the doors are bent, shots get through." },
+  { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: 'Windshield (roof up)', tires: 'Bulletproof', weak: 'Fabric top, rear window',
+    text: 'With the roof up, it is bulletproof from the front: the windshield stops gunfire and the tires cannot be shot out. The fabric top and the rear window still let shots through from behind and above.' },
+  { id: 'tsunami-zorrusso', mapRef: 'standout-vehicle-068', windows: 'No', tires: 'Bulletproof', weak: 'Everything but the tires',
+    text: "Only its tires are bulletproof: gunfire can't pop them and spike strips barely hurt them. The windows and body give no protection, so it still goes down fast under fire." },
+];
+const rows = CARS.map((c) => {
+  const car = standoutCarById[c.id];
+  const opt = standoutOptions.find((s) => s.id === c.id);
+  const cost = carValues(c.id)[COST_METRIC]?.value ?? null;
+  return { ...c, car, opt, cost, href: `${base}${carPath(c.id)}`, map: `${base}map/?m=${c.mapRef}` };
+}).filter((r) => r.car && r.opt);
+const money = (n: number | null) => (n == null ? '–' : `$${Number(n).toLocaleString('en-US')}`);
+
+const faq: { q: string; a: string }[] = [
+  { q: 'What is the best bulletproof car in GTA 6?', a: 'The Emancipator Stallion. Its windows, tires and even the engine stand up to gunfire, and only the soft top lets shots through from above and behind. It sits in a garage near Ambrosia that opens with the code 120113 and costs $10,650 to register.' },
+  { q: 'Which cars have bulletproof tires in GTA 6?', a: "The Emancipator Stallion, Bourbon Windsor and Tsunami Zorrusso. On the Devil's Rope Gauntlet the tires are disputed, so don't count on them." },
+  { q: 'Does tuning remove bulletproofing?', a: 'Full body kits remove the bulletproofing for good, so leave the body as it comes if you want the protection.' },
+];
+
+const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url: pageUrl, mainEntityOfPage: pageUrl,
+    datePublished: `${UPDATED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
+    about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Bulletproof cars in GTA 6', itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.car!.model, url: new URL(r.href, Astro.site).href })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base
+  title={title}
+  description={description}
+  section="guide"
+  jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Guide', path: 'guide/' }, { name: 'Bulletproof cars', path }]}
+>
+  <section class="wrap gp-hero">
+    <nav class="gp-crumbs" aria-label="Breadcrumb"><a href={`${base}guide/`}>Guide</a><span aria-hidden="true">/</span><span>Bulletproof cars</span></nav>
+    <p class="eyebrow">GTA VI Guide</p>
+    <h1 class="display">GTA 6 Bulletproof Cars</h1>
+    <p class="gp-lead">Four cars in GTA 6 come with bulletproofing. None of them is armored all round, and each has its own weak spot.</p>
+    <p class="gp-intro">Here is what stops bullets on each one, where it gives way, where to find it and what it costs to register. Ranked from best to least protected.</p>
+
+    <div class="rv-table bp-table" role="table" aria-label="Bulletproof cars compared">
+      <div class="rv-row rv-head" role="row"><span role="columnheader">Car</span><span role="columnheader">Windows</span><span role="columnheader">Tires</span><span role="columnheader">Weak spot</span><span role="columnheader">Register</span></div>
+      {rows.map((r) => (
+        <div class="rv-row" role="row">
+          <span role="cell"><a href={`#${r.id}`}><b>{r.car!.model}</b></a></span>
+          <span role="cell">{r.windows}</span>
+          <span role="cell">{r.tires}</span>
+          <span role="cell">{r.weak}</span>
+          <span role="cell">{money(r.cost)}</span>
+        </div>
+      ))}
+    </div>
+    <p class="gp-small bp-note"><b>Skip full body kits:</b> they remove the bulletproofing for good. · Updated <time datetime={UPDATED}>{updatedLabel}</time></p>
+  </section>
+
+  {rows.map((r, i) => (
+    <section class="wrap gp-sec" id={r.id}>
+      <p class="eyebrow">#{i + 1} · {r.tires === 'Bulletproof' ? 'Bulletproof tires' : 'Tires disputed'}</p>
+      <h2 class="lr-h2 display">{r.car!.model}</h2>
+      <div class="bp-grid">
+        <div class="bp-card"><CarCard vehicle={r.car!} list={false} /></div>
+        <div class="bp-txt">
+          <p class="gp-intro bp-first">{r.text}</p>
+          <dl class="gp-facts">
+            <div><dt>Windows</dt><dd>{r.windows}</dd></div>
+            <div><dt>Tires</dt><dd>{r.tires}</dd></div>
+            <div><dt>Weak spot</dt><dd>{r.weak}</dd></div>
+            <div><dt>Register</dt><dd>{money(r.cost)}</dd></div>
+          </dl>
+          {r.opt!.locationText && <><h3 class="gp-h3">Where to find it</h3><p class="gp-intro">{r.opt!.locationText}</p></>}
+          {r.opt!.locationNeeds?.length ? <p class="gp-small bp-needs"><b>You need:</b> {r.opt!.locationNeeds.join(' · ')}</p> : null}
+          <p class="gp-small gp-foot"><a href={r.href}>Full {r.car!.model} page →</a> · <a href={r.map}>Show on the map →</a></p>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="wrap gp-sec" id="faq" aria-labelledby="faq-h">
+    <p class="eyebrow">FAQ</p>
+    <h2 class="lr-h2 display" id="faq-h">Bulletproof cars FAQ</h2>
+    <div class="gf-faq card">
+      {faq.map((f) => (
+        <details>
+          <summary><h3>{f.q}</h3><span class="gf-faq-i" aria-hidden="true"></span></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap gp-sec gp-src" id="sources">
+    <p class="eyebrow">Sources</p>
+    <h2 class="lr-h2 display">How we checked</h2>
+    <p class="gp-intro">We compared seven community shooting tests. A part counts as bulletproof here only where the tests agree, and we say so where they don't. We have not run our own shooting test yet. Locations and register costs are the same as on each car's page.</p>
+  </section>
+</Base>
+
+<style>
+  .gp-hero { padding-top: 28px; }
+  .gp-crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--lr-muted); margin-bottom: 18px; }
+  .gp-crumbs a { color: var(--lr-soft); text-decoration: none; }
+  .gp-hero .eyebrow { margin: 0; }
+  .gp-hero h1 { margin: 10px 0 0; font-size: clamp(40px, 6vw, 64px); line-height: .95; }
+  .gp-lead { margin: 18px 0 0; max-width: 60ch; font-size: 20px; line-height: 1.45; font-weight: 600; }
+  .gp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 18px 0 0; background: var(--lr-line); border: 1px solid var(--lr-line); border-radius: 8px; overflow: hidden; }
+  .gp-facts div { background: var(--lr-card); padding: 12px 14px; }
+  .gp-facts dt { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-muted); }
+  .gp-facts dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .gp-sec { padding-top: var(--lr-gap-sec); }
+  .gp-sec > .eyebrow { margin: 0; }
+  .gp-sec h2 { margin: 8px 0 0; }
+  .gp-intro { margin: 12px 0 0; max-width: 72ch; font-size: 16px; line-height: 1.65; color: var(--lr-soft); }
+  .gp-intro a, .gp-small a { color: var(--lr-orange); }
+  .gp-h3 { margin: 24px 0 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 20px; text-transform: uppercase; }
+  .gp-small { margin: 0; font-size: 13px; color: var(--lr-muted); line-height: 1.5; }
+  .gp-foot { margin-top: 18px; }
+  .rv-table { margin-top: 22px; max-width: 980px; border: 1px solid var(--lr-line); border-radius: 10px; overflow: hidden; background: var(--lr-card); }
+  .rv-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.5fr) 90px; gap: 12px; align-items: center; padding: 11px 16px; font-size: 14px; }
+  .rv-row + .rv-row { border-top: 1px solid var(--lr-line); }
+  .rv-head { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); padding-top: 9px; padding-bottom: 9px; }
+  .rv-row a { color: var(--lr-text); text-decoration: none; }
+  .rv-row a:hover { color: var(--lr-orange); }
+  .bp-note { margin-top: 12px; }
+  .bp-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; margin-top: 18px; align-items: start; }
+  .bp-first { margin-top: 0; }
+  .bp-needs { margin-top: 12px; }
+  .gp-src p { max-width: 72ch; }
+  .gf-faq { margin-top: 20px; padding: 0; }
+  .gf-faq details + details { border-top: 1px solid var(--lr-line); }
+  .gf-faq summary { display: flex; align-items: center; gap: 16px; padding: 16px 18px; cursor: pointer; list-style: none; }
+  .gf-faq summary::-webkit-details-marker { display: none; }
+  .gf-faq summary:hover h3 { color: var(--lr-orange); }
+  .gf-faq h3 { flex: 1; margin: 0; font-size: var(--lr-h3-xs); font-weight: 700; line-height: 1.4; }
+  .gf-faq-i { position: relative; flex: none; width: 14px; height: 14px; }
+  .gf-faq-i::before, .gf-faq-i::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; border-radius: 1px; background: var(--lr-muted); transition: transform .15s; }
+  .gf-faq-i::after { transform: rotate(90deg); }
+  .gf-faq details[open] .gf-faq-i::after { transform: rotate(0); }
+  .gf-faq p { margin: -4px 0 0; padding: 0 18px 18px; font-size: 15px; line-height: 1.65; color: var(--lr-soft); }
+  @media (max-width: 900px) {
+    .bp-grid { grid-template-columns: 1fr; }
+    .bp-card { max-width: 420px; }
+  }
+  @media (max-width: 700px) {
+    .gp-lead { font-size: 18px; }
+    .rv-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 70px; gap: 8px; padding: 10px 12px; font-size: 13px; }
+    .rv-row > :nth-child(4) { display: none; }
+  }
+</style>
