@@ -191,6 +191,8 @@ const descSell = sell != null ? `sells for ${money(sell)}` : null;
 const joinBits = (bits: (string | null)[]) => bits.filter(Boolean).join(', ');
 const metaDescription = firstFit([
   `${joinBits([descHead, descCost, descSell])}. ${hasLoc ? 'Where to find it, how to get it, pre-tuned stats and ratings' : 'Pre-tuned stats and ratings'}.`,
+  // Location hint beats the sell value when the text is too long (Fausto 22.12.2026: Black Widow lost it).
+  ...(hasLoc ? [`${joinBits([descHead, descCost])}. Where to find it, how to get it, pre-tuned stats and ratings.`, `${joinBits([descHead, descCost])}. Where to find it and how to get it.`] : []),
   `${joinBits([descHead, descCost, descSell])}.`,
   `${joinBits([descHead, descCost])}.`,
   `${descHead}.`,
