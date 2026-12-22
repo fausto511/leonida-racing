@@ -8,7 +8,7 @@
 export type Reading = { t: number; clk: number | null };
 export type ClockEvent = { at: number; clock: number; gap: number };
 export type ClockCheck = { rate: number | null; events: ClockEvent[]; readable: number; used: number; from: { t: number; clock: number } | null };
-export type Finding = { code: 'rate' | 'slowmo' | 'cut' | 'finish' | 'start' | 'unreadable'; level: 'info' | 'look' | 'problem'; at?: number; text: string };
+export type Finding = { code: 'rate' | 'slowmo' | 'cut' | 'finish' | 'start' | 'speed' | 'unreadable'; level: 'info' | 'look' | 'problem'; at?: number; text: string };
 
 /** measured on the Gellhorn leaderboard videos, 388 videos, 22.12.2026: 0.13 to 0.43 %, modified game -0.01 % */
 export const RATE_MIN = 0.08, RATE_MAX = 0.5;   // percent

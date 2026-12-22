@@ -5,9 +5,12 @@
 // Why it works: the HUD clock shows the game time of the frame. At 30 fps it can only move in steps of
 // 0 / 33 / 67 ms between two video frames (whatever the recording frame rate). Steps of ~25-28 ms mean the
 // game produced frames faster than 30 fps (unlocked frame rate). Found in the HaytchTek review 17.12.2026.
+// 3) Speed on four straights against the fastest measured laps with the same car (lap-speed-core.ts, Fausto 22.12.2026).
 // Everything runs locally in the browser; nothing is uploaded. COPY: internal page, Claude.
-import { W, H, readClock, brightness, median } from './lap-analyzer-core';
+import { W, H, readClock, readCountdown, jumps, brightness, median, type Sample } from './lap-analyzer-core';
 import { findings, pickLap, lapfmt, type Reading, type Finding, type ClockCheck } from './lap-check-core';
+import { SW, SH, RM, STRAIGHTS, FASTER_LOOK, FASTER_PROBLEM, findMarker, textBox, distanceReader, straightTime, sameUnit, checkpointTimes, compareSpeed, type Box, type Pt, type SpeedRow, type SpeedCheck } from './lap-speed-core';
+import { speedRef, SPEED_REFS } from '../data/lap-speed-refs';
 import { parseLapTimeToMs } from './lap-input';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -40,6 +43,9 @@ export function initFramerateCheck() {
   const out = $<HTMLElement>('fr-out'); const lapIn = $<HTMLInputElement>('fr-lap'); const player = $<HTMLVideoElement>('fr-player');
   const given = Number(new URLSearchParams(location.search).get('lap'));
   if (Number.isInteger(given) && given > 0 && given < 3_600_000) lapIn.value = lapfmt(given / 1000);
+  const carIn = $<HTMLSelectElement>('fr-car'); const asked = new URLSearchParams(location.search).get('car') ?? '';
+  carIn.innerHTML = `<option value="">Other car</option>${Object.keys(SPEED_REFS).sort().map((c) => `<option>${c}</option>`).join('')}`;
+  carIn.value = speedRef(asked)?.car ?? '';
   out.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-at]'); if (!b) return;
     player.hidden = false; player.currentTime = Math.max(0, Number(b.dataset.at) - 1); player.play().catch(() => {}); player.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -78,8 +84,9 @@ export function initFramerateCheck() {
   }
 
   // whole video at 4x speed: clock on every frame the browser shows (as in the Lap Analyzer); fallback: seek
+  let cds: Sample[] = [];
   async function readAll(dur: number, P: number): Promise<Reading[]> {
-    const pts: Reading[] = [];
+    const pts: Reading[] = []; cds = [];
     if ('requestVideoFrameCallback' in work) {
       await seek(0);
       await new Promise<void>((res) => {
@@ -87,7 +94,8 @@ export function initFramerateCheck() {
         const end = () => { if (done) return; done = true; work.onpause = null; work.onended = null; work.pause(); res(); };
         const cb = (_n: number, meta: { mediaTime: number }) => {
           if (done) return;
-          pts.push({ t: meta.mediaTime, clk: readClock(grab(), P) });
+          const img = grab(); pts.push({ t: meta.mediaTime, clk: readClock(img, P) });
+          if (pts.length % 2) cds.push({ t: meta.mediaTime, cd: readCountdown(img, P), clk: null });
           if (pts.length % 15 === 0) setStatus('Reading the whole lap…', 0.05 + 0.55 * (meta.mediaTime / dur));
           if (work.ended) end(); else (work as any).requestVideoFrameCallback(cb);
         };
@@ -97,8 +105,8 @@ export function initFramerateCheck() {
       });
     }
     if (pts.length < dur * 2) {
-      pts.length = 0;
-      for (let t = 0; t < dur; t += 0.25) { pts.push({ t, clk: readClock(await seek(t), P) }); if (pts.length % 10 === 0) setStatus('Reading the whole lap…', 0.05 + 0.55 * (t / dur)); }
+      pts.length = 0; cds = [];
+      for (let t = 0; t < dur; t += 0.25) { const img = await seek(t); pts.push({ t, clk: readClock(img, P) }); cds.push({ t, cd: readCountdown(img, P), clk: null }); if (pts.length % 10 === 0) setStatus('Reading the whole lap…', 0.05 + 0.55 * (t / dur)); }
     }
     return pts.sort((a, b) => a.t - b.t);
   }
@@ -110,6 +118,38 @@ export function initFramerateCheck() {
     for (const q of pts) if (q.c !== null && Math.abs(q.m - q.c - off) < 0.8) { const k = Math.round(q.c * 1000); seen.set(k, [...(seen.get(k) ?? []), q.m]); }
     const frozen = [...seen.entries()].filter(([, m]) => m.length >= 3 && Math.max(...m) - Math.min(...m) >= 0.06).map(([k]) => k);
     return frozen.length ? Math.max(...frozen) / 1000 : null;
+  }
+
+  /** speed on the straights: distance under the checkpoint marker while the video plays at normal speed */
+  const sc = document.createElement('canvas'); sc.width = RM.w; sc.height = RM.h; const sx = sc.getContext('2d', { willReadFrequently: true })!;
+  async function readSpeed(lap: Reading[], lapSec: number, rate: number | null): Promise<SpeedRow[]> {
+    const c = lap.filter((r) => r.clk !== null) as { t: number; clk: number }[]; if (c.length < 10) return [];
+    const start = median(c.slice(0, 15).map((r) => r.t - r.clk)); const a0 = lap[0].t, a1 = lap[lap.length - 1].t;
+    const cp = checkpointTimes(start, lapSec, jumps(cds.filter((s) => s.t >= a0 - 1 && s.t <= a1 + 1).sort((a, b) => a.t - b.t)).map((j) => (j[0] + j[1]) / 2));
+    if (!cp.length) return [];
+    const kx = work.videoWidth / SW, ky = work.videoHeight / SH; const read = distanceReader(); const got: { s: (typeof STRAIGHTS)[number]; pts: Pt[] }[] = [];
+    for (const [i, s] of STRAIGHTS.entries()) {
+      setStatus(`Measuring the speed on the straights, part ${i + 1} of ${STRAIGHTS.length}…`, 0.62 + 0.2 * (i / STRAIGHTS.length));
+      const from = cp[s.sector - 2] + 0.3, to = cp[s.sector - 1]; const pts: Pt[] = []; let prev: Box | null = null, seen = -9;
+      const frame = (t: number) => {
+        if (t < from || t > to) return; sx.drawImage(work, RM.x * kx, RM.y * ky, RM.w * kx, RM.h * ky, 0, 0, RM.w, RM.h); const img = sx.getImageData(0, 0, RM.w, RM.h);
+        if (t - seen > 1.2) prev = null; const b = findMarker(img, prev); if (b) { prev = b; seen = t; } const at = b ?? prev; if (!at) return;
+        const d = read(textBox(img, at)); if (d && d.conf > 0.5) pts.push({ t, m: d.m, mi: d.mi, metric: /\dm$/.test(d.text) });
+      };
+      if ('requestVideoFrameCallback' in work) {
+        await seek(from);
+        await new Promise<void>((res) => {
+          let done = false; const end = () => { if (done) return; done = true; work.pause(); res(); };
+          const cb = (_n: number, meta: { mediaTime: number }) => { if (done) return; frame(meta.mediaTime); if (meta.mediaTime >= to || work.ended) end(); else (work as any).requestVideoFrameCallback(cb); };
+          (work as any).requestVideoFrameCallback(cb); work.onended = end; work.playbackRate = 0.75; work.play().catch(end);
+        });
+      } else for (let t = from; t < to; t += 0.12) { await seek(t); frame(t); }
+      got.push({ s, pts });
+    }
+    // video time -> game time: the game clock runs a little faster than the video
+    const k = 1 + (rate !== null && rate > 0 && rate < 0.6 ? rate : 0.27) / 100;
+    const unit = sameUnit(got.flatMap((g) => g.pts));
+    return got.flatMap(({ s, pts }) => { const r = straightTime(pts.filter(unit), s.hi, s.lo); return r ? [{ sector: s.sector, hi: s.hi, lo: s.lo, sec: r.sec * k, kmh: r.kmh / k, err: r.err }] : []; });
   }
 
   input.addEventListener('change', async () => {
@@ -135,11 +175,16 @@ export function initFramerateCheck() {
     const lap = pickLap(await readAll(dur, P), entered);
     const finish = await readFinish(lap, P);
     const res = findings(lap, entered, finish);
+    const ref = speedRef(carIn.value); const lapSec = finish ?? entered ?? (lap.filter((r) => r.clk !== null).pop()?.clk ?? 0);
+    let speed: SpeedCheck = compareSpeed([], null);
+    // an extra: if it fails, the rest of the check still counts
+    try { if (res.check.rate !== null && lapSec > 120) speed = compareSpeed(await readSpeed(lap, lapSec, res.check.rate), ref?.best ?? null); } catch (e) { console.error('speed check', e); }
+    if (speed.diff !== null && speed.diff > FASTER_LOOK) res.list.push({ code: 'speed', level: speed.diff > FASTER_PROBLEM ? 'problem' : 'look', text: `Faster on the straights than every ${ref!.car} lap we measured: +${speed.diff.toFixed(1)} %. The car may be changed. Compare the straights with another ${ref!.car} video.` });
     const read = lap.filter((r) => r.clk !== null); const from = read[0]?.t ?? 0, len = (read[read.length - 1]?.t ?? dur) - from;
     const wins: WinResult[] = []; const all: number[] = [];
     for (let w = 0; w < WINDOWS; w++) {
       const at = from + len * (0.04 + 0.92 * (w / (WINDOWS - 1))) - WIN_LEN / 2;
-      setStatus(`Checking the frame rate, part ${w + 1} of ${WINDOWS}…`, 0.62 + 0.38 * (w / WINDOWS));
+      setStatus(`Checking the frame rate, part ${w + 1} of ${WINDOWS}…`, 0.82 + 0.18 * (w / WINDOWS));
       const pts = await sample(Math.max(0, at), WIN_LEN, P);
       // video frame length from the media times, then only pairs of directly following frames
       const dm = pts.slice(1).map((p, i) => p.m - pts[i].m).filter((x) => x > 0);
@@ -161,10 +206,10 @@ export function initFramerateCheck() {
     }
     const tot = evaluate(all);
     setStatus('Done.', 1);
-    render(tot, wins, res, entered, finish);
+    render(tot, wins, res, entered, finish, speed, ref);
   }
 
-  function render(tot: { pairs: number; off: number; fps: number | null }, wins: WinResult[], res: { check: ClockCheck; list: Finding[] }, entered: number | null, finish: number | null) {
+  function render(tot: { pairs: number; off: number; fps: number | null }, wins: WinResult[], res: { check: ClockCheck; list: Finding[] }, entered: number | null, finish: number | null, speed: SpeedCheck, ref: ReturnType<typeof speedRef>) {
     const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     const pct = (x: number) => `${Math.round(x * 100)}%`;
     let head: string;
@@ -192,9 +237,16 @@ export function initFramerateCheck() {
       if (!has('cut')) li.push(`<li class="is-ok"><span>${has('slowmo') ? 'No cut found.' : 'No cut or pause found.'}</span></li>`);
       if (!has('rate')) li.push(`<li class="is-ok"><span>Clock speed normal (+${res.check.rate!.toFixed(2)} % against the video).</span></li>`);
       if (finish !== null && !has('finish')) li.push(`<li class="is-ok"><span>${entered !== null ? 'Final time matches' : 'Final time in the video'}: <b class="tnum">${lapfmt(finish)}</b></span></li>`);
+      if (!has('speed')) li.push(speed.diff !== null
+        ? `<li class="is-ok"><span>Speed on the straights normal: ${Math.round(speed.kmh!)} km/h on average, ${speed.diff >= -0.3 ? 'like' : `${(-speed.diff).toFixed(1)} % slower than`} the fastest ${ref!.car} laps we measured.</span></li>`
+        : `<li class="is-info"><span>${speed.kmh === null ? 'Speed on the straights: could not be read in this video.' : ref ? `Speed on the straights: ${Math.round(speed.kmh)} km/h on average, too few straights to compare.` : `Speed on the straights: ${Math.round(speed.kmh)} km/h on average. No comparison laps for this car yet.`}</span></li>`);
     }
+    const sp = speed.rows.map((r) => `<tr><td>${r.sector}</td><td>${r.hi} to ${r.lo} m</td><td>${r.sec.toFixed(2)} s</td><td>${Math.round(r.kmh)} km/h</td><td>${ref?.best[r.sector] ? `${ref.best[r.sector].toFixed(2)} s` : '–'}</td></tr>`).join('');
     out.innerHTML = `${top}<ul class="fr-list">${li.join('')}</ul>
       <p class="fr-note">Clock readable on ${pct(res.check.readable)} of the lap. Not checked: scripts, macros, nitrous, track limits, missing parts.</p>
+      ${sp ? `<h2 class="fr-h">Speed on the straights</h2>
+      <table class="fr-t"><thead><tr><th>Sector</th><th>Before checkpoint</th><th>Time</th><th>Speed</th><th>Fastest measured</th></tr></thead><tbody>${sp}</tbody></table>
+      <p class="fr-note">Same distance for every driver, so the times can be compared directly. Faster than everyone on most straights points to a changed car. Same speed means the lap time comes from the driving. Nitrous is included. Differences under about 1.5 % can't be told apart.</p>` : ''}
       <h2 class="fr-h">Frame rate</h2>${head}
       <table class="fr-t"><thead><tr><th>Video at</th><th>Clock steps</th><th>Not 30 fps</th><th>Game fps</th></tr></thead><tbody>${rows}</tbody></table>
       ${seq ? `<p class="fr-sub">Race clock on following frames (from ${mmss(ev!.at)}):</p><ol class="fr-seq">${seq}</ol>` : ''}

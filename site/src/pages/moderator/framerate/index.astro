@@ -1,6 +1,6 @@
 ---
 // Moderator: lap check (Fausto 22.12.2026; before: frame rate check, 17.12.2026, RS-0144). Whole lap: pause, map, weapon
-// wheel, cuts, clock speed, entered time. Then the frame rate. ?lap=<ms> prefills the lap time (link in Lap reviews). Checks from a lap video whether the game ran at the
+// wheel, cuts, clock speed, entered time, speed on the straights. Then the frame rate. ?lap=<ms>&car=<model> prefills lap time and car (link in Lap reviews). Checks from a lap video whether the game ran at the
 // standard 30 fps (GTA VI is capped at 30 fps on every console; higher only with unofficial patches).
 // Moderators only; the video stays on the device. Not linked publicly on purpose (method not advertised).
 // COPY: internal page, Claude (no Codex needed).
@@ -11,7 +11,7 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
   <section class="wrap mod-wrap">
     <ModeratorShell active="framerate">
     <h1 class="display mod-title">Lap check</h1>
-    <p class="mod-lede">Checks a Gellhorn lap video for cuts, clock speed, the 30 fps standard and the final time. Pauses are shown as information, they are allowed. Download the video (at least 720p), pick it here and keep this tab open for 2 to 3 minutes. The video stays on your device.</p>
+    <p class="mod-lede">Checks a Gellhorn lap video for cuts, clock speed, the 30 fps standard, the final time and the speed on the straights. Pauses are shown as information, they are allowed. Download the video (at least 720p), pick it here and keep this tab open for about 3 minutes. The video stays on your device.</p>
 
     <div id="fr-backend" class="notice" hidden><strong>Backend not connected.</strong><span>The moderator check cannot run in this build.</span></div>
     <div id="fr-auth" class="panel fr-box" hidden><p>Log in as a moderator to use this tool.</p></div>
@@ -19,6 +19,7 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
 
     <div id="fr-body" class="panel fr-box" hidden>
       <label class="fr-lap" for="fr-lap">Lap time entered (optional)<input type="text" id="fr-lap" inputmode="decimal" autocomplete="off" placeholder="2:43.755" /></label>
+      <label class="fr-lap" for="fr-car">Car (to compare the speed)<select id="fr-car"></select></label>
       <label class="fr-pick btn btn-p">Choose lap video<input type="file" id="fr-file" accept="video/*" hidden /></label>
       <p class="fr-status" id="fr-status" role="status" aria-live="polite"></p>
       <div class="fr-prog" id="fr-prog" hidden><div class="fr-bar" id="fr-bar"></div></div>
@@ -33,7 +34,7 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
   .fr-box { padding: 1rem 1.2rem; }
   .fr-pick { cursor: pointer; }
   .fr-lap { display: grid; gap: .3rem; max-width: 240px; margin-bottom: .9rem; font-size: 14px; color: var(--lr-soft); }
-  .fr-lap input { padding: .6rem .8rem; border: 1px solid var(--lr-line); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+  .fr-lap input, .fr-lap select { padding: .6rem .8rem; border: 1px solid var(--lr-line); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
   .fr-lap input[aria-invalid="true"] { border-color: var(--lr-coral-border); }
   .fr-player { width: 100%; max-width: 860px; margin-top: 1rem; border-radius: 6px; background: #000; }
   :global(.fr-h) { margin: 1.4rem 0 .6rem; font-size: 18px; }
