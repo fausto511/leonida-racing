@@ -176,6 +176,8 @@ const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.l
 // Title ≤ 60 / description ≤ 160 (RS-0111 rule, seo-meta.ts): same approved wording, shortened in steps (Fausto 03.12.2026).
 // Location first when we have one (Fausto 21.12.2026): finding and getting the car is what the page is for.
 // Per-car title where the search term matters (Fausto 22.12.2026: Thrax = highest supercar top speed, not fastest overall).
+// bulletproof standouts link to the comparison page (Fausto 22.12.2026)
+const BULLETPROOF = new Set(['emancipator-stallion', 'devils-rope-gauntlet', 'bourbon-windsor', 'tsunami-zorrusso']);
 const TITLE_OVERRIDE: Record<string, string> = { 'andrew-nodes-thrax': "Andrew Node's Thrax in GTA 6: Fastest Supercar? Location" };
 const metaTitle = TITLE_OVERRIDE[s.id] ?? firstFit(hasLoc ? [
   `${s.model} in GTA 6: Location, Stats & Value`,
@@ -427,6 +429,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
           <p class="eyebrow">About</p>
           <h2 class="lr-h2 vsec-title display">{/'s\b|’s\b/.test(s.model) ? s.model : `The ${s.model}`}</h2>
           {standoutCopy[s.id].map((p) => <p class="va-p">{fillCopy(p, s.id, baseCar.id)}</p>)}
+          {BULLETPROOF.has(s.id) && <p class="va-bp"><a href={`${base}guide/bulletproof-cars/`}>All four bulletproof cars compared →</a></p>}
         </div>
       </section>
     )}
@@ -646,6 +649,8 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   .va-sources { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--lr-muted); }
   .va-sources a { color: var(--lr-soft); text-decoration: underline; text-underline-offset: 3px; }
   .va-sources a:hover { color: var(--lr-text); }
+  .va-bp { margin: 0; font-size: 14px; }
+  .va-bp a { color: var(--lr-orange); }
   .va-p { margin: 0 0 14px; font-size: 18px; line-height: 1.6; color: var(--lr-text); }
   .va-card { flex: 1; display: flex; flex-direction: column; justify-content: space-around; margin: 8px 0 0; padding: 4px 20px; border: 1px solid var(--lr-line); border-radius: 8px; background: var(--lr-card); }
   .va-card > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; font-size: 15px; }

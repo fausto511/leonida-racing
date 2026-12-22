@@ -579,6 +579,7 @@ export const guideSections: GuideSection[] = [
       `Traffic laws aren’t the problem: in our tests, the police ignored us speeding right past them. Honking at them is another matter, and it can get their attention.`,
       // Police Tempesta: final text Fausto 09.11.2026 (DEC-0212)
       `Edge’s pursuit adds spike strips laid across the road, and Vice Beach Police has a supercar of its own: Rockstar’s November screenshots show the Pegassi Tempesta in VBPD colours.`,
+      `Four Standouts are built to take gunfire, some on the windows, some on the tires, which makes them a good pick for a getaway. Which ones they are, and where each one gives way, is in our <a href="{base}guide/bulletproof-cars/">bulletproof cars guide</a>.`,
     ],
     sources: [
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 23, 2026: police ignored speeding past them; honking drew their attention.' },
