@@ -318,7 +318,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vsec-titles">
           <p class="eyebrow">Location</p>
           <h2 class="lr-h2 vsec-title display">Where to find {s.model}</h2>
-          {loc ? <p class="vsec-sub">Checked in the game.</p> : area && !mapCrop && <p class="vsec-sub">From the game's vehicle menu. We add the exact spot once we have checked it.</p>}
+          {loc ? <p class="vsec-sub">{s.set ? `One of the ${s.set} standouts. ` : ''}Here's where the {s.model} spawns in GTA 6 and how to get it.</p> : area && !mapCrop && <p class="vsec-sub">From the game's vehicle menu. We add the exact spot once we have checked it.</p>}
         </div>
       </div>
       {hasLoc ? (
