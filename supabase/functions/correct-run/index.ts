@@ -14,6 +14,11 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const EVIDENCE_BUCKET = Deno.env.get("EVIDENCE_BUCKET") ?? "lap-evidence";
 
+// DEC-0295 (Fausto 22.12.2026): Gellhorn laps under 2:53.000 need a full, uncut video. Same value on the website
+// (site/src/data/video-rule.ts).
+const VIDEO_REQUIRED_BELOW_MS = 173_000;
+const VIDEO_REQUIRED_TRACK = "gellhorn-international-raceway";
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -76,7 +81,7 @@ Deno.serve(async (req) => {
 
   const { data: run, error: runErr } = await admin
     .from("runs")
-    .select("run_id, driver_id, review_status, vehicle_id, lap_time_ms, vehicles(make, model)")
+    .select("run_id, driver_id, track_id, review_status, vehicle_id, lap_time_ms, vehicles(make, model)")
     .eq("run_id", body.run_id)
     .maybeSingle();
   if (runErr || !run) return jsonResponse({ error: "run not found" }, 404);
@@ -86,6 +91,12 @@ Deno.serve(async (req) => {
       { error: "not_requested", detail: "No correction is open for this lap. Reload the page to see its current status." },
       409,
     );
+  }
+
+  if (run.track_id === VIDEO_REQUIRED_TRACK && (body.lap_time_ms as number) < VIDEO_REQUIRED_BELOW_MS) {
+    const { data: vids } = await admin
+      .from("evidence").select("evidence_id").eq("run_id", run.run_id).eq("type", "video_link").eq("retention_state", "active").limit(1);
+    if (!vids?.length) return jsonResponse({ error: "video_required", detail: "Laps under 2:53.000 need a full, uncut video." }, 422);
   }
 
   const { data: vehicle } = await admin

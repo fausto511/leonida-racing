@@ -227,6 +227,7 @@ const carsByMake = makes.map((m) => ({ make: m, cars: vehicleOptions.filter((v) 
 <script>
   import { getSupabase, backendConfigured, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../../scripts/supabase-client';
   import { clearLiveCache } from '../../../scripts/live-cache';
+  import { VIDEO_REQUIRED_BELOW_MS, VIDEO_REQUIRED_BELOW } from '../../../data/video-rule';
   // Laps / names may change on this page: drop the 5-minute live cache when leaving it,
   // so leaderboards and car pages show the change at once (DEC-0274).
   window.addEventListener('pagehide', () => clearLiveCache());
@@ -486,7 +487,9 @@ const carsByMake = makes.map((m) => ({ make: m, cars: vehicleOptions.filter((v) 
       await loadAccountData();
     } catch (err) {
       const st = (err as any)?.status;
-      formError(form, st === 409 ? 'This lap no longer needs a correction. Reload the page to see its status.' : st === 'upload' ? (err as Error).message : 'Could not send the correction. Please try again.');
+      // DEC-0295: the server refuses laps under 2:53.000 without a video
+      const noVideo = ms < VIDEO_REQUIRED_BELOW_MS && st === 422;
+      formError(form, noVideo ? `Laps under ${VIDEO_REQUIRED_BELOW} need a full, uncut video. Add your video to this lap first, then send the correction.` : st === 409 ? 'This lap no longer needs a correction. Reload the page to see its status.' : st === 'upload' ? (err as Error).message : 'Could not send the correction. Please try again.');
       btn.disabled = false; btn.textContent = 'Send for review';
     }
   }

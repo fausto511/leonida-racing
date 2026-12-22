@@ -9,6 +9,7 @@ import { isLaunched } from '../../../data/launch';
 import { vehicleOptions, standoutsByBase } from '../../../data/vehicles';
 import { CLOSE_SVG } from '../../../data/site';
 import { POLL_PATH } from '../../../data/record-poll';
+import { VIDEO_REQUIRED_BELOW } from '../../../data/video-rule';
 
 const base = import.meta.env.BASE_URL;
 const vehicles = [...vehicleOptions]
@@ -75,7 +76,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         <fieldset class="sb-step" data-step="1">
           <legend class="sb-h2">Prove your lap</legend>
           <p class="sb-ps"><span class="sb-plat">PS5</span><span class="sb-plat">XBOX</span>PS5 and Xbox Series X|S laps, on one leaderboard. <!-- DEC-0288, Claude placeholder -> Codex --></p>
-          <p class="sb-alt">Add a results screenshot, a full-lap YouTube link, or both.</p>
+          <p class="sb-alt">Add a results screenshot, a full-lap YouTube link, or both. <strong>Laps under {VIDEO_REQUIRED_BELOW} need a video.</strong></p>
 
           <div class="sb-proof">
             <div class="sb-box" id="tile-shot">
@@ -458,6 +459,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
 <script>
   import { getSupabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../../scripts/supabase-client';
   import { clearLiveCache } from '../../../scripts/live-cache';
+  import { VIDEO_REQUIRED_BELOW_MS, VIDEO_REQUIRED_BELOW } from '../../../data/video-rule';
   // Laps / names may change on this page: drop the 5-minute live cache when leaving it,
   // so leaderboards and car pages show the change at once (DEC-0274).
   window.addEventListener('pagehide', () => clearLiveCache());
@@ -600,6 +602,10 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     el.innerHTML = list.map(esc).join('<br>');
   }
 
+  // DEC-0295: laps under 2:53.000 only with a video
+  const VIDEO_NEEDED = `Laps under ${VIDEO_REQUIRED_BELOW} need a full, uncut video. Go back to step 1 and add your YouTube link.`;
+  const needsVideo = () => { const ms = parseLapTimeToMs($('lap_time').value); return ms !== null && ms < VIDEO_REQUIRED_BELOW_MS && !videoId; };
+
   // What is still missing per step -> button label (shows the next thing to do).
   function missing(n) {
     if (n === 1) return screenshot || videoId ? null : 'Add proof';
@@ -609,6 +615,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       if (!psn) return `Add ${nameKind()}`;
       if (!$('vehicle_id').value) return 'Pick your car';
       if (parseLapTimeToMs($('lap_time').value) === null) return 'Enter lap time';
+      if (needsVideo()) return 'Video needed';
       if (!nitroVal()) return 'Nitrous: yes or no?';
       return null;
     }
@@ -649,6 +656,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       else if (isXbox() && !XBL_RE.test(psn)) { list.push('Xbox gamertag: up to 15 characters, letters, digits and spaces, optionally #1234 at the end.'); $('psn_name').setAttribute('aria-invalid', 'true'); }
       if (!$('vehicle_id').value) { list.push('Pick the car you drove.'); $('veh-q').setAttribute('aria-invalid', 'true'); }
       if (parseLapTimeToMs($('lap_time').value) === null) { list.push('Enter the lap time, e.g. 124683 or 1:24.683.'); $('lap_time').setAttribute('aria-invalid', 'true'); }
+      else if (needsVideo()) list.push(VIDEO_NEEDED);
       if (!nitroVal()) list.push('Tell us if you used nitrous on this lap.');
     }
     return list;
@@ -894,6 +902,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     event.preventDefault();
     if (step !== 3) { form.querySelector(`[data-next="${step}"]`)?.click(); return; }
     errs(3, []);
+    if (needsVideo()) { errs(3, [VIDEO_NEEDED]); return; }
     // A standout lap is stored on the standout itself; the leaderboard lists it under the base model.
     const baseId = vidEl.value;
     const variant = vById.get(baseId)?.variants?.find((x) => x.id === variantVal()) ?? null;
@@ -947,6 +956,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       });
       const body = await res.json().catch(() => ({}));
       if (res.status === 429) throw new Error('You sent a lot of laps in the last hour. Please try again later.');
+      if (body.error === 'video_required') throw new Error(VIDEO_NEEDED);
       // Codex 21.10.: never show raw backend text or status codes to drivers.
       if (!res.ok) { console.error('submit-lap', res.status, body.error); throw new Error('Could not submit your lap. Please try again.'); }
       // DEC-0210: highlight opt-in is saved right after the lap exists (the lap itself is already in)

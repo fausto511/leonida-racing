@@ -3,6 +3,7 @@
 // image band with record tile (guest) / own best (logged in, set by Leaderboard.astro), no sub-nav,
 // leaderboard, "No lap yet" + "Put a time on the board", About Gellhorn with facts, three cards.
 // COPY STATUS: launch update 21.11.2026 approved by Fausto (Claude draft + Codex review).
+import { VIDEO_REQUIRED_BELOW } from '../../../data/video-rule';
 import SeasonTeaser from '../../../components/SeasonTeaser.astro';
 import Base from '../../../layouts/Base.astro';
 import { isLaunched } from '../../../data/launch';
@@ -102,7 +103,7 @@ const trophy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
       <div class="card">
         <span class="pill"><i class="lime"></i>Rules</span>
         <h3>Screenshot or video?</h3>
-        <p><b>Screenshot:</b> your lap is listed as Not video verified and can’t set an official record. <b>Full, uncut video:</b> if a moderator verifies the lap, it is listed as Video verified and is eligible for an official record.</p>
+        <p><b>Screenshot:</b> your lap is listed as Not video verified and can’t set an official record. <b>Full, uncut video:</b> if a moderator verifies the lap, it is listed as Video verified and is eligible for an official record. <b>Laps under {VIDEO_REQUIRED_BELOW} need a video.</b></p>
         <a href={`${base}time-attack/how-it-works/#rules`} class="arrow lk">Read the rules →</a>
       </div>
       <div class="card">

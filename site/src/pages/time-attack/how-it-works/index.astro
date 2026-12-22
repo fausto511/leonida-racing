@@ -5,11 +5,12 @@
 // hidden until a moderator accepts it (no automatic publishing).
 // Copy: Codex 21.10.2026 (Codex Zuarbeit/Texte-Submit-HowItWorks-Tracks-NewCars-2026-10-21.md), DEC-0088.
 import Base from '../../../layouts/Base.astro';
+import { VIDEO_REQUIRED_BELOW } from '../../../data/video-rule';
 const base = import.meta.env.BASE_URL;
 
 const steps = [
   { t: 'Drive your lap', c: 'Set your best time in the Gellhorn Raceway Time Trial on PS5 or Xbox Series X|S.' },
-  { t: 'Save your proof', c: 'A results screenshot, a full, uncut lap video on YouTube, or both.' },
+  { t: 'Save your proof', c: `A results screenshot, a full, uncut lap video on YouTube, or both. Laps under ${VIDEO_REQUIRED_BELOW} need the video.` },
   { t: 'Submit in three steps', c: 'Add your proof, pick your console, enter your PSN name or Xbox gamertag, car, nitrous use and time, then check and submit.' }, // DEC-0288, Claude placeholder -> Codex
   { t: 'We check it', c: 'A moderator compares your entry with the proof. If accepted, it can appear on the leaderboard.' },
 ];
@@ -80,8 +81,9 @@ const faq = [
     ],
   },
   {
-    q: 'When do you ask for a video?',
-    a: ['Some runs get a video requested even without a rule violation — an unusually large jump over the current record, a mismatch between the evidence and the details you entered, or anything a moderator flags for a second look.'],
+    q: 'When do I need a video?',
+    // DEC-0295 (Fausto 22.12.2026). COPY: Claude
+    a: [`Every lap under ${VIDEO_REQUIRED_BELOW} needs a full, uncut video. Without one, it can’t be submitted.`, 'Slower laps can be sent with a screenshot only. Some runs get a video requested even without a rule violation — an unusually large jump over the current record, a mismatch between the evidence and the details you entered, or anything a moderator flags for a second look.'],
   },
   {
     q: 'What happens to my screenshot?',
@@ -135,7 +137,7 @@ const video = 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 
     <!-- proof -->
     <section class="hw-sec" aria-labelledby="hw-proof-h">
       <h2 class="lr-h2 lr-h2-s hw-h2" id="hw-proof-h">Two ways to prove your lap</h2>
-      <p class="hw-sub">Pick one or send both.</p>
+      <p class="hw-sub">Pick one or send both. <strong>Laps under {VIDEO_REQUIRED_BELOW} need a video.</strong></p>
       <div class="hw-proof">
         <div class="hw-card">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>

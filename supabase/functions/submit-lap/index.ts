@@ -30,6 +30,12 @@ type Platform = (typeof PLATFORMS)[number];
 // DEC-0288 (18.12.2026): console model, self-reported, internal only. Must match the platform (DB check too).
 const CONSOLE_MODELS: Record<string, Platform> = { ps5: "ps5", ps5_pro: "ps5", xbox_series_x: "xbox_series", xbox_series_s: "xbox_series" };
 
+// DEC-0295 (Fausto 22.12.2026): Gellhorn laps under 2:53.000 need a full, uncut video. Same value on the website
+// (site/src/data/video-rule.ts).
+const VIDEO_REQUIRED_BELOW_MS = 173_000;
+const VIDEO_REQUIRED_TRACK = "gellhorn-international-raceway";
+const YOUTUBE_RE = /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i;
+
 // Simple fixed-window rate limit: at most this many submissions per driver
 // per window. Deliberately conservative for v0; revisit once real traffic
 // exists.
@@ -162,6 +168,13 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "validation_failed", details: validationErrors }, 422);
   }
   const input = body as SubmitLapBody;
+
+  if (
+    input.track_id === VIDEO_REQUIRED_TRACK && input.lap_time_ms < VIDEO_REQUIRED_BELOW_MS &&
+    !input.evidence.some((e) => e.type === "video_link" && YOUTUBE_RE.test(String(e.storage_reference).trim()))
+  ) {
+    return jsonResponse({ error: "video_required", detail: "Laps under 2:53.000 need a full, uncut video." }, 422);
+  }
 
   // Rate limit (spec 9 "Uploadlimits", DEC-0045 abuse concerns).
   const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MINUTES * 60_000).toISOString();
