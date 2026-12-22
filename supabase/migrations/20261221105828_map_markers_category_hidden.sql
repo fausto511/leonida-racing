@@ -1,0 +1,3 @@
+alter table public.map_markers drop constraint map_markers_category_check;
+alter table public.map_markers add constraint map_markers_category_check check (category = any (array['standout','hidden','modshop','race','garage','meet','spray','gas','wash','ev','dealer','rental','request','stunt','wyman','parking','home','mural','ahol','noflusher','playlist']));
+update public.map_markers set category='hidden' where id='08e52e29-e73f-484b-ac80-0c86fee70bfa';

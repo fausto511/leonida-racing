@@ -147,3 +147,9 @@ Zeitstempeln). Abgleich gegen `supabase_migrations.schema_migrations`:
 - Keine Datei musste umbenannt werden; keine andere Datei trägt einen dieser Namen.
 - Ergebnis: 154 Live-Zeilen, jede hat genau eine Datei `<version>_<name>.sql`; jede übrige Datei steht unter Sonderfälle.
 - Keine Änderung an der Datenbank.
+
+## Abgleich 22.12.2026 (RS-0075, Claude)
+
+- check-migrations rot seit 21.12. 18:27 UTC: `20261221105828_map_markers_category_hidden` war live ohne Datei. Aus `schema_migrations.statements` wiederhergestellt, MD5 byte-genau (a44d43b389a85311c0a47bb09690b407, 455 Bytes).
+- Die übrigen Dateien vom 21./22.12. geprüft: `20261222023910_record_poll.sql` byte-genau; `20261221160146_racing_license.sql`, `20261221160716_racing_license_cron.sql`, `20261221180644_driver_of_month_license_stamps.sql` inhaltsgleich (MD5 ohne Kommentare und Leerraum), nur Zeilenende abweichend – unverändert gelassen.
+- Keine Änderung an der Datenbank.
