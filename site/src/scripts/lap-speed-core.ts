@@ -135,10 +135,18 @@ function scaled(img: Uint8Array, sx: number, sy: number): Uint8Array {
   }
   return o;
 }
+/** takes a bright sky behind the text away: what is wider than a letter stroke (5 px) counts as background */
+function flatten(img: Uint8Array): Uint8Array {
+  const pass = (a: Uint8Array, dx: number, dy: number, pick: (x: number, y: number) => number) => { const o = new Uint8Array(a.length); for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { let v = a[y * CW + x]; for (let e = -2; e <= 2; e++) { const X = x + e * dx, Y = y + e * dy; if (X >= 0 && Y >= 0 && X < CW && Y < CH) v = pick(v, a[Y * CW + X]); } o[y * CW + x] = v; } return o; };
+  const bg = pass(pass(pass(pass(img, 1, 0, Math.min), 0, 1, Math.min), 1, 0, Math.max), 0, 1, Math.max);
+  const mid: number[] = []; const o = img.map((v, i) => v - bg[i]); for (let y = 6; y < 40; y++) for (let x = 24; x < 104; x++) mid.push(o[y * CW + x]); mid.sort((a, b) => b - a);
+  const top = Math.max(60, mid[Math.floor(mid.length * 0.015)]); return o.map((v) => Math.min(255, (v * 255) / top));
+}
 /** reader for one video: tries all text sizes until one is clearly the right one, then only that one (faster) */
 export function distanceReader() {
   const pts = LOOKS.map(() => 0); let lock = -1, n = 0;
-  return (img: Uint8Array): Dist | null => {
+  return (raw: Uint8Array): Dist | null => {
+    const img = flatten(raw);
     if (lock >= 0) return readDistance(scaled(img, LOOKS[lock].sx, LOOKS[lock].sy), [LOOKS[lock].size]);
     let best: Dist | null = null, bi = -1;
     LOOKS.forEach((l, i) => { const d = readDistance(scaled(img, l.sx, l.sy), [l.size]); if (d && (!best || (d.score! / SIZES[l.size].h) > (best.score! / SIZES[LOOKS[bi].size].h))) { best = d; bi = i; } });
