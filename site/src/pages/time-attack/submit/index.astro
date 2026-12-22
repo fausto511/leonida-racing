@@ -8,6 +8,7 @@ import Base from '../../../layouts/Base.astro';
 import { isLaunched } from '../../../data/launch';
 import { vehicleOptions, standoutsByBase } from '../../../data/vehicles';
 import { CLOSE_SVG } from '../../../data/site';
+import { POLL_PATH } from '../../../data/record-poll';
 
 const base = import.meta.env.BASE_URL;
 const vehicles = [...vehicleOptions]
@@ -253,6 +254,11 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         <p id="success-rank" class="sb-done-rank" hidden></p>
         <!-- RS-0118: "counts for Season N" when class + date fit (no own form). COPY: Claude placeholder, Codex review pending. -->
         <p id="success-season" class="sb-done-season" hidden></p>
+        <!-- Record poll (Fausto 22.12.2026, DEC-0294): hidden once closed or already voted. COPY: Claude placeholder -> Codex. -->
+        <div id="success-poll" class="sb-done-poll" hidden>
+          <p><b>What should count as an official record?</b> Two quick questions, and your vote helps decide.</p>
+          <a class="btn btn-p btn-sm" href={`${base}${POLL_PATH}`}>Vote now</a>
+        </div>
         <!-- Support ask after a video lap (Fausto 16.12.2026, DEC-0282). COPY: Claude placeholder -> Codex. -->
         <div id="success-share" class="sb-done-share" hidden>
           <p>Is your video public on YouTube? Add the leaderboard link to the description and help others find Leonida Racing.</p>
@@ -421,6 +427,9 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
   .sb-done-season :global(b) { color: var(--lr-orange); }
   .sb-done-season :global(a) { color: var(--lr-orange); }
   .sb-done-share { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 10px 0 0; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .sb-done-poll { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 0; padding: 14px; border-radius: 6px; border: 1px solid var(--lr-orange-border); background: var(--lr-orange-fill); }
+  .sb-done-poll p { margin: 0; flex: 1 1 260px; font-size: 15px; line-height: 1.5; color: var(--lr-soft); }
+  .sb-done-poll b { display: block; color: var(--lr-text); }
   .sb-done-la { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--lr-soft); }
   .sb-done-la a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
   .sb-done-la a:hover { color: var(--lr-orange); }
@@ -956,6 +965,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       successEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
       placement(lapTimeMs, vehicleId, carName);
       seasonHint(vehicleId, Boolean(videoUrl));
+      pollHint();
       $('success-share').hidden = !videoUrl;
     } catch (err) {
       errs(3, [`Not submitted: ${err instanceof Error ? err.message : String(err)}`]);
@@ -964,6 +974,19 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       submitLabel.textContent = 'Submit lap';
     }
   });
+
+  // Record poll: only while it is open and only for drivers who have not voted yet.
+  async function pollHint() {
+    const el = $('success-poll');
+    el.hidden = true;
+    if (!driver?.driver_id) return;
+    const sb = getSupabase();
+    const [st, mine] = await Promise.all([
+      sb.rpc('record_poll_status').maybeSingle(),
+      sb.from('record_poll_votes').select('driver_id').eq('driver_id', driver.driver_id).maybeSingle(),
+    ]);
+    el.hidden = !st.data?.is_open || Boolean(mine.error || mine.data);
+  }
 
   // Where the time would land once accepted (accepted laps only; best per driver).
   // Overall improvement -> overall place. Otherwise the car's own ranking, so a lap in a slower car

@@ -1,0 +1,202 @@
+---
+// Community poll on official records (Fausto 22.12.2026, DEC-0294). Linked from Discord and from the
+// "Lap submitted" screen only; noindex + not in the sitemap. COPY: Claude placeholder -> Codex.
+import Base from '../../../layouts/Base.astro';
+import { pollRules, RULE_OPTIONS, pollQuestions, POLL_GOAL } from '../../../data/record-poll';
+const base = import.meta.env.BASE_URL;
+const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+---
+<Base
+  title="Time Attack Poll — Leonida Racing"
+  description="Vote on what an official Gellhorn record should allow: nitrous, cutting and missing parts."
+  section="time-attack"
+  noindex={true}
+  breadcrumbs={[{ name: 'Time Attack', path: 'time-attack/gellhorn-international-raceway/' }, { name: 'Poll', path: 'time-attack/poll/' }]}
+>
+  <section class="lr-band-plain">
+    <div class="wrap lr-band-in pl-band-in">
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}time-attack/gellhorn-international-raceway/`}>Time Attack</a><span aria-hidden="true">/</span><span aria-current="page">Poll</span></nav>
+      <p class="eyebrow">Your call</p>
+      <h1 class="display lr-t2">What counts as a record?</h1>
+      <p class="lr-lede">Two quick questions before we change anything on the Gellhorn leaderboard. We’re aiming for {POLL_GOAL} votes.</p>
+      <p class="pl-count" id="pl-count" hidden></p>
+    </div>
+  </section>
+
+  <div class="wrap pl-layout">
+    <div class="pl-main" id="pl">
+      <form id="pl-form" novalidate>
+        <div class="card pl-q">
+          <div class="pl-qh"><b class="lr-step-n" aria-hidden="true">1</b><div><h2>What should be allowed for an official Gellhorn record?</h2><p>We’ll use the result for the seasons too. Whatever wins, no lap gets deleted.</p></div></div>
+          <div class="pl-rules">
+            {pollRules.map((x) => (
+              <div class="pl-rule" role="radiogroup" aria-label={x.t}>
+                <span class="pl-tx"><b>{x.t}</b><small>{x.c}</small></span>
+                <span class="pl-seg">{RULE_OPTIONS.map((o) => <label><input type="radio" name={x.key} value={o.v} /><span>{o.t}</span></label>)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {pollQuestions.map((q, i) => (
+          <fieldset class="card pl-q">
+            <legend class="sr-only">{q.q}</legend>
+            <div class="pl-qh"><b class="lr-step-n" aria-hidden="true">{i + 2}</b><div><h2>{q.q}</h2></div></div>
+            <div class="pl-opts">
+              {q.options.map((o) => (
+                <label class="pl-opt"><input type="radio" name={q.key} value={o.v} /><span class="pl-dot" aria-hidden="true"></span><span class="pl-tx"><b>{o.t}</b></span></label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div class="card pl-q">
+          <label class="field-label" for="pl-comment">Anything else? <span class="pl-x">(optional)</span></label>
+          <textarea id="pl-comment" name="comment" rows="3" maxlength="500"></textarea>
+        </div>
+        <p class="pl-err" id="pl-err" role="alert" hidden></p>
+        <button type="submit" class="btn btn-p pl-send" id="pl-send">Send my vote</button>
+        <p class="pl-note" id="pl-note">One vote per driver. You can change it until the poll closes. Only moderators can see how you voted.</p>
+      </form>
+
+      <div class="card pl-done" id="pl-done" hidden>
+        <span class="pl-done-i" set:html={check} />
+        <h2 class="lr-h2 lr-h2-s">Your vote is in</h2>
+        <p>Thanks for helping us decide. We’ll post the result on Discord after the poll closes.</p>
+        <div class="pl-done-a">
+          <button type="button" class="btn btn-s" id="pl-edit">Change my vote</button>
+          <a class="btn btn-s" href={`${base}time-attack/gellhorn-international-raceway/`}>Leaderboard</a>
+        </div>
+      </div>
+
+      <div class="card pl-done" id="pl-closed" hidden>
+        <h2 class="lr-h2 lr-h2-s">This poll is closed</h2>
+        <p>Thanks to everyone who voted. The result is on our Discord.</p>
+        <div class="pl-done-a"><a class="btn btn-s" href={`${base}time-attack/gellhorn-international-raceway/`}>Leaderboard</a></div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  [hidden] { display: none !important; }
+  .pl-band-in.lr-band-in { min-height: 0; padding-bottom: 28px; }
+  .pl-count { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--lr-orange); }
+  .pl-layout { padding-top: 28px; }
+  .pl-main { max-width: 760px; margin: 0 auto; min-width: 0; }
+  #pl-form { display: grid; gap: 16px; }
+  .pl-q { margin: 0; padding: 22px; min-width: 0; }
+  .pl-qh { display: flex; gap: 14px; align-items: flex-start; }
+  .pl-qh h2 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700; }
+  .pl-qh p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--lr-soft); }
+  .pl-rules { margin-top: 8px; }
+  .pl-rule { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; padding: 14px 0; border-top: 1px solid var(--lr-line-soft); }
+  .pl-rule:first-child { border-top: 0; }
+  .pl-rule:last-child { padding-bottom: 0; }
+  .pl-seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pl-seg label { position: relative; cursor: pointer; }
+  .pl-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pl-seg span { display: grid; place-items: center; min-width: 116px; height: var(--lr-field-h); padding: 0 12px; box-sizing: border-box; border: 1px solid var(--lr-line-strong); border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--lr-soft); }
+  .pl-seg label:hover span { border-color: var(--lr-line-hover); }
+  .pl-seg input:checked + span { border-color: var(--lr-orange); background: var(--lr-orange-fill); color: var(--lr-text); }
+  .pl-seg input:focus-visible + span { outline: 2px solid var(--lr-orange); outline-offset: 2px; }
+  .pl-opts { display: grid; gap: 8px; margin-top: 16px; }
+  .pl-opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--lr-line-strong); border-radius: 6px; cursor: pointer; }
+  .pl-opt:hover { border-color: var(--lr-line-hover); }
+  .pl-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pl-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--lr-line-hover); }
+  .pl-opt:has(input:checked) { border-color: var(--lr-orange); background: var(--lr-orange-tint); }
+  .pl-opt:has(input:checked) .pl-dot { border: 5px solid var(--lr-orange); }
+  .pl-opt:has(input:focus-visible) { outline: 2px solid var(--lr-orange); outline-offset: 2px; }
+  .pl-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pl-tx b { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .pl-tx small { font-size: 13px; line-height: 1.4; color: var(--lr-soft); }
+  .pl-x { color: var(--lr-muted); font-weight: 400; }
+  .pl-q textarea { display: block; width: 100%; box-sizing: border-box; min-height: 92px; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--lr-line-strong); border-radius: 6px; background: var(--lr-bg); color: var(--lr-text); font-size: 15px; line-height: 1.5; resize: vertical; }
+  .pl-q textarea:focus { outline: none; border-color: var(--lr-field-focus); }
+  .pl-err { margin: 0; color: var(--lr-coral); font-size: 14px; }
+  .pl-send { justify-self: start; }
+  .pl-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--lr-muted); }
+  .pl-done { padding: 32px 28px; }
+  .pl-done p { margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .pl-done-i { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: var(--lr-lime-fill); color: var(--lr-lime); }
+  .pl-done-a { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  @media (max-width: 640px) {
+    .pl-rule { flex-direction: column; align-items: stretch; }
+    .pl-seg span { min-width: 0; }
+    .pl-q, .pl-done { padding: 18px 16px; }
+        .pl-send, .pl-done-a .btn { width: 100%; justify-content: center; }
+  }
+</style>
+
+<script>
+  import { getSupabase, backendConfigured } from '../../../scripts/supabase-client';
+  import { pollKeys, POLL_GOAL, POLL_SHOW_FROM, type PollStatus } from '../../../data/record-poll';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('pl-form'), send = $<HTMLButtonElement>('pl-send'), err = $('pl-err'), comment = $<HTMLTextAreaElement>('pl-comment');
+  const DRAFT = 'lr-poll-draft';
+  let me: string | null = null;      // driver_id of the logged-in driver
+  let loggedIn = false;
+  let closed = false;
+
+  const show = (w: 'form' | 'done' | 'closed') => { form.hidden = w !== 'form'; $('pl-done').hidden = w !== 'done'; $('pl-closed').hidden = w !== 'closed'; };
+  const picked = (k: string) => form.querySelector<HTMLInputElement>(`input[name="${k}"]:checked`)?.value ?? null;
+  const read = () => ({ ...Object.fromEntries(pollKeys.map((k) => [k, picked(k)])), comment: comment.value.trim() }) as Record<string, string | null>;
+  const fill = (a: Record<string, string | null>) => {
+    for (const k of pollKeys) { const el = form.querySelector<HTMLInputElement>(`input[name="${k}"][value="${a[k]}"]`); if (el) el.checked = true; }
+    comment.value = a.comment ?? '';
+  };
+  const fail = (t: string) => { err.textContent = t; err.hidden = !t; };
+  const label = () => { send.textContent = loggedIn || !backendConfigured ? 'Send my vote' : 'Log in with Discord and vote'; };
+
+  async function loadMe(userId: string) {
+    const sb = getSupabase();
+    const { data } = await sb.from('drivers').select('driver_id').eq('auth_user_id', userId).maybeSingle();
+    me = data?.driver_id ?? null;
+    if (!me) return;
+    let draft = null;
+    try { draft = sessionStorage.getItem(DRAFT); sessionStorage.removeItem(DRAFT); } catch { /* private mode */ }
+    if (draft) { fill(JSON.parse(draft)); return; }   // back from the login with answers already picked
+    const { data: mine } = await sb.from('record_poll_votes').select('rec_nitrous, rec_cutting, rec_missing_parts, own_plan, comment').eq('driver_id', me).maybeSingle();
+    if (mine) { fill(mine); if (!closed) show('done'); }
+  }
+
+  async function loadStatus() {
+    const { data } = await getSupabase().rpc('record_poll_status').maybeSingle();
+    const st = data as PollStatus | null;
+    if (!st) return;
+    closed = !st.is_open;
+    if (closed) show('closed');
+    const c = $('pl-count');
+    c.hidden = closed || st.votes < POLL_SHOW_FROM;
+    c.textContent = st.votes < POLL_GOAL ? `${st.votes} of ${POLL_GOAL} votes so far` : `${st.votes} votes so far`;
+  }
+  if (backendConfigured) {
+    loadStatus();
+    getSupabase().auth.getSession().then(({ data }) => {
+      loggedIn = !!data?.session; label();
+      if (data?.session) loadMe(data.session.user.id);
+    });
+  }
+  label();
+  $('pl-edit').addEventListener('click', () => { show('form'); form.scrollIntoView({ block: 'start' }); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); fail('');
+    if (closed) { show('closed'); return; }
+    const a = read();
+    if (pollKeys.some((k) => !a[k])) { fail('Please answer everything. In question 1, pick one for each rule.'); return; }
+    if (!backendConfigured) { fail('Voting is unavailable in this preview.'); return; }
+    const sb = getSupabase();
+    if (!loggedIn) {
+      try { sessionStorage.setItem(DRAFT, JSON.stringify(a)); } catch { /* private mode */ }
+      sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify email guilds.join' } });
+      return;
+    }
+    if (!me) { fail('We couldn’t load your driver account. Please reload the page and try again.'); return; }
+    send.disabled = true;
+    const { error } = await sb.from('record_poll_votes').upsert({ driver_id: me, ...a }, { onConflict: 'driver_id' });
+    send.disabled = false;
+    if (error) { console.error('record_poll_votes', error); fail('Could not save your vote. Please try again.'); return; }
+    loadStatus(); show('done'); $('pl').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+</script>
