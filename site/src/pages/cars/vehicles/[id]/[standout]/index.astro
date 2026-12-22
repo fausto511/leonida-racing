@@ -175,7 +175,9 @@ const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.l
 // ---- SEO ----
 // Title ≤ 60 / description ≤ 160 (RS-0111 rule, seo-meta.ts): same approved wording, shortened in steps (Fausto 03.12.2026).
 // Location first when we have one (Fausto 21.12.2026): finding and getting the car is what the page is for.
-const metaTitle = firstFit(hasLoc ? [
+// Per-car title where the search term matters (Fausto 22.12.2026: Thrax = highest supercar top speed, not fastest overall).
+const TITLE_OVERRIDE: Record<string, string> = { 'andrew-nodes-thrax': "Andrew Node's Thrax in GTA 6: Fastest Supercar? Location" };
+const metaTitle = TITLE_OVERRIDE[s.id] ?? firstFit(hasLoc ? [
   `${s.model} in GTA 6: Location, Stats & Value`,
   `${s.model} in GTA 6: Location & Stats`,
   `${s.model} in GTA 6: Location`,
