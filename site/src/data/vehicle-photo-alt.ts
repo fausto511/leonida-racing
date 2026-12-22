@@ -109,4 +109,6 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'gunrunner-kamacho': 'Gunrunner Kamacho standout off-road pickup in green hexagon camouflage with a front bull bar and off-road tires, in front of a roller door, front three-quarter view',
   // Added 2026-12-19 (Claude, from Fausto's photo):
   'deep-pockets-coquette-d10': 'Blacked-out Invetero Coquette D10 with carbon trim and a DEEPCKTS license plate on a mansion driveway, front three-quarter view',
+  // Added 2026-12-22 (Claude, from Fausto's photo):
+  'drifter-elegy': 'Dark blue Annis Drifter Elegy drift car with Toro Wheels and sponsor livery, blue rims and an exposed intercooler, in front of a tire rack at a raceway workshop, front three-quarter view',
 };
