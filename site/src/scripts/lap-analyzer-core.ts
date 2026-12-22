@@ -136,29 +136,43 @@ function readLine(g: Uint8Array, w: number, h: number, thr: number, nd: number, 
   const r = readLineComps(g, w, h, thr, nd, local); return r ? r.l.map((cc) => glyph(r.lab, r.w, cc)) : null;
 }
 
-function classify(v: Float32Array, T: Tpl, minMargin = 3): number | null {
-  let best = 1e9, bl = -1; const per = new Float64Array(10).fill(1e9);
+/** nearest template; `max` = highest digit possible at this position (tens of minutes: 0, tens of seconds: 5).
+ *  A digit counts only if it beats the second best clearly, absolute and relative to its own distance.
+ *  Margins tested on held-out videos, night of 22./23.12.2026 */
+function classify(v: Float32Array, T: Tpl, max = 9, minMargin = 5, minRatio = 0.3): number | null {
+  const per = new Float64Array(10).fill(1e9);
   T.data.forEach((t, i) => {
+    const lb = T.label[i]; if (lb > max) return;
     let e = 0; for (let j = 0; j < t.length; j++) { const d = t[j] - v[j]; e += d * d; }
-    const lb = T.label[i]; if (e < per[lb]) per[lb] = e;
-    if (e < best) { best = e; bl = lb; }
+    if (e < per[lb]) per[lb] = e;
   });
-  let second = 1e9; per.forEach((e, lb) => { if (lb !== bl && e < second) second = e; });
-  return best <= 60 && second - best >= minMargin ? bl : null;
+  let bl = 0; for (let k = 1; k <= max; k++) if (per[k] < per[bl]) bl = k;
+  if (per[bl] > 60) return null; if (max === 0) return 0;
+  let second = 1e9; for (let k = 0; k <= max; k++) if (k !== bl && per[k] < second) second = per[k];
+  const m = second - per[bl];
+  return m >= minMargin && m / (per[bl] + 4) >= minRatio ? bl : null;
 }
+const MAX_CLK = [0, 5, 5, 9, 9, 9, 9], MAX_CD = [0, 9, 5, 9];
 
 /** race clock in seconds, or null */
 export function readClock(img: ImageData, P: number): number | null {
-  const g = grayRegion(img, RB); const gl = readLine(g, RB.w, RB.h, 0.76 * P, 7, false); if (!gl) return null;
-  const d = gl.map((v) => classify(v, T_CLK)); if (d.some((x) => x === null)) return null;
-  const [m1, m2, s1, s2, a, b, c] = d as number[]; const ss = s1 * 10 + s2; if (ss > 59) return null;
-  return (m1 * 10 + m2) * 60 + ss + (a * 100 + b * 10 + c) / 1000;
+  const g = grayRegion(img, RB);
+  // bright scenes raise P: the digits get thin at 0.76 P and 0/6/8 look alike. Lower thresholds are tried only
+  // when the usual one gives no clear reading
+  for (const f of [0.76, 0.68, 0.6, 0.52]) {
+    const r = readLineComps(g, RB.w, RB.h, f * P, 7, false); if (!r) continue;
+    if (r.l[0][3] < 20) continue; // the small target time below the clock (03:15.000), not the clock
+    const d = r.l.map((c, i) => classify(glyph(r.lab, r.w, c), T_CLK, MAX_CLK[i], 3, f === 0.76 ? 0.05 : 0.15)); if (d.some((x) => x === null)) continue;
+    const [, m2, s1, s2, a, b, c] = d as number[];
+    return m2 * 60 + s1 * 10 + s2 + (a * 100 + b * 10 + c) / 1000;
+  }
+  return null;
 }
 /** checkpoint countdown in seconds, or null */
 export function readCountdown(img: ImageData, P: number): number | null {
   const g = grayRegion(img, RA); const gl = readLine(g, RA.w, RA.h, 0.8 * P, 4, true); if (!gl) return null;
   // countdown: stricter margin, in some HUD fonts 0 and 9 are close (a misread 0 -> 9 looks like a +9/+10 jump)
-  const d = gl.map((v) => classify(v, T_CD, 6)); if (d.some((x) => x === null)) return null;
+  const d = gl.map((v, i) => classify(v, T_CD, MAX_CD[i], 3, 0.15)); if (d.some((x) => x === null)) return null;
   const [m1, m2, s1, s2] = d as number[]; const ss = s1 * 10 + s2; if (ss > 59) return null;
   return (m1 * 10 + m2) * 60 + ss;
 }
@@ -246,7 +260,7 @@ export type CdFrame = { gray: Uint8Array; v: number | null; g16: Float32Array[] 
 export function cdFrame(img: ImageData, P: number): CdFrame {
   const gray = grayRegion(img, RA); const r = readLineComps(gray, RA.w, RA.h, 0.8 * P, 4, true);
   if (!r) return { gray, v: null, g16: null };
-  const d = r.l.map((cc) => classify(glyph(r.lab, r.w, cc), T_CD, 6));
+  const d = r.l.map((cc, i) => classify(glyph(r.lab, r.w, cc), T_CD, MAX_CD[i], 3, 0.15));
   let v: number | null = null;
   if (!d.some((x) => x === null)) { const [m1, m2, s1, s2] = d as number[]; const ss = s1 * 10 + s2; if (ss <= 59) v = (m1 * 10 + m2) * 60 + ss; }
   return { gray, v, g16: r.l.map((cc) => glyph(r.lab, r.w, cc, G16.w, G16.h)) };

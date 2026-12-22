@@ -862,7 +862,8 @@ const subs = [
           }
           ${
             videoEvidence
-              ? `<div class="evidence-video-row"><span>Full lap video${run.video_use_ok ? ' · <b>OK for highlights</b>' : ''}</span><a href="${videoEvidence.storage_reference}" target="_blank" rel="noopener">Open external link →</a></div>`
+              ? `<div class="evidence-video-row"><span>Full lap video${run.video_use_ok ? ' · <b>OK for highlights</b>' : ''}</span><a href="${videoEvidence.storage_reference}" target="_blank" rel="noopener">Open external link →</a></div>
+                 <div class="evidence-video-row"><span>Pauses, cuts, frame rate, final time</span><a href="${import.meta.env.BASE_URL}moderator/framerate/?lap=${run.lap_time_ms}" target="_blank" rel="noopener">Lap check →</a></div>`
               : `<div class="evidence-video-row"><span>No video submitted</span><span>—</span></div>`
           }
         </div>

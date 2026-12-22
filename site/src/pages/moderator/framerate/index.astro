@@ -1,26 +1,29 @@
 ---
-// Moderator: frame rate check (Fausto 17.12.2026, RS-0144). Checks from a lap video whether the game ran at the
+// Moderator: lap check (Fausto 22.12.2026; before: frame rate check, 17.12.2026, RS-0144). Whole lap: pause, map, weapon
+// wheel, cuts, clock speed, entered time. Then the frame rate. ?lap=<ms> prefills the lap time (link in Lap reviews). Checks from a lap video whether the game ran at the
 // standard 30 fps (GTA VI is capped at 30 fps on every console; higher only with unofficial patches).
 // Moderators only; the video stays on the device. Not linked publicly on purpose (method not advertised).
 // COPY: internal page, Claude (no Codex needed).
 import Base from '../../../layouts/Base.astro';
 import ModeratorShell from '../../../components/ModeratorShell.astro';
 ---
-<Base title="Frame rate check — Moderator" description="Internal: check the game frame rate of a lap video." section="moderator" noindex>
+<Base title="Lap check — Moderator" description="Internal: check a lap video for pauses, cuts, frame rate and the final time." section="moderator" noindex>
   <section class="wrap mod-wrap">
     <ModeratorShell active="framerate">
-    <h1 class="display mod-title">Frame rate check</h1>
-    <p class="mod-lede">Checks whether a Gellhorn lap was driven at the standard 30 fps. Download the lap video (at least 720p), pick it here and wait about a minute. The video stays on your device.</p>
+    <h1 class="display mod-title">Lap check</h1>
+    <p class="mod-lede">Checks a Gellhorn lap video for pauses, slow motion, cuts, the 30 fps standard and the final time. Download the video (at least 720p), pick it here and keep this tab open for 2 to 3 minutes. The video stays on your device.</p>
 
     <div id="fr-backend" class="notice" hidden><strong>Backend not connected.</strong><span>The moderator check cannot run in this build.</span></div>
     <div id="fr-auth" class="panel fr-box" hidden><p>Log in as a moderator to use this tool.</p></div>
     <div id="fr-notmod" class="panel fr-box" hidden><p>This page is for moderators only.</p></div>
 
     <div id="fr-body" class="panel fr-box" hidden>
+      <label class="fr-lap" for="fr-lap">Lap time entered (optional)<input type="text" id="fr-lap" inputmode="decimal" autocomplete="off" placeholder="2:43.755" /></label>
       <label class="fr-pick btn btn-p">Choose lap video<input type="file" id="fr-file" accept="video/*" hidden /></label>
       <p class="fr-status" id="fr-status" role="status" aria-live="polite"></p>
       <div class="fr-prog" id="fr-prog" hidden><div class="fr-bar" id="fr-bar"></div></div>
       <div id="fr-out" class="fr-out" hidden></div>
+      <video id="fr-player" class="fr-player" controls playsinline hidden></video>
     </div>
     </ModeratorShell>
   </section>
@@ -29,6 +32,16 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
 <style>
   .fr-box { padding: 1rem 1.2rem; }
   .fr-pick { cursor: pointer; }
+  .fr-lap { display: grid; gap: .3rem; max-width: 240px; margin-bottom: .9rem; font-size: 14px; color: var(--lr-soft); }
+  .fr-lap input { padding: .6rem .8rem; border: 1px solid var(--lr-line); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+  .fr-lap input[aria-invalid="true"] { border-color: var(--lr-coral-border); }
+  .fr-player { width: 100%; max-width: 860px; margin-top: 1rem; border-radius: 6px; background: #000; }
+  :global(.fr-h) { margin: 1.4rem 0 .6rem; font-size: 18px; }
+  :global(.fr-list) { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .5rem; }
+  :global(.fr-list li) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem .9rem; border: 1px solid var(--lr-line); border-left-width: 4px; border-radius: 6px; line-height: 1.45; }
+  :global(.fr-list .is-ok) { border-left-color: var(--lr-lime-border); }
+  :global(.fr-list .is-look) { border-left-color: var(--lr-orange-border); }
+  :global(.fr-list .is-problem) { border-left-color: var(--lr-coral-border); }
   .fr-status { margin: .8rem 0 .4rem; color: var(--lr-soft); font-size: 14px; }
   .fr-prog { height: 6px; border-radius: 3px; background: var(--lr-line); overflow: hidden; max-width: 420px; }
   .fr-bar { height: 100%; width: 0; background: var(--lr-pink); transition: width .3s; }
