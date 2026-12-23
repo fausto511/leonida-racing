@@ -50,6 +50,7 @@ raceInfo.set('Gellhorn Raceway - Introduction', { k: 'First race at Gellhorn', l
 const HOMES: Record<string, string> = { 'safehouse-001': 'Chapter 1, until the fire', 'safehouse-003': 'Chapter 2', 'safehouse-002': 'Chapters 3 and 4', 'safehouse-005': 'Chapter 4', 'safehouse-006': 'Chapter 5' };
 // Collectibles that unlock vehicles or garages (Fausto 18.12.). Positions: Open GTA 6 Map, unconfirmed. Rewards per guides, not yet checked in game.
 const COLLECT: Record<string, RaceInfo> = {
+  storage: { k: 'Self-storage', rows: [['What it is', 'Storage units in several sizes']], links: [] },
   mural: { k: '1010 Mural · 5 in total', rows: [['Reward for all 5', '1010 Cheetah and the Southside Storage garage'], ['Note', 'Can be missed, do it early']], links: [] },
   ahol: { k: 'Ahol street art', rows: [['Reward', 'Diablo Roofing garage']], links: [] },
   noflusher: { k: 'No Flusher tag', rows: [['Reward', "Andrew Node's Thrax"], ['To unlock', 'Scan any 10 of the 15 tags']], links: [] },
@@ -126,13 +127,13 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const { markers: RAW, icons: I, filled: F } = JSON.parse(document.getElementById('lm-data')!.textContent!) as { markers: Row[]; icons: Record<string, string>; filled: Record<string, string> };
   const CATS: { g: string; items: [string, string][] }[] = [
     // Groups (Fausto 18.12.): Core = what drivers need, More places = car-related but less relevant
-    { g: 'Core', items: [['standout', 'Standout vehicles'], ['hidden', 'Hidden variants'], ['modshop', 'Mod shops'], ['race', 'Races'], ['garage', 'Garages'], ['home', 'Story homes'], ['wyman', 'Wyman parts'], ['request', 'Vehicle requests'], ['rental', 'Vehicle rental']] },
+    { g: 'Core', items: [['standout', 'Standout vehicles'], ['hidden', 'Hidden variants'], ['modshop', 'Mod shops'], ['race', 'Races'], ['garage', 'Garages'], ['home', 'Story homes'], ['storage', 'Big House Storage'], ['wyman', 'Wyman parts'], ['request', 'Vehicle requests'], ['rental', 'Vehicle rental']] },
     { g: 'Vehicle services', items: [['spray', "Pay 'n' Spray"], ['gas', 'Gas stations'], ['wash', 'Car washes'], ['ev', 'EV chargers']] },
     { g: 'More places', items: [['meet', 'Car meet spots'], ['dealer', 'Showrooms'], ['stunt', 'Stunt jumps'], ['parking', 'Parking garages']] },
     { g: 'Unlocks', items: [['mural', '1010 murals'], ['noflusher', 'No Flusher tags'], ['ahol', 'Ahol street art'], ['playlist', 'Unique playlists']] },
   ];
   const LABEL: Record<string, string> = {}; CATS.forEach((c) => c.items.forEach(([k, l]) => (LABEL[k] = l)));
-  const on = new Set(['standout', 'hidden', 'modshop', 'race', 'garage', 'home', 'wyman', 'request', 'rental', 'mural', 'noflusher']);
+  const on = new Set(['standout', 'hidden', 'modshop', 'race', 'garage', 'home', 'storage', 'wyman', 'request', 'rental', 'mural', 'noflusher']);
   const SMALL = new Set(['gas', 'ev', 'stunt', 'parking', 'wash', 'ahol', 'playlist']);
   const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   // Letter icons (Randy, Moses, Wyman): initials only, in our display font, no ring (Fausto 18.12.)
@@ -152,7 +153,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const bounds = L.latLngBounds([[-828, 136], [-136, 672]]);
   const map = L.map('lm-map', { crs: L.CRS.Simple, minZoom: 1, maxZoom: 6, zoomSnap: 0.5, maxBounds: bounds.pad(0.15) });
   L.tileLayer(`${import.meta.env.BASE_URL}map/tiles/{z}/{x}_{y}.jpg`, { tileSize: 1024, zoomOffset: -2, minNativeZoom: 2, maxNativeZoom: 5, minZoom: 1, maxZoom: 6, bounds, noWrap: true,
-    attribution: 'Map tiles: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> (CC BY 4.0) · Markers: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0), filtered, coordinates converted, own icons · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">License</a> · Not affiliated with Rockstar Games' }).addTo(map);
+    attribution: 'Map tiles and landmarks data: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> (CC BY 4.0) · Markers: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0), filtered, coordinates converted, own icons · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">License</a> · Not affiliated with Rockstar Games' }).addTo(map);
   map.attributionControl.setPrefix(false);
   // start on Vice City (Fausto 18.12.): most markers in one view; Gellhorn regulars know where it is
   map.fitBounds([[-575, 465], [-446, 562]]);
@@ -447,7 +448,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm-b.sm svg.f { width: 20px; height: 20px; }
   /* Category plate colours = map-only exception to the token rule (Fausto 18.12.2026): measured from the game's map icons for
      recognition, glyph dark. Our signal colours stay reserved: lime ring = I own it, pink ring = wishlist, coral = errors, orange = wayfinding. */
-  .c-standout { --pb: #F2CC3A; } .c-hidden { --pb: #E8DDA8; } /* hidden variants: standout icon, paler gold (Fausto 21.12.) */ .c-modshop, .c-spray { --pb: #DCBCBC; } .c-race { --pb: #8CA4D4; } .c-garage, .c-home { --pb: #24CCB4; }
+  .c-standout { --pb: #F2CC3A; } .c-hidden { --pb: #E8DDA8; } /* hidden variants: standout icon, paler gold (Fausto 21.12.) */ .c-modshop, .c-spray { --pb: #DCBCBC; } .c-race { --pb: #8CA4D4; } .c-garage, .c-home, .c-storage { --pb: #24CCB4; }
   .c-meet { --pb: #F2C894; } .c-wyman { --pb: #CCACF4; } .c-wash { --pb: #BCCCDC; } .c-gas, .c-ev, .c-stunt { --pb: #F4F4F4; }
   .c-dealer, .c-rental { --pb: #D6E2F2; } .c-request { --pb: #A4CCA4; } .c-parking { --pb: #C9CEDB; }
   .c-mural { --pb: #F4A88C; } .c-noflusher { --pb: #C4E08C; } .c-ahol { --pb: #E6C4E0; } .c-playlist { --pb: #9CD4E4; }
