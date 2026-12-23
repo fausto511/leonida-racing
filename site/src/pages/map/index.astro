@@ -193,6 +193,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
       showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: false, removeOutsideVisibleBounds: true, chunkedLoading: true,
       maxClusterRadius: (z: number) => (z >= 5 ? 24 : z >= 4 ? 36 : 48),
       iconCreateFunction: (cl: any) => { const n = cl.getChildCount();
+        if (c === 'standout') cl.options.zIndexOffset = -100000; // standout bundles below the other markers (Fausto 23.12.)
         return L.divIcon({ className: '', html: `<div class="lm-cl"><span class="lm-b c-${c}">${sample(c)}</span><b>${n}</b></div>`, iconSize: [46, 36], iconAnchor: [23, 18] }); },
     });
     // click: zoom in; at full zoom, or when the markers sit on (almost) the same spot, a list instead of a fan (Fausto 18.12.)
@@ -227,7 +228,10 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     m.bindPopup(() => pop(o), { maxWidth: 280 });
     const nd: [number, number] = [0, 0]; // display nudge in px (see spread below); the stored position stays exact
     const draw = () => { const own = owns(o) && me.checked, w = wishes(o) && me.checked; const s = SMALL.has(o.c) ? 28 : 32;
-      m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b c-${o.c}${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${w ? ' wish' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2 - nd[0], s / 2 - nd[1]] })); };
+      m.setIcon(L.divIcon({ className: '', html: `<div class="lm-b c-${o.c}${SMALL.has(o.c) ? ' sm' : ''}${own ? ' own' : ''}${w ? ' wish' : ''}${o.e ? ' extra' : ''}">${inner(o, own)}</div>`, iconSize: [s, s], iconAnchor: [s / 2 - nd[0], s / 2 - nd[1]] }));
+      // stacking (Fausto 23.12.): standouts lie below all other markers, there are so many of them; whatever the driver
+      // marked himself (wishlist, owned) lies on top of everything
+      m.setZIndexOffset(own || w ? 100000 : o.c === 'standout' ? -100000 : 0); };
     draw();
     return { o, m, draw, nd, n: o.name.toLowerCase() };
   });
