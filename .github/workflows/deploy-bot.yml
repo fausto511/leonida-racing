@@ -16,7 +16,8 @@ name: Deploy Discord bot to Supabase
 # racing-license seit 21.12.2026 dabei (Racing License, RS-0159); prüft selbst Job-Token bzw. Service-Key.
 #
 # Ablauf: geänderte Funktion ermitteln → Syntax prüfen (esbuild, nur Parsen)
-# → hochladen. Schlägt die Prüfung fehl, wird nichts hochgeladen.
+# → bei discord-interactions: steht jeder Befehl in /help? (scripts/check-bot-help.mjs,
+#   Fausto 23.12.2026) → hochladen. Schlägt die Prüfung fehl, wird nichts hochgeladen.
 # Von Hand: Actions › "Deploy Discord bot to Supabase" › Run workflow.
 
 on:
@@ -91,6 +92,11 @@ jobs:
             echo "Checking $f"
             npx --yes esbuild@0.24.0 "supabase/functions/$f/index.ts" --log-level=error > /dev/null
           done
+
+      - name: /help lists every command (nothing is deployed if this fails)
+        if: contains(steps.pick.outputs.list, 'discord-interactions')
+        shell: bash
+        run: node scripts/check-bot-help.mjs
 
       - uses: supabase/setup-cli@v1
         if: steps.pick.outputs.list != ''
