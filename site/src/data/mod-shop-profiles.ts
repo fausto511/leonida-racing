@@ -73,7 +73,7 @@ export const shopProfiles: ShopProfile[] = [
     special: ['36 curated wraps', 'Underglow', 'Smoke and color window tints', 'Colored exhaust flames'] },
   { slug: 'whisler-motorsport', logo: 'whisler-motorsport', mapRef: 'vehicle-mod-shop-004', specialistFor: null,
     fullKit: 'Racing Build', wheelKits: ['Track Racing Setup'], tires: ['Rally', 'Drag', 'Performance', 'Sport', 'Vintage', 'Track'],
-    paint: ['Gloss', 'Solid Metallic'], special: ['Roll cage'], notes: { tires: 'The widest choice of tires for road cars' } }, // roll cage: Fausto in-game (Sultan), not at Wasteland; other shops unchecked
+    paint: ['Gloss', 'Solid Metallic'], special: [], notes: { tires: 'The widest choice of tires for road cars' } }, // roll cage removed 23.12.2026: depends on the car (sources: also at Euroform and VAC, not for the Blista at VAC)
   { slug: 'wasteland-off-road', logo: 'wasteland-offroad', mapRef: 'vehicle-mod-shop-014', specialistFor: 'Off-Road',
     fullKit: 'Off-Road Build', wheelKits: ['Moderate Lift Kit', 'All-Terrain Lift Kit', 'Extreme Off-Road Lift Kit'],
     tires: ['Rally', 'All-terrain', 'Extreme', 'Sand', 'Paddle'], paint: BASIC,
@@ -108,7 +108,7 @@ export const COMMON_PARTS: [string, string][] = [
 
 // Extra search words for the part search (lowercase).
 export const PART_ALIASES: Record<string, string[]> = {
-  Underglow: ['neon', 'underglow', 'lights under'], Handguards: ['handguard', 'hand guard'], 'Roll cage': ['roll cage', 'rollcage', 'cage'], 'Carbon fiber exterior trim': ['carbon', 'forged carbon', 'trim'], Handlebars: ['handlebar', 'bars'], 'Sump guards': ['sump', 'skid plate', 'bash plate'], 'Bash bars': ['bash', 'bumper bar'], Snorkels: ['snorkel'],
+  Underglow: ['neon', 'underglow', 'lights under'], Handguards: ['handguard', 'hand guard'], 'Carbon fiber exterior trim': ['carbon', 'forged carbon', 'trim'], Handlebars: ['handlebar', 'bars'], 'Sump guards': ['sump', 'skid plate', 'bash plate'], 'Bash bars': ['bash', 'bumper bar'], Snorkels: ['snorkel'],
   'Colored exhaust flames': ['flames', 'backfire', 'exhaust flames', 'emission'], 'Smoke and color window tints': ['tint', 'murdered out', 'window'],
   'Drift Setup': ['drift kit', 'drift wheel kit', 'drift suspension'], Drift: ['drift tires', 'drift tyres'],
   'Large flake glitter': ['glitter'], 'Medium flake glitter': ['glitter'], 'Fine flake glitter': ['glitter'],
