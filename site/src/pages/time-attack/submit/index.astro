@@ -955,7 +955,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         }),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 429) throw new Error('You sent a lot of laps in the last hour. Please try again later.');
+      if (res.status === 429) throw new Error('Easy there! You can submit 5 laps per hour. Try again a little later.');
       if (body.error === 'video_required') throw new Error(VIDEO_NEEDED);
       // Codex 21.10.: never show raw backend text or status codes to drivers.
       if (!res.ok) { console.error('submit-lap', res.status, body.error); throw new Error('Could not submit your lap. Please try again.'); }

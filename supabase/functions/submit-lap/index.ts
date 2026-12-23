@@ -36,10 +36,10 @@ const VIDEO_REQUIRED_BELOW_MS = 173_000;
 const VIDEO_REQUIRED_TRACK = "gellhorn-international-raceway";
 const YOUTUBE_RE = /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i;
 
-// Simple fixed-window rate limit: at most this many submissions per driver
-// per window. Deliberately conservative for v0; revisit once real traffic
-// exists.
-const RATE_LIMIT_MAX_SUBMISSIONS = 20;
+// Simple rate limit: at most this many submissions per driver per window.
+// 5 per hour since 23.12.2026 (Fausto, spam protection; was 20). Until then only 1 of 189
+// drivers had ever sent more than 5 in an hour. The submit form names the number too.
+const RATE_LIMIT_MAX_SUBMISSIONS = 5;
 const RATE_LIMIT_WINDOW_MINUTES = 60;
 
 interface EvidenceInput {
@@ -155,6 +155,12 @@ Deno.serve(async (req) => {
 
   const driverId = await getDriverId(admin, userData.user.id);
   if (!driverId) return jsonResponse({ error: "no active driver profile for this account" }, 403);
+
+  // Moderator block (Fausto 23.12.2026, table submit_blocks). If the check itself fails, the lap still goes
+  // to the review queue: a broken check must not stop everyone from submitting.
+  const { data: blocked, error: blockErr } = await admin.rpc("submit_blocked", { p_driver: driverId });
+  if (blockErr) console.error("submit_blocked", blockErr.message);
+  if (blocked === true) return jsonResponse({ error: "submit_blocked" }, 403);
 
   let body: Partial<SubmitLapBody>;
   try {
