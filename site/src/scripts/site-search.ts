@@ -151,7 +151,9 @@ export async function search(qRaw: string, withLive = true): Promise<Results> {
     const allScore = titleScore || matchScore(qw, it.w);
     if (!allScore) continue;
     const exact = qn === norm(it.t) || qn === nameN || (it.k === 'car' && (it.alt ?? []).some((a) => norm(a) === qn));
-    const h: Hit = { g: GROUP_OF[it.k], kind: it.k === 'page' && it.id?.startsWith('make:') ? 'make' : it.k === 'page' ? 'page' : it.k, t: it.t, s: it.s, h: it.h, score: allScore * 10 + (titleScore ? 20 : 0) + (exact ? 100 : 0), id: it.id, logo: it.logo, ph: it.ph, ms: it.ms, rr: it.rr, or: it.or };
+    const h: Hit = { g: GROUP_OF[it.k], kind: it.k === 'page' && it.id?.startsWith('make:') ? 'make' : it.k === 'page' ? 'page' : it.k, t: it.t, s: it.s, h: it.h, score: allScore * 10 + (titleScore ? 20 : 0) + (exact ? 100 : 0) + (norm(it.t).startsWith(qn) ? 5 : 0), id: it.id, logo: it.logo, ph: it.ph, ms: it.ms, rr: it.rr, or: it.or };
+    // +5 when the name starts with the query: "Windsor" lists Windsor Drop before the three Windsor standouts,
+    // which otherwise tie and sort A-Z, pushing the base car past the 3 suggestions per group (Fausto 23.12.2026)
     // say why a car is here when the match came from its real-life inspiration or an old name
     if (it.k === 'car' && !titleScore) {
       if (it.ins && matchScore(qw, it.ins)) h.x = `Inspired by ${it.ins}`;
