@@ -59,8 +59,8 @@ export const VENUES: Venue[] = [
     ],
   },
   {
-    id: 'boone', name: 'Boone Speedway', kind: 'Elimination', area: 'Southwest Hamlet, Vice-Dale County', checked: false,
-    intro: 'Elimination races: the last driver of each lap drops out until one is left.',
+    id: 'boone', name: 'Boone Speedway', kind: 'Dirt oval', area: 'Southwest Hamlet, Vice-Dale County', checked: false,
+    intro: 'Elimination races on a dirt oval: the last driver of each lap drops out until one is left. The figure 8 crosses in the middle, so expect contact.',
     groups: [{ races: [r('Oval', undefined, 5, 12, 'race-052'), r('Figure 8', undefined, 6, 12, 'race-053')] }],
   },
 ];

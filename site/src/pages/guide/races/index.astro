@@ -8,7 +8,7 @@ import { SITE_NAME } from '../../../data/site';
 import { VENUES, TRIALS, RACE_COUNT } from '../../../data/race-venues';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-22';
+const UPDATED = '2026-12-23';
 const updatedLabel = 'December 22, 2026';
 const path = 'guide/races/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
@@ -31,6 +31,7 @@ const faq: { q: string; a: string }[] = [
   { q: 'How many races are there in GTA 6?', a: `We count ${RACE_COUNT} races for cars and motorcycles at ${VENUES.length} venues, plus ${TRIALS.length} solo trials you drive alone against the clock. Gellhorn International Raceway has the most with 11 races.` },
   { q: 'Where is the race track in GTA 6?', a: 'Gellhorn International Raceway is south of Port Gellhorn in Kelly County. It is the only real road course in the game. The other venues are ovals, dirt tracks, street races and off-road routes.' },
   { q: 'Can you race your own car in GTA 6?', a: 'Yes, at most venues, as long as its rating fits the race. Gellhorn also rents race cars. Ambrosia Raceway Park only lets you race its rental cars.' },
+  { q: 'Is there a go-kart track in GTA 6?', a: "There is one, Hot Skids Go-Karting near Frontier Adventure Golf, but you can't race there yet. It's still a construction site and there are no karts in the game." },
 ];
 
 const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
