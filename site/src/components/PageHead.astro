@@ -12,15 +12,17 @@ interface Props {
   /** image base path without -640/-1280/-1920.webp, e.g. `${base}images/guide/drift-car` */
   image?: string;
   imageWidths?: number[];
+  /** CSS object-position for the photo, e.g. '60% 62%' (default: center) */
+  imagePosition?: string;
   compact?: boolean;
 }
-const { crumbs, eyebrow, title, size = 't2', lede, image, imageWidths = [640, 1280, 1920], compact = !image } = Astro.props;
+const { crumbs, eyebrow, title, size = 't2', lede, image, imageWidths = [640, 1280, 1920], imagePosition, compact = !image } = Astro.props;
 const hasAside = Astro.slots.has('aside');
 const srcset = image ? imageWidths.map((w) => `${image}-${w}.webp ${w}w`).join(', ') : '';
 const mid = imageWidths[Math.min(1, imageWidths.length - 1)];
 ---
 <section class:list={['lr-head', { 'lr-band-plain': !image }]}>
-  {image && <img class="lr-head-bg" src={`${image}-${mid}.webp`} srcset={srcset} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" />}
+  {image && <img class="lr-head-bg" src={`${image}-${mid}.webp`} srcset={srcset} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" style={imagePosition ? `object-position: ${imagePosition}` : undefined} />}
   {image && <span class="lr-shade" aria-hidden="true"></span>}
   <div class:list={['wrap lr-band-in', { 'is-compact': compact, 'lr-head-in': hasAside }]}>
     <div>
