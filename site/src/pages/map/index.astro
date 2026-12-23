@@ -157,15 +157,19 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   map.attributionControl.setPrefix(false);
   // start on Vice City (Fausto 18.12.): most markers in one view; Gellhorn regulars know where it is
   map.fitBounds([[-575, 465], [-446, 562]]);
-  // place names like the in-game map (Fausto 23.12.2026): names and positions checked against 54 in-game map screenshots
+  // place names like the in-game map (Fausto 23.12.2026): names and positions checked against 87 in-game map screenshots (54 + 33 on 23.12.)
   // (outputs/KARTE-Ortsnamen-Abgleich-2026-12-23.md). Tier a = counties (zoomed out), b = towns and regions, c = Vice City districts.
   const PLACES: [string, number, number, 'a' | 'b' | 'c'][] = [
     ['Leonida', 414.7, 441.9, 'a'], ['Kelly County', 354.5, 395.8, 'a'], ['Leonard County', 480, 374.2, 'a'], ['Lummox County', 412.6, 285.8, 'a'],
     ['Vice-Dale County', 510.8, 507.6, 'a'], ['Mariana County', 360.8, 618.4, 'a'],
-    ['Vice City', 472.5, 491.7, 'b'], ['Vice Beach', 558.6, 485.3, 'b'], ['Port Gellhorn', 305.8, 379.8, 'b'], ['Ambrosia', 415.8, 380.8, 'b'],
-    ['Waning Sands', 503.1, 387.4, 'b'], ['Capri', 289.3, 506.8, 'b'], ['Hamlet', 421.4, 610.6, 'b'], ['Watson Bay', 358.9, 619.5, 'b'],
-    ['Key Lento', 437, 700.4, 'b'], ['Southwind', 309.3, 709.2, 'b'], ['Mile Zero Air Station', 288, 714.8, 'b'], ['Grassrivers', 365.6, 589.5, 'b'],
-    ['South Vice-Dale County', 439.8, 594.5, 'b'], ['North Mariana County', 359.8, 535.5, 'b'],
+    ['Vice City', 472.4, 491.1, 'b'], ['Vice Beach', 558.6, 485.3, 'b'], ['Port Gellhorn', 305.8, 379.8, 'b'], ['Ambrosia', 415.3, 388.4, 'b'],
+    ['Waning Sands', 496.4, 370.6, 'b'], ['Capri', 290.7, 505, 'b'], ['Hamlet', 421.4, 610.6, 'b'], ['Watson Bay', 358.9, 619.5, 'b'],
+    ['Key Lento', 437, 700.4, 'b'], ['Southwind', 309.3, 709.2, 'b'], ['Mile Zero Air Station', 288, 714.8, 'b'], ['Grassrivers', 365.4, 587.5, 'b'],
+    ['South Vice-Dale County', 439.8, 594.5, 'b'], ['North Mariana County', 360.1, 534.5, 'b'],
+    ['Belville', 464.6, 416.2, 'b'], ['Millport', 461.3, 310.5, 'b'], ['Bonanza', 379.5, 251.4, 'b'], ['Grayson', 328.3, 300.5, 'b'],
+    ['Draper Island', 274, 352, 'b'], ['North Kelly County', 387.2, 342.9, 'b'], ['South Kelly County', 331.7, 483.5, 'b'],
+    ['North Leonard County', 436.1, 335.9, 'b'], ['South Leonard County', 440, 441.2, 'b'], ['East Lummox County', 454.6, 273.9, 'b'],
+    ['South West Lummox County', 339, 310.3, 'b'], ['West Vice-Dale County', 372.6, 508.9, 'b'],
     ['Little Cuba', 474.6, 512.3, 'c'], ['Salton', 463.4, 516.8, 'c'], ['Downtown', 494.5, 515.4, 'c'], ['Rockridge', 470.6, 487.5, 'c'],
     ['Balsero', 451.9, 490.1, 'c'], ['Crosstown', 488.1, 483.7, 'c'], ['La Perle', 482.5, 465.2, 'c'], ['Bayside', 500.8, 468.8, 'c'],
     ['Stockyard', 500.1, 456.8, 'c'], ['Decor District', 505.7, 443.3, 'c'], ['Leaf Links', 529.1, 432, 'c'], ['Washington Beach', 570.3, 455.3, 'c'],
