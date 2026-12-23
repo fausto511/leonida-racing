@@ -73,7 +73,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'bravado-gauntlet-hellfire': 'Silver Bravado Gauntlet Hellfire muscle car parked in front of shops, front three-quarter view',
   'classique-stallion-68': "Light blue Classique Stallion '68 convertible parked by a wooden fence, front three-quarter view",
   'splattered-vitello': 'Splattered Vitello standout supercar with a pink and yellow paint-splatter finish in a parking lot, front three-quarter view',
-  'anarchist-dominator': 'Matte black Anarchist Dominator standout muscle car with red stripes in a parking lot, front three-quarter view',
+  'anarchist-dominator': 'Matte black Anarchist Dominator standout muscle car with red racing stripes next to a traffic cone in a parking lot, front three-quarter view',
   'dundreary-chino-65': "Dark red Dundreary Chino '65 in front of a garage, front three-quarter view",
   'lipgloss-vitello': 'Metallic burgundy Lipgloss Vitello standout supercar with red wheels in a parking lot, front three-quarter view',
   'bravado-gauntlet-classic': "Purple Bravado Gauntlet Custom '69 with a black hood behind a building, front three-quarter view",
@@ -111,4 +111,7 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'deep-pockets-coquette-d10': 'Blacked-out Invetero Coquette D10 with carbon trim and a DEEPCKTS license plate on a mansion driveway, front three-quarter view',
   // Added 2026-12-22 (Claude, from Fausto's photo):
   'drifter-elegy': 'Dark blue Annis Drifter Elegy drift car with Toro Wheels and sponsor livery, blue rims and an exposed intercooler, in front of a tire rack at a raceway workshop, front three-quarter view',
+  // Added 2026-12-23 (Claude, from Fausto's photos):
+  'moses-sultan': "Dark grey Moses' Sultan standout sedan with black wheels in a dim workshop, front three-quarter view",
+  'vapid-reclaimer-70': "White Vapid Reclaimer '70 pickup with chrome grille and VAPID lettering in a sunlit lot, front three-quarter view",
 };
