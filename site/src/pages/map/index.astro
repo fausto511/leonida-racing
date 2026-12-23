@@ -173,7 +173,8 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     ['Port Vice City', 547.7, 530.8, 'c'], ['Tequesta', 484.2, 547.5, 'c'], ['Tequesta Retreat', 507.2, 546.3, 'c'], ['Southside', 456.4, 579.8, 'c'],
     ['Peacock Bay', 482.2, 580.6, 'c'], ['Catalan Key', 512.3, 567.4, 'c'], ['Gloriana Key', 533.3, 557, 'c'], ['Dalton Island', 566.7, 549.2, 'c'],
   ];
-  map.createPane('lm-places').style.zIndex = '640';
+  // below the markers like the in-game map (icons cover the names, Fausto 23.12.), above tiles and overlays
+  map.createPane('lm-places').style.zIndex = '450';
   const placeTier = { a: L.layerGroup(), b: L.layerGroup(), c: L.layerGroup() } as Record<string, any>;
   PLACES.forEach(([n, x, y, t]) => placeTier[t].addLayer(L.marker([-y, x], { pane: 'lm-places', interactive: false, keyboard: false,
     icon: L.divIcon({ className: 'lm-place-wrap', html: `<span class="lm-place lm-place-${n === 'Leonida' ? 'state' : t}">${n}</span>`, iconSize: [0, 0] }) })));
@@ -538,7 +539,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     .lm-side { max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--lr-line); }
     #lm-map { height: 70vh; }
   }
-  /* place names (Fausto 23.12.2026): white with a dark halo like the in-game map, above the markers, never clickable */
+  /* place names (Fausto 23.12.2026): white with a dark halo like the in-game map, below the markers, never clickable */
   .lm-place-wrap { pointer-events: none; }
   .lm-place { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; color: #fff; font-family: var(--gh-font-body); font-weight: 700; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
   .lm-place-state { font-size: 22px; font-weight: 400; letter-spacing: .4em; text-transform: uppercase; }
