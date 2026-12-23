@@ -1,28 +1,28 @@
 ---
 // Lap Analyzer (Fausto 08.12.2026): test page, noindex, out of the sitemap, no links until approved.
-// Compare a Gellhorn lap video with the world record sector by sector. Runs in the browser, nothing is uploaded.
+// Compare a Gellhorn lap video with the reference lap (Fausto 23.12.2026, before: world record) sector by sector. Runs in the browser, nothing is uploaded.
 // COPY: all texts = Claude placeholders -> Codex (DEC-0088).
 import Base from '../../../layouts/Base.astro';
-import { LAP_ANALYZER_INDEXABLE, WORLD_RECORD as WR } from '../../../data/lap-analyzer';
+import { LAP_ANALYZER_INDEXABLE, REFERENCE_LAP as REF } from '../../../data/lap-analyzer';
 const base = import.meta.env.BASE_URL;
-const wrTime = `${Math.floor(WR.lapMs / 60000)}:${((WR.lapMs % 60000) / 1000).toFixed(3).padStart(6, '0')}`;
+const refTime = `${Math.floor(REF.lapMs / 60000)}:${((REF.lapMs % 60000) / 1000).toFixed(3).padStart(6, '0')}`;
 // Explainer + FAQ (Fausto 17.12.2026: more text for search; all copy = Claude placeholders -> Codex)
 const faq = [
   { q: 'Is my video uploaded?', a: 'No. The analysis runs in your browser and your video never leaves your device. If something goes wrong, you can download a diagnosis file and send it to us. It only holds what the tool read from the HUD, not your video.' },
   { q: 'Does this submit my lap to the leaderboard?', a: `No. The Lap Analyzer is just for you. To get your time on the board, <a href="${base}time-attack/submit/">submit your lap</a>.` },
   { q: 'Why can’t it read my video?', a: 'Videos below 720p aren’t accepted. Otherwise, most often the race HUD is off or cut off, something covers the countdown or the race clock (a webcam overlay, for example), or the video doesn’t show one full lap from the start line to the finish.' },
-  { q: 'Which lap does it compare mine with?', a: `The current Gellhorn world record: ${wrTime} by ${WR.driver} in the ${WR.car}. When the record is beaten, we switch to the new lap once we have measured it.` },
+  { q: 'Which lap does it compare mine with?', a: `With our reference lap, one of the fastest at Gellhorn: ${refTime} by ${REF.driver} in the ${REF.car}. It isn’t always the current record and can change at any time.` },
   { q: 'Why enter my lap time?', a: 'It’s optional. If the finish isn’t in your video, the tool uses it for the last sector. If the finish is in the video, it checks that both times match.' },
 ];
 const strip = (h: string) => h.replace(/<[^>]+>/g, '');
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Gellhorn Lap Analyzer', url: `https://leonidaracing.com${base}time-attack/lap-analyzer/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Compare your GTA VI Gellhorn Time Trial lap with the world record, sector by sector. Runs in your browser, nothing is uploaded.' },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Gellhorn Lap Analyzer', url: `https://leonidaracing.com${base}time-attack/lap-analyzer/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Compare your GTA VI Gellhorn Time Trial lap with a top reference lap, sector by sector. Runs in your browser, nothing is uploaded.' },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) },
 ];
 ---
 <Base
-  title="Gellhorn Lap Analyzer: Your Sectors vs the World Record"
-  description="Pick your Gellhorn Time Trial video and see all 26 sectors against the world record. Runs in your browser, nothing is uploaded."
+  title="Gellhorn Lap Analyzer: Your Sectors vs a Top Lap"
+  description="Pick your Gellhorn Time Trial video and see all 26 sectors against one of the fastest laps. Runs in your browser, nothing is uploaded."
   section="time-attack"
   noindex={!LAP_ANALYZER_INDEXABLE}
   jsonLd={jsonLd}
@@ -34,7 +34,7 @@ const jsonLd = [
         <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}time-attack/gellhorn-international-raceway/`}>Time Attack</a><span aria-hidden="true">/</span><span aria-current="page">Lap Analyzer</span></nav>
         <p class="eyebrow">Gellhorn International Raceway</p>
         <h1 class="display lr-t2">Lap Analyzer</h1>
-        <p class="lr-lede">Pick the video of your Gellhorn lap and see all 26 sectors against the world record ({wrTime} by {WR.driver}). Find the corners where you lose time and watch how the record lap does it.</p>
+        <p class="lr-lede">Pick the video of your Gellhorn lap and see all 26 sectors against our reference lap ({refTime} by {REF.driver}). Find the corners where you lose time and watch how the reference lap does it.</p>
       </div>
     </div>
   </section>
@@ -64,8 +64,9 @@ const jsonLd = [
       <ol class="la-steps">
         <li><b>Choose your video</b><span>Pick the recording of one full Gellhorn Time Trial lap. Your browser opens it on your device, nothing is uploaded.</span></li>
         <li><b>It reads the HUD</b><span>At every checkpoint the countdown at the top jumps by 10 seconds. The tool finds the frame of each jump and reads the race clock at the bottom right at that moment.</span></li>
-        <li><b>See your sectors</b><span>All 26 sectors next to the world record, your gap after each one and the three sectors where you lose the most.</span></li>
+        <li><b>See your sectors</b><span>All 26 sectors next to the reference lap, your gap after each one and the three sectors where you lose the most.</span></li>
       </ol>
+      <p class="la-p"><b>About the reference lap:</b> it can be the current record, but it isn’t always. We use the top lap we can measure best. If the record is still under review, for example, or its video isn’t clear enough, we pick another one. The reference lap can change at any time.</p>
     </section>
 
     <div class="la-two">
@@ -82,8 +83,8 @@ const jsonLd = [
         <h2 class="la-bh" id="la-get-h">What you get</h2>
         <ul>
           <li>Your time at all 25 checkpoints and at the finish.</li>
-          <li>Every sector next to the record, plus your running gap.</li>
-          <li>The three sectors where you lose the most, with one button that jumps to that spot in your video and one that opens the record lap on YouTube at the same place.</li>
+          <li>Every sector next to the reference lap, plus your running gap.</li>
+          <li>The three sectors where you lose the most, with one button that jumps to that spot in your video and one that opens the reference lap on YouTube at the same place.</li>
           <li>A mark on sectors the tool couldn’t read clearly.</li>
         </ul>
       </section>
@@ -91,7 +92,7 @@ const jsonLd = [
 
     <section class="la-sec" aria-labelledby="la-acc-h">
       <h2 class="lr-h2 lr-h2-s" id="la-acc-h">How accurate it is</h2>
-      <p class="la-p">Each checkpoint is found to the frame. The game runs at 30 fps, so that is about 0.03 s. The record splits were measured the same way, frame by frame, so sector times and gaps can be off by a few hundredths. If a checkpoint is hard to read in your video, the sectors on both sides of it are marked and can be off by a few tenths.</p>
+      <p class="la-p">Each checkpoint is found to the frame. The game runs at 30 fps, so that is about 0.03 s. The reference splits were measured the same way, frame by frame, so sector times and gaps can be off by a few hundredths. If a checkpoint is hard to read in your video, the sectors on both sides of it are marked and can be off by a few tenths.</p>
     </section>
 
     <section class="la-sec" aria-labelledby="la-faq-h">
@@ -162,6 +163,7 @@ const jsonLd = [
   .la-steps b { font-size: 15px; }
   .la-steps span, .la-p, .la-box li { font-size: 15px; line-height: 1.6; color: var(--lr-soft); }
   .la-p { margin: 0; max-width: 72ch; }
+  .la-p b { color: var(--lr-text); }
   .la-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .la-box { padding: 20px 22px; gap: 10px; }
   .la-box h2 { margin: 0; font-size: var(--lr-h3); font-weight: 700; line-height: 1.3; }

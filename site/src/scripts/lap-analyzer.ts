@@ -2,7 +2,7 @@
 // opened with an object URL, frames are drawn to a canvas and read with lap-analyzer-core.ts.
 // COPY: all texts are Claude placeholders -> Codex (DEC-0088).
 import { W, H, RA, readClock, cdFrame, digitDist, tensBox, countdownMask, brightness, offsets, jumps, offsetAt, finishTime, median, type Sample } from './lap-analyzer-core';
-import { WORLD_RECORD as WR, GELLHORN_CHECKPOINTS } from '../data/lap-analyzer';
+import { REFERENCE_LAP as REF, GELLHORN_CHECKPOINTS } from '../data/lap-analyzer';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
@@ -259,7 +259,7 @@ export function initLapAnalyzer() {
     // more than 25 candidates (a misread run can look like a +10 jump): keep, for every record checkpoint,
     // the candidate closest to where it should be on this lap (record splits scaled to this lap)
     if (keep.length > GELLHORN_CHECKPOINTS) {
-      const wrCum: number[] = []; WR.sectors.slice(0, GELLHORN_CHECKPOINTS).reduce((a, x) => { wrCum.push(a + x); return a + x; }, 0);
+      const wrCum: number[] = []; REF.sectors.slice(0, GELLHORN_CHECKPOINTS).reduce((a, x) => { wrCum.push(a + x); return a + x; }, 0);
       const scale = (keep[keep.length - 1].s as number) / wrCum[wrCum.length - 1];
       const pick = wrCum.map((w) => keep.reduce((b, c) => (Math.abs((c.s as number) - w * scale) < Math.abs((b.s as number) - w * scale) ? c : b)));
       keep.length = 0; [...new Set(pick)].forEach((c) => keep.push(c));
@@ -303,11 +303,11 @@ export function initLapAnalyzer() {
     // split = race clock when the sector ends (checkpoint n, or the finish for sector 26); "Watch" in the table
     // jumps to just before that moment so the split can be checked against the clock in the video
     const endVideo = (i: number) => (i + 1 < starts.length ? starts[i + 1] : starts[0] + (lap ?? 0));
-    const rows = sec.map((s, i) => ({ n: i + 1, you: s, wr: WR.sectors[i], d: s - WR.sectors[i], start: starts[i], split: ends[i], end: endVideo(i) }));
+    const rows = sec.map((s, i) => ({ n: i + 1, you: s, wr: REF.sectors[i], d: s - REF.sectors[i], start: starts[i], split: ends[i], end: endVideo(i) }));
     let gap = 0;
     const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}</td><td class="tnum la-split">${fmt(r.split)}<span>${r.n < 26 ? `CP ${r.n}` : 'Finish'}</span></td><td class="tnum">${unsureSec.has(r.n) ? '<span class="la-unsure" title="Checkpoint hard to read in this video, may be off by a few tenths">≈</span>' : ''}${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.end}" title="Jump to just before ${r.n < 26 ? `checkpoint ${r.n}` : 'the finish'}">Watch</button></td></tr>`; }).join('');
     const worst = [...rows].filter((r) => !unsureSec.has(r.n)).sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 3);
-    const yt = (n: number) => `https://www.youtube.com/watch?v=${WR.youtubeId}&t=${Math.max(0, Math.floor(WR.videoStart[n - 1] - 1))}s`;
+    const yt = (n: number) => `https://www.youtube.com/watch?v=${REF.youtubeId}&t=${Math.max(0, Math.floor(REF.videoStart[n - 1] - 1))}s`;
     const check = finish === null
       ? (typed !== null ? `<p class="la-note">Finish not visible in the video, last sector uses the lap time you entered.</p>` : `<p class="la-note">Finish not visible in the video. Enter your lap time above to see the last sector.</p>`)
       : typed === null ? `<p class="la-ok">Lap time read from your video: <strong>${fmt(finish)}</strong></p>`
@@ -316,18 +316,18 @@ export function initLapAnalyzer() {
     out.innerHTML = `
       <div class="la-sum card">
         <div><span class="la-k">Your lap</span><strong class="tnum">${lap !== null ? fmt(lap) : '–'}</strong></div>
-        <div><span class="la-k">World record</span><strong class="tnum">${fmt(WR.lapMs / 1000)}</strong><span class="la-s">${WR.driver} · ${WR.car}</span></div>
-        <div><span class="la-k">Gap</span><strong class="tnum">${lap !== null ? sign(lap - WR.lapMs / 1000) : '–'}</strong></div>
+        <div><span class="la-k">Reference lap</span><strong class="tnum">${fmt(REF.lapMs / 1000)}</strong><span class="la-s">${REF.driver} · ${REF.car}</span></div>
+        <div><span class="la-k">Gap</span><strong class="tnum">${lap !== null ? sign(lap - REF.lapMs / 1000) : '–'}</strong></div>
       </div>
       ${check}
       ${unsureSec.size ? `<p class="la-note">≈ ${unsureSec.size} sectors are marked as uncertain: a checkpoint was hard to read in your video, so these times can be off by a few tenths.</p>` : ''}
       ${worst.length ? `<h2 class="lr-h2 lr-h2-s">Where you lose the most</h2><div class="la-worst">${worst.map((r) => `
         <div class="la-w card"><span class="la-k">Sector ${r.n}</span><strong class="tnum is-slow">${sign(r.d)} s</strong>
-          <span class="la-s">You ${r.you.toFixed(3)} · Record ${r.wr.toFixed(3)}</span>
-          <span class="la-btns"><button type="button" class="btn la-jump" data-t="${r.start}">Watch your lap</button><a class="btn btn-ghost" href="${yt(r.n)}" target="_blank" rel="noopener">Watch the record ↗</a></span></div>`).join('')}</div>` : ''}
+          <span class="la-s">You ${r.you.toFixed(3)} · Reference ${r.wr.toFixed(3)}</span>
+          <span class="la-btns"><button type="button" class="btn la-jump" data-t="${r.start}">Watch your lap</button><a class="btn btn-ghost" href="${yt(r.n)}" target="_blank" rel="noopener">Watch the reference ↗</a></span></div>`).join('')}</div>` : ''}
       <div class="la-player-wrap" id="la-player-slot"></div>
       <h2 class="lr-h2 lr-h2-s">All 26 sectors</h2>
-      <div class="la-table card"><table><thead><tr><th>Sector</th><th>Split</th><th>You</th><th>Record</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
+      <div class="la-table card"><table><thead><tr><th>Sector</th><th>Split</th><th>You</th><th>Ref.</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
     $('la-player-slot').appendChild(player); player.hidden = false;
     out.hidden = false;
     out.querySelectorAll<HTMLButtonElement>('.la-jump').forEach((b) => b.addEventListener('click', () => {

@@ -1,19 +1,20 @@
-// Lap Analyzer (Fausto 08.12.2026, test page, noindex): compare a Gellhorn lap video with the world record
+// Lap Analyzer (Fausto 08.12.2026, test page, noindex): compare a Gellhorn lap video with the reference lap
 // sector by sector. The analysis runs in the visitor's browser (scripts/lap-analyzer.ts), nothing is uploaded.
-// WR sectors measured by Claude from the original video file (Gellhorn Labs/sektoren-test, method:
-// skript/pipe.py, checked with the Lap Analyzer itself), video use allowed by the driver (runs.video_use_ok). New WR = new file + new numbers here.
+// Reference lap (Fausto 23.12.2026): the top lap we can measure best, not always the record (e.g. record under review).
+// Sectors measured by Claude from the original video file (Gellhorn Labs/sektoren-test, method:
+// skript/pipe.py, checked with the Lap Analyzer itself), video use allowed by the driver (runs.video_use_ok). New reference lap = new numbers here.
 export const LAP_ANALYZER_PATH = 'time-attack/lap-analyzer/';
 export const LAP_ANALYZER_INDEXABLE = true; // Fausto 17.12.2026: indexable
 export const GELLHORN_CHECKPOINTS = 25; // 26 sectors
 
-export const WORLD_RECORD = {
+export const REFERENCE_LAP = {
   driver: 'YtTitanium-xever',
-  lapMs: 166536,
+  lapMs: 163797,
   car: 'Progen Emerus (Black Widow)',
-  youtubeId: 'ot8p17_7fJM',
-  /** sector times in seconds, 1..26 (10.12.2026: from the driver's 360p/30 fps video, every checkpoint checked
-   *  frame by frame, ±0.033 s; record before: GrandCoast 2:47.343) */
-  sectors: [5.918, 7.589, 6.553, 7.394, 6.022, 7.059, 5.778, 6.998, 5.867, 6.19, 7.236, 5.771, 7.598, 6.735, 6.581, 6.5, 6.155, 6.924, 6.545, 7.231, 7.027, 6.021, 5.485, 5.759, 5.988, 3.612],
-  /** video time (s) in the YouTube video where each sector starts (assumes the file matches the upload) */
-  videoStart: [2.824, 8.742, 16.316, 22.856, 30.23, 36.236, 43.277, 49.016, 55.989, 61.828, 68.001, 75.175, 80.948, 88.522, 95.195, 101.735, 108.208, 114.348, 121.255, 127.761, 134.968, 141.975, 147.981, 153.453, 159.193, 165.165],
+  youtubeId: 'V3GT1KLFRvA',
+  /** sector times in seconds, 1..26 (22.12.2026: all 25 checkpoints from the driver's 1080p/60 fps video, race clock
+   *  read at each countdown jump, ±0.03 s; before: 2:46.536 by the same driver) */
+  sectors: [5.782, 7.322, 6.386, 7.252, 5.931, 6.951, 5.733, 7.018, 5.719, 6.05, 7.227, 5.715, 7.554, 6.586, 6.418, 6.408, 6.17, 6.917, 6.336, 7.255, 6.821, 5.916, 5.381, 5.687, 5.717, 3.545],
+  /** video time (s) in the YouTube video where each sector starts */
+  videoStart: [3.526, 9.292, 16.593, 22.96, 30.191, 36.105, 43.036, 48.753, 55.751, 61.453, 67.486, 74.692, 80.391, 87.923, 94.49, 100.89, 107.28, 113.432, 120.329, 126.647, 133.881, 140.682, 146.581, 151.947, 157.618, 163.318],
 };
