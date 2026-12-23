@@ -74,7 +74,7 @@ export const modShops: ModShop[] = [
   { slug: 'one-eyed-willies', name: 'One-Eyed Willie’s Auto Shop', kind: 'car', specialty: 'Off-road, hand-painted liveries', specialist: 'Off-Road', area: 'North of Lake Leonida', county: 'Leonard County', ultimate: true, photo: true,
     photoAlt: 'One-Eyed Willie’s, a wooden shed painted with eyes and the words Paint Shop, in GTA VI.',
     only: ['Willie’s Creations mystery livery ($995)', 'Bash bars', 'Snorkels'],
-    text: 'Ultimate Edition only. Off-road parts like Wasteland, plus bash bars and a mystery livery you only see after you buy it.' },
+    text: 'Ultimate Edition only. No full kits or lift kits here, but the only bash bars in the game and a mystery livery you only see after you buy it.' }, // 23.12.2026: Fausto in-game check (Tulip, Bobcat)
   { slug: 'two-wheel-fury', name: 'Two Wheel Fury Motorsport', kind: 'bike', specialty: 'Sport bikes', area: 'West of Southside', county: 'Vice-Dale County', photo: true,
     photoAlt: 'Two Wheel Fury Motorsport, a black workshop with a roller door, racing pennants and a TWF Motorsports sign, west of Southside in GTA VI.', // Fausto photo 17.12.2026; alt = Claude placeholder -> Codex
     text: 'Motorcycles only. Bring a car and the shop turns you away.' },

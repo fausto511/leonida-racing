@@ -1,0 +1,37 @@
+---
+// Page head, one for every page (RS-0162, DEC-0152/0154/0139/0299, Fausto 23.12.2026).
+// Two kinds: with a photo band (image) or plain band (no image). Title size: t1 = overview pages, t2 = sub-pages.
+// Pages pass content only; they set no own sizes or spacing for the head. An optional tile goes in the "aside" slot.
+interface Crumb { name: string; href?: string }
+interface Props {
+  crumbs: Crumb[];
+  eyebrow: string;
+  title: string;
+  size?: 't1' | 't2';
+  lede?: string;
+  /** image base path without -640/-1280/-1920.webp, e.g. `${base}images/guide/drift-car` */
+  image?: string;
+  imageWidths?: number[];
+  compact?: boolean;
+}
+const { crumbs, eyebrow, title, size = 't2', lede, image, imageWidths = [640, 1280, 1920], compact = !image } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+const srcset = image ? imageWidths.map((w) => `${image}-${w}.webp ${w}w`).join(', ') : '';
+const mid = imageWidths[Math.min(1, imageWidths.length - 1)];
+---
+<section class:list={['lr-head', { 'lr-band-plain': !image }]}>
+  {image && <img class="lr-head-bg" src={`${image}-${mid}.webp`} srcset={srcset} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" />}
+  {image && <span class="lr-shade" aria-hidden="true"></span>}
+  <div class:list={['wrap lr-band-in', { 'is-compact': compact, 'lr-head-in': hasAside }]}>
+    <div>
+      <nav class="lr-crumb" aria-label="Breadcrumb">
+        {crumbs.map((c, i) => <Fragment>{i > 0 && <span aria-hidden="true">/</span>}{c.href ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</Fragment>)}
+      </nav>
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class:list={['display', size === 't1' ? 'lr-t1' : 'lr-t2']}>{title}</h1>
+      {lede && <p class="lr-lede">{lede}</p>}
+      <slot />
+    </div>
+    {hasAside && <div class="lr-head-aside"><slot name="aside" /></div>}
+  </div>
+</section>

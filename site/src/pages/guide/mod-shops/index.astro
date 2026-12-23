@@ -2,16 +2,19 @@
 // Guide sub-page: GTA VI mod shops (Fausto 08./09.12.2026, DEC-0276). Finder (car → specialist shop + other shops),
 // all 14 shops, what upgrades do (our own tests), Elite kits vs single parts, special upgrades, costs, traps, FAQ.
 // DATA: src/data/mod-shop-guide.ts + Fausto's in-game checks (Gellhorn Labs/Launch-Wissen-Quellen, 08./09.12.2026).
-// Mockup: outputs/Mockup-Mod-Shops-2026-12-08.html (approved). Icons: Lucide.
+// Layout 23.12.2026 (DEC-0305, overview page): mockup https://claude.ai/artifact/JBG9HSc8g3TP3SbBBtSjXG, Vorschlag 3 (Fausto: "bau das").
+// Shop profiles: src/data/mod-shop-profiles.ts. Icons: Lucide.
 // COPY STATUS: Claude draft 09.12.2026, Codex style review pending (DEC-0088).
 import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
 import { vehicleOptions } from '../../../data/vehicles';
 import { modShops, SPECIALIST_SLUGS, ALSO, CHECKED_AT, TESTED_CARS } from '../../../data/mod-shop-guide';
+import { shopProfiles, TAGGED, COMMON_PARTS, PART_ALIASES } from '../../../data/mod-shop-profiles';
+import PageHead from '../../../components/PageHead.astro';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-19';
-const updatedLabel = 'December 19, 2026';
+const UPDATED = '2026-12-23';
+const updatedLabel = 'December 23, 2026';
 const path = 'guide/mod-shops/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'GTA 6 Mod Shops: All 14 Locations, Upgrades & What They Do';
@@ -26,24 +29,50 @@ const bikeShops = modShops.filter((s) => s.kind === 'bike');
 const finderCars = vehicleOptions.map((v) => ({
   id: v.id, n: `${v.make} ${v.model}`, s: v.specialist ?? null, c: v.classes, x: v.nitrous ?? null, p: Boolean(v.photo),
 }));
-const finderShops = modShops.map((s) => ({ slug: s.slug, name: s.name, area: s.area, county: s.county, u: Boolean(s.ultimate), kit: s.fullKit ?? null, wk: s.wheelKits ?? [], photo: Boolean(s.photo), kind: s.kind }));
+const finderShops = modShops.map((s) => ({ slug: s.slug, name: s.name, area: s.area, county: s.county, u: Boolean(s.ultimate), kit: s.fullKit ?? null, wk: s.wheelKits ?? [], photo: Boolean(s.photo), kind: s.kind, logo: '' }));
 // Drift Setup from the database (Fausto 17.12.2026), same list as guide/drifting/.
 const DRIFT_YES = vehicleOptions.filter((v) => v.driftSetup === true).map((v) => v.id);
 const DRIFT_NO = vehicleOptions.filter((v) => v.driftSetup === false).map((v) => v.id);
-const finderData = { cars: finderCars, shops: finderShops, spec: SPECIALIST_SLUGS, also: ALSO, checked: CHECKED_AT, driftYes: DRIFT_YES, driftNo: DRIFT_NO, base };
+const finderData = { cars: finderCars, parts: [] as { n: string; g: string; k: string; shops: string[]; a: string[] }[], shops: finderShops, spec: SPECIALIST_SLUGS, also: ALSO, checked: CHECKED_AT, driftYes: DRIFT_YES, driftNo: DRIFT_NO, base };
 
 const specialists = Object.keys(SPECIALIST_SLUGS);
 
-const toc: [string, string][] = [
-  ['find', 'Find your shop'], ['shops', 'All 14 shops'],
-  ...modShops.map((s) => [s.slug, s.name.replace(' Auto Shop', '').replace(' Motorsport', '').replace(' Motorcycle Workshop', '')] as [string, string]),
-  ['upgrades', 'What upgrades do'], ['elite', 'Elite kit or single parts'], ['special', 'Special upgrades'],
-  ['costs', 'Costs'], ['watch', 'Watch out'], ['cant', 'Can’t modify your car?'], ['faq', 'FAQ'], ['sources', 'Sources'],
+// ---- shop profiles, tags and part search (23.12.2026) ----
+const prof = Object.fromEntries(shopProfiles.map((p) => [p.slug, p]));
+const kindOf = Object.fromEntries(modShops.map((m) => [m.slug, m.kind]));
+const listParts = (p: (typeof shopProfiles)[number]) => [
+  ...(Array.isArray(p.wheelKits) ? p.wheelKits : []), ...(p.tires ?? []), ...(p.paint ?? []), ...p.special,
 ];
-const tocTop = toc.slice(0, 2);
-const tocCars = toc.filter(([id]) => carShops.some((s) => s.slug === id));
-const tocBikes = toc.filter(([id]) => bikeShops.some((s) => s.slug === id));
-const tocRest = toc.slice(2 + modShops.length);
+// count within cars and within motorcycles (all 14 shops checked in the game by 23.12.2026)
+const count: Record<string, number> = {};
+shopProfiles.forEach((p) => new Set(listParts(p)).forEach((x) => { const k = `${kindOf[p.slug]}|${x}`; count[k] = (count[k] ?? 0) + 1; }));
+const tagFor = (part: string, slug: string) => {
+  if (!TAGGED[part]) return '';
+  const n = (count[`${kindOf[slug]}|${part}`] ?? 1) - 1;
+  return n === 0 ? 'Only here' : n <= 3 ? `+${n} ${n === 1 ? 'shop' : 'shops'}` : '';
+};
+const mapHref = (ref: string) => `${base}map/?m=${encodeURIComponent(ref)}`;
+const logoSrc = (slug: string) => { const l = prof[slug]?.logo; return l ? `${base}images/mod-shops/logos/${l}.webp` : `${base}images/mod-shops/${slug}-exterior-640.webp`; };
+const BASIC_PAINT = new Set(['Gloss', 'Smooth Gloss', 'Solid Metallic', 'Solid Satin', 'Solid Matte']);
+// part search index: name, group, shops
+const partIdx = new Map<string, { n: string; g: string; k: string; shops: string[]; a: string[] }>();
+const addPart = (n: string, g: string, slug: string) => {
+  const k = kindOf[slug]; const key = `${k}|${g}|${n}`;
+  const e = partIdx.get(key) ?? { n, g, k, shops: [], a: PART_ALIASES[n] ?? [] };
+  if (!e.shops.includes(slug)) e.shops.push(slug);
+  partIdx.set(key, e);
+};
+shopProfiles.forEach((p) => {
+  if (typeof p.fullKit === 'string' && p.fullKit !== 'none') addPart(p.fullKit, 'Full kit', p.slug);
+  if (Array.isArray(p.wheelKits)) p.wheelKits.forEach((x) => addPart(x, 'Wheel kit', p.slug));
+  (p.tires ?? []).forEach((x) => addPart(`${x} tires`, kindOf[p.slug] === 'bike' ? 'Motorcycle tires' : 'Tires', p.slug));
+  (p.paint ?? []).filter((x) => !BASIC_PAINT.has(x)).forEach((x) => addPart(x, 'Paint', p.slug));
+  p.special.forEach((x) => addPart(x, 'Part', p.slug));
+});
+const finderParts = Array.from(partIdx.values());
+finderData.parts = finderParts;
+finderShops.forEach((x) => { x.logo = logoSrc(x.slug); });
+const tuningLinks: [string, string][] = [['upgrades', 'What upgrades do'], ['elite', 'Elite kit or single parts'], ['special', 'Special upgrades'], ['costs', 'Costs and discounts'], ['watch', 'Watch out'], ['cant', 'Can’t modify your car?'], ['faq', 'FAQ']];
 
 // ---- what upgrades do (our tests 26.11.–09.12.2026) ----
 const upgrades: { u: string; what: string; rating: string; tested?: boolean }[] = [
@@ -171,39 +200,54 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
   ogImageAlt="Euroform Automotive, a black corner building with car murals, in GTA VI."
   breadcrumbs={[{ name: 'Guide', path: 'guide/' }, { name: 'Mod Shops', path }]}
 >
-  <section class="wrap ms-hero">
-    <nav class="ms-crumbs" aria-label="Breadcrumb"><a href={`${base}guide/`}>Guide</a><span aria-hidden="true">/</span><span>Mod Shops</span></nav>
-    <p class="eyebrow">GTA VI Guide</p>
-    <h1 class="display">GTA VI Mod Shops</h1>
-    <p class="ms-lead">All 14 mod shops in Leonida, which one your car belongs to, and what the upgrades actually do to your stats, your rating, and your wallet.</p>
-    <p class="ms-upd">Tested in the game (PS5) · Updated <time datetime={UPDATED}>{updatedLabel}</time></p>
-  </section>
-
-  <nav class="ms-chips" aria-label="On this page">
-    <div class="ms-chips-in">{toc.map(([id, label]) => <a href={`#${id}`} data-toc={id}>{label}</a>)}</div>
-  </nav>
+  <PageHead
+    crumbs={[{ name: 'Guide', href: `${base}guide/` }, { name: 'Mod Shops' }]}
+    eyebrow="GTA VI Guide"
+    title="GTA VI Mod Shops"
+    size="t1"
+    lede="All 14 mod shops in Leonida, which one your car belongs to, what each shop sells that others don’t, and what the upgrades actually do to your stats, your rating, and your wallet."
+  >
+    <p class="lr-meta">Tested in the game (PS5) · Updated <time datetime={UPDATED}>{updatedLabel}</time></p>
+  </PageHead>
 
   <div class="wrap ms-layout">
-    <aside class="ms-toc" aria-label="On this page">
-      <p class="ms-toc-h">On this page</p>
-      <ol>{tocTop.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
-      <p class="ms-toc-g">Car shops</p>
-      <ol>{tocCars.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
-      <p class="ms-toc-g">Motorcycle shops</p>
-      <ol>{tocBikes.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
-      <p class="ms-toc-g">Tuning</p>
-      <ol>{tocRest.map(([id, l]) => <li><a href={`#${id}`} data-toc={id}>{l}</a></li>)}</ol>
-    </aside>
-
     <div class="ms-main">
+      <!-- ===== All shops (tiles first, DEC-0305) ===== -->
+      <section class="ms-sec ms-first" id="shops" aria-labelledby="shops-h">
+        <h2 class="lr-h2 lr-h2-s" id="shops-h">All 14 mod shops</h2>
+        <div class="ms-grp"><h3>Car shops</h3><span>11</span></div>
+        <div class="ms-tiles">
+          {carShops.map((s) => (
+            <a class="ms-tile" href={`#${s.slug}`}>
+              <img class:list={['ms-logo', { 'is-photo': !prof[s.slug]?.logo }]} src={logoSrc(s.slug)} alt="" width="48" height="48" loading="lazy" />
+              <span class="t"><b>{s.name}</b><span class="s">{s.specialty}</span>{s.ultimate && <span class="ms-ue">Ultimate Edition</span>}</span>
+            </a>
+          ))}
+        </div>
+        <div class="ms-grp"><h3>Motorcycle shops</h3><span>3 · no cars</span></div>
+        <div class="ms-tiles">
+          {bikeShops.map((s) => (
+            <a class="ms-tile" href={`#${s.slug}`}>
+              <img class:list={['ms-logo', { 'is-photo': !prof[s.slug]?.logo }]} src={logoSrc(s.slug)} alt="" width="48" height="48" loading="lazy" />
+              <span class="t"><b>{s.name}</b><span class="s">{s.specialty}</span></span>
+            </a>
+          ))}
+        </div>
+        <p class="ms-small ms-maplink"><Fragment set:html={icon('pin', 'ms-i ms-i-sm')} /><a href={`${base}map/?c=modshop`}>All mod shops on our map</a> · New shops show up on the in-game map as you discover the area.</p>
+        <div class="ms-tune">
+          <span class="lr-mini">Tuning guide on this page</span>
+          <div class="ms-tune-in">{tuningLinks.map(([id, l]) => <a class="lr-chip is-sm" href={`#${id}`}>{l}</a>)}</div>
+        </div>
+      </section>
+
       <!-- ===== Finder ===== -->
-      <section class="ms-sec ms-first" id="find" aria-labelledby="find-h">
+      <section class="ms-sec" id="find" aria-labelledby="find-h">
         <div class="ms-finder">
-          <h2 class="lr-h2 lr-h2-s" id="find-h">Find the right shop for your car</h2>
-          <p class="ms-p ms-sub">Type a car. You’ll see its specialist shop and the other shops with parts your specialist doesn’t sell.</p>
+          <h2 class="lr-h2 lr-h2-s" id="find-h">Find the right shop for your car or part</h2>
+          <p class="ms-p ms-sub">Type a car to see its specialist shop, or a part like bash bars, underglow, or drift setup to see which shops sell it.</p>
           <div class="ms-field">
             <Fragment set:html={icon('search', 'ms-i ms-i-muted')} />
-            <input id="ms-q" type="search" placeholder="Search a car, for example Emerus" autocomplete="off" aria-label="Search a car" role="combobox" aria-expanded="false" aria-controls="ms-sug" />
+            <input id="ms-q" type="search" placeholder="Search a car or a part, for example Emerus or snorkel" autocomplete="off" aria-label="Search a car or a part" role="combobox" aria-expanded="false" aria-controls="ms-sug" />
             <ul id="ms-sug" class="ms-sug" role="listbox" hidden></ul>
           </div>
           <div class="ms-byspec">
@@ -211,54 +255,59 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
             {specialists.map((s) => <button type="button" class="ms-chip" data-spec={s}>{s}</button>)}
           </div>
           <div id="ms-result" class="ms-result" aria-live="polite" hidden></div>
-          <noscript><p class="ms-p">The finder needs JavaScript. The list of shops and specialists is below.</p></noscript>
+          <noscript><p class="ms-p">The finder needs JavaScript. Every shop’s parts are listed below.</p></noscript>
         </div>
       </section>
 
-      <!-- ===== All shops ===== -->
-      <section class="ms-sec" id="shops" aria-labelledby="shops-h">
-        <h2 class="lr-h2" id="shops-h">All 14 mod shops</h2>
-        <p class="ms-p">Every car shop sells the basics: repairs, paint, performance parts, wheels, and interiors. The specialist adds the parts the others don’t have. New shops show up on the map as you discover the area.</p>
-        <div class="ms-grp"><h3>Car shops</h3><span>11</span></div>
-        <div class="ms-cards">
-          {carShops.map((s) => (
-            <a class="ms-sc" href={`#${s.slug}`}><b>{s.name}{s.ultimate && <span class="ms-ue">Ultimate</span>}</b><span class="s">{s.specialty}</span><span class="c">{s.county}</span></a>
-          ))}
-        </div>
-        <div class="ms-grp"><h3>Motorcycle shops</h3><span>3 · no cars</span></div>
-        <div class="ms-cards">
-          {bikeShops.map((s) => (
-            <a class="ms-sc" href={`#${s.slug}`}><b>{s.name}</b><span class="s">{s.specialty}</span><span class="c">{s.county}</span></a>
-          ))}
+      <!-- ===== What every car shop sells ===== -->
+      <section class="ms-sec" id="every" aria-labelledby="every-h">
+        <h2 class="lr-h2 lr-h2-s" id="every-h">Every car shop sells these</h2>
+        <p class="ms-p">Every car shop has these menus. The exact parts on offer can differ by car and by shop. What makes a shop worth the drive is in its profile below.</p>
+        <div class="lr-table lr-table-wrap">
+          <table class="lr-table">
+            <caption class="sr-only">Parts sold at every GTA VI car mod shop</caption>
+            <tbody>{COMMON_PARTS.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody>
+          </table>
         </div>
       </section>
 
-      <!-- ===== One section per shop ===== -->
+      <!-- ===== One profile per shop ===== -->
       {modShops.map((s, i) => {
+        const p = prof[s.slug];
         const prev = modShops[i - 1]; const next = modShops[i + 1];
+        const chips = (list: string[], slug: string) => list.map((x) => { const t = tagFor(x, slug); return <span class="ms-pc">{x}{t && <em class:list={{ 'is-only': t === 'Only here' }}>{t}</em>}</span>; });
+        const kitRow = (v: string | null | string[] | 'none' | undefined) => v === 'none' ? <span class="ms-none">None</span> : v == null ? <span class="ms-st is-open">Not checked yet</span> : null;
         return (
           <section class="ms-sec ms-shop-sec" id={s.slug} aria-labelledby={`${s.slug}-h`}>
             <article class="ms-shop">
               {s.photo && (
                 <div class="ms-shop-img">
-                  <img src={img(s.slug, 1280)} srcset={`${img(s.slug, 640)} 640w, ${img(s.slug, 1280)} 1280w, ${img(s.slug, 1920)} 1920w`} sizes="(max-width: 860px) 100vw, 780px" alt={s.photoAlt} width="1920" height="1080" loading="lazy" decoding="async" />
+                  <img src={img(s.slug, 1280)} srcset={`${img(s.slug, 640)} 640w, ${img(s.slug, 1280)} 1280w, ${img(s.slug, 1920)} 1920w`} sizes="(max-width: 960px) 100vw, 880px" alt={s.photoAlt} width="1920" height="1080" loading="lazy" decoding="async" />
                 </div>
               )}
               <div class="ms-shop-bd">
-                <p class="ms-kind">{s.kind === 'car' ? 'Car shop' : 'Motorcycle shop'} · {s.specialty}{s.ultimate && <span class="ms-ue">Ultimate Edition</span>}</p>
-                <h2 class="lr-h2 lr-h2-s" id={`${s.slug}-h`}>{s.name}</h2>
-                <p class="ms-loc"><Fragment set:html={icon('pin', 'ms-i ms-i-sm')} />{s.area}, {s.county}</p>
+                <div class="ms-shop-hd">
+                  {p?.logo && <img class="ms-logo is-lg" src={logoSrc(s.slug)} alt="" width="64" height="64" loading="lazy" />}
+                  <div>
+                    <p class="ms-kind">{s.kind === 'car' ? 'Car shop' : 'Motorcycle shop'} · {s.specialty}{s.ultimate && <span class="ms-ue">Ultimate Edition</span>}</p>
+                    <h2 class="lr-h2 lr-h2-s" id={`${s.slug}-h`}>{s.name}</h2>
+                    <p class="ms-loc"><Fragment set:html={icon('pin', 'ms-i ms-i-sm')} />{s.area}, {s.county}{p && <Fragment> · <a href={mapHref(p.mapRef)}>Show on map</a></Fragment>}</p>
+                  </div>
+                </div>
                 <p class="ms-p" set:html={s.text.replaceAll('{base}', base)} />
-                {(s.fullKit || s.wheelKits) && (
-                  <dl class="ms-facts">
-                    {s.specialist && <div><dt>Specialist for</dt><dd>{s.specialist}</dd></div>}
-                    {s.fullKit && <div><dt>Full kit</dt><dd>{s.fullKit}: Standard, Advanced, Elite</dd></div>}
-                    {s.wheelKits && <div><dt>Wheel kits</dt><dd>{s.wheelKits.join(', ')}</dd></div>}
-                  </dl>
+                {p && (
+                  <div class="ms-prof">
+                    <dl class="ms-facts">
+                      <div><dt>Specialist for</dt><dd>{p.specialistFor ?? <span class="ms-none">No specialist cars</span>}</dd></div>
+                      <div><dt>Full kit</dt><dd>{kitRow(p.fullKit) ?? <Fragment><span class="ms-pc">{p.fullKit}</span><span class="ms-sm">Standard, Advanced, Elite</span></Fragment>}</dd></div>
+                      <div><dt>Wheel kits</dt><dd>{kitRow(p.wheelKits) ?? <div class="ms-pcs">{chips(p.wheelKits as string[], s.slug)}</div>}{p.notes?.wheelKits && <span class="ms-sm">{p.notes.wheelKits}</span>}</dd></div>
+                      <div><dt>Tires</dt><dd>{p.tires ? <div class="ms-pcs">{chips(p.tires, s.slug)}</div> : kitRow(null)}{p.notes?.tires && <span class="ms-sm">{p.notes.tires}</span>}</dd></div>
+                      <div><dt>Paint</dt><dd>{p.paint ? <div class="ms-pcs">{chips(p.paint, s.slug)}</div> : kitRow(null)}{p.notes?.paint && <span class="ms-sm">{p.notes.paint}</span>}</dd></div>
+                      <div><dt>Special parts</dt><dd>{p.special.length ? <div class="ms-pcs">{chips(p.special, s.slug)}</div> : p.unchecked ? kitRow(null) : <span class="ms-none">Only the parts every shop sells</span>}{p.notes?.special && <span class="ms-sm">{p.notes.special}</span>}</dd></div>
+                    </dl>
+                  </div>
                 )}
-                {s.only && (
-                  <div class="ms-only"><p class="ms-lbl">Highlights</p><div class="chips">{s.only.map((o) => <span class="chip">{o}</span>)}</div></div>
-                )}
+                {p && <a class="ms-map" href={mapHref(p.mapRef)}><img src={`${base}images/mod-shops/map/${p.mapRef}.webp`} alt={`Map position of ${s.name}`} width="640" height="400" loading="lazy" decoding="async" /><span><Fragment set:html={icon('pin', 'ms-i ms-i-sm')} />Open on our map</span></a>}
               </div>
               <nav class="ms-pager" aria-label="More mod shops">
                 {prev ? <a href={`#${prev.slug}`}><Fragment set:html={icon('left')} /><span>{prev.name}<small>Previous shop</small></span></a> : <span></span>}
@@ -379,9 +428,10 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
 
 <script>
   type Car = { id: string; n: string; s: string | null; c: string[]; x: boolean | null; p: boolean };
-  type Shop = { slug: string; name: string; area: string; county: string; u: boolean; kit: string | null; wk: string[]; photo: boolean; kind: string };
+  type Shop = { slug: string; name: string; area: string; county: string; u: boolean; kit: string | null; wk: string[]; photo: boolean; kind: string; logo: string };
+  type Part = { n: string; g: string; k: string; shops: string[]; a: string[] };
   const D = JSON.parse(document.getElementById('ms-data')!.textContent!) as {
-    cars: Car[]; shops: Shop[]; spec: Record<string, string[]>; also: Record<string, string>; checked: Record<string, string[]>; driftYes: string[]; driftNo: string[]; base: string;
+    cars: Car[]; parts: Part[]; shops: Shop[]; spec: Record<string, string[]>; also: Record<string, string>; checked: Record<string, string[]>; driftYes: string[]; driftNo: string[]; base: string;
   };
   const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
   const shop = (slug: string) => D.shops.find((s) => s.slug === slug)!;
@@ -458,26 +508,37 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
     show(homes.map((h) => homeCard(shop(h))).join('') + alsoList(homes));
   };
 
-  let hits: Car[] = []; let act = -1;
-  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '');
+  type Hit = { t: 'car'; c: Car } | { t: 'part'; p: Part };
+  let hits: Hit[] = []; let act = -1;
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '');
+  const hitLabel = (h: Hit) => h.t === 'car' ? `${esc(h.c.n)}<small>${h.c.s && h.c.s !== 'None' ? esc(h.c.s) : 'Car'}</small>` : `${esc(h.p.n)}<small>${esc(h.p.g)}${h.p.k === 'bike' ? ' · motorcycles' : ''}</small>`;
   const renderSug = () => {
-    sug.innerHTML = hits.map((c, i) => `<li role="option" id="ms-o${i}" aria-selected="${i === act}" data-i="${i}">${esc(c.n)}<small>${c.s && c.s !== 'None' ? esc(c.s) : ''}</small></li>`).join('');
+    sug.innerHTML = hits.map((h, i) => `<li role="option" id="ms-o${i}" aria-selected="${i === act}" data-i="${i}">${hitLabel(h)}</li>`).join('');
     sug.hidden = hits.length === 0; q.setAttribute('aria-expanded', String(!sug.hidden));
+  };
+  const showPart = (p: Part) => {
+    specBtns.forEach((b) => b.classList.remove('is-on'));
+    const tiles = p.shops.map((slug) => { const s = shop(slug); return `<a class="ms-tile" href="#${slug}"><img class="ms-logo" src="${s.logo}" alt="" width="48" height="48" /><span class="t"><b>${esc(s.name)}</b><span class="s">${esc(s.county)}</span>${s.u ? '<span class="ms-ue">Ultimate Edition</span>' : ''}</span></a>`; }).join('');
+    const n = p.shops.length;
+    show(`<div class="ms-also-h"><h3>${esc(p.n)}</h3><p class="ms-legend">${n === 1 ? 'Sold at one shop' : `Sold at ${n} shops`}${p.k === 'bike' ? ' (motorcycles)' : ''}</p></div><div class="ms-tiles">${tiles}</div><p class="ms-small" style="margin-top:12px">Some parts only fit some cars. Check the shop’s profile below.</p>`);
   };
   q.addEventListener('input', () => {
     const t = norm(q.value.trim());
     act = -1;
-    hits = t.length < 2 ? [] : D.cars.filter((c) => norm(c.n).includes(t)).slice(0, 8);
+    if (t.length < 2) { hits = []; renderSug(); return; }
+    const parts: Hit[] = D.parts.filter((p) => norm(p.n).includes(t) || p.a.some((a) => norm(a).includes(t) || t.includes(norm(a)))).slice(0, 5).map((p) => ({ t: 'part', p }));
+    const cars: Hit[] = D.cars.filter((c) => norm(c.n).includes(t)).slice(0, 8 - Math.min(parts.length, 4)).map((c) => ({ t: 'car', c }));
+    hits = [...cars, ...parts].slice(0, 9);
     renderSug();
   });
   q.addEventListener('keydown', (e) => {
     if (sug.hidden) return;
     if (e.key === 'ArrowDown') { act = Math.min(act + 1, hits.length - 1); renderSug(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { act = Math.max(act - 1, 0); renderSug(); e.preventDefault(); }
-    else if (e.key === 'Enter') { const c = hits[act >= 0 ? act : 0]; if (c) { pick(c); e.preventDefault(); } }
+    else if (e.key === 'Enter') { const h = hits[act >= 0 ? act : 0]; if (h) { pick(h); e.preventDefault(); } }
     else if (e.key === 'Escape') { sug.hidden = true; }
   });
-  const pick = (c: Car) => { q.value = c.n; sug.hidden = true; q.setAttribute('aria-expanded', 'false'); showCar(c); };
+  const pick = (h: Hit) => { q.value = h.t === 'car' ? h.c.n : h.p.n; sug.hidden = true; q.setAttribute('aria-expanded', 'false'); if (h.t === 'car') showCar(h.c); else showPart(h.p); };
   sug.addEventListener('mousedown', (e) => { const li = (e.target as HTMLElement).closest('li'); if (li) { e.preventDefault(); pick(hits[Number(li.dataset.i)]); } });
   q.addEventListener('blur', () => setTimeout(() => { sug.hidden = true; }, 100));
   specBtns.forEach((b) => b.addEventListener('click', () => showSpec(b.dataset.spec!)));
@@ -485,46 +546,16 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
   const pre = new URLSearchParams(location.search).get('car');
   if (pre) { const c = D.cars.find((x) => x.id === pre); if (c) { q.value = c.n; showCar(c); } }
 
-  // TOC highlight (same as the main guide)
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]'));
-  const ids = Array.from(new Set(links.map((a) => a.dataset.toc!)));
-  const secs = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-  const strip = document.querySelector<HTMLElement>('.ms-chips-in');
-  let cur = '';
-  const set = (id: string) => {
-    if (id === cur) return; cur = id;
-    links.forEach((a) => a.classList.toggle('is-on', a.dataset.toc === id));
-    const chip = strip?.querySelector<HTMLAnchorElement>(`[data-toc="${id}"]`);
-    if (strip && chip && strip.offsetParent) strip.scrollTo({ left: chip.offsetLeft - 16, behavior: 'smooth' });
-  };
-  const update = () => { const line = window.innerHeight * 0.3; let id = ''; for (const s of secs) { if (s.getBoundingClientRect().top <= line) id = s.id; else break; } set(id); };
-  let raf = 0;
-  window.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
-  update();
 </script>
 
 <style>
-  .ms-hero { padding-top: 28px; }
-  .ms-crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--lr-muted); margin-bottom: 18px; }
-  .ms-crumbs a { color: var(--lr-soft); text-decoration: none; }
-  .ms-hero .eyebrow { margin: 0; }
-  .ms-hero h1 { margin: 10px 0 0; font-size: clamp(40px, 6vw, 64px); line-height: .95; }
-  .ms-lead { margin: 16px 0 0; max-width: 64ch; font-size: 19px; line-height: 1.5; font-weight: 600; }
-  .ms-upd { margin: 12px 0 0; font-size: 13px; color: var(--lr-muted); }
 
   :global(.ms-i) { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   :global(.ms-i-sm) { width: 14px; height: 14px; }
   :global(.ms-i-muted) { color: var(--lr-muted); }
 
-  .ms-layout { display: grid; grid-template-columns: 210px minmax(0, 780px); gap: 64px; padding-top: 40px; padding-bottom: var(--lr-gap-sec); }
-  .ms-toc { position: sticky; top: calc(var(--gh-header-h) + 28px); align-self: start; max-height: calc(100vh - var(--gh-header-h) - 56px); overflow-y: auto; scrollbar-width: thin; }
-  .ms-toc-h { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-muted); }
-  .ms-toc-g { margin: 14px 0 4px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-disabled); }
-  .ms-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--lr-line); }
-  .ms-toc a { display: block; margin-left: -1px; padding: 5px 0 5px 14px; border-left: 2px solid transparent; font-size: 14px; line-height: 1.35; color: var(--lr-muted); text-decoration: none; }
-  .ms-toc a:hover { color: var(--lr-text); }
-  .ms-toc a.is-on { color: var(--lr-text); font-weight: 600; border-left-color: var(--lr-pink); }
-  .ms-chips { display: none; }
+  .ms-layout { padding-top: 40px; padding-bottom: var(--lr-gap-sec); }
+  .ms-main { max-width: 880px; }
   .ms-main { min-width: 0; }
 
   .ms-sec { padding-top: 56px; scroll-margin-top: calc(var(--gh-header-h) + 16px); }
@@ -562,7 +593,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
   .ms-result :global(.ms-home) { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; margin-bottom: 12px; padding: 18px; border: 1px solid var(--lr-pink-border); background: var(--lr-pink-tint); border-radius: 12px; }
   .ms-result :global(.ms-home img) { width: 100%; height: 118px; object-fit: cover; border-radius: 8px; }
   .ms-result :global(.ms-home h3) { margin: 0; font-family: var(--gh-font-display); font-weight: 800; font-size: 20px; text-transform: uppercase; }
-  :global(.ms-loc) { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: 13px; color: var(--lr-muted); }
+  :global(.ms-loc) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: 13px; color: var(--lr-muted); }
   .ms-result :global(.ms-kv) { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; margin: 0 0 10px; font-size: 14px; }
   .ms-result :global(.ms-kv dt) { color: var(--lr-muted); }
   .ms-result :global(.ms-kv dd) { margin: 0; }
@@ -595,6 +626,37 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
   .ms-sc .s { color: var(--lr-orange); font-size: 13px; font-weight: 600; }
   .ms-sc .c { color: var(--lr-muted); font-size: 12px; }
 
+
+  /* index tiles with logos (pattern "Logo-Kachel", DEC-0305) */
+  :global(.ms-tiles) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  :global(.ms-tile) { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; color: var(--lr-text); text-decoration: none; min-width: 0; }
+  :global(.ms-tile:hover) { border-color: var(--lr-line-hover); }
+  :global(.ms-tile .t) { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  :global(.ms-tile b) { font-weight: 600; font-size: 14px; line-height: 1.25; }
+  :global(.ms-tile .s) { color: var(--lr-orange); font-size: 12px; font-weight: 600; }
+  :global(.ms-tile .ms-ue) { margin: 3px 0 0; align-self: flex-start; }
+  :global(.ms-logo) { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--lr-raised); }
+  :global(.ms-logo.is-lg) { width: 64px; height: 64px; }
+  .ms-maplink { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+  .ms-maplink a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .ms-tune { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .ms-tune-in { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* shop profile (pattern "Steckbrief") */
+  .ms-shop-hd { display: flex; gap: 14px; align-items: center; margin-bottom: 4px; }
+  .ms-loc a { color: var(--lr-soft); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .ms-pcs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ms-pc { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--lr-line-strong); font-size: 13px; line-height: 1.3; color: var(--lr-text); }
+  .ms-pc em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--lr-orange); }
+  .ms-pc em.is-only { padding: 1px 6px; border-radius: 5px; background: var(--lr-orange-fill); }
+  .ms-sm { display: block; margin-top: 6px; font-size: 12px; color: var(--lr-muted); }
+  .ms-facts dd > .ms-pc + .ms-sm { display: inline; margin: 0 0 0 8px; }
+  .ms-none { color: var(--lr-muted); }
+  .ms-map { position: relative; display: block; margin-top: 4px; border-radius: 10px; overflow: hidden; border: 1px solid var(--lr-line); max-width: 320px; }
+  .ms-map img { display: block; width: 100%; height: auto; }
+  .ms-map span { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--lr-dark-92); color: var(--lr-text); font-size: 12px; font-weight: 600; }
+  .ms-map:hover { border-color: var(--lr-line-hover); }
+
   /* shop sections */
   .ms-shop { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 14px; overflow: hidden; }
   .ms-shop-img { aspect-ratio: 16 / 7; }
@@ -603,7 +665,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
   .ms-kind { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-orange); }
   .ms-shop h2 { margin: 0; }
   .ms-facts { display: grid; gap: 1px; margin: 0 0 16px; background: var(--lr-line-soft); border: 1px solid var(--lr-line-soft); border-radius: 10px; overflow: hidden; }
-  .ms-facts div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 10px 14px; background: var(--lr-card); font-size: 14px; }
+  .ms-facts > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 10px 14px; background: var(--lr-card); font-size: 14px; }
   .ms-facts dt { color: var(--lr-muted); }
   .ms-facts dd { margin: 0; color: var(--lr-text); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -657,14 +719,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
   .ms-src li span { color: var(--lr-muted); font-size: 13px; line-height: 1.5; }
 
   @media (max-width: 1000px) {
-    .ms-toc { display: none; }
-    .ms-layout { display: block; padding-top: 0; }
-    .ms-chips { display: block; position: sticky; top: var(--gh-header-h); z-index: 20; margin-top: 20px; background: var(--lr-dark-92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--lr-line); }
-    .ms-chips-in { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px; }
-    .ms-chips-in::-webkit-scrollbar { display: none; }
-    .ms-chips a { flex: none; padding: 6px 12px; border: 1px solid var(--lr-line); border-radius: 999px; font-size: 13px; color: var(--lr-soft); text-decoration: none; white-space: nowrap; }
-    .ms-chips a.is-on { color: var(--lr-text); border-color: var(--lr-orange); background: var(--lr-orange-fill); }
-    .ms-sec { padding-top: 44px; scroll-margin-top: calc(var(--gh-header-h) + 64px); }
+    .ms-sec { padding-top: 44px; scroll-margin-top: calc(var(--gh-header-h) + 16px); }
     .ms-first { padding-top: 24px; }
   }
   @media (max-width: 760px) {
@@ -676,12 +731,13 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
     .ms-result :global(.ms-also li) { grid-template-columns: 1fr; gap: 4px; }
     .ms-result :global(.ms-also li .ms-st) { justify-self: start; }
     .ms-result :global(.ms-cf) { grid-template-columns: 1fr; }
-    .ms-facts div { grid-template-columns: 1fr; gap: 2px; }
+    .ms-facts > div { grid-template-columns: 1fr; gap: 6px; }
     .ms-shop-bd { padding: 16px; }
     .ms-pager { padding: 12px 16px; }
     .ms-pager .mid { display: none; }
-    .ms-lead { font-size: 17px; }
   }
+  @media (max-width: 900px) { :global(.ms-tiles) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { :global(.ms-tiles) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ms-map { max-width: none; } }
   @media (max-width: 480px) { .ms-cards, .ms-spec { grid-template-columns: 1fr; } }
   .ms-p :global(a) { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
 </style>
