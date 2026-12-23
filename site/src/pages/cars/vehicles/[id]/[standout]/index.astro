@@ -64,6 +64,10 @@ const bv = vehicleValues[baseCar.id] ?? {};
 const num = (r: any): number | null => (r?.value ?? null) == null ? null : Number(r.value);
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const price = num((sv as any)[COST_METRIC]);
+// Reward cars need no registration: the game gives them to you already registered (Fausto 23.12.2026).
+// COPY: 'Reward' Fausto 23.12.; sub line Claude placeholder -> Codex.
+const REWARD_IDS = new Set(['rauls-tempesta', 'yagos-elegy']);
+const reward = price == null && REWARD_IDS.has(s.id);
 // same rule as regular cars (DEC-0267): a scan below 20 % of the register cost is a damaged car
 const sellRaw = num(sv.sell_price_gtad);
 const sell = sellRaw != null && (price == null || sellRaw >= price * 0.2) ? sellRaw : null;
@@ -287,8 +291,8 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         <div class="vs-tiles">
           <div class="vt">
             <span class="vt-l"><span class="vt-full">{COST_LABEL}</span><span class="vt-short">Registration</span></span>
-            <b class:list={['vt-v tnum', { 'is-tba': price == null }]}>{price != null ? money(price) : 'TBA'}</b>
-            <span class="vt-s">{price != null ? 'In-game scanner' : notRecorded}</span>
+            <b class:list={['vt-v tnum', { 'is-tba': price == null && !reward }]}>{price != null ? money(price) : reward ? 'Reward' : 'TBA'}</b>
+            <span class="vt-s">{price != null ? 'In-game scanner' : reward ? 'No registration needed' : notRecorded}</span>
           </div>
           <div class="vt">
             <span class="vt-l">Sell value</span>
