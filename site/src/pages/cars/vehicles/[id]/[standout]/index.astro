@@ -66,7 +66,7 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const price = num((sv as any)[COST_METRIC]);
 // Reward cars need no registration: the game gives them to you already registered (Fausto 23.12.2026).
 // COPY: 'Reward' Fausto 23.12.; sub line Claude placeholder -> Codex.
-const REWARD_IDS = new Set(['rauls-tempesta', 'yagos-elegy', 'venturas-blvd-elegy']); // Venturas BLVD Elegy: GTA+ only, can't be registered without it (Fausto 23.12.)
+const REWARD_IDS = new Set(['rauls-tempesta', 'venturas-blvd-elegy', 'wymans-67-dominator-buggy']); // Venturas BLVD Elegy: GTA+ only, can't be registered without it; Wyman's Buggy comes with its own garage (Fausto 23.12.). Yago's Elegy removed: it must be registered ($4,250, several sources, 23.12.)
 const reward = price == null && REWARD_IDS.has(s.id);
 // same rule as regular cars (DEC-0267): a scan below 20 % of the register cost is a damaged car
 const sellRaw = num(sv.sell_price_gtad);
