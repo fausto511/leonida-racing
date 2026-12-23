@@ -762,7 +762,7 @@ function seasonStartMsg(s: any) {
     allowed_mentions: { parse: [] },
     embeds: [{ author: { name: "Gellhorn International Raceway" }, title: `Season ${s.season_no} · ${s.vehicle_class} is on`, url: SEASONS_URL, color: ORANGE,
       description: [
-        `Fastest ${s.vehicle_class} lap at Gellhorn takes the title. Best lap per driver, video-verified, all parts on.`,
+        `Fastest ${s.vehicle_class} lap at Gellhorn takes the title. Best lap per driver, video-verified. Clean laps only: no nitrous, no cutting, no removed parts.`,
         `Ends <t:${t}:F> (<t:${t}:R>)`,
       ].join("\n"),
       footer: { text: "Leonida Racing · Time Attack Season" } }],

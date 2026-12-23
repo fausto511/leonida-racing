@@ -15,6 +15,11 @@ export const REVIEW_DAYS = 3;
 export const MIN_FOR_CHAMPION = 3;
 export const seasonClass = (n: number) => SEASON_CLASSES[(n - 1) % SEASON_CLASSES.length];
 
+/** DEC-0303 (Fausto 23.12.2026): from Season 2 on only clean laps count (DB: ta_season_laps). Season 1 keeps its rule. */
+export const partsRule = (n: number) => (n >= 2
+  ? { t: 'Clean laps only', c: 'No nitrous, no cutting, no removed parts. Other laps still count on the main leaderboard.' }
+  : { t: 'All parts on', c: 'Nitrous is fine, but laps with removed body parts, like bumpers or doors, don’t count for the season. From Season 2 on, only clean laps count: no nitrous, no cutting, no removed parts.' });
+
 export type SeasonState = 'upcoming' | 'live' | 'review' | 'final';
 export interface Season {
   season_no: number;
