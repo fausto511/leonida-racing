@@ -28,6 +28,13 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
         <figure class="mc-card"><figcaption><b>Page views per day</b><span id="dx-vis-sub">Cloudflare Web Analytics · only visitors who allowed statistics</span></figcaption><div id="dx-vis"></div></figure>
       </div>
 
+      <!-- Spam protection (Fausto 24.12.2026): drivers blocked from submitting laps -->
+      <div class="panel dx-listbox dx-blocked">
+        <div class="dx-listhead"><b>Blocked from submitting laps</b><span class="dx-count" id="dx-bcount"></span></div>
+        <div class="dx-have" id="dx-blist"></div>
+        <p class="dx-rmsg" id="dx-bmsg" hidden></p>
+      </div>
+
       <div class="panel dx-listbox">
         <div class="dx-listhead">
           <label class="ui-search dx-search"><input type="search" id="dx-q" placeholder="Search display name" aria-label="Search drivers" autocomplete="off" /></label>
@@ -60,6 +67,8 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
   :global(.dx-stat span) { color: var(--gh-muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
   :global(.dx-stat strong) { font-family: var(--gh-font-display); font-weight: 900; font-size: 1.7rem; line-height: 1; }
   .dx-listbox { padding: 1rem 1.1rem; }
+  .dx-blocked { margin-bottom: var(--gh-gap-card); }
+  .dx-blocked :global(.dx-chip) { height: auto; min-height: 30px; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; } .dx-blocked :global(.dx-chip button) { flex: none; overflow-wrap: normal; }
   .dx-listhead { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
   .dx-search { flex: 1 1 16rem; max-width: 24rem; }
   .dx-count { color: var(--gh-muted); font-size: .8rem; }
@@ -134,6 +143,31 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
     ($('dx-next') as HTMLButtonElement).disabled = offset + PAGE >= total;
   }
 
+  // ---- blocked drivers: list, block and unblock (mod_set_submit_block, logged in moderation_log) ----
+  async function loadBlocked() {
+    const { data, error } = await getSupabase().from('drivers').select('driver_id, display_name, submit_blocked_at')
+      .not('submit_blocked_at', 'is', null).is('deleted_at', null).order('submit_blocked_at', { ascending: false });
+    const rows = (data ?? []) as any[];
+    $('dx-bcount').textContent = rows.length ? String(rows.length) : '';
+    $('dx-blist').innerHTML = error ? '<span class="dx-muted">Could not load the list.</span>' : rows.length
+      ? rows.map((r) => `<span class="dx-chip">${esc(r.display_name)} · ${esc(new Date(r.submit_blocked_at).toLocaleDateString(undefined, { dateStyle: 'medium' }))}<button type="button" data-unblock="${esc(r.driver_id)}" aria-label="Unblock ${esc(r.display_name)}">Unblock</button></span>`).join('')
+      : '<span class="dx-muted">Nobody is blocked.</span>';
+  }
+  const setBlock = (driver: string, blocked: boolean) => getSupabase().rpc('mod_set_submit_block', { p_driver: driver, p_blocked: blocked });
+  $('dx-blist').addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-unblock]');
+    if (!b) return;
+    b.disabled = true;
+    const { error } = await setBlock(b.dataset.unblock!, false);
+    const msg = $('dx-bmsg');
+    msg.hidden = !error; msg.className = 'dx-rmsg is-error'; msg.textContent = error ? `Could not unblock: ${error.message}` : '';
+    await loadBlocked();
+    // keep an open row of the same driver in step
+    const open = [...document.querySelectorAll<HTMLElement>('.dx-roles')].find((x) => x.dataset.driver === b.dataset.unblock);
+    const nm = [...document.querySelectorAll<HTMLElement>('[data-roles]')].find((x) => x.dataset.roles === b.dataset.unblock)?.dataset.name;
+    if (open) await renderRoles(open, nm ?? 'Driver');
+  });
+
   // ---- charts ----
   async function loadCharts() {
     const [ov, vis] = await Promise.all([loadModOverview(), getSupabase().rpc('mod_site_visits', { p_days: 30 })]);
@@ -192,7 +226,11 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
   async function renderRoles(box: HTMLElement, name: string, note = '', isErr = false) {
     const driver = box.dataset.driver!;
     const sb = getSupabase();
-    const [{ data, error }, crews] = await Promise.all([sb.from('hub_roles').select('role_id,role,crew_id').eq('driver_id', driver), crewOptions()]);
+    const [{ data, error }, crews, block] = await Promise.all([
+      sb.from('hub_roles').select('role_id,role,crew_id').eq('driver_id', driver), crewOptions(),
+      sb.from('drivers').select('submit_blocked_at').eq('driver_id', driver).maybeSingle(),
+    ]);
+    const isBlocked = Boolean(block.data?.submit_blocked_at);
     if (error) { box.innerHTML = `<p class="dx-rmsg is-error">Could not load roles: ${esc(error.message)}</p>`; return; }
     const have = (data ?? []) as any[];
     const crewName = (id: string | null) => { const c = crews.find((x) => x.crew_id === id); return c ? `${c.tag} · ${c.name}` : ''; };
@@ -210,6 +248,7 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
         <select data-crew aria-label="Crew" hidden><option value="">Choose the crew…</option>${crews.map((c) => `<option value="${esc(c.crew_id)}">${esc(c.tag)} · ${esc(c.name)}${c.is_published ? '' : ' (hidden)'}</option>`).join('')}</select>
         <button type="button" class="btn btn-p btn-sm" data-grant>Grant</button>
       </div>
+      <div class="dx-have"><span class="dx-muted">Lap submissions: ${isBlocked ? 'blocked' : 'allowed'}</span><button type="button" class="btn btn-sm ${isBlocked ? 'btn-s' : 'btn-danger'}" data-block>${isBlocked ? 'Unblock driver' : 'Block driver'}</button></div>
       <p class="dx-rmsg${note ? (isErr ? ' is-error' : ' is-ok') : ''}">${note ? esc(note) : 'Crew Leader needs a crew. ✕ revokes a role (click twice).'}</p>`;
     const roleSel = box.querySelector<HTMLSelectElement>('[data-role]')!;
     const crewSel = box.querySelector<HTMLSelectElement>('[data-crew]')!;
@@ -220,6 +259,13 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
       if (role === 'crew_leader' && !crewSel.value) return renderRoles(box, name, 'Choose the crew this driver leads.', true);
       const { error: e } = await sb.from('hub_roles').insert({ driver_id: driver, role, crew_id: role === 'crew_leader' ? crewSel.value : null, granted_by: await myId() });
       await renderRoles(box, name, e ? (/duplicate|unique/i.test(e.message) ? 'Already has this role.' : e.message) : `${name} is now ${ROLE[role]}.`, Boolean(e));
+    });
+    box.querySelector<HTMLButtonElement>('[data-block]')!.addEventListener('click', async (ev) => {
+      const b = ev.currentTarget as HTMLButtonElement;
+      if (!isBlocked && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Click again to block'; return; }
+      b.disabled = true;
+      const { error: e } = await setBlock(driver, !isBlocked);
+      await Promise.all([loadBlocked(), renderRoles(box, name, e ? e.message : isBlocked ? `${name} can submit laps again.` : `${name} can no longer submit laps.`, Boolean(e))]);
     });
     box.querySelectorAll<HTMLButtonElement>('[data-revoke]').forEach((b) => b.addEventListener('click', async () => {
       if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Revoke?'; return; }
@@ -245,7 +291,7 @@ import ModeratorShell from '../../../components/ModeratorShell.astro';
     const mod = await getSupabase().from('moderators').select('driver_id').limit(1);
     if (mod.error || !mod.data?.length) { $('dx-notmod').hidden = false; return; }
     $('dx-body').hidden = false;
-    await Promise.all([loadStats(), loadPage(), loadCharts()]);
+    await Promise.all([loadStats(), loadPage(), loadCharts(), loadBlocked()]);
   }
   if (!backendConfigured) $('dx-backend').hidden = false;
   else {

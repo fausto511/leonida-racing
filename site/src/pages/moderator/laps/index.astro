@@ -236,6 +236,7 @@ const subs = [
   :global(.decision-msg) { margin: .8rem 0 0; font-size: .82rem; }
   :global(.decision-msg.is-error) { color: var(--lr-coral); }
   :global(.decision-msg.is-ok) { color: #D9F58E; }
+  :global(.block-row) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gh-line); color: var(--gh-muted); font-size: .82rem; }
   :global(.decision-hint) { margin: .4rem 0 0; color: var(--gh-muted); font-size: .76rem; }
   /* Quick reasons (Fausto 27.11.2026): one click puts a ready-made reason into the box; several can be combined. */
   :global(.reason-chips) { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
@@ -548,7 +549,7 @@ const subs = [
          review_status, publication_status, verification_tier, display_name_consent, video_use_ok,
          correction_note, corrected_at, correction_prev,
          submitted_at, driven_at, created_at,
-         drivers(display_name),
+         drivers(display_name, submit_blocked_at),
          vehicles(make, model),
          tracks(name),
          evidence(evidence_id, type, role, visibility, storage_reference, mime_type, submitted_at, retention_state)`
@@ -827,6 +828,26 @@ const subs = [
     return `<p class="lr-note corr-note"><b>Corrected by the driver</b> on ${new Date(run.corrected_at).toLocaleString()}. You asked: “${e(run.correction_note ?? '—')}” ${changes.length ? `Changes: ${changes.join(', ')}.` : 'No field changed.'}</p>`;
   }
 
+  // Spam protection (Fausto 24.12.2026): a blocked driver cannot submit laps or upload screenshots.
+  // Laps already sent stay in the queue. Also on Moderator > Drivers (list + unblock).
+  function blockRowHtml(run, msg = '') {
+    const since = run.drivers?.submit_blocked_at;
+    const text = msg || (since ? `Blocked since ${formatDate(since)}. No new laps from this driver.` : 'Spam? Stop new laps from this driver. Laps already sent stay here.');
+    return `<span>${ltEsc(text)}</span><button type="button" class="btn btn-sm ${since ? 'btn-s' : 'btn-danger'}" data-action="${since ? 'unblock-driver' : 'block-driver'}">${since ? 'Unblock driver' : 'Block driver'}</button>`;
+  }
+  async function setDriverBlock(run, blocked, btn) {
+    if (blocked && !btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Click again to block'; return; }
+    btn.disabled = true;
+    const { error } = await getSupabase().rpc('mod_set_submit_block', { p_driver: run.driver_id, p_blocked: blocked });
+    if (!error) {
+      const at = blocked ? new Date().toISOString() : null;
+      queueRuns.forEach((r) => { if (r.driver_id === run.driver_id && r.drivers) r.drivers.submit_blocked_at = at; });
+    }
+    if (selectedRunId !== run.run_id) return; // another lap was opened meanwhile
+    const row = document.getElementById('block-row');
+    if (row) row.innerHTML = blockRowHtml(run, error ? `Could not save: ${error.message}` : '');
+  }
+
   function renderReviewPanel(run) {
     // newest screenshot first: a correction (RS-0091) can add a second one
     const shots = (run.evidence ?? []).filter((e) => e.type === 'screenshot').sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)));
@@ -912,6 +933,7 @@ const subs = [
         </div>
         ${canVerify ? '' : '<p class="decision-hint">No public video link yet.</p>'}
         <p class="decision-msg" id="decision-msg" hidden></p>
+        <div class="block-row" id="block-row">${blockRowHtml(run)}</div>
       </div>
 
       <details class="review-box override-box">
@@ -1415,6 +1437,10 @@ const subs = [
       const publishes = rs === 'accepted' || vt === 'verified' || ['provisional', 'official'].includes(ps);
       if (publishes && !sameLapCleared(run, showOverrideMsg)) return;
       await saveOverride(run, actionBtn);
+      return;
+    }
+    if (action === 'block-driver' || action === 'unblock-driver') {
+      await setDriverBlock(run, action === 'block-driver', actionBtn);
       return;
     }
     if (action === 'set-track-limits') {

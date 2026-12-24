@@ -898,6 +898,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
 
   // ------------------------------------------------------------ submit
   const submitBtn = $('submit-btn'), submitLabel = $('submit-label');
+  const BLOCKED = 'You can’t submit laps right now. Think that’s a mistake? Message us on Discord.'; // Fausto 24.12.2026
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (step !== 3) { form.querySelector(`[data-next="${step}"]`)?.click(); return; }
@@ -936,6 +937,8 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         submitLabel.textContent = 'Uploading screenshot…';
         const path = `${session.user.id}/${Date.now()}-${safeName(screenshot.name)}`;
         const { error: upErr } = await sb.storage.from('lap-evidence').upload(path, screenshot.blob, { contentType: screenshot.type });
+        // Blocked drivers are stopped at the upload already; say why.
+        if (upErr && (await sb.rpc('my_submit_blocked')).data === true) throw new Error(BLOCKED);
         if (upErr) { console.error('lap-evidence upload', upErr); throw new Error('Screenshot upload failed. Check your connection and try again.'); }
         evidence.push({ type: 'screenshot', storage_reference: path, mime_type: screenshot.type, byte_size: screenshot.size });
       }
@@ -956,6 +959,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       });
       const body = await res.json().catch(() => ({}));
       if (res.status === 429) throw new Error('Easy there! You can submit 5 laps per hour. Try again a little later.');
+      if (body.error === 'submit_blocked') throw new Error(BLOCKED);
       if (body.error === 'video_required') throw new Error(VIDEO_NEEDED);
       // Codex 21.10.: never show raw backend text or status codes to drivers.
       if (!res.ok) { console.error('submit-lap', res.status, body.error); throw new Error('Could not submit your lap. Please try again.'); }
