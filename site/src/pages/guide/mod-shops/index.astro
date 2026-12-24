@@ -103,7 +103,7 @@ const eliteRows: { car: string; id: string; kit: string; elite: string; parts: s
 ];
 
 const special: { t: string; unlock?: string; p: string; where: string; u?: boolean }[] = [
-  { t: 'Underglow', unlock: 'Finish in the top 3 in every Hit and Run VC race', p: 'Eleven colors, set separately for the front, sides, and back.', where: 'Vice Auto Customs, Euroform Automotive' },
+  { t: 'Underglow', unlock: 'Finish in the top 3 in every Hit and Run VC race', p: 'Eleven colors, set separately for the front, sides, and back.', where: 'Vice Auto Customs, Euroform Automotive, Vice Vinyl' },
   { t: 'Coal Roll', unlock: 'Gold in all six Race Challenges at the Thrillbilly Mud Club', p: 'Black smoke from the exhaust. Only on selected trucks.', where: 'Selected trucks' },
   { t: 'Willie’s Creations', unlock: 'Ultimate Edition', p: 'A mystery livery for $995. You only see the design after you buy it.', where: 'One-Eyed Willie’s', u: true },
   { t: 'Retro Build – Ultimate Edition', unlock: 'Ultimate Edition, Chapter 1 only', p: 'A free full kit for Jason’s ’70 Ganado.', where: 'Coastal Auto Care', u: true },
@@ -128,6 +128,7 @@ const watch: [string, string][] = [
   ['Your stock tires and wheels may be gone for good.', 'There’s no option to go back to stock, and not every shop sells them. Our Blista ’85 couldn’t get its stock tires back at Vice Auto Customs.'],
   ['Cambered Stance costs grip.', 'On a Blista ’85: −0.7 Asphalt Handling and −22 road rating.'],
   ['Track tires and grass don’t mix.', 'One wheel off the track at Gellhorn and you’re stuck.'],
+  ['Full kits undo Standouts and hidden variants.', 'They replace the special factory parts, so the car drops to the regular model’s rating. Fit single parts instead.'], // Fausto 24.12.2026, in game + Labs 004, Raul’s Tempesta, Whisler Elegy
   ['Standouts lose their unique parts.', 'Swap out a standout’s livery or signature parts, and you won’t get them back.'],
 ];
 
@@ -142,7 +143,7 @@ const cant: [string, string][] = [
 const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Which mod shop should I use in GTA 6?', a: 'Scan your car with WAiNK or check its vehicle menu for the Specialist field, then go to that shop for the most parts. On the map, a blue icon beside a shop’s name marks it as your car’s specialist. Every car shop still sells the basics.' },
   { q: 'Can you customize a car at any mod shop?', a: 'Yes, at any car shop. The specialist has the most body parts, but many full kits, wheel kits, and paints are sold to other cars too. An Emerus got full kits at every car shop it visited. Motorcycle shops don’t take cars.' },
-  { q: 'Is the Elite kit worth it?', a: 'It gives the same stats as buying its parts one by one. On a Blista ’85, the single parts were 18% cheaper; on a Carbonizzare, the kit was slightly cheaper. Buying parts one by one lets you skip what you don’t need, for example to stay under a race’s rating limit.' },
+  { q: 'Is the Elite kit worth it?', a: 'Rarely. On a regular car it saves little or nothing: the single parts were cheaper on three of our four test cars, and some kits leave parts out, like the Muscle Build on a Coquette ’64. On Standouts and hidden variants it’s worse, because it removes their special factory parts. Fit the parts yourself, which also lets you skip what you don’t need, for example to stay under a race’s rating limit.' },
   { q: 'Do upgrades increase a car’s sell price in GTA 6?', a: 'No. A fully tuned Blista ’85 and Coquette ’64 both sold for exactly what they’re worth untuned.' },
   { q: 'Does nitrous change the rating?', a: 'No. Nitrous shows in blue in the stats panel because it only counts while you use it. The road rating stays the same.' },
   { q: 'What’s the best wheel kit for racing?', a: 'The Track Racing Setup, sold at Euroform Automotive and Whisler Motorsport. On a Blista ’85, it added 0.6 Asphalt Handling and 34 road rating over the Street Racing Setup. Off-road, it’s almost helpless.' },
@@ -342,7 +343,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
       <!-- ===== Elite ===== -->
       <section class="ms-sec" id="elite" aria-labelledby="elite-h">
         <h2 class="lr-h2" id="elite-h">Elite kit or single parts?</h2>
-        <p class="ms-p">Every full kit comes in Standard, Advanced, and Elite. We rebuilt the Elite kit part by part on three cars. It’s a shortcut: the same parts, fitted in one go.</p>
+        <p class="ms-p">Every full kit comes in Standard, Advanced, and Elite. Our advice: skip the kits and fit the parts yourself. On a regular car, the Elite kit saved money only once in our tests ($745 on a Carbonizzare), single parts were up to $4,610 cheaper, and the kit isn’t always the maximum: the Muscle Build on our Coquette ’64 has no induction or intake. On a Standout or a hidden variant, it costs you the car’s special parts.</p>
         <div class="ms-tbl-wrap">
           <table class="ms-tbl">
             <caption class="sr-only">Elite kit compared with the same parts bought one by one</caption>
@@ -350,6 +351,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
             <tbody>{eliteRows.map((r) => <tr><th scope="row"><a href={carHref(r.id)}>{r.car}</a></th><td>{r.kit}</td><td>{r.elite}</td><td>{r.parts}</td><td>{r.verdict}</td></tr>)}</tbody>
           </table>
         </div>
+        <p class="lr-note lr-note-warn ms-note"><b>Never put a full kit on a Standout or a hidden variant.</b> Some of them come with special factory parts that give them a higher rating. Any full kit replaces those parts and takes the car back to the regular model’s level, and you may not get the parts back. On all three we checked, single parts rated higher: <a href={`${base}labs/deep-pockets-coquette/`}>Deep Pockets Coquette D10</a> 815 vs 811 with Elite, Whisler Elegy 799 vs 794, Raul’s Tempesta 860 vs 858.</p>
         <p class="ms-p">The Street Racing Build Elite on the Blista ’85 is Engine Stage 4, the turbo, Transmission Level 3, the Street Racing Setup, Zenshin Sport tires, a GT Wing, and the Dual Exit Tuner Exhaust. The Luxury Build Elite swaps in the Track Racing Setup, which is why it rated 34 points higher on the same car. Buying parts one by one lets you skip what you don’t need, for example to stay under a race’s rating limit.</p>
       </section>
 

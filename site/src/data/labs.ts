@@ -38,7 +38,7 @@ export const LAB_TESTS: LabTest[] = [
     slug: 'tuning-study',
     title: 'Tuning study: what every upgrade really does',
     question: 'What do engine, turbo, transmission, nitrous, tires, wheel kits and Pro Build kits change in GTA VI, and what do they cost?',
-    result: 'An Elite kit gives exactly the same stats as its single parts, and part prices are the same on every car. Upgrades help weak cars far more than fast ones, and nitrous never counts toward a car’s rating.',
+    result: 'On a regular car, an Elite kit gives exactly the same stats as its single parts, and part prices are the same on every car. Upgrades help weak cars far more than fast ones, and nitrous never counts toward a car’s rating.',
     kind: 'Panel test',
     date: '2026-12-08',
     published: '2026-12-10',

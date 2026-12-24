@@ -18,7 +18,7 @@ const cars = ['Dinka Blista ’85', 'Grotti Carbonizzare', 'Invetero Coquette �
 const carIds = ['dinka-blista-compact', 'grotti-carbonizzare', 'invetero-coquette-64', 'piccia-furia', 'progen-emerus', 'truffade-thrax', 'emperor-sultan', 'maibatsu-penumbra'];
 
 const keyFindings = [
-  { a: '#kits', t: 'An Elite kit gives exactly the same stats as its single parts.', c: 'Checked on 4 cars.' },
+  { a: '#kits', t: 'On a regular car, an Elite kit gives exactly the same stats as its single parts.', c: 'Checked on 4 cars.' },
   { a: '#kits', t: 'The kit isn’t always cheaper. Buying the parts one by one saved up to 18%, on one car it cost 3% more.', c: '4 cars.' },
   { a: '#prices', t: 'Engine, turbo, transmission, nitrous, wheel kit and track tire prices were the same on every car we checked.', c: '2–4 cars per part.' },
   { a: '#performance', t: 'The same upgrade helps weak cars far more than fast ones.', c: '5 cars.' },
@@ -138,7 +138,7 @@ const jsonLd = [{
 
     <section class="ts-sec" id="kits" aria-labelledby="ts-kits-h">
       <h2 class="lr-h2 lr-h2-s" id="ts-kits-h">Elite kits vs. single parts</h2>
-      <p class="ts-p">Pro Build kits come in Standard, Advanced and Elite. We rebuilt each Elite kit from single parts. On all four cars the result matched the kit in every stat and both ratings. The Elite kit is a shortcut, not a bonus.</p>
+      <p class="ts-p">Pro Build kits come in Standard, Advanced and Elite. We rebuilt each Elite kit from single parts. On all four cars the result matched the kit in every stat and both ratings. The Elite kit is a shortcut, not a bonus. This holds for regular cars only: on Standouts and hidden variants, a kit removes their special factory parts (<a href={`${base}labs/deep-pockets-coquette/`}>see Labs 004</a>). Our advice: fit the parts yourself.</p>
       <div class="ts-tbl-wrap">
         <table class="ts-tbl">
           <thead><tr><th scope="col">Car</th><th scope="col" class="m-hide">Elite kit</th><th scope="col">Kit price</th><th scope="col">Single parts</th><th scope="col">Cheaper</th></tr></thead>
