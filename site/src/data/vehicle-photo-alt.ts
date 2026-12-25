@@ -6,7 +6,7 @@
 export const vehiclePhotoAlt: Record<string, string> = {
   'granforma-zorrusso': 'Red GranForma Zorrusso parked at a curb, front three-quarter view',
   // Added 2026-10-06 (Claude, from the photos; Fausto allowed alt texts without Codex):
-  'annis-elegy-retro-custom': 'Annis Elegy Retro Custom with graphic livery and glowing taillights at night, rear view',
+  'annis-elegy-retro-custom': "Dark gray Annis Elegy '90 coupe parked in a sunlit lot, front three-quarter view",
   'declasse-tulip': 'Red Declasse Tulip driving toward the camera on a sunny road',
   'ubermacht-cypher': 'White Übermacht Cypher race car with a rear wing on a wet track, rear view',
   'vapid-caracara-4x4': 'Silver Vapid Caracara 4x4 pickup with hood stripe on a gravel driveway',
