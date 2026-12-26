@@ -10,4 +10,9 @@ export const TROPHY_STICKERS = new Set<string>([
   'open_garage', 'podium_pace', 'proof_of_pace', 'proven_pace', 'record_setter', 'road_tester', 'rotation', 'silver_arrows', 'squad_up',
   'super_league', 'team_player', 'the_one_percent', 'tifosi', 'top_ten', 'total_domination', 'vapid_fire', 'window_shopper',
 ]);
-export const stickerSrc = (base: string, key: string, w: 200 | 400) => `${base}images/trophies/${key.replace(/_/g, '-')}-${w}.webp`;
+// Locked trophies load a pre-desaturated copy (-g200/-g400, 85 % grey), so the colour file only loads once a driver
+// has the trophy (Fausto 26.12.2026). CSS still fades them (opacity) like the medal.
+export const stickerSrc = (base: string, key: string, w: 200 | 400, grey = false) => `${base}images/trophies/${key.replace(/_/g, '-')}-${grey ? 'g' : ''}${w}.webp`;
+/** <img> markup for a sticker shown at `px` (1x/2x sources) */
+export const stickerImg = (base: string, key: string, px: number, grey = false) =>
+  `<img class="tr-stk" src="${stickerSrc(base, key, 200, grey)}" srcset="${stickerSrc(base, key, 200, grey)} 1x, ${stickerSrc(base, key, 400, grey)} 2x" width="${px}" height="${px}" alt="" loading="lazy" decoding="async" draggable="false" />`;

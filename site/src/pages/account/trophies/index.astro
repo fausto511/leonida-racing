@@ -144,12 +144,10 @@ import AccountHead from '../../../components/AccountHead.astro';
   import { backendConfigured, getSupabase } from '../../../scripts/supabase-client';
   import { loadBadges, type Badge } from '../../../data/badge';
   import { drawCollection, drawNew, shareImage, bestOf } from '../../../scripts/trophy-share';
-  import { TROPHY_STICKERS, stickerSrc } from '../../../data/trophy-stickers';
+  import { TROPHY_STICKERS, stickerSrc, stickerImg } from '../../../data/trophy-stickers';
   const BASE = import.meta.env.BASE_URL;
-  /** sticker <img> (shown at `px`, 2x source for sharp screens) or the placeholder medal */
-  const emblem = (key: string, px: number) => TROPHY_STICKERS.has(key)
-    ? `<img class="tr-stk" src="${stickerSrc(BASE, key, 200)}" srcset="${stickerSrc(BASE, key, 200)} 1x, ${stickerSrc(BASE, key, 400)} 2x" width="${px}" height="${px}" alt="" loading="lazy" decoding="async" draggable="false" />`
-    : `<span class="tr-ph">${TROPHY}</span>`;
+  /** sticker <img> (shown at `px`; grey copy when locked) or the placeholder medal */
+  const emblem = (key: string, px: number, grey = false) => TROPHY_STICKERS.has(key) ? stickerImg(BASE, key, px, grey) : `<span class="tr-ph">${TROPHY}</span>`;
   interface Row { key: string; name: string; tier: Tier; category: string; sort: number; description: string; have: number | null; need: number | null; earned_at: string | null; is_new: boolean }
   type Tier = 'bronze' | 'silver' | 'gold' | 'platinum';
   const TIERS: Tier[] = ['bronze', 'silver', 'gold', 'platinum'];
@@ -177,7 +175,7 @@ import AccountHead from '../../../components/AccountHead.astro';
       : r.need && r.need > 1 ? bar(r) : '<span class="tr-lock">Locked</span>';
     return `<div class="tr-card card t-${r.tier}${r.earned_at ? '' : ' locked'}" data-earned="${r.earned_at ? 1 : 0}">
       ${r.is_new ? '<span class="tr-new">New</span>' : ''}
-      <span class="tr-art">${emblem(r.key, 120)}</span>
+      <span class="tr-art">${emblem(r.key, 120, !r.earned_at)}</span>
       <span class="tr-tag"><i></i>${TIER_LABEL[r.tier]}</span>
       <b class="tr-name">${esc(r.name)}</b>
       <span class="tr-how">${esc(r.description)}</span>
@@ -199,7 +197,7 @@ import AccountHead from '../../../components/AccountHead.astro';
     const next = rows.filter((r) => !r.earned_at && r.need && r.need > 1 && (r.have ?? 0) > 0)
       .sort((a, b) => pct(b) - pct(a) || (a.need! - a.have!) - (b.need! - b.have!)).slice(0, 3);
     document.getElementById('tr-next')!.innerHTML = next.length ? `<p class="tr-h">Almost there</p><div class="tr-next-row">${next.map((r) => `
-      <div class="tr-mini card t-${r.tier}">${emblem(r.key, 64)}
+      <div class="tr-mini card t-${r.tier}">${emblem(r.key, 64, true)}
         <span class="tr-mini-t"><b>${esc(r.name)}</b><span>${esc(r.description)}</span>${bar(r)}</span></div>`).join('')}</div>` : '';
     document.getElementById('tr-filter')!.innerHTML = `<button type="button" class="tr-chip on" data-f="all">All</button>
       <button type="button" class="tr-chip" data-f="earned">Earned · ${got}</button><button type="button" class="tr-chip" data-f="locked">Locked · ${rows.length - got}</button>`;
@@ -224,7 +222,7 @@ import AccountHead from '../../../components/AccountHead.astro';
   let allRows: Row[] = [];
   let me: { name: string; badge: Badge | undefined } = { name: 'Driver', badge: undefined };
   let current: { cv: HTMLCanvasElement; text: string; file: string } | null = null;
-  const SITE = `${location.origin}${import.meta.env.BASE_URL}`;
+  const SITE = `${location.origin}${import.meta.env.BASE_URL}trophies/`; // shared link lands on the public trophy page (Fausto 26.12.2026)
   const dlg = document.getElementById('tr-dlg') as HTMLDialogElement;
   const dlgMsg = document.getElementById('tr-dlg-msg')!;
   const canShareFiles = () => { try { return Boolean((navigator as any).canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })); } catch { return false; } };
@@ -255,7 +253,7 @@ import AccountHead from '../../../components/AccountHead.astro';
   document.getElementById('tr-dlg-share')!.addEventListener('click', async () => {
     if (!current) return;
     const r = await shareImage(current.cv, current.file, current.text);
-    dlgMsg.textContent = r === 'saved' ? 'Image saved. The text with the link is copied: paste it next to the image.' : r === 'shared' ? 'Shared. Thanks for spreading the word!' : '';
+    dlgMsg.textContent = r === 'saved' ? 'Image saved. The text with the link is copied. Attach the saved image to your post, then paste the text.' : r === 'shared' ? 'Shared. Thanks for spreading the word!' : '';
   });
   document.getElementById('tr-dlg-copy')!.addEventListener('click', async () => {
     if (!current) return;

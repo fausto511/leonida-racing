@@ -1,0 +1,194 @@
+---
+// Public trophies page /trophies/ (Fausto 26.12.2026). Same cards as My Account > Trophies (styles copied from there).
+// Logged out: every trophy faded (grey sticker files). Logged in: own trophies in colour via my_trophies().
+// Catalogue + holder counts from the build (trophies.generated.json, refreshed with every deploy).
+// Shared trophy links land here. COPY: Claude placeholders -> Codex.
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import data from '../../data/trophies.generated.json';
+import { TROPHY_STICKERS, stickerImg } from '../../data/trophy-stickers';
+const cat = data.trophies;
+const showCounts = Boolean(data.counts);
+const base = import.meta.env.BASE_URL;
+const TIER_LABEL: Record<string, string> = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Platinum' };
+const TIERS = ['bronze', 'silver', 'gold', 'platinum'];
+const CATS: [string, string, string][] = [
+  ['first_laps', 'First laps', 'Getting started at Gellhorn'], ['pace', 'Pace & records', 'Video-verified laps with all parts on'],
+  ['seasons', 'Seasons', 'One class, two weeks, one champion'], ['variety', 'Variety', 'Different cars, classes and makes'],
+  ['makes', 'Makes', 'A lap in every car of a make'], ['collections', 'Families & classes', 'A lap in every car of a family or class'],
+  ['garage', 'Garage & wishlist', 'Your own picks, no proof needed'], ['crews', 'Crews', 'Driving for your crew'], ['community', 'Community', 'Ratings and tracks'],
+];
+const TROPHY = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+const held = (n: number) => !showCounts ? '' : n === 0 ? 'No driver yet' : n === 1 ? '1 driver has it' : `${n} drivers have it`;
+---
+<Base title="Leonida Racing Trophies for GTA 6 Racers" description={`${cat.length} trophies for laps at Gellhorn, records, seasons, your garage and your crew. See what you can earn on Leonida Racing.`} ogImage="images/og/og-trophies.jpg" ogImageAlt="Trophy stickers from Leonida Racing" ogImageWidth={1200} ogImageHeight={630} breadcrumbs={[{ name: 'Trophies', path: 'trophies/' }]}>
+  <PageHead crumbs={[{ name: 'Home', href: base }, { name: 'Trophies' }]} eyebrow="Leonida Racing" title="Trophies" size="t1"
+    lede="Earn them with your GTA 6 laps at Gellhorn, your records, your garage and your crew." />
+  <section class="wrap account-wrap">
+    <div class="tr-wrap">
+      <div class="tr-intro card" id="tr-intro">
+        <div class="tr-intro-t" data-out>
+          <b>These aren’t PlayStation trophies.</b>
+          <span>You earn them here on Leonida Racing. Log in with Discord, post your laps and start collecting.</span>
+        </div>
+        <div class="tr-intro-t" data-in hidden>
+          <b>Your trophies are in colour.</b>
+          <span>Progress, next goals and sharing are on your own trophy page.</span>
+        </div>
+        <button type="button" class="btn btn-discord" id="tr-signin" data-out>Log in with Discord</button>
+        <a class="btn btn-p" data-in hidden href={`${base}account/trophies/`}>Your trophies</a>
+      </div>
+      <div class="tr-sum card">
+        <div class="tr-sum-main"><span class="tr-big" id="tr-big">{cat.length}</span><span class="tr-sum-l" id="tr-sum-l">trophies to earn</span></div>
+        <div class="tr-tiers">{TIERS.map((t) => <span class={`tr-tier t-${t}`}><i></i><b>{cat.filter((r) => r.tier === t).length}</b><span>{TIER_LABEL[t]}</span></span>)}</div>
+      </div>
+      <div id="tr-root">
+        {CATS.map(([k, title, sub]) => { const l = cat.filter((r) => r.category === k).sort((a, b) => a.sort - b.sort); return l.length > 0 && (
+          <div class="tr-sec"><div class="tr-sec-h"><h2 class="tr-h2">{title}</h2><span>{sub} · {l.length}</span></div>
+            <div class="tr-grid">{l.map((r) => (
+              <div class={`tr-card card t-${r.tier} locked`} data-key={r.key}>
+                <span class="tr-art">{TROPHY_STICKERS.has(r.key)
+                  ? <Fragment set:html={stickerImg(base, r.key, 120, true)} />
+                  : <span class="tr-ph" set:html={TROPHY} />}</span>
+                <span class="tr-tag"><i></i>{TIER_LABEL[r.tier]}</span>
+                <b class="tr-name">{r.name}</b>
+                <span class="tr-how">{r.description}</span>
+                <span class="tr-foot"><span class="tr-lock">{held(r.holders)}</span></span>
+              </div>))}</div></div>); })}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  [hidden] { display: none !important; }
+  /* share (Fausto 18.12.2026) */
+  :global(.tr-sum) { position: relative; }
+  :global(.tr-sum) { grid-template-columns: minmax(0, 1fr) auto auto !important; }
+  :global(.tr-share) { order: 3; }
+  @media (max-width: 860px) {
+    :global(.tr-sum) { grid-template-columns: 1fr !important; }
+    :global(.tr-share) { position: absolute; top: 16px; right: 16px; }
+  }
+  :global(.tr-newbar) { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-color: var(--tc) !important; }
+  :global(.tr-newbar .tr-ph) { flex: none; width: 48px; height: 48px; }
+  :global(.tr-newbar .tr-ph svg) { width: 28px; height: 28px; }
+  :global(.tr-newbar-t) { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  :global(.tr-newbar-t span) { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-orange); }
+  :global(.tr-newbar-t b) { font-size: 18px; }
+  .tr-dlg { width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--lr-line); border-radius: 12px; background: var(--lr-card); color: var(--lr-text); box-shadow: 0 24px 60px var(--lr-shadow); }
+  .tr-dlg::backdrop { background: var(--lr-dark-80); }
+  .tr-dlg-in { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+  .tr-dlg-h { margin: 0; font-size: 20px; }
+  .tr-dlg-img { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; border-radius: 8px; border: 1px solid var(--lr-line); }
+  .tr-dlg-t { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--lr-white-hover); font-size: 13px; line-height: 1.5; color: var(--lr-soft); word-break: break-word; }
+  .tr-dlg-a { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tr-dlg-msg { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--lr-lime); }
+  .account-wrap { padding-top: var(--lr-gap-head); }
+  .acc-auth { margin-bottom: 1.5rem; }
+  .tr-wrap:not([hidden]) { display: flex; flex-direction: column; gap: 32px; }
+  :global(.tr-wrap .card) { background: var(--lr-card); border: 1px solid var(--lr-line); border-radius: 10px; }
+  :global(.t-bronze) { --tc: #8E5A3A; } :global(.t-silver) { --tc: #C7CCD6; } :global(.t-gold) { --tc: #C8962A; } /* Driver Badge base tones, DEC-0230 (Fausto 17.12.) */ :global(.t-platinum) { --tc: var(--lr-pink); }
+  :global(.tr-sum) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 22px 24px; }
+  :global(.tr-sum-main) { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; }
+  :global(.tr-big) { font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 44px; line-height: 1; }
+  :global(.tr-big small), :global(.tr-tier small) { font-size: .5em; color: var(--lr-muted); font-weight: 700; }
+  :global(.tr-sum-l) { color: var(--lr-soft); font-size: 15px; }
+  :global(.tr-bar) { grid-column: 1 / -1; display: block; height: 8px; border-radius: 99px; background: var(--lr-raised); overflow: hidden; margin-top: 10px; }
+  :global(.tr-bar i) { display: block; height: 100%; border-radius: inherit; background: var(--tc, var(--lr-orange)); }
+  :global(.tr-bar.sm) { height: 5px; margin: 0; flex: 1; }
+  :global(.tr-tiers) { display: flex; gap: 22px; }
+  :global(.tr-tier) { display: grid; grid-template-columns: auto auto; align-items: center; gap: 2px 8px; }
+  :global(.tr-tier i) { grid-row: span 2; width: 14px; height: 14px; border-radius: 99px; background: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 25%, transparent); }
+  :global(.tr-tier b) { font-size: 20px; line-height: 1; }
+  :global(.tr-tier > span) { font-size: 12px; color: var(--lr-muted); font-weight: 600; }
+  :global(.tr-h) { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lr-muted); }
+  :global(.tr-next-row) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  :global(.tr-mini) { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 14px; padding: 14px; align-items: center; }
+  :global(.tr-mini .tr-ph) { width: 64px; height: 64px; }
+  :global(.tr-mini .tr-ph svg) { width: 28px; height: 28px; }
+  :global(.tr-mini-t) { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; font-size: 13px; color: var(--lr-soft); }
+  :global(.tr-mini-t b), :global(.tr-mini-t > span:nth-child(2)) { grid-column: 1 / -1; }
+  :global(.tr-mini-t b) { color: var(--lr-text); font-size: 15px; }
+  :global(.tr-mini-t em), :global(.tr-foot em) { font-style: normal; font-size: 12px; font-weight: 700; color: var(--lr-soft); }
+  .tr-filter { display: flex; gap: 8px; margin-bottom: -12px; flex-wrap: wrap; }
+  :global(.tr-chip) { height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--lr-line); background: transparent; color: var(--lr-soft); font: 600 13px var(--gh-font-body, inherit); cursor: pointer; }
+  :global(.tr-chip.on) { background: var(--lr-text); color: var(--lr-bg, #0b0b14); border-color: var(--lr-text); }
+  :global(.tr-sec + .tr-sec) { margin-top: 32px; }
+  :global(.tr-sec-h) { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  :global(.tr-h2) { margin: 0; font-family: 'Archivo', sans-serif; font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 22px; text-transform: uppercase; }
+  :global(.tr-sec-h span) { color: var(--lr-muted); font-size: 13px; }
+  :global(.tr-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  :global(.tr-card) { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 14px; border-top: 3px solid var(--tc) !important; }
+  :global(.tr-art) { display: grid; place-items: center; height: 120px; margin-bottom: 6px; }
+  :global(.tr-ph) { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 99px; color: var(--tc);
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tc) 35%, transparent), color-mix(in srgb, var(--tc) 8%, transparent) 70%);
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tc) 70%, transparent); }
+  :global(.tr-tag) { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tc); }
+  :global(.tr-tag i) { width: 7px; height: 7px; border-radius: 99px; background: var(--tc); }
+  :global(.tr-new) { position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 99px; background: var(--lr-orange); color: var(--lr-on-orange); font-size: 11px; font-weight: 700; }
+  :global(.tr-name) { font-size: 16px; line-height: 1.25; }
+  :global(.tr-how) { font-size: 13px; line-height: 1.45; color: var(--lr-soft); flex: 1; }
+  :global(.tr-foot) { display: flex; align-items: center; gap: 10px; min-height: 20px; margin-top: 4px; font-size: 12px; }
+  :global(.tr-foot:has(.tr-cshare)) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  :global(.tr-foot:has(.tr-cshare) .tr-got) { white-space: nowrap; }
+  :global(.tr-cshare) { flex: none; padding: 3px 10px; border: 1px solid var(--lr-line); border-radius: 99px; background: none; color: var(--lr-soft); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  :global(.tr-cshare:hover) { border-color: var(--lr-line-hover); background: var(--lr-white-hover); color: var(--lr-text); }
+  :global(.tr-cshare:focus-visible) { outline: 2px solid var(--lr-orange); outline-offset: 2px; }
+  :global(.tr-got) { color: var(--lr-lime); font-weight: 700; }
+  :global(.tr-lock) { color: var(--lr-muted); font-weight: 600; }
+  :global(.tr-card.locked .tr-ph) { filter: grayscale(.85); opacity: .45; }
+  :global(.tr-stk) { display: block; width: 120px; height: 120px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); -webkit-user-drag: none; user-select: none; }
+  :global(.tr-newbar .tr-stk) { flex: none; width: 56px; height: 56px; }
+  :global(.tr-mini .tr-stk) { width: 64px; height: 64px; }
+  :global(.tr-card.locked .tr-stk) { filter: grayscale(.85); opacity: .45; } /* same as the placeholder medal */
+  :global(.tr-card.locked .tr-name) { color: var(--lr-soft); }
+  .tr-later { padding: 16px 20px; color: var(--lr-muted); font-size: 14px; margin: 0; }
+  :global(.tr-hide) { display: none !important; }
+  @media (max-width: 860px) {
+    :global(.tr-sum) { grid-template-columns: 1fr; }
+    :global(.tr-tiers) { justify-content: space-between; gap: 10px; }
+    :global(.tr-next-row) { grid-template-columns: 1fr; }
+    :global(.tr-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    :global(.tr-card) { padding: 12px; }
+    :global(.tr-art) { height: 96px; }
+    :global(.tr-ph) { width: 84px; height: 84px; }
+    :global(.tr-card .tr-stk) { width: 96px; height: 96px; }
+  }
+</style>
+<style>
+  .tr-intro { display: flex; align-items: center; gap: 20px; padding: 18px 22px; border-color: var(--lr-orange) !important; }
+  .tr-intro-t { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .tr-intro-t b { font-size: 17px; }
+  .tr-intro-t span { color: var(--lr-soft); font-size: 14px; }
+  @media (max-width: 640px) { .tr-intro { flex-direction: column; align-items: stretch; } }
+</style>
+
+<script>
+  import { backendConfigured, getSupabase } from '../../scripts/supabase-client';
+  import { TROPHY_STICKERS, stickerImg } from '../../data/trophy-stickers';
+  async function mine() {
+    const { data } = await getSupabase().rpc('my_trophies');
+    if (!Array.isArray(data)) return;
+    const got = new Set(data.filter((r: any) => r.earned_at).map((r: any) => r.key));
+    document.querySelectorAll<HTMLElement>('.tr-card').forEach((c) => {
+      if (!got.has(c.dataset.key!) || !c.classList.contains('locked')) return;
+      c.classList.remove('locked');
+      if (TROPHY_STICKERS.has(c.dataset.key!)) c.querySelector('.tr-art')!.innerHTML = stickerImg(import.meta.env.BASE_URL, c.dataset.key!, 120);
+      c.querySelector('.tr-foot')!.insertAdjacentHTML('afterbegin', '<span class="tr-got">✓ Earned</span>');
+      c.querySelector('.tr-lock')?.remove();
+    });
+    document.getElementById('tr-big')!.innerHTML = `${got.size}<small> / ${document.querySelectorAll('.tr-card').length}</small>`;
+    document.getElementById('tr-sum-l')!.textContent = 'trophies earned';
+    document.querySelectorAll<HTMLElement>('[data-out]').forEach((e) => (e.hidden = true));
+    document.querySelectorAll<HTMLElement>('[data-in]').forEach((e) => (e.hidden = false));
+  }
+  if (backendConfigured) {
+    const sb = getSupabase();
+    sb.auth.getSession().then(({ data }) => { if (data?.session) mine(); });
+    sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') mine(); });
+    document.getElementById('tr-signin')!.addEventListener('click', () => {
+      sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify email guilds.join' } });
+    });
+  }
+</script>
