@@ -69,7 +69,7 @@ async function footer(x: CanvasRenderingContext2D, logo: string) {
   font(x, 28, 600, false); x.fillStyle = C.soft; x.textAlign = 'right'; x.fillText('leonidaracing.com', W - PAD, y - 8); x.textAlign = 'left';
 }
 
-export async function drawCollection(rows: ShareRow[], name: string, badge: Badge | undefined, logo: string): Promise<HTMLCanvasElement> {
+export async function drawCollection(rows: ShareRow[], name: string, badge: Badge | undefined, logo: string, sticker?: (key: string) => string | undefined): Promise<HTMLCanvasElement> {
   await document.fonts.ready; await Promise.all([document.fonts.load(`800 60px ${DISPLAY}`), document.fonts.load(`600 24px ${TEXT}`)]).catch(() => {});
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d')!;
   await base(x, name, badge);
@@ -90,7 +90,8 @@ export async function drawCollection(rows: ShareRow[], name: string, badge: Badg
   for (const r of best) {
     const h = 128; rr(x, PAD, y, W - 2 * PAD, h, 18); x.fillStyle = C.card; x.fill();
     x.lineWidth = 2; x.strokeStyle = r.tier === 'platinum' ? 'rgba(242,75,157,.45)' : C.line; x.stroke();
-    try { x.drawImage(await trophySvg(TIER_GLOW[r.tier]), PAD + 32, y + 28, 72, 72); } catch { /* icon optional */ }
+    const st = sticker?.(r.key);
+    try { if (st) x.drawImage(await img(st), PAD + 20, y + 14, 100, 100); else x.drawImage(await trophySvg(TIER_GLOW[r.tier]), PAD + 32, y + 28, 72, 72); } catch { /* icon optional */ }
     x.fillStyle = C.text; fit(x, r.name, W - 2 * PAD - 180, 44); x.fillText(r.name, PAD + 136, y + 62);
     font(x, 26, 600, false); x.fillStyle = TIER_COL[r.tier] === '#8E5A3A' ? '#A8724F' : TIER_COL[r.tier]; x.fillText(TIER_LABEL[r.tier], PAD + 136, y + 100);
     y += h + 22;
@@ -100,7 +101,7 @@ export async function drawCollection(rows: ShareRow[], name: string, badge: Badg
   return cv;
 }
 
-export async function drawNew(r: ShareRow, rows: ShareRow[], name: string, badge: Badge | undefined, logo: string, isNew = true): Promise<HTMLCanvasElement> {
+export async function drawNew(r: ShareRow, rows: ShareRow[], name: string, badge: Badge | undefined, logo: string, isNew = true, sticker?: string): Promise<HTMLCanvasElement> {
   await document.fonts.ready; await Promise.all([document.fonts.load(`800 60px ${DISPLAY}`), document.fonts.load(`600 24px ${TEXT}`)]).catch(() => {});
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d')!;
   await base(x, name, badge);
@@ -109,8 +110,12 @@ export async function drawNew(r: ShareRow, rows: ShareRow[], name: string, badge
   const tint: Record<Tier, string> = { bronze: 'rgba(142,90,58,.22)', silver: 'rgba(199,204,214,.16)', gold: 'rgba(200,150,42,.20)', platinum: 'rgba(242,75,157,.20)' };
   glow.addColorStop(0, tint[r.tier]); glow.addColorStop(1, 'rgba(11,11,20,0)'); x.fillStyle = glow; x.fillRect(0, 250, W, 760);
   x.textAlign = 'center'; font(x, 26, 700, false, 5); x.fillStyle = C.orange; x.fillText(isNew ? 'NEW TROPHY UNLOCKED' : 'TROPHY UNLOCKED', cx, 360);
-  x.beginPath(); x.arc(cx, 560, 150, 0, Math.PI * 2); x.fillStyle = C.card; x.fill(); x.lineWidth = 6; x.strokeStyle = TIER_COL[r.tier]; x.stroke();
-  try { x.drawImage(await trophySvg(TIER_GLOW[r.tier]), cx - 90, 470, 180, 180); } catch { /* icon optional */ }
+  let drawn = false;
+  if (sticker) { try { x.drawImage(await img(sticker), cx - 190, 380, 380, 380); drawn = true; } catch { /* fall back to the medal */ } }
+  if (!drawn) {
+    x.beginPath(); x.arc(cx, 560, 150, 0, Math.PI * 2); x.fillStyle = C.card; x.fill(); x.lineWidth = 6; x.strokeStyle = TIER_COL[r.tier]; x.stroke();
+    try { x.drawImage(await trophySvg(TIER_GLOW[r.tier]), cx - 90, 470, 180, 180); } catch { /* icon optional */ }
+  }
   x.fillStyle = C.text; fit(x, r.name.toUpperCase(), W - 2 * PAD, 84); x.fillText(r.name.toUpperCase(), cx, 810);
   font(x, 32, 700, false); x.fillStyle = TIER_COL[r.tier] === '#8E5A3A' ? '#A8724F' : TIER_COL[r.tier]; x.fillText(TIER_LABEL[r.tier], cx, 862);
   font(x, 34, 400, false); x.fillStyle = C.soft;

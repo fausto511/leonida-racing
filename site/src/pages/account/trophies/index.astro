@@ -1,7 +1,7 @@
 ---
 // My Account > Trophies (Fausto 15.12.2026, DEC-0231, stage 1). Catalogue + progress + earned trophies come from
 // the RPC my_trophies(); earned trophies are written by the DB job trophies_award (every 10 min, also backfilled).
-// Emblems: placeholder medal in the tier colour until the stickers are done. COPY: Claude placeholders -> Codex.
+// Emblems: sticker art where it exists (src/data/trophy-stickers.ts, Fausto 26.12.2026), otherwise the placeholder medal in the tier colour. COPY: Claude placeholders -> Codex.
 import Base from '../../../layouts/Base.astro';
 import AccountHead from '../../../components/AccountHead.astro';
 ---
@@ -121,6 +121,10 @@ import AccountHead from '../../../components/AccountHead.astro';
   :global(.tr-got) { color: var(--lr-lime); font-weight: 700; }
   :global(.tr-lock) { color: var(--lr-muted); font-weight: 600; }
   :global(.tr-card.locked .tr-ph) { filter: grayscale(.85); opacity: .45; }
+  :global(.tr-stk) { display: block; width: 120px; height: 120px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); -webkit-user-drag: none; user-select: none; }
+  :global(.tr-newbar .tr-stk) { flex: none; width: 56px; height: 56px; }
+  :global(.tr-mini .tr-stk) { width: 64px; height: 64px; }
+  :global(.tr-card.locked .tr-stk) { filter: grayscale(.85); opacity: .45; } /* same as the placeholder medal */
   :global(.tr-card.locked .tr-name) { color: var(--lr-soft); }
   .tr-later { padding: 16px 20px; color: var(--lr-muted); font-size: 14px; margin: 0; }
   :global(.tr-hide) { display: none !important; }
@@ -132,6 +136,7 @@ import AccountHead from '../../../components/AccountHead.astro';
     :global(.tr-card) { padding: 12px; }
     :global(.tr-art) { height: 96px; }
     :global(.tr-ph) { width: 84px; height: 84px; }
+    :global(.tr-card .tr-stk) { width: 96px; height: 96px; }
   }
 </style>
 
@@ -139,6 +144,12 @@ import AccountHead from '../../../components/AccountHead.astro';
   import { backendConfigured, getSupabase } from '../../../scripts/supabase-client';
   import { loadBadges, type Badge } from '../../../data/badge';
   import { drawCollection, drawNew, shareImage, bestOf } from '../../../scripts/trophy-share';
+  import { TROPHY_STICKERS, stickerSrc } from '../../../data/trophy-stickers';
+  const BASE = import.meta.env.BASE_URL;
+  /** sticker <img> (shown at `px`, 2x source for sharp screens) or the placeholder medal */
+  const emblem = (key: string, px: number) => TROPHY_STICKERS.has(key)
+    ? `<img class="tr-stk" src="${stickerSrc(BASE, key, 200)}" srcset="${stickerSrc(BASE, key, 200)} 1x, ${stickerSrc(BASE, key, 400)} 2x" width="${px}" height="${px}" alt="" loading="lazy" decoding="async" draggable="false" />`
+    : `<span class="tr-ph">${TROPHY}</span>`;
   interface Row { key: string; name: string; tier: Tier; category: string; sort: number; description: string; have: number | null; need: number | null; earned_at: string | null; is_new: boolean }
   type Tier = 'bronze' | 'silver' | 'gold' | 'platinum';
   const TIERS: Tier[] = ['bronze', 'silver', 'gold', 'platinum'];
@@ -166,7 +177,7 @@ import AccountHead from '../../../components/AccountHead.astro';
       : r.need && r.need > 1 ? bar(r) : '<span class="tr-lock">Locked</span>';
     return `<div class="tr-card card t-${r.tier}${r.earned_at ? '' : ' locked'}" data-earned="${r.earned_at ? 1 : 0}">
       ${r.is_new ? '<span class="tr-new">New</span>' : ''}
-      <span class="tr-art"><span class="tr-ph">${TROPHY}</span></span>
+      <span class="tr-art">${emblem(r.key, 120)}</span>
       <span class="tr-tag"><i></i>${TIER_LABEL[r.tier]}</span>
       <b class="tr-name">${esc(r.name)}</b>
       <span class="tr-how">${esc(r.description)}</span>
@@ -182,13 +193,13 @@ import AccountHead from '../../../components/AccountHead.astro';
       <div class="tr-tiers">${TIERS.map((t) => { const l = rows.filter((r) => r.tier === t); return `<span class="tr-tier t-${t}"><i></i><b>${l.filter((r) => r.earned_at).length}<small> / ${l.length}</small></b><span>${TIER_LABEL[t]}</span></span>`; }).join('')}</div>`;
     // newly earned (my_trophies.is_new): offer to share the best of them (Fausto 18.12.2026)
     const fresh = bestOf(rows.filter((r) => r.is_new))[0];
-    document.getElementById('tr-newbar')!.innerHTML = fresh ? `<div class="tr-newbar card t-${fresh.tier}"><span class="tr-ph">${TROPHY}</span><span class="tr-newbar-t"><span>New trophy unlocked</span><b>${esc(fresh.name)}</b></span><button type="button" class="btn btn-p btn-sm" data-share="${esc(fresh.key)}">Share</button></div>` : '';
+    document.getElementById('tr-newbar')!.innerHTML = fresh ? `<div class="tr-newbar card t-${fresh.tier}">${emblem(fresh.key, 56)}<span class="tr-newbar-t"><span>New trophy unlocked</span><b>${esc(fresh.name)}</b></span><button type="button" class="btn btn-p btn-sm" data-share="${esc(fresh.key)}">Share</button></div>` : '';
     allRows = rows;
     // closest to unlocking: counted trophies with some progress
     const next = rows.filter((r) => !r.earned_at && r.need && r.need > 1 && (r.have ?? 0) > 0)
       .sort((a, b) => pct(b) - pct(a) || (a.need! - a.have!) - (b.need! - b.have!)).slice(0, 3);
     document.getElementById('tr-next')!.innerHTML = next.length ? `<p class="tr-h">Almost there</p><div class="tr-next-row">${next.map((r) => `
-      <div class="tr-mini card t-${r.tier}"><span class="tr-ph">${TROPHY}</span>
+      <div class="tr-mini card t-${r.tier}">${emblem(r.key, 64)}
         <span class="tr-mini-t"><b>${esc(r.name)}</b><span>${esc(r.description)}</span>${bar(r)}</span></div>`).join('')}</div>` : '';
     document.getElementById('tr-filter')!.innerHTML = `<button type="button" class="tr-chip on" data-f="all">All</button>
       <button type="button" class="tr-chip" data-f="earned">Earned · ${got}</button><button type="button" class="tr-chip" data-f="locked">Locked · ${rows.length - got}</button>`;
@@ -225,12 +236,12 @@ import AccountHead from '../../../components/AccountHead.astro';
       const logo = `${import.meta.env.BASE_URL}images/brand/lr-logo-color.png`;
       const got = allRows.filter((r) => r.earned_at).length;
       if (b.dataset.share === 'all') {
-        current = { cv: await drawCollection(allRows, me.name, me.badge, logo), file: 'leonida-racing-trophies.png',
+        current = { cv: await drawCollection(allRows, me.name, me.badge, logo, (k) => TROPHY_STICKERS.has(k) ? stickerSrc(BASE, k, 200) : undefined), file: 'leonida-racing-trophies.png',
           text: `${got} of ${allRows.length} trophies on Leonida Racing. How many have you got? ${SITE}` };
         document.getElementById('tr-dlg-h')!.textContent = 'Share your trophies';
       } else {
         const r = allRows.find((x) => x.key === b.dataset.share); if (!r) return;
-        current = { cv: await drawNew(r, allRows, me.name, me.badge, logo, r.is_new), file: `leonida-racing-${r.key.replace(/_/g, '-')}.png`,
+        current = { cv: await drawNew(r, allRows, me.name, me.badge, logo, r.is_new, TROPHY_STICKERS.has(r.key) ? stickerSrc(BASE, r.key, 400) : undefined), file: `leonida-racing-${r.key.replace(/_/g, '-')}.png`,
           text: `${r.is_new ? 'New trophy' : 'Trophy'}: ${r.name} (${r.tier[0].toUpperCase()}${r.tier.slice(1)}) on Leonida Racing. ${SITE}` };
         document.getElementById('tr-dlg-h')!.textContent = r.is_new ? 'Share your new trophy' : 'Share this trophy';
       }
