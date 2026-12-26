@@ -2,7 +2,7 @@
 // opened with an object URL, frames are drawn to a canvas and read with lap-analyzer-core.ts.
 // COPY: all texts are Claude placeholders -> Codex (DEC-0088).
 import { W, H, RA, readClock, cdFrame, digitDist, tensBox, countdownMask, brightness, offsets, jumps, offsetAt, finishTime, median, type Sample } from './lap-analyzer-core';
-import { REFERENCE_LAP as REF, GELLHORN_CHECKPOINTS } from '../data/lap-analyzer';
+import { REFERENCE_LAPS, DEFAULT_REF, GELLHORN_CHECKPOINTS, type RefKey } from '../data/lap-analyzer';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
@@ -32,15 +32,34 @@ export function initLapAnalyzer() {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   const work = document.createElement('video'); work.muted = true; work.preload = 'auto'; work.playsInline = true;
 
+  // reference lap switch (Fausto 26.12.2026): changing it redraws the result, the video isn't read again
+  let REF = REFERENCE_LAPS[DEFAULT_REF]; let redraw: (() => void) | null = null;
+  const refBtns = document.querySelectorAll<HTMLButtonElement>('[data-ref]');
+  refBtns.forEach((b) => b.addEventListener('click', () => {
+    REF = REFERENCE_LAPS[b.dataset.ref as RefKey];
+    refBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('[data-ref-info]').forEach((x) => { x.hidden = x.dataset.refInfo !== b.dataset.ref; });
+    redraw?.();
+  }));
+  // Browsers show (almost) no frames in a tab that isn't visible, so the reading would miss checkpoints:
+  // wait there and go on when the visitor is back (Fausto 26.12.2026)
+  let reading = false, playing = false;
+  const visible = () => document.hidden ? new Promise<void>((r) => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
+  let before = '';
+  document.addEventListener('visibilitychange', () => {
+    if (!reading) return;
+    if (document.hidden) { before = status.textContent || ''; if (playing) work.pause(); status.textContent = 'Paused. Come back to this tab to go on.'; }
+    else { status.textContent = before; if (playing) work.play().catch(() => {}); }
+  });
   const setStatus = (t: string, p?: number) => { status.textContent = t; if (p !== undefined) { prog.hidden = false; bar.style.width = `${Math.round(p * 100)}%`; } };
-  const seek = (t: number) => new Promise<ImageData>((res, rej) => {
+  const seek = async (t: number) => { await visible(); return new Promise<ImageData>((res, rej) => {
     const done = () => { work.removeEventListener('seeked', done); try { ctx.drawImage(work, 0, 0, W, H); res(ctx.getImageData(0, 0, W, H)); } catch (e) { rej(e); } };
     work.addEventListener('seeked', done); work.currentTime = t;
-  });
+  }); };
 
   input.addEventListener('change', async () => {
     const f = input.files?.[0]; if (!f) return;
-    out.hidden = true; out.innerHTML = ''; diagBox.hidden = true;
+    out.hidden = true; out.innerHTML = ''; diagBox.hidden = true; redraw = null;
     const url = URL.createObjectURL(f); work.src = url; player.src = url;
     try {
       await new Promise<void>((res, rej) => { work.onloadedmetadata = () => res(); work.onerror = () => rej(new Error('format')); });
@@ -50,6 +69,7 @@ export function initLapAnalyzer() {
     const dur = work.duration; const t0 = performance.now();
     diag = { tool: 'lap-analyzer 2026-12-17', ua: navigator.userAgent, video: { w: work.videoWidth, h: work.videoHeight, dur, mb: Math.round(f.size / 1e5) / 10 } };
     (window as any).__laDebug = diag;
+    reading = true;
     // 1) brightness of the HUD text (night laps are darker)
     const bs: number[] = []; for (let i = 1; i <= 8; i++) bs.push(brightness(await seek((dur * i) / 9)));
     const P = median(bs);
@@ -69,10 +89,10 @@ export function initLapAnalyzer() {
         };
         (work as any).requestVideoFrameCallback(cb);
         work.onended = () => { done = true; res(); };
-        work.onpause = () => { if (!work.ended && !done) work.play().catch(() => {}); };
-        work.playbackRate = 4; work.play().catch(() => res());
+        work.onpause = () => { if (!work.ended && !done && !document.hidden) work.play().catch(() => {}); };
+        work.playbackRate = 4; playing = true; if (!document.hidden) work.play().catch(() => res());
       });
-      work.onpause = null; work.pause();
+      playing = false; work.onpause = null; work.pause();
     }
     if (samples.length < dur * 2) {
       samples.length = 0;
@@ -95,7 +115,7 @@ export function initLapAnalyzer() {
       const where = off.length < 50 ? ' The race clock at the bottom right couldn’t be read.'
         : gaps.length ? ` The countdown at the top of the screen couldn’t be read ${gaps.slice(0, 3).map(([x, y]) => `from ${mmss(x)} to ${mmss(y)}`).join(', ')} in your video${gaps.length > 3 ? ' and in more places' : ''}.` : '';
       setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found).${where} Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
-      prog.hidden = true; diagBox.hidden = false; return;
+      reading = false; prog.hidden = true; diagBox.hidden = false; return;
     }
     // 3) exact frame of each checkpoint (Gellhorn Labs/sektoren-test/skript/proto.py, tested against a
     //    reference from three methods). a) learn this video's countdown font from coarse reads that match the
@@ -134,7 +154,7 @@ export function initLapAnalyzer() {
       await seek(Math.max(0, from));
       await new Promise<void>((res) => {
         let done = false;
-        const finish = () => { if (done) return; done = true; work.onpause = null; work.onended = null; work.pause(); res(); };
+        const finish = () => { if (done) return; done = true; playing = false; work.onpause = null; work.onended = null; work.pause(); res(); };
         const cb = (_n: number, meta: { mediaTime: number }) => {
           if (done) return;
           ctx.drawImage(work, 0, 0, W, H);
@@ -142,8 +162,8 @@ export function initLapAnalyzer() {
         };
         (work as any).requestVideoFrameCallback(cb);
         work.onended = finish;
-        work.onpause = () => { if (!done && !work.ended) work.play().catch(finish); };
-        work.playbackRate = 0.5; work.play().catch(finish);
+        work.onpause = () => { if (!done && !work.ended && !document.hidden) work.play().catch(finish); };
+        work.playbackRate = 0.5; playing = true; if (!document.hidden) work.play().catch(finish);
       });
     };
     const xr = (m1: Uint8Array, m2: Uint8Array) => { let s2 = 0; for (let j = 0; j < m1.length; j++) s2 += m1[j] ^ m2[j]; return s2; };
@@ -270,7 +290,7 @@ export function initLapAnalyzer() {
     const splits = keep.map((c) => c.s);
     if (splits.some((s) => s === null) || cps.length !== GELLHORN_CHECKPOINTS) {
       setStatus(`Found ${cps.length} of ${GELLHORN_CHECKPOINTS} checkpoints. Make sure the video shows one full lap from the start line to the finish.`);
-      prog.hidden = true; diagBox.hidden = false; return;
+      reading = false; prog.hidden = true; diagBox.hidden = false; return;
     }
     const sp = splits as number[];
     // finish: step frame by frame after the last running clock read; the clock stops on the lap time
@@ -289,10 +309,10 @@ export function initLapAnalyzer() {
     const typed = parseLap(lapIn.value);
     const lap = finish ?? typed;
     const startVideo = offsetAt(off, samples.find((s) => s.clk !== null)!.t) ?? 0;
-    prog.hidden = true;
+    reading = false; prog.hidden = true;
     Object.assign(diag, { finish, typed, splits: sp.map(r3), unsure: unsureCp, total: Math.round(performance.now() - t0) });
     setStatus(`Done in ${Math.round((performance.now() - t0) / 1000)} s.`); diagBox.hidden = false;
-    render(sp, lap, finish, typed, [startVideo, ...cps], unsureCp);
+    redraw = () => render(sp, lap, finish, typed, [startVideo, ...cps], unsureCp); redraw();
   });
 
   function render(sp: number[], lap: number | null, finish: number | null, typed: number | null, starts: number[], unsureCp: number[]) {
@@ -316,7 +336,7 @@ export function initLapAnalyzer() {
     out.innerHTML = `
       <div class="la-sum card">
         <div><span class="la-k">Your lap</span><strong class="tnum">${lap !== null ? fmt(lap) : '–'}</strong></div>
-        <div><span class="la-k">Reference lap</span><strong class="tnum">${fmt(REF.lapMs / 1000)}</strong><span class="la-s">${REF.driver} · ${REF.car}</span></div>
+        <div><span class="la-k">Reference lap</span><strong class="tnum">${fmt(REF.lapMs / 1000)}</strong><span class="la-s">${REF.label} · ${REF.driver} · ${REF.car}</span></div>
         <div><span class="la-k">Gap</span><strong class="tnum">${lap !== null ? sign(lap - REF.lapMs / 1000) : '–'}</strong></div>
       </div>
       ${check}
