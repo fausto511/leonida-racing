@@ -74,6 +74,19 @@ export const LAB_TESTS: LabTest[] = [
     imageAlt: 'A blacked-out Invetero Coquette D10 with a DEEPCKTS license plate on a mansion driveway in GTA VI, front three-quarter view',
     // published 19.12.2026 (Fausto): screenshots in; WAiNK scan and Elite preview read in game, not photographed
   },
+  {
+    no: '005',
+    slug: 'supercharger-vs-turbo',
+    // tests Fausto 21.–22.12.2026, Gellhorn laps YtTitanium-xever; report 27.12.2026 (Fausto: Test 5 after Hidden variants)
+    title: 'Supercharger vs. turbo: which is faster?',
+    question: 'The stat panel says the turbo beats the supercharger on Speed and Acceleration. Is that true on the track, and does the supercharger have a use at all?',
+    result: 'Fully upgraded, the turbo is faster: quicker over the quarter mile, a higher top speed and a faster Gellhorn lap. The supercharger wins the launch, and on a stock car with only one part it beat the turbo in every dragstrip run, even though the panel says the opposite.',
+    kind: 'Track test',
+    date: '2026-12-21',
+    published: '2026-12-27',
+    image: 'images/labs/supercharger-vs-turbo/hero.webp',
+    imageAlt: 'An orange Vapid Lowline on the start line of the Gellhorn dragstrip in GTA VI, with the grandstand behind it',
+  },
 ];
 
 export const LAB_PUBLISHED = LAB_TESTS.filter((t) => !t.draft);

@@ -1,0 +1,352 @@
+---
+// Leonida Labs Test 005: Supercharger vs. turbo (tests Fausto 21.–22.12.2026, report 27.12.2026).
+// Data: Gellhorn Labs/TESTS-SAMMLUNG.md T14, outputs/TESTPLAN-Supercharger-vs-Turbo-2026-12-18.md,
+// Gellhorn Labs/sektoren-test/superharger vs turbo/ (Auswertung Lowline-Gesamtvideo 25.12., Vergleich Xever 23.12.).
+// Run 4 of the stock turbo set is 14.142 (checked on the video frame 27.12.2026; an early note had 14.124).
+// Layout copied 1:1 from Test 003 (emerus-vs-thrax), same classes and blocks (REGELN 4: template rule).
+// COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
+import Base from '../../../layouts/Base.astro';
+import { LAB_TESTS, fmtDate } from '../../../data/labs';
+const base = import.meta.env.BASE_URL;
+const t = LAB_TESTS.find((x) => x.slug === 'supercharger-vs-turbo')!;
+const VIDEO_URL = ''; // Leonida Racing video, add once it is on YouTube
+const XEVER_TURBO_URL = 'https://youtu.be/LSIOsm-Cq4A';
+const XEVER_SC_URL = 'https://youtu.be/9k_v38RdwFU';
+const RBYTE_URL = 'https://youtu.be/exTHxA3PQdA';
+const CSV = `${base}labs/supercharger-vs-turbo/leonida-labs-test-005-runs.csv`;
+const LB = `${base}time-attack/gellhorn-international-raceway/`;
+const pageUrl = new URL(`${base}labs/supercharger-vs-turbo/`, Astro.site).href;
+
+const avg = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+const f3 = (n: number) => n.toFixed(3);
+const mk = (key: string, runs: number[]) => ({ key, runs, avg: avg(runs), best: Math.min(...runs), slowest: Math.max(...runs) });
+const stockSet = [
+  mk('No part', [15.210, 15.309, 15.242, 15.145, 15.040, 15.212]),
+  mk('Supercharger', [13.674, 13.806, 13.704, 13.773, 13.639, 13.740]),
+  mk('Turbo', [14.072, 14.143, 14.041, 14.142, 14.173, 14.106]),
+];
+const fullSet = [
+  mk('Supercharger', [11.567, 11.733, 11.701, 11.634, 11.634]),
+  mk('Turbo', [11.525, 11.659, 11.525, 11.525, 11.559]),
+];
+const gapLine = (sc: number, tu: number) => {
+  const d = +f3(tu) - +f3(sc);
+  return d > 0 ? `Supercharger ahead by ${f3(d)} s` : `Turbo ahead by ${f3(-d)} s`;
+};
+const drag = [
+  { title: 'Stock car, one part', note: 'normal start', rows: stockSet, gap: gapLine(stockSet[1].avg, stockSet[2].avg) },
+  { title: 'Fully upgraded', note: 'burnout start', rows: fullSet, gap: gapLine(fullSet[0].avg, fullSet[1].avg) },
+];
+
+const verdict = [
+  { k: 'Launch', w: 'Supercharger', v: 'Ahead off the line in every setup. Turbo lag costs the turbo about 0.3 s on the stock car and still about 0.13 s fully upgraded' },
+  { k: 'Quarter mile, stock car with one part', w: 'Supercharger', v: '13.723 vs. 14.113 s on average, every supercharger run beat every turbo run' },
+  { k: 'Quarter mile, fully upgraded', w: 'Turbo', v: '11.559 vs. 11.654 s on average, 4 of 5 turbo runs beat every supercharger run' },
+  { k: 'Top speed', w: 'Turbo', v: '124.14 vs. 122.86 mph with one part, 142.04 vs. 141.32 mph fully upgraded' },
+  { k: 'Full lap at Gellhorn', w: 'Turbo', v: '0.466 s ahead in two laps by the same driver' },
+];
+// [stock, + supercharger, + turbo, full supercharger, full turbo]
+const panel = [
+  { k: 'Speed', v: [4.8, 5.6, 5.7, 6.9, 7.0] },
+  { k: 'Acceleration', v: [5.6, 6.6, 6.7, 7.9, 8.2] },
+  { k: 'Asphalt Handling', v: [4.5, 4.5, 4.5, 7.0, 7.0] },
+  { k: 'Off-Road Handling', v: [4.4, 4.4, 4.4, 1.7, 1.7] },
+  { k: 'Strength', v: [3.0, 3.0, 3.0, 3.0, 3.0] },
+  { k: 'Road rating', v: [508, 566, 570, 741, 756] },
+  { k: 'Off-road rating', v: [318, 377, 388, 92, 92] },
+];
+// Average gap over all runs of each setup, read from the HUD progress display (1% ≈ 4 m) and the timer.
+// sc = supercharger ahead, tu = turbo ahead. Source: Auswertung-Lowline-Gesamtvideo-2026-12-25.md
+const gaps = [
+  { d: '4 m', s: ['sc', 0.23], f: ['sc', 0.13] },
+  { d: '40 m', s: ['sc', 0.31], f: ['sc', 0.13] },
+  { d: '80 m', s: ['sc', 0.33], f: ['sc', 0.09] },
+  { d: '120 m', s: ['sc', 0.36], f: ['sc', 0.06] },
+  { d: '200 m', s: ['sc', 0.37], f: ['sc', 0.01] },
+  { d: '240 m', s: ['sc', 0.38], f: ['tu', 0.01] },
+  { d: '320 m', s: ['sc', 0.39], f: ['tu', 0.02] },
+  { d: '360 m', s: ['sc', 0.39], f: ['tu', 0.08] },
+] as const;
+const gapCell = (g: readonly [string, number]) => `${g[0] === 'sc' ? 'Supercharger' : 'Turbo'} +${g[1].toFixed(2)}`;
+const speed = [
+  { k: 'Stock car, one part', s: '122.86', t: '124.14' },
+  { k: 'Fully upgraded', s: '141.32', t: '142.04' },
+];
+const conditions = [
+  { k: 'Test dates', v: 'December 21–22, 2026' },
+  { k: 'Game version', v: '01.003.001 (current on the test dates)' },
+  { k: 'Platform', v: 'PS5 Pro, story mode' },
+  { k: 'Places', v: 'Gellhorn dragstrip (Dragway Trial), airport runway' },
+  { k: 'Timing', v: 'The game’s dragstrip timer, vehicle menu for top speed' },
+];
+const build = [
+  { k: 'Car', v: 'Regular Vapid Lowline, no Standout' },
+  { k: 'Engine', v: 'Stage 4 (highest)' },
+  { k: 'Induction', v: 'Supercharger or turbo, nothing else changed' },
+  { k: 'Transmission', v: 'Level 3 (highest)' },
+  { k: 'Wheels and tires', v: 'Track Racing Setup, which fits slick tires' },
+  { k: 'Spoiler', v: 'Lipped Wing' },
+  { k: 'Exhaust', v: 'Tuner Exhaust' },
+  { k: 'Road rating', v: 'Supercharger 741 · Turbo 756' },
+];
+const method = [
+  'We used the regular Vapid Lowline and changed nothing between two sets except the induction part.',
+  'Stock car: six dragstrip runs each with no induction part, with only the supercharger and with only the turbo, normal start. Testing one part on an otherwise stock car is a lab setup to isolate the part, not a build anyone would race.',
+  'Fully upgraded: five dragstrip runs each with the supercharger and the turbo, burnout start (hold brake and throttle, release on go). The burnout start helps the turbo because it builds boost before the launch; R-Byte Gaming Hub found the same in a separate test.',
+  'All dragstrip times come from the game’s timer on the Gellhorn Dragway Trial (a quarter mile), no nitro, all on video.',
+  'Where the time goes: we read the progress display and the timer from the video frame by frame and averaged all runs of each setup. The game shows progress in whole percent, so distances are rounded to about 4 m and gaps to two decimals.',
+  'Top speed: flat out on the airport runway, no nitro, value from the vehicle menu (“Max speed achieved”). That value only ever goes up, so we drove the stock car first, then the supercharger, then the turbo.',
+];
+const shows = [
+  'The stat panel and the track don’t agree on the stock car. The panel gives the turbo 0.1 more Acceleration, but on the dragstrip it was 0.390 s slower on average, and its best run was slower than the supercharger’s worst.',
+  'That gap is turbo lag. Most of it is there after 40 m. For the first 35 m or so, the turbo car was even slower than the car with no induction part at all.',
+  'Fully upgraded with a burnout start, the turbo wins the quarter mile by 0.095 s. The supercharger still leads for about the first 200 m.',
+  'The turbo has the higher top speed in both setups.',
+  'Over a full Gellhorn lap the turbo was faster, and it gained its time on the fast sections.',
+];
+const notShown = [
+  'Whether the supercharger is faster on tracks with lots of slow corners and hairpins. The Gellhorn laps hint at it, but one lap per part isn’t enough to prove it.',
+  'How the fully upgraded car compares with a normal start. We only timed burnout starts there.',
+  'Other cars. We tested one sedan; other engines or drivetrains may shift the balance.',
+  'Drifting. Drift creators recommend the supercharger because it answers the throttle right away. We haven’t tested that.',
+  'Exact top speeds. The menu value can differ from the speedometer, and we don’t know yet which one is right.',
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'TechArticle',
+    headline: 'GTA 6 supercharger vs. turbo: which is faster?', url: pageUrl,
+    datePublished: t.published, dateModified: t.published,
+    author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
+    publisher: { '@type': 'Organization', name: 'Leonida Racing' },
+    image: new URL(`${base}images/labs/supercharger-vs-turbo/og.jpg`, Astro.site).href,
+    about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'Dataset',
+    name: 'Leonida Labs Test 005: GTA 6 dragstrip runs, supercharger vs. turbo on the Vapid Lowline',
+    description: 'Twenty-eight timed dragstrip runs in GTA VI: a stock Vapid Lowline with no induction part, only a supercharger and only a turbo, and a fully upgraded Lowline with each part.',
+    url: pageUrl, temporalCoverage: '2026-12-21/2026-12-22', license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@type': 'Organization', name: 'Leonida Racing' },
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: new URL(CSV, Astro.site).href }],
+  },
+];
+---
+<Base
+  title="GTA 6 Supercharger vs. Turbo: Which Is Faster?"
+  description="Supercharger or turbo in GTA 6? 28 timed dragstrip runs, top speed and two Gellhorn laps. Turbo lag, the burnout start, all data and limits."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Supercharger vs. turbo', path: 'labs/supercharger-vs-turbo/' }]}
+  ogImage="images/labs/supercharger-vs-turbo/og.jpg"
+  ogImageAlt={t.imageAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  jsonLd={jsonLd}
+>
+  <section class="wr-band lr-band-plain">
+    <div class="wrap lr-band-in wr-band-in">
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Supercharger vs. turbo</span></nav>
+      <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
+      <h1 class="display lr-t2">Supercharger vs. turbo</h1>
+      <p class="lr-lede">{t.result}</p>
+    </div>
+  </section>
+
+  <div class="wrap wr">
+    <section class="wr-top">
+      {VIDEO_URL ? (
+        <a class="wr-video lr-noext" href={VIDEO_URL} target="_blank" rel="noopener" aria-label="Watch the test video on YouTube">
+          <img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" />
+          <span class="wr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg></span>
+          <span class="wr-play-l" aria-hidden="true">Watch on YouTube</span>
+        </a>
+      ) : (
+        <div class="wr-video"><img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" /></div>
+      )}
+      <dl class="wr-facts card">
+        {conditions.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-q-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
+      <p class="wr-p">In the mod shop the turbo shows the same or more Speed and Acceleration than the supercharger on every car we have checked (see the <a href={`${base}labs/tuning-study/#performance`}>tuning study</a>). So is the turbo simply the better part, or is the supercharger good for something? We tested both on the <a href={`${base}cars/vehicles/vapid-lowline/`}>Vapid Lowline</a>: first on a stock car with only one of the two parts, then fully upgraded, on the dragstrip, in top speed and over a full Gellhorn lap.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-v-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-v-h">Verdict at a glance</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-l">
+          <thead><tr><th scope="col">Test</th><th scope="col">Winner</th><th scope="col">Why</th></tr></thead>
+          <tbody>{verdict.map((r) => <tr><th scope="row">{r.k}</th><td class="wr-w">{r.w}</td><td>{r.v}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-p-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-p-h">Stat panels</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl">
+          <thead>
+            <tr><th scope="col">Stat</th><th scope="col">Stock</th><th scope="col">Stock + supercharger</th><th scope="col">Stock + turbo</th><th scope="col">Full build, supercharger</th><th scope="col">Full build, turbo</th></tr>
+          </thead>
+          <tbody>
+            {panel.map((r) => {
+              const d = (x: number) => (Number.isInteger(x) && x > 50 ? String(x) : x.toFixed(1));
+              return <tr><th scope="row">{r.k}</th>{r.v.map((x) => <td>{d(x)}</td>)}</tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="wr-cap">Values from the game’s vehicle stat panel. On paper the turbo is ahead in both setups: 0.1 more Speed and Acceleration on the stock car, 0.1 Speed and 0.3 Acceleration fully upgraded. Handling doesn’t change with the induction part.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-d-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-d-h">Dragstrip</h2>
+      <div class="wr-drag">
+        {drag.map((g) => (
+          <div>
+            <h3 class="wr-h3 wr-h3-t">{g.title} <span class="wr-h3-n">· {g.note}</span></h3>
+            <div class="wr-tbl-wrap">
+              <table class="wr-tbl">
+                <thead><tr><th scope="col">Run</th>{g.rows.map((r) => <th scope="col">{r.key}</th>)}</tr></thead>
+                <tbody>
+                  {g.rows[0].runs.map((_, i) => (
+                    <tr><th scope="row">{i + 1}</th>{g.rows.map((r) => <td class:list={{ 'is-best': r.runs[i] === r.best, 'is-slow': r.runs[i] === r.slowest }}>{f3(r.runs[i])}</td>)}</tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr><th scope="row">Average</th>{g.rows.map((r) => <td>{f3(r.avg)}</td>)}</tr>
+                  <tr><th scope="row">Result</th><td colspan={g.rows.length}>{g.gap}</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="wr-cap">Times in seconds from the dragstrip timer, in the order they were driven, no nitro. <span class="wr-key is-best">best</span> <span class="wr-key is-slow">slowest</span> of each setup. Equal times like the turbo’s three 11.525 runs are normal: the game’s timer moves in steps.</p>
+      <p class="wr-dl"><a class="btn btn-s" href={CSV} download>Download all runs (CSV)</a></p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-g-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-g-h">Where the time goes</h2>
+      <p class="wr-p">The supercharger delivers its power right away, the turbo has to build boost first. You can see that turbo lag in the gap over the quarter mile.</p>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-gap">
+          <thead><tr><th scope="col">Distance</th><th scope="col">Stock car, one part</th><th scope="col">Fully upgraded</th></tr></thead>
+          <tbody>
+            {gaps.map((g) => <tr><th scope="row">{g.d}</th><td>{gapCell(g.s)}</td><td>{gapCell(g.f)}</td></tr>)}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Finish, 402 m</th><td>Supercharger +0.390</td><td>Turbo +0.095</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="wr-cap">Who is ahead and by how many seconds, averaged over all runs of each setup. Distances are rounded to about 4 m.</p>
+      <p class="wr-p">On the stock car, almost the whole gap opens up in the first 40 m. After that the turbo loses less than a tenth more. For the first 35 m or so it was even slower than the car with no induction part at all, and by the finish it was still 1.080 s faster than that car. Fully upgraded with a burnout start, the lag shrinks to about 0.13 s. The turbo then pulls back, draws level past the halfway mark and wins at the finish.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-s-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-s-h">Top speed</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-l">
+          <thead><tr><th scope="col">Setup</th><th scope="col">Supercharger</th><th scope="col">Turbo</th></tr></thead>
+          <tbody>{speed.map((r) => <tr><th scope="row">{r.k}</th><td>{r.s}</td><td>{r.t}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="wr-cap">Miles per hour from the vehicle menu (“Max speed achieved”), airport runway, no nitro. The stock car with no induction part reached 112.19 mph. We also compared the stock-car runs frame by frame on the runway: the turbo was faster at the top end there too.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-l-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-l-h">A full lap at Gellhorn</h2>
+      <p class="wr-p">A dragstrip isn’t a race track, so we compared two Gellhorn laps by the same driver, YtTitanium-xever, in a fully upgraded Black Widow Emerus: one with the supercharger, one with the turbo, both without nitro, without cuts and with all parts on the car. The turbo lap was 0.466 s faster: <a href={XEVER_TURBO_URL} target="_blank" rel="noopener">2:48.199</a> against <a href={XEVER_SC_URL} target="_blank" rel="noopener">2:48.665</a>. The two laps may have been driven on different days.</p>
+      <p class="wr-p">We split the lap into 26 sectors. In 13 of the 14 fast sectors the turbo gained a little every time, 0.77 s across all fast sectors. In the 12 slow sectors the supercharger was ahead in 7, the turbo in 4, and one was dead even. Several of those were decided by a hundredth or two. The supercharger’s biggest gains came out of the Corkscrew and the Carousel, two of the slowest corners on the track. In the Corkscrew, though, the two laps took a different line, so we can’t put that gain on the part.</p>
+      <p class="wr-p">The turbo lap is on the <a href={LB}>Gellhorn leaderboard</a>.</p>
+    </section>
+
+    <section class="wr-sec wr-two" aria-label="What the test shows and what it doesn't">
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What the test shows</h2>
+        <ul class="wr-ul">{shows.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What it doesn’t show</h2>
+        <ul class="wr-ul is-open">{notShown.map((s) => <li>{s}</li>)}</ul>
+        <p class="wr-cap">More on drift builds: <a href={`${base}guide/drifting/`}>drifting guide</a>.</p>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-m-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-m-h">How we tested</h2>
+      <ol class="wr-ol">{method.map((s) => <li>{s}</li>)}</ol>
+      <p class="wr-cap">Launch methods compared by another channel: <a href={RBYTE_URL} target="_blank" rel="noopener">R-Byte Gaming Hub on YouTube</a>.</p>
+      <h3 class="wr-h3">Test car, fully upgraded</h3>
+      <dl class="wr-facts card wr-build">{build.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-c-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
+      <p class="wr-cite card">Leonida Labs, Test {t.no}: Supercharger vs. turbo. Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
+      <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published. If a game update changes the result, we test again and note it here.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wr-band-in.lr-band-in { min-height: 0; padding-bottom: 32px; }
+  .wr { padding-top: var(--lr-gap-head); }
+  .wr > section { max-width: 980px; }
+  .wr-sec { padding-top: var(--lr-gap-sec); }
+  .wr-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+  .wr-video { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .wr-video img { display: block; width: 100%; height: auto; }
+  /* link only, no embed (no YouTube cookies), Fausto 04.12.2026 */
+  .wr-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: var(--lr-dark-80); border: 2px solid var(--lr-text); display: flex; align-items: center; justify-content: center; }
+  .wr-play svg { width: 26px; height: 26px; margin-left: 4px; fill: var(--lr-text); }
+  .wr-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: var(--lr-dark-80); color: var(--lr-text); font-size: 13px; font-weight: 600; }
+  .wr-facts { margin: 0; padding: 4px 18px; }
+  .wr-facts > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 11px 0; }
+  .wr-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
+  .wr-facts dt { font-size: 14px; color: var(--lr-muted); }
+  .wr-facts dd { margin: 0; font-size: 15px; color: var(--lr-text); }
+  .wr-build { margin-top: 12px; max-width: 620px; }
+  .wr-build > div { grid-template-columns: 160px 1fr; }
+  .wr-p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--lr-soft); max-width: 760px; }
+  .wr-p a, .wr-cap a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .wr-tbl-wrap { margin: 16px 0 0; overflow-x: auto; border: 1px solid var(--lr-line); border-radius: 8px; }
+  .wr-tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .wr-tbl th, .wr-tbl td { padding: 11px 16px; text-align: right; border-top: 1px solid var(--lr-line-soft); white-space: nowrap; }
+  .wr-tbl th:first-child { text-align: left; }
+  .wr-tbl thead th { border-top: 0; color: var(--lr-muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--lr-card); white-space: normal; }
+  .wr-tbl tbody th { font-weight: 600; color: var(--lr-muted); }
+  .wr-tbl td { color: var(--lr-text); }
+  .wr-tbl tfoot th, .wr-tbl tfoot td { border-top: 1px solid var(--lr-line); font-weight: 700; background: var(--lr-card); }
+  .wr-tbl tfoot tr + tr th, .wr-tbl tfoot tr + tr td { font-weight: 600; color: var(--lr-soft); border-top-color: var(--lr-line-soft); }
+  .wr-tbl td.is-best, .wr-key.is-best { color: var(--lr-lime); }
+  .wr-tbl td.is-slow, .wr-key.is-slow { color: var(--lr-coral); }
+  .wr-key { font-weight: 600; }
+  .wr-cap { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lr-muted); max-width: 760px; }
+  .wr-dl { margin: 16px 0 0; }
+  .wr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .wr-ul, .wr-ol { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .wr-ul li::marker { color: var(--lr-lime); }
+  .wr-ul.is-open li::marker { color: var(--lr-muted); }
+  .wr-ol { max-width: 760px; }
+  .wr-ol li::marker { color: var(--lr-orange); font-weight: 700; }
+  .wr-h3 { margin: 28px 0 0; font-size: 16px; }
+  .wr-h3-n { font-weight: 400; color: var(--lr-muted); }
+  .wr-cite { margin: 14px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.55; color: var(--lr-text); overflow-wrap: anywhere; }
+  @media (max-width: 860px) {
+    .wr-top, .wr-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wr-tbl th, .wr-tbl td { padding: 9px 8px; font-size: 14px; }
+    .wr-tbl thead th { font-size: 11px; letter-spacing: .03em; }
+    .wr-facts > div, .wr-build > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .wr-l td, .wr-l th { text-align: left; white-space: normal; }
+  .wr-gap th, .wr-gap td { text-align: left; }
+  @media (max-width: 560px) { .wr-gap td { white-space: normal; } }
+  .wr-w { font-weight: 700; }
+  .wr-drag { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .wr-h3-t { margin-top: 12px; }
+  @media (max-width: 860px) { .wr-drag { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,29 @@
+test,car,setup,induction,start,run,time_s
+005,Vapid Lowline,stock,none,normal,1,15.210
+005,Vapid Lowline,stock,none,normal,2,15.309
+005,Vapid Lowline,stock,none,normal,3,15.242
+005,Vapid Lowline,stock,none,normal,4,15.145
+005,Vapid Lowline,stock,none,normal,5,15.040
+005,Vapid Lowline,stock,none,normal,6,15.212
+005,Vapid Lowline,stock,supercharger,normal,1,13.674
+005,Vapid Lowline,stock,supercharger,normal,2,13.806
+005,Vapid Lowline,stock,supercharger,normal,3,13.704
+005,Vapid Lowline,stock,supercharger,normal,4,13.773
+005,Vapid Lowline,stock,supercharger,normal,5,13.639
+005,Vapid Lowline,stock,supercharger,normal,6,13.740
+005,Vapid Lowline,stock,turbo,normal,1,14.072
+005,Vapid Lowline,stock,turbo,normal,2,14.143
+005,Vapid Lowline,stock,turbo,normal,3,14.041
+005,Vapid Lowline,stock,turbo,normal,4,14.142
+005,Vapid Lowline,stock,turbo,normal,5,14.173
+005,Vapid Lowline,stock,turbo,normal,6,14.106
+005,Vapid Lowline,fully upgraded,supercharger,burnout,1,11.567
+005,Vapid Lowline,fully upgraded,supercharger,burnout,2,11.733
+005,Vapid Lowline,fully upgraded,supercharger,burnout,3,11.701
+005,Vapid Lowline,fully upgraded,supercharger,burnout,4,11.634
+005,Vapid Lowline,fully upgraded,supercharger,burnout,5,11.634
+005,Vapid Lowline,fully upgraded,turbo,burnout,1,11.525
+005,Vapid Lowline,fully upgraded,turbo,burnout,2,11.659
+005,Vapid Lowline,fully upgraded,turbo,burnout,3,11.525
+005,Vapid Lowline,fully upgraded,turbo,burnout,4,11.525
+005,Vapid Lowline,fully upgraded,turbo,burnout,5,11.559
