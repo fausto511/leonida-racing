@@ -3,6 +3,7 @@
 // COPY: all texts are Claude placeholders -> Codex (DEC-0088).
 import { W, H, RA, readClock, cdFrame, digitDist, tensBox, countdownMask, brightness, offsets, jumps, offsetAt, finishTime, median, type Sample } from './lap-analyzer-core';
 import { REFERENCE_LAPS, DEFAULT_REF, GELLHORN_CHECKPOINTS, type RefKey } from '../data/lap-analyzer';
+import { GELLHORN_SECTORS, TRACK_VIEWBOX, START_LINE } from '../data/gellhorn-sectors';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
@@ -11,6 +12,19 @@ const sign = (d: number) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).
 function parseLap(v: string): number | null {
   const m = v.trim().match(/^(\d{1,2}):(\d{2})[.,](\d{3})$/); if (!m) return null;
   return Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 1000;
+}
+
+const where = (n: number) => GELLHORN_SECTORS[n - 1].name;
+/** Track map with the given sectors marked 1, 2, 3 (same order as the cards below it). */
+function trackMap(marked: number[]): string {
+  const line = (n: number) => GELLHORN_SECTORS[n - 1].line;
+  const label = `Track map: ${marked.map((n, i) => `${i + 1}. ${where(n)}`).join(', ')}`;
+  return `<div class="la-map card"><svg viewBox="${TRACK_VIEWBOX}" role="img" aria-label="${label}">
+    <polyline class="la-map-t" points="${GELLHORN_SECTORS.map((s) => s.line).join(' ')}" />
+    <line class="la-map-s" x1="${START_LINE.x1}" y1="${START_LINE.y1}" x2="${START_LINE.x2}" y2="${START_LINE.y2}" />
+    ${marked.map((n) => `<polyline class="la-map-m" points="${line(n)}" />`).join('')}
+    ${marked.map((n, i) => { const [x, y] = GELLHORN_SECTORS[n - 1].mid; return `<circle cx="${x}" cy="${y}" r="28" /><text x="${x}" y="${y}" dy=".36em">${i + 1}</text>`; }).join('')}
+  </svg></div>`;
 }
 
 export function initLapAnalyzer() {
@@ -325,7 +339,7 @@ export function initLapAnalyzer() {
     const endVideo = (i: number) => (i + 1 < starts.length ? starts[i + 1] : starts[0] + (lap ?? 0));
     const rows = sec.map((s, i) => ({ n: i + 1, you: s, wr: REF.sectors[i], d: s - REF.sectors[i], start: starts[i], split: ends[i], end: endVideo(i) }));
     let gap = 0;
-    const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}</td><td class="tnum la-split">${fmt(r.split)}<span>${r.n < 26 ? `CP ${r.n}` : 'Finish'}</span></td><td class="tnum">${unsureSec.has(r.n) ? '<span class="la-unsure" title="Checkpoint hard to read in this video, may be off by a few tenths">≈</span>' : ''}${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.end}" title="Jump to just before ${r.n < 26 ? `checkpoint ${r.n}` : 'the finish'}">Watch</button></td></tr>`; }).join('');
+    const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}<span class="la-where-s">${where(r.n)}</span></td><td class="la-where">${where(r.n)}</td><td class="tnum la-split">${fmt(r.split)}<span>${r.n < 26 ? `CP ${r.n}` : 'Finish'}</span></td><td class="tnum">${unsureSec.has(r.n) ? '<span class="la-unsure" title="Checkpoint hard to read in this video, may be off by a few tenths">≈</span>' : ''}${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.end}" title="Jump to just before ${r.n < 26 ? `checkpoint ${r.n}` : 'the finish'}">Watch</button></td></tr>`; }).join('');
     const worst = [...rows].filter((r) => !unsureSec.has(r.n)).sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 3);
     const yt = (n: number) => `https://www.youtube.com/watch?v=${REF.youtubeId}&t=${Math.max(0, Math.floor(REF.videoStart[n - 1] - 1))}s`;
     const check = finish === null
@@ -341,13 +355,13 @@ export function initLapAnalyzer() {
       </div>
       ${check}
       ${unsureSec.size ? `<p class="la-note">≈ ${unsureSec.size} sectors are marked as uncertain: a checkpoint was hard to read in your video, so these times can be off by a few tenths.</p>` : ''}
-      ${worst.length ? `<h2 class="lr-h2 lr-h2-s">Where you lose the most</h2><div class="la-worst">${worst.map((r) => `
-        <div class="la-w card"><span class="la-k">Sector ${r.n}</span><strong class="tnum is-slow">${sign(r.d)} s</strong>
+      ${worst.length ? `<h2 class="lr-h2 lr-h2-s">Where you lose the most</h2>${trackMap(worst.map((r) => r.n))}<div class="la-worst">${worst.map((r, i) => `
+        <div class="la-w card"><span class="la-k">${i + 1} · Sector ${r.n}</span><b class="la-w-n">${where(r.n)}</b><strong class="tnum is-slow">${sign(r.d)} s</strong>
           <span class="la-s">You ${r.you.toFixed(3)} · Reference ${r.wr.toFixed(3)}</span>
           <span class="la-btns"><button type="button" class="btn la-jump" data-t="${r.start}">Watch your lap</button><a class="btn btn-ghost" href="${yt(r.n)}" target="_blank" rel="noopener">Watch the reference ↗</a></span></div>`).join('')}</div>` : ''}
       <div class="la-player-wrap" id="la-player-slot"></div>
       <h2 class="lr-h2 lr-h2-s">All 26 sectors</h2>
-      <div class="la-table card"><table><thead><tr><th>Sector</th><th>Split</th><th>You</th><th>Ref.</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
+      <div class="la-table card"><table><thead><tr><th>Sector</th><th class="la-where">Where</th><th>Split</th><th>You</th><th>Ref.</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
     $('la-player-slot').appendChild(player); player.hidden = false;
     out.hidden = false;
     out.querySelectorAll<HTMLButtonElement>('.la-jump').forEach((b) => b.addEventListener('click', () => {
