@@ -78,7 +78,7 @@ const offroad = [
 const stillTesting = [
   'The exact road rating formula. Speed, acceleration and asphalt handling explain every rating we’ve recorded to within a few points, but the exact weights aren’t pinned down yet.',
   'How the off-road rating is calculated. The transmission changes it even when no shown stat moves, so the game uses values the panel doesn’t show.',
-  'Whether the panel matches the track: turbo vs. supercharger on the dragstrip, and transmission levels on a full lap.',
+  'Whether the panel matches the track for transmission levels on a full lap.', // turbo vs. supercharger answered by Labs Test 005 (Fausto 28.12.2026)
   'Which cars can take the Drift Setup, and whether drivetrain decides it.',
 ];
 const changes = [
@@ -185,7 +185,7 @@ const jsonLd = [{
         </table>
       </div>
       <h3 class="ts-h3">Turbo vs. supercharger</h3>
-      <p class="ts-p">Turbo and supercharger are the two induction options. On every car we checked, the turbo showed the same or better stats and a higher road rating. It costs $600 more.</p>
+      <p class="ts-p">Turbo and supercharger are the two induction options. On every car we checked, the turbo showed the same or better stats and a higher road rating. It costs $600 more. For racing the turbo is still the better pick: it loses a little off the line, but makes that back over a lap. On a drag start, use a spooled launch. For drift builds the supercharger is the better choice. Details: <a href={`${base}labs/supercharger-vs-turbo/`}>Labs Test 005</a>.</p>
       <div class="ts-tbl-wrap">
         <table class="ts-tbl">
           <thead><tr><th scope="col">Car</th><th scope="col">Supercharger (speed / accel. · road)</th><th scope="col">Turbo (speed / accel. · road)</th></tr></thead>
