@@ -13,8 +13,8 @@ import { SITE_NAME } from '../../../data/site';
 import { vehicleOptions, carPath, type VehicleOption } from '../../../data/vehicles';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-17';
-const updatedLabel = 'December 17, 2026';
+const UPDATED = '2026-12-28';
+const updatedLabel = 'December 28, 2026';
 const path = 'guide/drifting/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'GTA 6 Drifting Guide: Drift Setup Cars, Tuning & Technique';
@@ -59,10 +59,11 @@ const build: [string, string][] = [
 ];
 
 const steps: [string, string][] = [
-  ['Turn in and kick it out', 'Lift off the throttle and give the handbrake a quick tap as you turn in. Don’t hold it: that scrubs off a lot of speed.'],
+  ['Turn in and kick it out', 'Lift off the throttle and give the handbrake a quick tap as you turn in. Don’t hold it: that scrubs off a lot of speed. No handbrake? Drift Academy turns in first, then squeezes the throttle until the rear tires let go.'],
   ['Catch it', 'As the rear steps out, countersteer.'],
   ['Hold it with the throttle', 'More throttle swings the rear further round. Easing off lets the tires grip again and straightens the car.'],
-  ['Practice on a straight first', 'Swing the car left and right to learn how much throttle it needs before you try corners.'],
+  ['Get out of it', 'Once the front points where you want to go, straighten the wheel and get back on the throttle. That’s how Drift Academy ends a slide.'],
+  ['Practice before you try corners', 'Swing the car left and right on a straight to learn how much throttle it needs. Then drive circles in an open lot, both ways.'],
 ];
 
 const advanced: [string, string][] = [
@@ -74,6 +75,7 @@ const advanced: [string, string][] = [
 const videos = [
   { t: 'How to Become a DRIFT KING!', ch: 'Arekkz Gaming', url: 'https://youtu.be/JLHX0vtwRyM', p: 'For beginners: which cars to start with, the basic technique and where to practice.' },
   { t: 'How to Build the BEST Drift Car in GTA 6 – Full ‘Drift Setup’ Tuning Guide', ch: 'StevieWunderKid', url: 'https://www.youtube.com/watch?v=QbTyqyBFNnE', p: 'Tuning step by step: what the kit changes, power, transmission, tires and spoilers.' },
+  { t: 'How to Drift in GTA 6 (Complete Beginner’s Guide)', ch: 'Drift Academy', url: 'https://www.youtube.com/watch?v=f3IJINhYCK4', p: 'The basics in four minutes, with stick and throttle inputs on screen the whole time.' },
 ];
 
 const toc: [string, string][] = [
@@ -104,6 +106,7 @@ const sources = [
   { label: 'babadafool — HOW TO DRIFT IN GTA VI', url: '', note: 'Learning the car on a straight; nitrous to save a drift. Transcript checked December 17, 2026.' },
   { label: 'Mark Roden — GTA 6 - The 10 BEST Drift Cars So Far!', url: 'https://youtu.be/Pkxk_SAbbYo', note: 'Feroci as the easiest all-rounder; all-wheel-drive cars harder to hold sideways. Transcript checked December 17, 2026.' },
   { label: 'popeye — GTA 6 Drifting Explained: Custom Futo vs. Stock Skyline', url: 'https://youtu.be/ExAGfE6vke4', note: 'Drift tires and camber with the kit, brake taps, forcing a downshift. Transcript checked December 17, 2026.' },
+  { label: 'Drift Academy — How to Drift in GTA 6 (Complete Beginner’s Guide)', url: 'https://www.youtube.com/watch?v=f3IJINhYCK4', note: 'Starting a slide with the throttle, ending it, circles as practice, and the price of the Drift Setup on a Growler. Transcript checked December 28, 2026.' },
   { label: 'JoyShift — How to make a drift car in GTA 6', url: 'https://www.youtube.com/@joyshift', note: 'Track tires instead of drift tires, power and the rev limiter, longer gears with transmission upgrades, supercharger for throttle response. Transcript checked December 17, 2026.' },
   { label: 'EenGamer — I Tested all 17 Wheel Kits in GTA 6', url: 'https://www.youtube.com/watch?v=5oc35fKqtlQ', note: 'Cars with the Drift Setup also sliding in normal driving. Transcript checked November 26, 2026.' },
 ];
@@ -111,7 +114,7 @@ const sources = [
 const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url: pageUrl, mainEntityOfPage: pageUrl,
-    datePublished: `${UPDATED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
+    datePublished: '2026-12-17T12:00:00Z', dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
     image: new URL(gimg(heroKey, 1920), Astro.site).href,
     about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -184,7 +187,7 @@ const jsonLd = [
   <section class="wrap gp-sec" id="setup">
     <p class="eyebrow">The kit</p>
     <h2 class="lr-h2 display">Getting the Drift Setup</h2>
-    <p class="gp-intro">The Drift Setup is only sold at <strong>Vice Auto Customs</strong>. Drive a car that can take it into the shop and open <strong>Pro Builds → Wheel Kits</strong>. If the car can’t take it, the option isn’t listed. Most of the cars that take it are tuners, but a few muscle, luxury and off-road cars do too, and not every tuner does. Check the list above before you drive over.</p>
+    <p class="gp-intro">The Drift Setup is only sold at <strong>Vice Auto Customs</strong>. Drive a car that can take it into the shop and open <strong>Pro Builds → Wheel Kits</strong>. It costs $5,500 on a Growler. If the car can’t take it, the option isn’t listed. Most of the cars that take it are tuners, but a few muscle, luxury and off-road cars do too, and not every tuner does. Check the list above before you drive over.</p>
     <p class="gp-intro">The kit adds steering angle, cuts traction and tilts the wheels in at the top, so the car breaks loose much more easily. It comes with drift tires fitted. Expect the car to slide in everyday driving too, and to bounce off the rev limiter more often. Players drift rear-wheel-drive cars without it, but the kit makes holding a big angle far easier.</p>
   </section>
 
@@ -232,7 +235,7 @@ const jsonLd = [
   <section class="wrap gp-sec" id="videos">
     <p class="eyebrow">Videos</p>
     <h2 class="lr-h2 display">Watch it done</h2>
-    <p class="gp-intro">Two videos we found most helpful. They open on YouTube.</p>
+    <p class="gp-intro">The videos we found most helpful. They open on YouTube.</p>
     <div class="dr-vids">
       {videos.map((v) => (
         <a class="dr-vid" href={v.url} target="_blank" rel="noopener">
