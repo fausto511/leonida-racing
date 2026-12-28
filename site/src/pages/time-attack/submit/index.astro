@@ -150,7 +150,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
               <ul class="sb-need-l">
                 <li><strong>Screenshot:</strong> the results screen, with your car recognizable and the lap time readable. Stored privately, never published.</li>
                 <li><strong>On PS5:</strong> upload the screenshot to PlayStation App, save it to your phone, then add it here.</li>
-                <li><strong>On Xbox:</strong> upload the capture to the Xbox app, save it to your phone, then add it here. <!-- DEC-0288, Claude placeholder -> Codex --></li>
+                <li><strong>On Xbox:</strong> upload the capture from your console, save it to your phone in the Xbox app, then add it here. <!-- DEC-0288; final 28.12.2026 (Codex + Claude, Fausto) --></li>
                 <li><strong>Video:</strong> link your full, uncut lap on YouTube. A moderator must verify it before it is marked Video verified.</li>
                 <li><strong>Tip:</strong> after the finish line, turn the camera to the front so we can see your bumpers. <!-- DEC-0282, Claude placeholder -> Codex --></li>
               </ul>
@@ -182,9 +182,9 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
                 </div>
               </div>
               <div class="field" id="gname-field" hidden>
-                <label class="field-label" for="psn_name"><span id="gname-label">PSN name</span> <span class="sb-lab-x">(as in your proof)</span></label>
+                <label class="field-label" for="psn_name"><span id="gname-label">PSN name</span> <span class="sb-lab-x">(exact spelling)</span></label>
                 <input id="psn_name" name="psn_name" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="e.g. Racer_01" />
-                <p class="hint" id="gname-hint">Use the PSN name shown in your proof so a moderator can identify your lap.</p>
+                <p class="hint" id="gname-hint">Enter your PSN name to help moderators identify your lap.</p>
               </div>
               <div class="field sb-combo" id="veh-combo">
                 <label class="field-label" for="veh-q">Car</label>
@@ -236,7 +236,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
           <div class="sb-name">
             <p class="field-label" id="name-label">Your public name</p>
             <div class="sb-name-opts" role="radiogroup" aria-labelledby="name-label" aria-describedby="name-hint" id="name-opts"></div>
-            <p class="hint sb-name-hint" id="name-hint">Your PSN name identifies your proof. This choice updates your public profile name across the site, including existing leaderboard entries.</p>
+            <p class="hint sb-name-hint" id="name-hint">This choice updates your public profile name across the site, including existing leaderboard entries.</p>
           </div>
           <div class="sb-err" data-err="3" hidden></div>
           <div class="sb-foot">
@@ -485,7 +485,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     const plat = CONSOLES[c].platform;
     $('gname-label').textContent = nameKind();
     $('psn_name').placeholder = plat === 'xbox_series' ? 'e.g. Fast Racer' : 'e.g. Racer_01';
-    $('gname-hint').textContent = `Use the ${nameKind()} shown in your proof so a moderator can identify your lap.`;
+    $('gname-hint').textContent = `Enter your ${nameKind()} to help moderators identify your lap.`;
     if (plat !== lastPlat) {   // switching platform: show the saved name for that platform
       const saved = plat === 'xbox_series' ? driver?.xbox_gamertag : driver?.psn_name;
       if (lastPlat || !$('psn_name').value) $('psn_name').value = saved ?? '';
@@ -651,7 +651,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     if (n === 2) {
       const psn = $('psn_name').value.trim();
       if (!consoleVal()) list.push('Pick the console you played on.');
-      else if (!psn) { list.push(`Add your ${nameKind()}, so we can match you to your proof.`); $('psn_name').setAttribute('aria-invalid', 'true'); }
+      else if (!psn) { list.push(`Add your ${nameKind()}, so we can match you to your lap.`); $('psn_name').setAttribute('aria-invalid', 'true'); }
       else if (!isXbox() && !PSN_RE.test(psn)) { list.push('PSN name: 3–16 characters, starts with a letter; letters, digits, - and _ only.'); $('psn_name').setAttribute('aria-invalid', 'true'); }
       else if (isXbox() && !XBL_RE.test(psn)) { list.push('Xbox gamertag: up to 15 characters, letters, digits and spaces, optionally #1234 at the end.'); $('psn_name').setAttribute('aria-invalid', 'true'); }
       if (!$('vehicle_id').value) { list.push('Pick the car you drove.'); $('veh-q').setAttribute('aria-invalid', 'true'); }
@@ -1052,7 +1052,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       if (!s) return;
       const name = `Season ${s.season_no} · ${esc(s.vehicle_class)}`;
       el.innerHTML = withVideo
-        ? `This lap counts for <b>${name}</b> once a moderator verifies your video. <a href="${import.meta.env.BASE_URL}time-attack/seasons/">Season leaderboard →</a>`
+        ? `This lap can count for <b>${name}</b> if it meets the season rules and a moderator verifies your video. <a href="${import.meta.env.BASE_URL}time-attack/seasons/">Season leaderboard →</a>`
         : `Your car fits <b>${name}</b>, but only laps with a video count there. You can add the video in <a href="${import.meta.env.BASE_URL}account/laps/">My laps</a>.`;
       el.hidden = false;
     } catch {}

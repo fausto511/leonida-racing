@@ -263,7 +263,7 @@ function carCell(e: LbEntry, cls: string | null) {
 // Car view (Fausto 19.12.2026): the car column becomes "Variant" as soon as one lap in this car was driven in a
 // standout or hidden variant; regular laps read "Stock". Without variants the view stays as it was.
 function variantCell(e: LbEntry) {
-  const nm = e.variant ? esc(e.variant) : '<span class="var">Stock</span>';
+  const nm = e.variant ? esc(e.variant) : '<span class="var">Standard</span>';
   return `<span class="car vc" role="cell"><span class="nm"><b>${nm}</b></span>${pfChip(e, true)}</span>`;
 }
 function crewTag(c: LbEntry['crew']) {
