@@ -177,7 +177,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     { g: 'Unlocks', items: [['mural', '1010 murals'], ['noflusher', 'No Flusher tags'], ['ahol', 'Ahol street art'], ['playlist', 'Unique playlists']] },
   ];
   const LABEL: Record<string, string> = {}; CATS.forEach((c) => c.items.forEach(([k, l]) => (LABEL[k] = l)));
-  const on = new Set(['standout', 'hidden', 'abandoned', 'modshop', 'race', 'garage', 'home', 'storage', 'wyman', 'request', 'rental', 'mural', 'noflusher']);
+  const on = new Set(['standout', 'hidden', 'abandoned', 'modshop', 'race', 'garage', 'home', 'storage', 'wyman', 'request', 'rental']); // default view (Fausto 28.12.2026): rare spawns, Vehicle services, More places and Unlocks start hidden
   const SMALL = new Set(['gas', 'ev', 'stunt', 'parking', 'wash', 'ahol', 'playlist']);
   const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   // Letter icons (Randy, Moses, Wyman): initials only, in our display font, no ring (Fausto 18.12.)
