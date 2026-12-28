@@ -9,6 +9,7 @@
 // Before launch the Time Attack lines say that submissions open on launch day (build-time check,
 // same rule as GarageTaxonomy); after the launch date the next build drops that note.
 import Base from '../../layouts/Base.astro';
+import { VIDEO_REQUIRED_BELOW } from '../../data/video-rule';
 import DiscordBand from '../../components/DiscordBand.astro';
 import { FREE_PROMISE } from '../../data/site';
 import { LAUNCH_DATE, LAUNCH_AT, LAUNCH_LABEL } from '../../data/launch';
@@ -68,7 +69,7 @@ const sections: Section[] = [
     { t: 'Car ratings', c: 'Rate GTA VI cars. Each car shows the average rating once enough players have rated it.', href: 'cars/', go: 'Browse cars', i: I.star },
   ] },
   { id: 'laps', h: 'Lap times', tone: 'pink', cards: [
-    { t: 'Time Attack', c: `Submit your lap at Gellhorn International Raceway on PS5 or Xbox with a results screenshot or a full lap video. A moderator checks it before it goes live on the leaderboard.${taNote}`, href: 'time-attack/submit/', go: 'Submit a lap', i: I.timer },
+    { t: 'Time Attack', c: `Submit your lap at Gellhorn International Raceway on PS5 or Xbox with a results screenshot or a full lap video (required under ${VIDEO_REQUIRED_BELOW}). A moderator checks it before it goes live on the leaderboard.${taNote}`, href: 'time-attack/submit/', go: 'Submit a lap', i: I.timer },
     // Seasons + Driver Badge (Fausto 14.12.2026). COPY: Claude placeholders -> Codex (DEC-0088).
     { t: 'Time Attack Seasons', c: 'Every two weeks, one car class goes head to head at Gellhorn. Your fastest video-verified lap in that class goes on the season board, and the fastest driver takes the title.', href: 'time-attack/seasons/', go: 'See the current season', i: I.flag },
     { t: 'Driver Badge', c: 'Every driver with an accepted lap gets a badge next to their name. The number counts the cars you’ve set a lap with. The color shows how you stack up against other drivers in those cars.', href: 'time-attack/gellhorn-international-raceway/', go: 'See the leaderboard', i: I.award },
