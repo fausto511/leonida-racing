@@ -128,12 +128,12 @@ function arcPaths(t: BadgeTier) {
   return html;
 }
 export const badgeNumber = (n: number) => (n < 1000 ? String(n) : `${(Math.floor(n / 100) / 10).toString().replace(/\.0$/, '')}k`);
-const TIER_NAME: Record<BadgeTier, string> = { grey: 'No colour yet', bronze: 'Bronze', silver: 'Silver', gold: 'Gold', pink: 'Pink' };
+const TIER_NAME: Record<BadgeTier, string> = { grey: 'No color yet', bronze: 'Bronze', silver: 'Silver', gold: 'Gold', pink: 'Pink' };
 
 export function badgeTitle(b: Badge): string {
   const cars = `${b.n} car${b.n === 1 ? '' : 's'} with an accepted lap`;
   return b.tier === 'grey'
-    ? `No colour yet: it appears once ${BADGE_MIN_FIELD} drivers have a time on one of your cars · ${cars}`
+    ? `No color yet: it appears once ${BADGE_MIN_FIELD} drivers have a time on one of your cars · ${cars}`
     : `${TIER_NAME[b.tier]} · ahead of ${b.top} % of ranked drivers at Gellhorn · ${cars}`;
 }
 
