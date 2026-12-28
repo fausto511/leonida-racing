@@ -261,6 +261,7 @@ const subs = [
 <script>
   import { getSupabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../../scripts/supabase-client';
   import { clearLiveCache } from '../../../scripts/live-cache';
+  import { VIDEO_REQUIRED_BELOW_MS } from '../../../data/video-rule';
   // Laps / names may change on this page: drop the 5-minute live cache when leaving it,
   // so leaderboards and car pages show the change at once (DEC-0274).
   window.addEventListener('pagehide', () => clearLiveCache());
@@ -286,6 +287,8 @@ const subs = [
     ['Edited screenshot', 'Your screenshot appears to be edited. Please upload the original, unedited screenshot.'],
     ['Video not a full lap', 'Your video doesn’t show the full, uncut lap. Please send one that shows the full lap and the results screen.'],
     ['Video needed', 'Laps under 2:53.000 need a full, uncut video. Please send the lap with your YouTube link.'], // DEC-0295
+    ['Video cut off', 'Your video ends before the finish line.'],
+    ['Video too choppy', 'Your video is too choppy for us to check the lap. Please record it directly on your console.'],
     ['Video unavailable', 'We can’t open your video link. Please check that it works and that the video is public or unlisted.'],
     ['Duplicate', 'This lap was already submitted.'],
   ];
@@ -302,7 +305,8 @@ const subs = [
   const FILTER_LABEL = { review: 'To review', videos: 'Videos to check', driver: 'Waiting for driver', accepted: 'Accepted', all: 'All' };
   const FILTERS = {
     review: (r) => ['submitted', 'under_review'].includes(r.review_status),
-    videos: (r) => r.review_status === 'accepted' && r.verification_tier === 'video_submitted',
+    // video_checked_at (Fausto 28.12.2026): video checked, not enough, lap counts with its screenshot -> nothing left to check
+    videos: (r) => r.review_status === 'accepted' && r.verification_tier === 'video_submitted' && !r.video_checked_at,
     driver: (r) => r.review_status === 'needs_correction',
     accepted: (r) => r.review_status === 'accepted',
     // Fausto 03.12.2026: every lap in the queue in one list, e.g. to look at the latest submissions again (keep last: reported-run lookup takes the first match)
@@ -546,7 +550,7 @@ const subs = [
       .select(
         `run_id, driver_id, vehicle_id, track_id, lap_time_ms, platform, console_model,
          vehicle_text_observed, vehicle_state, game_version, standard_version, nitro_used, track_limits, body_parts, under_review_at, game_mode,
-         review_status, publication_status, verification_tier, display_name_consent, video_use_ok,
+         review_status, publication_status, verification_tier, video_checked_at, video_note, display_name_consent, video_use_ok,
          correction_note, corrected_at, correction_prev,
          submitted_at, driven_at, created_at,
          drivers(display_name, submit_blocked_at),
@@ -763,7 +767,7 @@ const subs = [
         if (run.review_status === 'needs_correction') tags.push('<span class="queue-tag tag-correction">Needs Correction</span>');
         // RS-0091: the driver sent a correction -> check again
         else if (run.corrected_at && ['submitted', 'under_review'].includes(run.review_status)) tags.push('<span class="queue-tag tag-correction">Corrected</span>');
-        if (hasPublicVideo(run)) tags.push('<span class="queue-tag tag-video">Video</span>');
+        if (hasPublicVideo(run)) tags.push(run.video_checked_at ? '<span class="queue-tag tag-correction">Video not enough</span>' : '<span class="queue-tag tag-video">Video</span>');
         if (run.track_limits === 'violated') tags.push('<span class="queue-tag tag-correction">Track limits</span>');
         if (run.body_parts === 'removed') tags.push('<span class="queue-tag tag-correction">Parts removed</span>');
         if (run.under_review_at) tags.push('<span class="queue-tag tag-correction">Under review</span>');
@@ -855,6 +859,9 @@ const subs = [
     const videoEvidence = (run.evidence ?? []).find((e) => e.type === 'video_link');
     const canVerify = hasPublicVideo(run);
     const isAccepted = run.review_status === 'accepted';
+    // Video + screenshot, video not good enough (Fausto 28.12.2026). Not for laps that need a video (DEC-0295, also checked in the database).
+    const canScreenshotOnly = Boolean(screenshotEvidence && canVerify) && run.verification_tier === 'video_submitted' && !run.video_checked_at
+      && !(run.track_id === 'gellhorn-international-raceway' && run.lap_time_ms < VIDEO_REQUIRED_BELOW_MS);
 
     reviewBodyEl.innerHTML = `
       <div class="review-head">
@@ -865,7 +872,7 @@ const subs = [
         <div class="review-pills">
           ${reviewStatusPill(run.review_status)}
           ${publicationPill(run.publication_status)}
-          ${verificationPill(run.verification_tier)}
+          ${run.video_checked_at && run.verification_tier === 'video_submitted' ? '<span class="pill pill-muted">Video not enough</span>' : verificationPill(run.verification_tier)}
         </div>
       </div>
 
@@ -929,8 +936,11 @@ const subs = [
           ${!isAccepted ? `<button type="button" class="btn btn-danger" data-action="reject">Reject</button>` : ''}
           ${!isAccepted ? `<button type="button" class="btn btn-p" data-action="accept_provisional">Accept</button>` : ''}
           <button type="button" class="btn btn-p" data-action="verify" ${canVerify ? '' : 'disabled'}>Verify video</button>
+          ${canScreenshotOnly ? `<button type="button" class="btn btn-s" data-action="video_not_enough">Accept with screenshot only</button>` : ''}
           ${isAccepted ? `<button type="button" class="btn btn-danger" data-action="invalidate">Invalidate</button>` : ''}
         </div>
+        ${canScreenshotOnly ? '<p class="decision-hint">“Accept with screenshot only”: you checked the video and it is not enough. The lap counts without the video mark and leaves “Videos to check”. The driver sees your reason in My laps.</p>' : ''}
+        ${run.video_checked_at && run.verification_tier === 'video_submitted' ? `<p class="decision-hint">Video checked ${formatDate(run.video_checked_at)}: not enough, the screenshot counts.${run.video_note ? ` Reason: “${escapeHtml(run.video_note)}”` : ''} A new video from the driver puts the lap back into “Videos to check”.</p>` : ''}
         ${canVerify ? '' : '<p class="decision-hint">No public video link yet.</p>'}
         <p class="decision-msg" id="decision-msg" hidden></p>
         <div class="block-row" id="block-row">${blockRowHtml(run)}</div>
@@ -1463,7 +1473,7 @@ const subs = [
     const reasonInput = document.getElementById('decision-reason');
     const reason = reasonInput ? reasonInput.value.trim() : '';
 
-    if (['accept_provisional', 'verify'].includes(action) && !sameLapCleared(run)) return;
+    if (['accept_provisional', 'verify', 'video_not_enough'].includes(action) && !sameLapCleared(run)) return;
 
     if (['reject', 'invalidate', 'request_correction'].includes(action) && !reason) {
       showDecisionMsg('A reason is required for this action.', true);
@@ -1474,6 +1484,13 @@ const subs = [
     buttons.forEach((b) => (b.disabled = true));
 
     try {
+      if (action === 'video_not_enough') {
+        const { error } = await getSupabase().rpc('mod_video_not_enough', { p_run: run.run_id, p_note: reason || null });
+        if (error) throw new Error(error.message);
+        await loadQueue();
+        if (selectedRunId === run.run_id) showDecisionMsg('Saved. The lap counts with its screenshot.');
+        return;
+      }
       await callModerate(action, run.run_id, reason || undefined);
 
       if (action === 'accept_provisional') {

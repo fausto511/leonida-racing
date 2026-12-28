@@ -532,7 +532,7 @@ const carsByMake = makes.map((m) => ({ make: m, cars: vehicleOptions.filter((v) 
     // first -- this is the activity log, unlike My Records below.
     const { data: allRuns, error: allRunsErr } = await sb
       .from('runs')
-      .select('run_id, vehicle_id, track_id, lap_time_ms, review_status, publication_status, verification_tier, correction_note, video_use_ok, submitted_at, created_at, vehicles(make, model), tracks(name)')
+      .select('run_id, vehicle_id, track_id, lap_time_ms, review_status, publication_status, verification_tier, correction_note, video_checked_at, video_note, video_use_ok, submitted_at, created_at, vehicles(make, model), tracks(name)')
       .eq('driver_id', driverRow.driver_id)
       .order('created_at', { ascending: false });
     if (seq !== loadSeq) return;
@@ -566,6 +566,11 @@ const carsByMake = makes.map((m) => ({ make: m, cars: vehicleOptions.filter((v) 
         if (run.review_status === 'needs_correction') {
           const sub = subRowFor(run.run_id);
           sub.querySelector('.sub-box').innerHTML = `<div class="lr-note lr-note-warn fix-note"><p><b>A moderator asked for a correction</b>${run.correction_note ? esc(run.correction_note) : 'Check the car and lap time against your screenshot.'}</p><button type="button" class="btn btn-p btn-sm" data-fix-open="${run.run_id}">Correct this lap</button></div>`;
+        }
+        // Video checked, not enough, the screenshot counts (Fausto 28.12.2026). COPY: Claude placeholder, Codex review pending.
+        if (run.review_status === 'accepted' && run.verification_tier === 'video_submitted' && run.video_checked_at) {
+          const sub = subRowFor(run.run_id);
+          sub.querySelector('.sub-box').innerHTML = `<div class="lr-note fix-note"><p><b>Your lap counts with your screenshot</b>We checked your video, but it wasn’t enough for Video verified.${run.video_note ? ` ${esc(run.video_note)}` : ''} Got a better one? Use “Add video”.</p></div>`;
         }
       }
     }
