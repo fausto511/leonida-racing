@@ -54,16 +54,16 @@ const HOMES: Record<string, string> = { 'safehouse-001': 'Chapter 1, until the f
 // Collectibles that unlock vehicles or garages (Fausto 18.12.). Positions: Open GTA 6 Map, unconfirmed. Rewards per guides, not yet checked in game.
 // Rare spawns of regular cars (Fausto 23.12.): off by default, mainly reached from a car page via /map/?m=<ref>.
 const SPAWN_NOTE: Record<string, [string, string][]> = {
-  'vehicle-spawn-060': [['Where', 'On a car trailer next to a SCOOP container, south lot'], ['Spawn', 'Not always there: save and reload until it shows up']],
+  'vehicle-spawn-060': [['Where', 'South lot, trailer by a SCOOP container'], ['Spawn', 'Not always there, reload']],
   // Fausto 28.12.2026: regular cars with 2+ sources for the same spot, no standouts (Launch-Wissen Q141). Comet hardtop: he wants people to know how to get it.
   'lr-spawn-emerus-01': [['Where', 'In the same building as the Anarchist Dominator']],
   'lr-spawn-elegy-starfish': [['Where', 'At a villa on Starfish Island'], ['Good to know', 'No tracker, so you can get it early']],
-  'lr-spawn-riata-gellhorn': [['Where', 'Across from the Kolt & Associates stash house'], ['Spawn', 'Not always there: save and reload until it shows up']],
-  'lr-spawn-deviant-trailer': [['Where', 'On a trailer near Wasteland Off-Road'], ['How', 'Lower the trailer, get in and unhitch it'], ['Spawn', 'Not always there: save and reload until it shows up']],
-  'lr-spawn-sultan-trailer': [['Where', 'On a car trailer east of Port Gellhorn'], ['How', 'Lower the ramp, get in and unhitch it']],
+  'lr-spawn-riata-gellhorn': [['Where', 'Across from the Kolt & Associates stash house'], ['Spawn', 'Not always there, reload']],
+  'lr-spawn-deviant-trailer': [['Where', 'Trailer near Wasteland Off-Road'], ['How', 'Lower the trailer, get in and unhitch it'], ['Spawn', 'Not always there, reload']],
+  'lr-spawn-sultan-trailer': [['Where', 'Car trailer east of Port Gellhorn'], ['How', 'Lower the ramp, get in and unhitch it']],
   'lr-spawn-sentinel-85': [['Where', 'Inside the Übermacht showroom']],
   'lr-spawn-cypher-dealer': [['Where', 'Around the Übermacht showroom'], ['Spawn', 'Not always there']],
-  'lr-spawn-comet-s2-hardtop': [['Where', 'Gellhorn Raceway paddock'], ['To unlock', 'Unlock the Supercars races first'], ['How', "The doors stay locked. Save and reload until the roof is down, then climb in from above."], ['Heads-up', 'This may not be intended, so an update could stop it']],
+  'lr-spawn-comet-s2-hardtop': [['Where', 'Gellhorn Raceway paddock'], ['To unlock', 'Supercars races'], ['How', 'Reload until the roof is down, then climb in from above'], ['Heads-up', 'An update could stop this']],
 };
 // Facts of the regular model (Fausto 28.12.2026): only what we have recorded, a missing value stays out.
 // Rating: stock value; left out where the car on the map is a different version than our recorded one.
@@ -72,8 +72,10 @@ const costRow = (id: string): [string, string][] => { const c = (carValues(id) a
 function modelRows(id: string, ref: string): [string, string][] {
   const v = vehicleOptions.find((x) => x.id === id); if (!v) return [];
   const road = (carValues(id) as any).rating_road?.value, rows: [string, string][] = [];
-  if (v.tracker) rows.push(['Tracker', v.tracker]);
-  if (v.keyCloner != null) rows.push(['Key Cloner', v.keyCloner ? 'Needed' : 'Not needed']);
+  // tracker and Key Cloner share a line, both values stay (Fausto 28.12.2026)
+  const kc = v.keyCloner == null ? '' : v.keyCloner ? 'needs Key Cloner' : 'no Key Cloner';
+  if (v.tracker) rows.push(['Tracker', kc ? `${v.tracker}, ${kc}` : v.tracker]);
+  else if (kc) rows.push(['Key Cloner', v.keyCloner ? 'Needed' : 'Not needed']);
   rows.push(...costRow(id));
   if (road != null && !NO_RATING.has(ref)) rows.push(['Road rating', String(Math.round(Number(road)))]);
   return rows;
@@ -146,7 +148,7 @@ const MEET_INFO: Record<string, [string, string][]> = {
 const REQUEST_CAR: Record<string, string> = { '001': 'declasse-vamos', '002': 'pegassi-tempesta', '003': 'karin-futo', '004': 'canis-crawler-82', '006': 'pegassi-vitello', '007': 'declasse-yosemite-1500', '008': 'ascot-paragon', '009': 'annis-hellion', '010': 'bf-bandito-77', '011': 'pegassi-infernus-classic', '012': 'invetero-coquette-d10', '013': 'granforma-zorrusso', '014': 'bravado-banshee', '015': 'piccia-furia', '016': 'bravado-gauntlet-hellfire', '017': 'benefactor-dubsta', '018': 'sirius-transgressor-67', '020': 'grotti-itali-rsx', '021': 'pfister-growler', '022': 'truffade-thrax', '023': 'declasse-mamba-gt', '024': 'buckingham-windsor-drop', '025': 'buckingham-jubilee', '026': 'pegassi-toros', '027': 'ocelot-jugular', '028': 'gallivanter-baller-st-d' };
 const SHOP_PHOTO: Record<string, string> = { '001': 'rideout-customs', '004': 'whisler-motorsport', '005': 'euroform-automotive', '006': 'coastal-auto-care', '007': 'capri-classic', '008': 'two-wheel-fury', '009': 'vice-auto-customs', '010': 'lowballers-customs', '011': 'vice-vinyl', '012': 'stockyard-speedshop', '013': 'dirt-merchants', '014': 'wasteland-off-road', '015': 'one-eyed-willies', '016': 'ledford-motorcycle-workshop' };
 const PLACE_PHOTO: Record<string, string> = { 'lr-randy-leonida-auto-world': 'map/leonida-auto-world', 'lr-moses-watkins-auto-parts': 'map/watkins-auto-parts' };
-const PHOTO_NOTE: Record<string, string> = { 'lr-spawn-comet-s2-hardtop': 'Shown with the soft top', 'lr-spawn-sultan-trailer': 'Stock model' };
+const PHOTO_NOTE: Record<string, string> = { 'lr-spawn-sultan-trailer': 'Stock model' };
 function photoOf(m: M): [string, string] | null {
   const no = m.ref.slice(-3);
   const car = m.category === 'request' ? (m.ref.startsWith('vehicle-request-') ? REQUEST_CAR[no] : '') : ['standout', 'hidden', 'spawn'].includes(m.category) ? m.vehicle_id : '';
@@ -348,10 +350,11 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   let isMod = false;
   const act = () => '<div class="lm-act"><button type="button" data-share>Copy link</button><button type="button" data-rep>Position wrong?</button>' + (isMod ? '<button type="button" data-move>Move</button>' : '') + '</div>';
   function pop(o: Item, back = '') {
-    let h = `<div class="lm-pp" data-ref="${esc(o.ref)}">${back}<div class="lm-pk">${esc(o.info?.k ?? LABEL[o.c])}${o.e ? ' · other reported spot' : ''}</div><div class="lm-pn">${esc(o.name)}</div>`;
+    let h = `<div class="lm-pp" data-ref="${esc(o.ref)}">${back}<div class="lm-top"><span class="lm-pk">${esc(o.info?.k ?? LABEL[o.c])}${o.e ? ' · other reported spot' : ''}</span>`;
     h += o.v ? '<span class="lm-st is-v">Verified</span>' : '<span class="lm-st">Unconfirmed</span>';
     if (owns(o)) h += `<span class="lm-own"> · ${o.c === 'garage' ? 'Your garage' : 'In your garage'}</span>`;
     else if (wishes(o)) h += '<span class="lm-wish"> · On your wishlist</span>';
+    h += `</div><div class="lm-pn">${esc(o.name)}</div>`;
     if (o.photo) h += `<figure class="lm-ph"><img src="${o.photo[0]}" alt="${esc(o.name)}" width="640" height="360" decoding="async" />${o.photo[1] ? `<figcaption>${esc(o.photo[1])}</figcaption>` : ''}</figure>`;
     if (o.info) h += `<dl class="lm-dl">${o.info.rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
     const links: [string, string][] = [...(o.link ? [['Open car page', o.link] as [string, string]] : []), ...(o.info?.links ?? [])];
@@ -637,6 +640,9 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   .lm .leaflet-popup-content-wrapper, .lm .leaflet-popup-tip { background: var(--lr-card); color: var(--lr-text); border-radius: 12px; box-shadow: 0 6px 24px var(--lr-shadow); }
   .lm .leaflet-popup-content { margin: 12px 14px; font-family: var(--gh-font-body); font-size: 14px; line-height: 1.45; min-width: 200px; }
   .lm .leaflet-popup-scrolled { border: 0; }
+  /* category and status share the first line, saves a row on phones (Fausto 28.12.2026) */
+  .lm-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding-right: 16px; }
+  .lm-top .lm-st { margin-top: 0; }
   .lm-pk { font-size: 12px; color: var(--lr-muted); }
   .lm-pn { font-family: var(--gh-font-display); font-weight: 800; font-size: 17px; line-height: 1.15; margin: 2px 0 4px; }
   .lm-ps, .lm-pp ul { color: var(--lr-soft); }
