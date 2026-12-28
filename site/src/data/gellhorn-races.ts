@@ -24,7 +24,7 @@ export const GELLHORN_SERIES: GellhornSeries[] = [
       ['Full Loop', 2, 16, '$12,000', 'The raceway’s longest, most demanding route.'],
     ] as [string, number, number, string, string][],
     rent: [['Rentals', [car('progen-emerus', 'Progen Emerus'), car('pfister-comet-s2-cabrio', 'Pfister Comet S2'), car('piccia-furia', 'Piccia Furia')]]] as [string, { id: string; name: string }[]][] },
-  { name: 'Superbikes', tag: 'Superbike series', img: 'gellhorn-superbikes-paddock', alt: 'Three race-prepared rental motorcycles in racing liveries in the Gellhorn paddock, in GTA VI.',
+  { name: 'Superbikes', tag: 'Superbike series', img: 'gellhorn-superbikes-paddock', alt: 'Three race-prepared motorcycles in racing liveries in front of the sign-up tent in the Gellhorn paddock, in GTA VI.',
     stats: [['Buy-in from', '$800'], ['Rental from', '$600'], ['Rating', '700–999'], ['Win up to', '$12,000']] as [string, string][],
     note: 'Motorcycles only. The cheapest rental bike is the Nagasaki Carbon RS at $600, so a race starts at $1,400, buy-in included.',
     races: [
