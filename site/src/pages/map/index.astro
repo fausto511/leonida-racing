@@ -12,7 +12,7 @@
 import { existsSync } from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import data from '../../data/map-markers.generated.json';
-import { standoutPages, standoutOptions, standoutValues, standoutSell, vehicleOptions, carValues, COST_METRIC, COST_LABEL } from '../../data/vehicles';
+import { standoutPages, standoutOptions, standoutValues, standoutSell, vehicleOptions, carValues, typicalSellValue, COST_METRIC, COST_LABEL } from '../../data/vehicles';
 import { GELLHORN_SERIES } from '../../data/gellhorn-races';
 import { trackStats, lapTime, buildBoard } from '../../data/leaderboard';
 import { modShops } from '../../data/mod-shop-guide';
@@ -57,7 +57,7 @@ const SPAWN_NOTE: Record<string, [string, string][]> = {
   'vehicle-spawn-060': [['Where', 'South lot, trailer by a SCOOP container'], ['Spawn', 'Not always there, reload']],
   // Fausto 28.12.2026: regular cars with 2+ sources for the same spot, no standouts (Launch-Wissen Q141). Comet hardtop: he wants people to know how to get it.
   'lr-spawn-emerus-01': [['Where', 'In the same building as the Anarchist Dominator']],
-  'lr-spawn-elegy-starfish': [['Where', 'At a villa on Starfish Island'], ['Good to know', 'No tracker, so you can get it early']],
+  'lr-spawn-elegy-starfish': [['Where', 'At a villa on Starfish Island'], ['Good to know', 'You can get it early']],
   'lr-spawn-riata-gellhorn': [['Where', 'Across from the Kolt & Associates stash house'], ['Spawn', 'Not always there, reload']],
   'lr-spawn-deviant-trailer': [['Where', 'Trailer near Wasteland Off-Road'], ['How', 'Lower the trailer, get in and unhitch it'], ['Spawn', 'Not always there, reload']],
   'lr-spawn-sultan-trailer': [['Where', 'Car trailer east of Port Gellhorn'], ['How', 'Lower the ramp, get in and unhitch it']],
@@ -69,16 +69,26 @@ const SPAWN_NOTE: Record<string, [string, string][]> = {
 // Rating: stock value; left out where the car on the map is a different version than our recorded one.
 const NO_RATING = new Set(['lr-spawn-sultan-trailer']); // off-road version
 const costRow = (id: string): [string, string][] => { const c = (carValues(id) as any)[COST_METRIC]?.value; return c == null ? [] : [[COST_LABEL, money(Number(c))]]; };
+// One builder for every car popup (Fausto 28.12.2026: same rules everywhere, see REGELN.md "Karten-Popups").
+// Order: Tracker + Key Cloner, Cost to register, Sell value, Rating. Tracker line is always there: a missing value must not read as 'none' (Fausto 18.12.).
+// Any other value we have not recorded is left out.
+type CarFacts = { tracker?: string | null; kc?: boolean | null; unlocked?: boolean | null; reg?: number | null; sell?: number | null; road?: number | null; off?: number | null };
+function carRows(c: CarFacts): [string, string][] {
+  const kc = c.unlocked ? 'found unlocked' : c.kc == null ? 'Key Cloner unknown' : c.kc ? 'needs Key Cloner' : 'no Key Cloner';
+  const rows: [string, string][] = [['Tracker', c.tracker == null && c.kc == null && !c.unlocked ? 'Not checked yet' : `${c.tracker ?? 'Unknown'}, ${kc}`]];
+  if (c.reg != null) rows.push([COST_LABEL, money(c.reg)]);
+  if (c.sell != null) rows.push(['Sell value', money(c.sell)]);
+  const rate = [c.road != null ? `${Math.round(c.road)} road` : '', c.off != null ? `${Math.round(c.off)} off-road` : ''].filter(Boolean).join(' · ');
+  if (rate) rows.push(['Rating', rate]);
+  return rows;
+}
+const numOf = (vals: any, k: string): number | null => (vals?.[k]?.value == null ? null : Number(vals[k].value));
+// what we know about this one spot beats the model's value
+const SPOT_TRACKER: Record<string, string> = { 'lr-spawn-elegy-starfish': 'None' };
 function modelRows(id: string, ref: string): [string, string][] {
   const v = vehicleOptions.find((x) => x.id === id); if (!v) return [];
-  const road = (carValues(id) as any).rating_road?.value, rows: [string, string][] = [];
-  // tracker and Key Cloner share a line, both values stay (Fausto 28.12.2026)
-  const kc = v.keyCloner == null ? '' : v.keyCloner ? 'needs Key Cloner' : 'no Key Cloner';
-  if (v.tracker) rows.push(['Tracker', kc ? `${v.tracker}, ${kc}` : v.tracker]);
-  else if (kc) rows.push(['Key Cloner', v.keyCloner ? 'Needed' : 'Not needed']);
-  rows.push(...costRow(id));
-  if (road != null && !NO_RATING.has(ref)) rows.push(['Road rating', String(Math.round(Number(road)))]);
-  return rows;
+  const vals = carValues(id), rated = !NO_RATING.has(ref);
+  return carRows({ tracker: SPOT_TRACKER[ref] ?? v.tracker, kc: v.keyCloner, reg: numOf(vals, COST_METRIC), sell: typicalSellValue(id), road: rated ? numOf(vals, 'rating_road') : null, off: rated ? numOf(vals, 'rating_offroad') : null });
 }
 function spawnInfo(m: { vehicle_id: string; ref: string }): RaceInfo {
   return { k: 'Rare spawn', rows: [...(SPAWN_NOTE[m.ref] ?? []), ...modelRows(m.vehicle_id, m.ref)], links: m.vehicle_id ? [['Car page', `${base}cars/vehicles/${m.vehicle_id}/`]] : [] };
@@ -86,34 +96,34 @@ function spawnInfo(m: { vehicle_id: string; ref: string }): RaceInfo {
 // Abandoned cars you can take and restore (Fausto 28.12.2026: every spot with 2 sources goes on the map, positions partly from Open GTA 6 Map, he checks them in game later).
 // In the database: category 'spawn', subtype 'abandoned' (no migration needed); here they are a category of their own. Text per marker, keyed by source_ref.
 // Sources and open points: Gellhorn Labs/Launch-Wissen Q137-Q140. No 'restorable' promise per car until we tested it.
-const VARIES = "Not always there. If it's gone, come back later";
+const VARIES = 'Not always there, come back later';
 const ABANDONED: Record<string, [string, string][]> = {
-  'lr-abandoned-elegy-la-perle': [['Where', 'In a walled junk lot next to the highway in La Perle'], ['Heads-up', 'Color and missing parts can differ']],
-  'lr-abandoned-futo-tunnel': [['Where', 'In the graffiti tunnel under the highway'], ['Heads-up', VARIES]],
+  'lr-abandoned-elegy-la-perle': [['Where', 'In a walled junk lot next to the highway in La Perle'], ['Spawn', 'Color and missing parts can differ']],
+  'lr-abandoned-futo-tunnel': [['Where', 'In the graffiti tunnel under the highway'], ['Spawn', VARIES]],
   'lr-abandoned-primo-water-tower': [['Where', 'Near the water tower. Look for the shopping cart on the roof']],
   'lr-abandoned-cypher-slator': [['Where', 'At Slator Towing, a guarded chop shop'], ['Heads-up', 'Armed guards']],
-  'lr-abandoned-reclaimer-andys': [['Where', "In the grass at Andy's Auto Garage"], ['Heads-up', "It's not always the same car"]],
+  'lr-abandoned-reclaimer-andys': [['Where', "In the grass at Andy's Auto Garage"], ['Spawn', "It's not always the same car"]],
   'lr-abandoned-reclaimer-camp': [['Where', 'At a camp in the woods']],
   'lr-abandoned-bison-tunnel': [['Where', 'At the edge of the woods, just east of the train tunnel']],
   'lr-abandoned-bison-field': [['Where', 'In the tall grass behind a house']],
-  'lr-abandoned-dominator-65': [['Where', 'At an old farm'], ['Heads-up', VARIES]],
-  'lr-abandoned-rumpo': [['Where', "In the weeds between the Pay 'n' Spray and the drive-in"], ['Heads-up', 'Missing parts can differ']],
+  'lr-abandoned-dominator-65': [['Where', 'At an old farm'], ['Spawn', VARIES]],
+  'lr-abandoned-rumpo': [['Where', "In the weeds between the Pay 'n' Spray and the drive-in"], ['Spawn', 'Missing parts can differ']],
   'lr-abandoned-buccaneer-m7': [['Where', 'In the middle of the Nova Auto junkyard'], ['Heads-up', 'The M7 gang guards the yard']],
   'lr-abandoned-chino-la-perle': [['Where', 'On a dirt lane next to a broken school bus']],
   'lr-abandoned-lasso-watson-bay': [['Where', 'Under the balcony of a stilt house']],
   'lr-abandoned-emperor-southside': [['Where', 'In a dirt lot in Southside']],
   'lr-abandoned-stanier-shed': [['Where', 'Inside an open shed']],
   'lr-abandoned-montagne': [['Where', 'In the bushes north of the gold mine']],
-  'lr-abandoned-yosemite-island': [['Where', 'In the dunes on a small island'], ['Heads-up', 'You need a boat or a helicopter to get there']],
+  'lr-abandoned-yosemite-island': [['Where', 'In the dunes on a small island'], ['You need', 'A boat or a helicopter']],
   'lr-abandoned-patriot-airfield': [['Where', 'At the far end of the abandoned building at the old airfield']],
 };
 const isAbandoned = (m: { category: string; subtype: string }) => m.category === 'spawn' && m.subtype === 'abandoned';
 const COLLECT: Record<string, RaceInfo> = {
-  storage: { k: 'Self-storage', rows: [['What it is', 'Storage units in several sizes']], links: [] },
-  mural: { k: '1010 Mural · 5 in total', rows: [['Reward for all 5', '1010 Cheetah and the Southside Storage garage'], ['Note', 'Can be missed, do it early']], links: [] },
+  storage: { k: 'Self-storage', rows: [['Good to know', 'Storage units in several sizes']], links: [] },
+  mural: { k: '1010 Mural · 5 in total', rows: [['Reward', '1010 Cheetah and the Southside Storage garage'], ['Heads-up', 'Can be missed, do it early']], links: [] },
   ahol: { k: 'Ahol street art', rows: [['Reward', 'Diablo Roofing garage']], links: [] },
   noflusher: { k: 'No Flusher tag', rows: [['Reward', "Andrew Node's Thrax"], ['To unlock', 'Scan any 10 of the 15 tags']], links: [] },
-  playlist: { k: 'Unique playlist poster', rows: [['Why it matters', 'Adds a playlist to the car radio']], links: [] },
+  playlist: { k: 'Unique playlist poster', rows: [['Good to know', 'Adds a playlist to the car radio']], links: [] },
 };
 // Standout popups (Fausto 18.12.): what you need to know before you go and steal it. Our own recorded values only;
 // a value we have not recorded is left out (no 'TBA' rows in a small popup).
@@ -121,27 +131,18 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const sById = new Map(standoutOptions.map((s) => [s.id, s]));
 function standoutInfo(id: string): RaceInfo | null {
   const s = sById.get(id); if (!s) return null;
-  const sv: any = standoutValues[id] ?? {};
-  const val = (k: string) => (sv[k]?.value ?? null) == null ? null : Number(sv[k].value);
-  const reg = val(COST_METRIC), sell = standoutSell(id), road = val('rating_road'), off = val('rating_offroad');
-  const rows: [string, string][] = [];
-  // Tracker and Key Cloner always shown (Fausto 18.12.): a missing value must not read as 'none'. Values only with 2 sources.
-  rows.push(['Tracker', s.tracker ?? 'Not checked yet']);
-  rows.push(['Key Cloner', s.foundUnlocked ? 'Not needed, found unlocked' : s.keyCloner == null ? 'Not checked yet' : s.keyCloner ? 'Needed' : 'Not needed']);
-  if (reg != null) rows.push([COST_LABEL, money(reg)]);
-  if (sell != null) rows.push(['Sell value', money(sell)]);
-  if (road != null) rows.push(['Road rating', String(Math.round(road))]);
-  if (off != null) rows.push(['Off-road rating', String(Math.round(off))]);
+  const sv = standoutValues[id] ?? {};
+  const rows = carRows({ tracker: s.tracker, kc: s.keyCloner, unlocked: s.foundUnlocked, reg: numOf(sv, COST_METRIC), sell: standoutSell(id), road: numOf(sv, 'rating_road'), off: numOf(sv, 'rating_offroad') });
   return { k: s.set ? `Standout vehicle · ${s.set}` : 'Hidden variant · not a Standout', rows, links: [] };
 }
 // Hidden variants without a car page (Fausto 21.12.2026): popup text per marker, keyed by source_ref. Public wording, approve with Fausto.
 const HIDDEN_INFO: Record<string, [string, string][]> = {
-  'lr-whisler-elegy': [['Where', 'On the lift inside the shop'], ['Heads-up', "Not there every time, and getting it down is tricky"]],
-  'lr-paul-walker-penumbra': [['Where', 'In the double garage of a big villa off Neptune Circle, central Vespucci Island, one of the Rialto Islands'], ['How', 'Force the side door and open the shutter. That sets off an alarm, which you can turn off with the switch on the wall next to the shutter. Smash a window or use a Slim Jim, then hotwire it.'], ['Keep it', 'It does not come back once you take it, so wait until you meet Moses in Chapter 2 and register it. Registering changes the HAD YOU license plate.']],
+  'lr-whisler-elegy': [['Where', 'On the lift inside the shop'], ['Spawn', 'Not always there'], ['Heads-up', 'Getting it down is tricky']],
+  'lr-paul-walker-penumbra': [['Where', 'In the double garage of a big villa off Neptune Circle, central Vespucci Island, one of the Rialto Islands'], ['How', 'Force the side door and open the shutter. That sets off an alarm, which you can turn off with the switch on the wall next to the shutter. Smash a window or use a Slim Jim, then hotwire it.'], ['Good to know', 'It does not come back once you take it, so wait until you meet Moses in Chapter 2 and register it. Registering changes the HAD YOU license plate.']],
 };
 // Car meets with a known time (Fausto 23.12.2026, seen in hella-flush's video, approved). Text per marker, keyed by source_ref; meets without data get no block.
 const MEET_INFO: Record<string, [string, string][]> = {
-  'car-meet-003': [['When', '11 a.m. to 1 p.m. in-game time'], ['Not there?', 'Reload your autosave']],
+  'car-meet-003': [['When', '11 a.m. to 1 p.m. in-game time'], ['Spawn', 'Not always there, reload']],
 };
 // Popup photos (Fausto 28.12.2026): only where we have our own photo. The file check runs at build time, so a new photo shows up by itself.
 // Standouts without their own photo stay without one (never the base model). Wyman parts, story homes and the other race venues: none.
@@ -266,6 +267,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     { g: 'More places', items: [['meet', 'Car meet spots'], ['dealer', 'Showrooms'], ['stunt', 'Stunt jumps'], ['parking', 'Parking garages']] },
   ];
   const LABEL: Record<string, string> = {}; CATS.forEach((c) => c.items.forEach(([k, l]) => (LABEL[k] = l)));
+  const ONE: Record<string, string> = { race: 'Race', rental: 'Vehicle rental', home: 'Story home', garage: 'Garage', modshop: 'Mod shop', standout: 'Standout vehicle', hidden: 'Hidden variant' }; // popup head: one place, singular
   const on = new Set(['standout', 'hidden', 'abandoned', 'modshop', 'race', 'garage', 'home', 'storage', 'randy', 'moses', 'wyman', 'rental']); // default view (Fausto 28.12.2026): rare spawns, Vehicle services, More places and Unlocks start hidden
   const SMALL = new Set(['gas', 'ev', 'stunt', 'parking', 'wash', 'ahol', 'playlist']);
   const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -350,19 +352,19 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   let isMod = false;
   const act = () => '<div class="lm-act"><button type="button" data-share>Copy link</button><button type="button" data-rep>Position wrong?</button>' + (isMod ? '<button type="button" data-move>Move</button>' : '') + '</div>';
   function pop(o: Item, back = '') {
-    let h = `<div class="lm-pp" data-ref="${esc(o.ref)}">${back}<div class="lm-top"><span class="lm-pk">${esc(o.info?.k ?? LABEL[o.c])}${o.e ? ' · other reported spot' : ''}</span>`;
+    let h = `<div class="lm-pp" data-ref="${esc(o.ref)}">${back}<div class="lm-top"><span class="lm-pk">${esc(o.info?.k ?? ONE[o.c] ?? LABEL[o.c])}${o.e ? ' · other reported spot' : ''}</span>`;
     h += o.v ? '<span class="lm-st is-v">Verified</span>' : '<span class="lm-st">Unconfirmed</span>';
     if (owns(o)) h += `<span class="lm-own"> · ${o.c === 'garage' ? 'Your garage' : 'In your garage'}</span>`;
     else if (wishes(o)) h += '<span class="lm-wish"> · On your wishlist</span>';
     h += `</div><div class="lm-pn">${esc(o.name)}</div>`;
     if (o.photo) h += `<figure class="lm-ph"><img src="${o.photo[0]}" alt="${esc(o.name)}" width="640" height="360" decoding="async" />${o.photo[1] ? `<figcaption>${esc(o.photo[1])}</figcaption>` : ''}</figure>`;
     if (o.info) h += `<dl class="lm-dl">${o.info.rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
-    const links: [string, string][] = [...(o.link ? [['Open car page', o.link] as [string, string]] : []), ...(o.info?.links ?? [])];
+    const links: [string, string][] = [...(o.link ? [['Car page', o.link] as [string, string]] : []), ...(o.info?.links ?? [])];
     if (links.length) h += `<div class="lm-links">${links.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join('')}</div>`;
     return h + act() + '</div>';
   }
   // a popup never gets taller than the map (small phones): then its content scrolls
-  const popOpt = () => ({ maxWidth: 280, maxHeight: Math.max(260, map.getSize().y - 150), autoPanPaddingTopLeft: [8, 48] });
+  const popOpt = () => ({ maxWidth: 280, maxHeight: Math.max(260, map.getSize().y - 132), autoPanPaddingTopLeft: [8, 48] });
   const objs = items.map((o) => {
     const m = L.marker(pt(o.x, o.y), { title: o.name, keyboard: true, riseOnHover: true });
     m.bindPopup(() => pop(o), popOpt());
