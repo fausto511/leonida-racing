@@ -82,6 +82,7 @@ export function initLapAnalyzer() {
     e.preventDefault(); window.open(a.href, '_blank', 'noopener');
   });
 
+  lapIn.addEventListener('change', () => redraw?.());
   input.addEventListener('change', async () => {
     const f = input.files?.[0]; if (!f) return;
     picked = true;
@@ -91,7 +92,7 @@ export function initLapAnalyzer() {
       await new Promise<void>((res, rej) => { work.onloadedmetadata = () => res(); work.onerror = () => rej(new Error('format')); });
     } catch { setStatus('This video can’t be opened in your browser. Try an MP4 file.'); return; }
     // 720p is required (Fausto 17.12.2026): below that the countdown can't be read reliably and checkpoints go off
-    if (work.videoHeight < 700) { setStatus(`Your video is ${work.videoHeight}p. The Lap Analyzer needs 720p or higher. Save your clip at 720p or 1080p and pick that file.`); return; }
+    if (work.videoHeight < 700) { setStatus(`Your video is ${work.videoHeight}p. The Lap Analyzer needs 720p or higher. Use the original recording from your console, not a compressed copy.`); return; }
     const dur = work.duration; const t0 = performance.now();
     diag = { tool: 'lap-analyzer 2026-12-17', ua: navigator.userAgent, video: { w: work.videoWidth, h: work.videoHeight, dur, mb: Math.round(f.size / 1e5) / 10 } };
     (window as any).__laDebug = diag;
@@ -332,13 +333,12 @@ export function initLapAnalyzer() {
       if (finish !== null && (finish - sp[sp.length - 1] < 2.5 || finish - sp[sp.length - 1] > 6)) finish = null;
       if (finish === null) finish = finishTime(samples, off, sp[sp.length - 1]);
     }
-    const typed = parseLap(lapIn.value);
-    const lap = finish ?? typed;
     const startVideo = offsetAt(off, samples.find((s) => s.clk !== null)!.t) ?? 0;
     reading = false; prog.hidden = true;
-    Object.assign(diag, { finish, typed, splits: sp.map(r3), unsure: unsureCp, total: Math.round(performance.now() - t0) });
+    Object.assign(diag, { finish, typed: parseLap(lapIn.value), splits: sp.map(r3), unsure: unsureCp, total: Math.round(performance.now() - t0) });
     setStatus(`Done in ${Math.round((performance.now() - t0) / 1000)} s.`); diagBox.hidden = false;
-    redraw = () => render(sp, lap, finish, typed, [startVideo, ...cps], unsureCp); redraw();
+    // reads the typed lap time on every redraw, so it also works when entered after the analysis (Fausto 28.12.2026)
+    redraw = () => { const typed = parseLap(lapIn.value); render(sp, finish ?? typed, finish, typed, [startVideo, ...cps], unsureCp); }; redraw();
   });
 
   function render(sp: number[], lap: number | null, finish: number | null, typed: number | null, starts: number[], unsureCp: number[]) {
@@ -355,7 +355,7 @@ export function initLapAnalyzer() {
     const worst = [...rows].filter((r) => !unsureSec.has(r.n)).sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 3);
     const yt = (n: number) => `https://www.youtube.com/watch?v=${REF.youtubeId}&t=${Math.max(0, Math.floor(REF.videoStart[n - 1] - 1))}s`;
     const check = finish === null
-      ? (typed !== null ? `<p class="la-note">Finish not visible in the video, last sector uses the lap time you entered.</p>` : `<p class="la-note">Finish not visible in the video. Enter your lap time above to see the last sector.</p>`)
+      ? (typed !== null ? `<p class="la-note">We couldn’t read the finish time, so the last sector uses the lap time you entered.</p>` : `<p class="la-note">We couldn’t read the finish time. Enter your lap time above to see the last sector.</p>`)
       : typed === null ? `<p class="la-ok">Lap time read from your video: <strong>${fmt(finish)}</strong></p>`
       : Math.abs(typed - finish) < 0.0005 ? `<p class="la-ok">✓ Your video shows ${fmt(finish)}, the same as the lap time you entered.</p>`
       : `<p class="la-warn">Your video shows ${fmt(finish)}, but you entered ${fmt(typed)}.</p>`;
@@ -372,7 +372,7 @@ export function initLapAnalyzer() {
           <span class="la-s">You ${r.you.toFixed(3)} · Reference ${r.wr.toFixed(3)}</span>
           <span class="la-btns"><button type="button" class="btn la-jump" data-t="${r.start}">Watch your lap</button><a class="btn btn-ghost" href="${yt(r.n)}" target="_blank" rel="noopener">Watch the reference ↗</a></span></div>`).join('')}</div>` : ''}
       <div class="la-player-wrap" id="la-player-slot"></div>
-      <h2 class="lr-h2 lr-h2-s">All 26 sectors</h2>
+      <h2 class="lr-h2 lr-h2-s">Sector times</h2>
       <div class="la-table card"><table><thead><tr><th>Sector</th><th class="la-where">Where</th><th>Split</th><th>You</th><th>Ref.</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
     $('la-player-slot').appendChild(player); player.hidden = false;
     out.hidden = false;

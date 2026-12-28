@@ -1,18 +1,18 @@
 ---
 // Lap Analyzer (Fausto 08.12.2026): test page, noindex, out of the sitemap, no links until approved.
 // Compare a Gellhorn lap video with the reference lap (Fausto 23.12.2026, before: world record) sector by sector. Runs in the browser, nothing is uploaded.
-// COPY: all texts = Claude placeholders -> Codex (DEC-0088).
+// COPY: final 28.12.2026 (Codex review + Claude, Fausto, DEC-0212).
 import Base from '../../../layouts/Base.astro';
 import { LAP_ANALYZER_INDEXABLE, REFERENCE_LAPS, DEFAULT_REF, refTime } from '../../../data/lap-analyzer';
 const base = import.meta.env.BASE_URL;
 const REFS = Object.entries(REFERENCE_LAPS); const { open, season } = REFERENCE_LAPS;
-// Explainer + FAQ (Fausto 17.12.2026: more text for search; all copy = Claude placeholders -> Codex)
+// Explainer + FAQ (Fausto 17.12.2026: more text for search)
 const faq = [
-  { q: 'Is my video uploaded?', a: 'No. The analysis runs in your browser and your video never leaves your device. If something goes wrong, you can download a diagnosis file and send it to us. It only holds what the tool read from the HUD, not your video.' },
+  { q: 'Is my video uploaded?', a: 'No. The analysis runs in your browser and your video never leaves your device. If something goes wrong, you can download a diagnosis file and send it to us. It contains HUD readings and technical details about your browser and video file, but no video or images.' },
   { q: 'Does this submit my lap to the leaderboard?', a: `No. The Lap Analyzer is just for you. To get your time on the board, <a href="${base}time-attack/submit/">submit your lap</a>.` },
   { q: 'Why can’t it read my video?', a: 'Videos below 720p aren’t accepted. Otherwise, most often the race HUD is off or cut off, something covers the countdown or the race clock (a webcam overlay, for example), or the video doesn’t show one full lap from the start line to the finish.' },
   { q: 'Which lap does it compare mine with?', a: `You pick one of two. “Open rules” is ${refTime(open)} by ${open.driver} with nitro, removed parts and cutting. “Season rules” is ${refTime(season)} by ${season.driver} with no nitro, all parts on and no cutting, the rules from Season 2 on. Both were driven in the ${open.car}. They aren’t always the current records and can change at any time.` },
-  { q: 'Why enter my lap time?', a: 'It’s optional. If the finish isn’t in your video, the tool uses it for the last sector. If the finish is in the video, it checks that both times match.' },
+  { q: 'Why enter my lap time?', a: 'It’s optional. If the tool can’t read the finish time in your video, it uses yours for the last sector. Otherwise, it checks that both times match.' },
 ];
 const strip = (h: string) => h.replace(/<[^>]+>/g, '');
 const jsonLd = [
@@ -61,7 +61,7 @@ const jsonLd = [
       <p class="la-priv">Your video stays on your device. Nothing is uploaded. Keep this tab open while we read your lap.</p>
       <div class="la-prog" id="la-prog" hidden><span id="la-bar"></span></div>
       <p class="la-status" id="la-status" role="status" aria-live="polite"></p>
-      <p class="la-diag" id="la-diag" hidden><button type="button" id="la-diag-btn" class="btn btn-ghost">Download diagnosis file</button><span>Something wrong? Send us this file on Discord. It only holds what the tool read from the HUD, not your video.</span></p>
+      <p class="la-diag" id="la-diag" hidden><button type="button" id="la-diag-btn" class="btn btn-ghost">Download diagnosis file</button><span>Something wrong? Send us this file on Discord. It contains HUD readings and technical details about your browser and video file, but no video or images.</span></p>
     </div>
     <div id="la-out" class="la-out" hidden></div>
     <video id="la-player" class="la-player" controls playsinline hidden></video>
