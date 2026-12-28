@@ -1,7 +1,7 @@
 ---
 // How we measure — car data (Fausto 23.11.2026, DEC-0251). Only the vehicle data we read in the game;
 // Time Attack explains its laps on /time-attack/how-it-works/, Leonida Labs gets its own page later.
-// COPY STATUS: Claude placeholders 23.11.2026 -> Codex review (DEC-0088).
+// COPY STATUS: final 28.12.2026 (Codex review + Claude, Fausto, DEC-0212).
 import Base from '../../../layouts/Base.astro';
 const base = import.meta.env.BASE_URL;
 
@@ -18,7 +18,7 @@ const menu = [
 const rules = [
   { t: 'Stock first', c: 'We record a car in stock form before anything else. In the vehicle menu, a stock car’s bars end exactly at the white marks. If they don’t, we don’t use the values. Fully tuned values stay separate.' },
   { t: 'Standouts on their own', c: 'Standout cars can carry special parts. Their values never replace the regular model’s values; they get their own pages.' },
-  { t: 'Only what we can see', c: 'If a value isn’t clear on screen, we leave it out. A car without enough data stays unlisted until we have it.' },
+  { t: 'No guesses', c: 'If a value isn’t clear, we leave it out until it is.' },
   { t: 'Updated, not overwritten', c: 'When the game changes a value, the new one replaces the old one on the site. We keep the history.' },
 ];
 const jsonLd = [{
