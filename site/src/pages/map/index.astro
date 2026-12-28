@@ -541,7 +541,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     if (mk.error || !mk.data) { say(pp, 'Could not find this marker. Please try again later.', true); btn.disabled = false; return; }
     const { error } = await sb.from('map_marker_reports').insert({ marker_id: mk.data.id, reporter_driver_id: meId,
       reason: (f.elements.namedItem('r') as HTMLSelectElement).value, details: (f.elements.namedItem('d') as HTMLTextAreaElement).value.trim() });
-    if (error) { say(pp, /row-level security/i.test(error.message) ? 'You already have 5 open map reports. Please wait until a moderator has checked them.' : 'Sending failed. Please try again later.', true); btn.disabled = false; return; }
+    if (error) { say(pp, /row-level security/i.test(error.message) ? "We couldn't send your report. If you already have 5 open map reports, wait for a moderator to check them." : 'Sending failed. Please try again later.', true); btn.disabled = false; return; }
     f.querySelector('label')?.remove(); f.querySelector('textarea')?.remove(); f.querySelector('.lm-act')?.remove();
     say(pp, 'Thanks! A moderator will check this marker.');
   });
