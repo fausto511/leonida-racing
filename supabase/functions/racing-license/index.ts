@@ -214,7 +214,7 @@ async function renderForInteraction(p: { token: string; user: any; member?: any 
   } catch (e) {
     console.error("license render", e);
     await fetch(hook, { method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: "Your licence couldn't be printed right now. Please try again in a moment.", allowed_mentions: { parse: [] } }) });
+      body: JSON.stringify({ content: "Your license couldn't be printed right now. Please try again in a moment.", allowed_mentions: { parse: [] } }) });
     return { ok: false };
   }
 }

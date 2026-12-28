@@ -96,10 +96,10 @@ const GUILD_COMMANDS = [
       { type: 3, name: "message", description: "What do you want them to know?", required: true, max_length: 500 },
     ] },
   // Racing License (RS-0159): the number is the member number on this server, so official server only.
-  { name: "license", description: "Show your Leonida Racing Racing License", dm_permission: false },
+  { name: "license", description: "Show your Racing License", dm_permission: false },
   // Staff only (Manage Server; Discord hides it from everyone else, server admins can add roles under Integrations).
   { name: "license-for", description: "Show the Racing License of another member (staff)", dm_permission: false, default_member_permissions: "32",
-    options: [{ type: 6, name: "driver", description: "Whose licence?", required: true }] },
+    options: [{ type: 6, name: "driver", description: "Whose license?", required: true }] },
 ];
 
 // Classes for /leaderboard (same as vehicles.classes / the website's class chips).
@@ -171,7 +171,7 @@ const COMMANDS = [
     ] }] },
 ];
 // Bump whenever COMMANDS changes -> re-registered automatically after deploy.
-const COMMANDS_VERSION = "2026-12-21.2"; // /license on the official server (RS-0159)
+const COMMANDS_VERSION = "2026-12-28.1"; // /license wording (Codex review, Fausto 28.12.2026)
 
 // ---------- helpers ----------
 const hex = (h: string) => new Uint8Array(h.match(/.{1,2}/g)!.map((b) => parseInt(b, 16)));
@@ -540,7 +540,7 @@ async function cmdLeaderboard(i: any) {
   const buttons = row(linkButton("Full leaderboard", url), linkButton("Submit a lap", `${SITE}/time-attack/submit/`), addButton);
   const title = `Gellhorn leaderboard · ${scope}${verified ? " · video verified" : ""}`;
   if (!ranked.length) {
-    return { embeds: [{ author: { name: "Gellhorn International Raceway · PS5" }, title, url, color: ORANGE,
+    return { embeds: [{ author: { name: "Gellhorn International Raceway · PS5 + Xbox" }, title, url, color: ORANGE,
       description: `No ${verified ? "video-verified " : ""}times here yet. Be the first: submit a lap.`, footer: { text: "Leonida Racing · Time Attack" } }], components: [buttons] };
   }
   const me = await driverByDiscord(discordId(i));
@@ -555,7 +555,7 @@ async function cmdLeaderboard(i: any) {
   const lines = shown.map((r, n) => lbLine(r, n + 1, leader, !car, tags.get(r.driver_id), n === myRank));
   if (myRank >= LB_TOP) lines.push("…", lbLine(ranked[myRank], myRank + 1, leader, !car, tags.get(ranked[myRank].driver_id), true));
   const anyVerified = shown.some((r) => r.video_verified) || (myRank >= LB_TOP && ranked[myRank].video_verified);
-  return { embeds: [{ author: { name: "Gellhorn International Raceway · PS5" }, title, url, color: ORANGE, description: clip(lines.join("\n"), 4000),
+  return { embeds: [{ author: { name: "Gellhorn International Raceway · PS5 + Xbox" }, title, url, color: ORANGE, description: clip(lines.join("\n"), 4000),
     footer: { text: `${ranked.length} driver${ranked.length === 1 ? "" : "s"}${anyVerified ? " · ✅ = video checked" : ""} · PS5 + Xbox` } }], components: [buttons] };
 }
 // Public deferred reply (the leaderboard needs a few queries): answer within 3 s, fill in afterwards.
@@ -579,12 +579,12 @@ function cmdLicense(i: any, forOther = false) {
   let user = i.member?.user ?? i.user;
   let member = i.member;
   if (forOther) {
-    if (!canManage(i)) return ephemeral("Only staff can show another member's licence. Use /license for your own.");
+    if (!canManage(i)) return ephemeral("Only staff can show another member's license. Use /license for your own.");
     const id = String(i.data?.options?.find((o: any) => o.name === "driver")?.value ?? "");
     user = i.data?.resolved?.users?.[id];
     member = i.data?.resolved?.members?.[id];
     if (!user?.id || !member) return ephemeral("That member isn't on this server.");
-    if (user.bot) return ephemeral("Bots don't get a licence.");
+    if (user.bot) return ephemeral("Bots don't get a license.");
   }
   if (!user?.id) return ephemeral("This command only works on the Leonida Racing server.");
   bg(fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/racing-license`, {
@@ -639,7 +639,7 @@ async function cmdCompare(i: any) {
   });
   if (cars.length === 4) fields.push({ name: "\u200b", value: "\u200b", inline: true });
   const notes = [
-    best.size ? `Best lap = fastest community lap at Gellhorn (PS5) in that car.` : "",
+    best.size ? `Best lap = fastest community lap at Gellhorn in that car.` : "",
     same(cls) ? "" : "Different classes: they don't race each other on the leaderboard.",
     Object.values(tops).some((x) => x != null) ? "\u25B2 = best of these cars." : "",
     "Our verdict and more details are on the full comparison.",

@@ -3,18 +3,19 @@
 // mode 'person' = ICON status (My Account > Settings), mode 'crew' = verified crew (My Account > Crew,
 // crew leaders only). Proof: personal code in the channel/bio/crew description + link, or via Discord
 // (moderators check the Discord profile connections or talk to the person). Moderators decide in Hub > Requests.
-// COPY STATUS: all texts are Claude placeholders, Codex review pending.
+// COPY STATUS: person heading, intro, question and button approved (Codex review 26.12. + Claude, Fausto 28.12.2026, RS-0164);
+// the question is required for persons. All other texts are Claude placeholders, Codex review pending.
 interface Props { mode: 'person' | 'crew'; }
 const { mode } = Astro.props;
 const isPerson = mode === 'person';
 ---
 <section class="vr" id="vr" data-mode={mode} hidden>
-  <h2 class="lr-h2 lr-h2-s vr-h">{isPerson ? 'Verified user' : 'Verified crew'}</h2>
+  <h2 class="lr-h2 lr-h2-s vr-h">{isPerson ? 'Verified badge' : 'Verified crew'}</h2>
   <div class="vr-card">
     <p class="vr-lede">
       <span class="icon-tag" aria-hidden="true"></span>
       {isPerson
-        ? 'For well-known creators, hosts and insiders in GTA racing. A white badge next to your name shows we have confirmed it is really you. It is not a reward for activity.'
+        ? "The verified badge is for well-known creators, racers and event hosts in the GTA racing community. It shows that an account is really theirs and helps others spot fakes. Having a channel isn't enough on its own."
         : 'A white badge next to the crew name shows we have confirmed it is the original crew. Other crews cannot use the same name.'}
     </p>
 
@@ -36,10 +37,10 @@ const isPerson = mode === 'person';
       <label class="vr-field" id="vr-link-wrap">Proof link <small>required for the code option</small>
         <input type="url" name="link_url" maxlength="200" placeholder="https://www.youtube.com/@yourchannel/about" />
       </label>
-      <label class="vr-field">{isPerson ? 'Who are you in the scene?' : 'Who is behind the crew?'} <small>optional, max. 500 characters</small>
-        <textarea name="message" maxlength="500" rows="3"></textarea>
+      <label class="vr-field">{isPerson ? 'What are you known for? Add your channel, racing profile or community and explain how people know you.' : 'Who is behind the crew?'} <small>{isPerson ? 'required' : 'optional'}, max. 500 characters</small>
+        <textarea name="message" maxlength="500" rows="3" required={isPerson}></textarea>
       </label>
-      <div class="vr-acts"><button type="submit" class="btn btn-s" id="vr-send">Send request</button></div>
+      <div class="vr-acts"><button type="submit" class="btn btn-s" id="vr-send">{isPerson ? 'Request the badge' : 'Send request'}</button></div>
       <p id="vr-msg" class="vr-msg" role="status"></p>
     </form>
   </div>
@@ -154,6 +155,7 @@ const isPerson = mode === 'person';
       const link = String(fd.get('link_url') ?? '').trim();
       const message = String(fd.get('message') ?? '').trim();
       if (method === 'code' && !/^https:\/\//.test(link)) { say('Add the link (starting with https://) where we can see your code.', true); return; }
+      if (mode === 'person' && !message) { say('Tell us what you are known for.', true); return; }
       const crewId = mode === 'crew' ? String(fd.get('crew_id') ?? '') : null;
       if (mode === 'crew' && !crewId) { say('Choose the crew.', true); return; }
       const btn = document.getElementById('vr-send') as HTMLButtonElement; btn.disabled = true;

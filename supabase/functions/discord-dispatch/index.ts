@@ -629,7 +629,7 @@ async function driverOfMonth() {
     const r = await discord("POST", `/channels/${f.channel_id}/messages`, {
       allowed_mentions: mention ? { users: [w.discord_user_id] } : { parse: [] },
       embeds: [{ author: { name: "Gellhorn International Raceway" }, title: `Driver of the Month · ${label}`, url: TRACK_URL, color: ORANGE,
-        description: clip([`${who} set video-verified laps in **${win.cars} different cars** this month. Congratulations!`, ...(others.length ? ["", ...others] : [])].join("\n"), 4000),
+        description: clip([`${who} submitted video-verified laps in **${win.cars} different cars** in ${label}. Congratulations!`, ...(others.length ? ["", ...others] : [])].join("\n"), 4000),
         footer: { text: "Leonida Racing · most different cars with video-verified laps in a month" } }],
       components: [row(linkButton("All times", TRACK_URL), linkButton("Add to your server", INVITE))],
     });

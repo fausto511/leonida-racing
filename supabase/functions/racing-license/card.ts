@@ -229,7 +229,7 @@ export function licenseSvg(d: CardData): string {
  <rect y="${H - 88}" width="${W}" height="88" fill="${C.bg}"/>
  ${bc.svg}
  <text x="${bc.end + 28}" y="${H - 50}" font-family="LR Display" font-weight="800" font-size="26" fill="${C.text}" letter-spacing="1">leonidaracing.com</text>
- <text x="${bc.end + 28}" y="${H - 26}" font-family="LR Text" font-weight="600" font-size="12" fill="${C.muted}" letter-spacing="1">Fictional community licence · not a real driving licence</text>
+ <text x="${bc.end + 28}" y="${H - 26}" font-family="LR Text" font-weight="600" font-size="12" fill="${C.muted}" letter-spacing="1">Fictional community license · not a real driving license</text>
  <text x="${W - 52}" y="${H - 38}" text-anchor="end" font-family="LR Display" font-weight="800" font-size="22" fill="${C.pink}" letter-spacing="2">${d.num}</text>
  <text x="0" y="${H - 92}" font-family="LR Text" font-weight="600" font-size="6.5" fill="${C.bg}" fill-opacity=".35" letter-spacing=".5">${micro}</text>
 </g>
