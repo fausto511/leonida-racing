@@ -52,11 +52,19 @@ const HOMES: Record<string, string> = { 'safehouse-001': 'Chapter 1, until the f
 // Rare spawns of regular cars (Fausto 23.12.): off by default, mainly reached from a car page via /map/?m=<ref>.
 const SPAWN_NOTE: Record<string, [string, string][]> = {
   'vehicle-spawn-060': [['Where', 'On a car trailer next to a SCOOP container, south lot'], ['Spawn', 'Not always there: save and reload until it shows up']],
+  // Fausto 28.12.2026: regular cars with 2+ sources for the same spot, no standouts (Launch-Wissen Q141). Comet hardtop: he wants people to know how to get it.
+  'lr-spawn-elegy-starfish': [['Where', 'At a villa on Starfish Island'], ['Good to know', 'No tracker, so you can get it early']],
+  'lr-spawn-riata-gellhorn': [['Where', 'Across from the Kolt & Associates stash house'], ['Spawn', 'Not always there: save and reload until it shows up']],
+  'lr-spawn-deviant-trailer': [['Where', 'On a trailer near Wasteland Off-Road'], ['How', 'Lower the trailer, get in and unhitch it'], ['Spawn', 'Not always there: save and reload until it shows up']],
+  'lr-spawn-sultan-trailer': [['Where', 'On a car trailer east of Port Gellhorn'], ['How', 'Lower the ramp, get in and unhitch it']],
+  'lr-spawn-sentinel-85': [['Where', 'Inside the Übermacht showroom']],
+  'lr-spawn-cypher-dealer': [['Where', 'Around the Übermacht showroom'], ['Spawn', 'Not always there']],
+  'lr-spawn-comet-s2-hardtop': [['Where', 'In the paddock at Gellhorn Raceway'], ['To unlock', 'Unlock the Supercars races first'], ['How', "The doors stay locked. Wait for one with the roof down, or save and reload. Climb on top, get in from above and use the Key Cloner."], ['Heads-up', 'This may not be intended, so an update could stop it']],
 };
 function spawnInfo(m: { vehicle_id: string; ref: string }): RaceInfo {
   return { k: 'Rare spawn', rows: SPAWN_NOTE[m.ref] ?? [], links: m.vehicle_id ? [['Car page', `${base}cars/vehicles/${m.vehicle_id}/`]] : [] };
 }
-// Abandoned cars you can take and restore (Fausto 28.12.2026: every spot with 2 sources goes on the map, he checks them in game later).
+// Abandoned cars you can take and restore (Fausto 28.12.2026: every spot with 2 sources goes on the map, positions partly from Open GTA 6 Map, he checks them in game later).
 // In the database: category 'spawn', subtype 'abandoned' (no migration needed); here they are a category of their own. Text per marker, keyed by source_ref.
 // Sources and open points: Gellhorn Labs/Launch-Wissen Q137-Q140. No 'restorable' promise per car until we tested it.
 const VARIES = "Not always there. If it's gone, come back later";
@@ -71,6 +79,14 @@ const ABANDONED: Record<string, [string, string][]> = {
   'lr-abandoned-bison-field': [['Where', 'In the tall grass behind a house']],
   'lr-abandoned-dominator-65': [['Where', 'At an old farm'], ['Heads-up', VARIES]],
   'lr-abandoned-rumpo': [['Where', "In the weeds between the Pay 'n' Spray and the drive-in"], ['Heads-up', 'Missing parts can differ']],
+  'lr-abandoned-buccaneer-m7': [['Where', 'In the middle of the Nova Auto junkyard'], ['Heads-up', 'The M7 gang guards the yard']],
+  'lr-abandoned-chino-la-perle': [['Where', 'On a dirt lane next to a broken school bus']],
+  'lr-abandoned-lasso-watson-bay': [['Where', 'Under the balcony of a stilt house']],
+  'lr-abandoned-emperor-southside': [['Where', 'In a dirt lot in Southside']],
+  'lr-abandoned-stanier-shed': [['Where', 'Inside an open shed']],
+  'lr-abandoned-montagne': [['Where', 'In the bushes north of the gold mine']],
+  'lr-abandoned-yosemite-island': [['Where', 'In the dunes on a small island'], ['Heads-up', 'You need a boat or a helicopter to get there']],
+  'lr-abandoned-patriot-airfield': [['Where', 'At the far end of the abandoned building at the old airfield']],
 };
 const isAbandoned = (m: { category: string; subtype: string }) => m.category === 'spawn' && m.subtype === 'abandoned';
 const COLLECT: Record<string, RaceInfo> = {
