@@ -24,7 +24,7 @@ function trackMap(marked: number[]): string {
     <line class="la-map-s" x1="${START_LINE.x1}" y1="${START_LINE.y1}" x2="${START_LINE.x2}" y2="${START_LINE.y2}" />
     ${marked.map((n) => `<polyline class="la-map-m" points="${line(n)}" />`).join('')}
     ${marked.map((n, i) => { const [x, y] = GELLHORN_SECTORS[n - 1].mid; return `<circle cx="${x}" cy="${y}" r="28" /><text x="${x}" y="${y}" dy=".36em">${i + 1}</text>`; }).join('')}
-  </svg><p class="la-map-n">Don’t know the corners? <a href="${import.meta.env.BASE_URL}guide/gellhorn-motorsports-park/#corners">See all eight in the Gellhorn guide</a></p></div>`;
+  </svg><p class="la-map-n">Don’t know the corners? <a href="${import.meta.env.BASE_URL}guide/gellhorn-motorsports-park/#corners" class="lr-noext" target="_blank" rel="noopener">See all eight in the Gellhorn guide</a></p></div>`;
 }
 
 export function initLapAnalyzer() {
@@ -71,8 +71,20 @@ export function initLapAnalyzer() {
     work.addEventListener('seeked', done); work.currentTime = t;
   }); };
 
+  // Once a video is picked, links open in a new tab: the result only lives on this page, leaving it means
+  // reading the whole video again (Fausto 28.12.2026). Links to a spot on this page and downloads stay as they are.
+  let picked = false;
+  document.addEventListener('click', (e) => {
+    if (!picked || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || !/^https?:$/.test(a.protocol)) return;
+    if (a.hash && a.origin === location.origin && a.pathname === location.pathname) return;
+    e.preventDefault(); window.open(a.href, '_blank', 'noopener');
+  });
+
   input.addEventListener('change', async () => {
     const f = input.files?.[0]; if (!f) return;
+    picked = true;
     out.hidden = true; out.innerHTML = ''; diagBox.hidden = true; redraw = null;
     const url = URL.createObjectURL(f); work.src = url; player.src = url;
     try {
