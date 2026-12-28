@@ -172,9 +172,9 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const CATS: { g: string; items: [string, string][] }[] = [
     // Groups (Fausto 18.12.): Core = what drivers need, More places = car-related but less relevant
     { g: 'Core', items: [['standout', 'Standout vehicles'], ['hidden', 'Hidden variants'], ['abandoned', 'Abandoned cars'], ['spawn', 'Rare spawns'], ['modshop', 'Mod shops'], ['race', 'Races'], ['garage', 'Garages'], ['home', 'Story homes'], ['storage', 'Big House Storage'], ['wyman', 'Wyman parts'], ['request', 'Vehicle requests'], ['rental', 'Vehicle rental']] },
+    { g: 'Unlocks', items: [['mural', '1010 murals'], ['noflusher', 'No Flusher tags'], ['ahol', 'Ahol street art'], ['playlist', 'Unique playlists']] },
     { g: 'Vehicle services', items: [['spray', "Pay 'n' Spray"], ['gas', 'Gas stations'], ['wash', 'Car washes'], ['ev', 'EV chargers']] },
     { g: 'More places', items: [['meet', 'Car meet spots'], ['dealer', 'Showrooms'], ['stunt', 'Stunt jumps'], ['parking', 'Parking garages']] },
-    { g: 'Unlocks', items: [['mural', '1010 murals'], ['noflusher', 'No Flusher tags'], ['ahol', 'Ahol street art'], ['playlist', 'Unique playlists']] },
   ];
   const LABEL: Record<string, string> = {}; CATS.forEach((c) => c.items.forEach(([k, l]) => (LABEL[k] = l)));
   const on = new Set(['standout', 'hidden', 'abandoned', 'modshop', 'race', 'garage', 'home', 'storage', 'wyman', 'request', 'rental']); // default view (Fausto 28.12.2026): rare spawns, Vehicle services, More places and Unlocks start hidden
