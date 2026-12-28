@@ -24,7 +24,7 @@ function trackMap(marked: number[]): string {
     <line class="la-map-s" x1="${START_LINE.x1}" y1="${START_LINE.y1}" x2="${START_LINE.x2}" y2="${START_LINE.y2}" />
     ${marked.map((n) => `<polyline class="la-map-m" points="${line(n)}" />`).join('')}
     ${marked.map((n, i) => { const [x, y] = GELLHORN_SECTORS[n - 1].mid; return `<circle cx="${x}" cy="${y}" r="28" /><text x="${x}" y="${y}" dy=".36em">${i + 1}</text>`; }).join('')}
-  </svg></div>`;
+  </svg><p class="la-map-n">Don’t know the corners? <a href="${import.meta.env.BASE_URL}guide/gellhorn-motorsports-park/#corners">See all eight in the Gellhorn guide</a></p></div>`;
 }
 
 export function initLapAnalyzer() {
