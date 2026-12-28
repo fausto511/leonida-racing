@@ -8,8 +8,9 @@ import { SITE_NAME } from '../../../data/site';
 import { VENUES, TRIALS, RACE_COUNT } from '../../../data/race-venues';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-23';
-const updatedLabel = 'December 22, 2026';
+const PUBLISHED = '2026-12-22';
+const UPDATED = '2026-12-28';
+const updatedLabel = 'December 28, 2026';
 const path = 'guide/races/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = `GTA 6 Race Locations: All ${RACE_COUNT} Races on the Map`;
@@ -23,12 +24,12 @@ const count = (v: (typeof VENUES)[number]) => v.groups.reduce((n, g) => n + g.ra
 const facts: [string, string][] = [
   ['Race venues', String(VENUES.length)],
   ['Races', String(RACE_COUNT)],
-  ['Solo trials', String(TRIALS.length)],
+  ['Solo challenges', String(TRIALS.length)],
   ['Only real race track', 'Gellhorn'],
 ];
 
 const faq: { q: string; a: string }[] = [
-  { q: 'How many races are there in GTA 6?', a: `We count ${RACE_COUNT} races for cars and motorcycles at ${VENUES.length} venues, plus ${TRIALS.length} solo trials you drive alone against the clock. Gellhorn International Raceway has the most with 11 races.` },
+  { q: 'How many races are there in GTA 6?', a: `We count ${RACE_COUNT} races for cars and motorcycles at ${VENUES.length} venues, plus ${TRIALS.length} solo challenges, including time trials and stunt runs. Gellhorn International Raceway has the most with 11 races.` },
   { q: 'Where is the race track in GTA 6?', a: 'Gellhorn International Raceway is south of Port Gellhorn in Kelly County. It is the only real road course in the game. The other venues are ovals, dirt tracks, street races and off-road routes.' },
   { q: 'Can you race your own car in GTA 6?', a: 'Yes, at most venues, as long as its rating fits the race. Gellhorn also rents race cars. Ambrosia Raceway Park only lets you race its rental cars.' },
   { q: 'Is there a go-kart track in GTA 6?', a: "There is one, Hot Skids Go-Karting near Frontier Adventure Golf, but you can't race there yet. It's still a construction site and there are no karts in the game." },
@@ -37,7 +38,7 @@ const faq: { q: string; a: string }[] = [
 const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url: pageUrl, mainEntityOfPage: pageUrl,
-    datePublished: `${UPDATED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
+    datePublished: `${PUBLISHED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
     image: new URL(gimg(heroKey, 1920), Astro.site).href,
     about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -73,7 +74,7 @@ const jsonLd = [
     </div>
     <nav class="dr-toc" aria-label="On this page">
       {VENUES.map((v) => <a class="chip" href={`#${v.id}`}>{v.name}</a>)}
-      <a class="chip" href="#trials">Solo trials</a>
+      <a class="chip" href="#trials">Solo challenges</a>
     </nav>
   </section>
 
@@ -105,10 +106,10 @@ const jsonLd = [
   ))}
 
   <section class="wrap gp-sec" id="trials">
-    <p class="eyebrow">Against the clock</p>
-    <h2 class="lr-h2 display">Solo trials</h2>
-    <p class="gp-intro">Trials you drive alone, no other cars on track. The Gellhorn Raceway Trial is the one we run Time Attack on.</p>
-    <div class="rv-table rv-trials" role="table" aria-label="Solo trials">
+    <p class="eyebrow">Time trials and stunt runs</p>
+    <h2 class="lr-h2 display">Solo challenges</h2>
+    <p class="gp-intro">Drive alone against the clock or score points in a stunt run. The Gellhorn Raceway Trial is the one we run Time Attack on.</p>
+    <div class="rv-table rv-trials" role="table" aria-label="Solo challenges">
       <div class="rv-row rv-head" role="row"><span role="columnheader">Trial</span><span role="columnheader">Venue</span><span role="columnheader">Type</span><span role="columnheader"><span class="sr">Links</span></span></div>
       {TRIALS.map((t) => (
         <div class="rv-row" role="row">

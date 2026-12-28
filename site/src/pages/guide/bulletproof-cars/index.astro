@@ -11,12 +11,11 @@ import { SITE_NAME } from '../../../data/site';
 import { standoutCarById, standoutOptions, carPath, carValues, COST_METRIC } from '../../../data/vehicles';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-22';
-const updatedLabel = 'December 22, 2026';
+const PUBLISHED = '2026-12-22';
+const UPDATED = '2026-12-28';
+const updatedLabel = 'December 28, 2026';
 const path = 'guide/bulletproof-cars/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
-const title = 'GTA 6 Bulletproof Cars: All 4 and Where to Find Them';
-const description = 'The 4 bulletproof cars in GTA 6 compared: which windows and tires stop bullets, the weak spots, where to find each one and what it costs to register.';
 
 type Car = { id: string; mapRef: string; windows: string; tires: string; weak: string; text: string };
 const CARS: Car[] = [
@@ -29,6 +28,10 @@ const CARS: Car[] = [
   { id: 'tsunami-zorrusso', mapRef: 'standout-vehicle-068', windows: 'No', tires: 'Bulletproof', weak: 'Everything but the tires',
     text: "Only its tires are bulletproof: gunfire can't pop them and spike strips barely hurt them. The windows and body give no protection, so it still goes down fast under fire." },
 ];
+// The number comes from the list above, never typed by hand (Fausto 28.12.2026)
+const title = `GTA 6 Bulletproof Cars: All ${CARS.length} and Where to Find Them`;
+const description = `The ${CARS.length} bulletproof cars in GTA 6 compared: which windows and tires stop bullets, the weak spots, where to find each one and what it costs to register.`;
+const countWord = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][CARS.length] ?? String(CARS.length);
 const rows = CARS.map((c) => {
   const car = standoutCarById[c.id];
   const opt = standoutOptions.find((s) => s.id === c.id);
@@ -40,13 +43,13 @@ const money = (n: number | null) => (n == null ? '–' : `$${Number(n).toLocaleS
 const faq: { q: string; a: string }[] = [
   { q: 'What is the best bulletproof car in GTA 6?', a: 'The Emancipator Stallion. Its windows, tires and even the engine stand up to gunfire, and only the soft top lets shots through from above and behind. It sits in a garage near Ambrosia that opens with the code 120113 and costs $10,650 to register.' },
   { q: 'Which cars have bulletproof tires in GTA 6?', a: "The Emancipator Stallion, Bourbon Windsor and Tsunami Zorrusso. On the Devil's Rope Gauntlet the tires are disputed, so don't count on them." },
-  { q: 'Does tuning remove bulletproofing?', a: 'Full body kits remove the bulletproofing for good, so leave the body as it comes if you want the protection.' },
+  { q: 'Does tuning remove bulletproofing?', a: 'Full Kits remove the bulletproofing for good. Wheel kits and window changes can also remove protection, so keep the original parts if you want to preserve it.' },
 ];
 
 const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url: pageUrl, mainEntityOfPage: pageUrl,
-    datePublished: `${UPDATED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
+    datePublished: `${PUBLISHED}T12:00:00Z`, dateModified: `${UPDATED}T12:00:00Z`, author: org, publisher: org,
     about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] } },
   { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Bulletproof cars in GTA 6', itemListOrder: 'https://schema.org/ItemListOrderDescending',
     itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.car!.model, url: new URL(r.href, Astro.site).href })) },
@@ -64,7 +67,7 @@ const jsonLd = [
     <nav class="gp-crumbs" aria-label="Breadcrumb"><a href={`${base}guide/`}>Guide</a><span aria-hidden="true">/</span><span>Bulletproof cars</span></nav>
     <p class="eyebrow">GTA VI Guide</p>
     <h1 class="display">GTA 6 Bulletproof Cars</h1>
-    <p class="gp-lead">Four cars in GTA 6 come with bulletproofing. None of them is armored all round, and each has its own weak spot.</p>
+    <p class="gp-lead">{countWord} cars in GTA 6 come with bulletproofing. None of them is armored all round, and each has its own weak spot.</p>
     <p class="gp-intro">Here is what stops bullets on each one, where it gives way, where to find it and what it costs to register. Ranked from best to least protected.</p>
 
     <div class="rv-table bp-table" role="table" aria-label="Bulletproof cars compared">
@@ -79,7 +82,7 @@ const jsonLd = [
         </div>
       ))}
     </div>
-    <p class="gp-small bp-note"><b>Skip full body kits:</b> they remove the bulletproofing for good. · Updated <time datetime={UPDATED}>{updatedLabel}</time></p>
+    <p class="gp-small bp-note"><b>Skip Full Kits:</b> they remove the bulletproofing for good. Wheel kits and window changes can also remove protection. · Updated <time datetime={UPDATED}>{updatedLabel}</time></p>
   </section>
 
   {rows.map((r, i) => (
