@@ -76,10 +76,33 @@ const SPAWN_NOTE: Record<string, [string, string][]> = {
   'lr-spawn-comet-s2-ocean-view': [['Where', 'Parking spots across the street from the Ocean View bars, Ocean Beach'], ['Spawn', 'Usually several there']],
   'lr-spawn-vitello-ocean-view': [['Where', 'Parking spots in front of the Ocean View Rooftop and Poolside Bars, Ocean Beach'], ['Spawn', 'Not always there']],
   'lr-spawn-comet-s2-hardtop': [['Where', 'Gellhorn Raceway paddock'], ['To unlock', 'Supercars races'], ['How', 'Reload until the roof is down, then climb in from above'], ['Heads-up', 'An update could stop this']],
+  // Fausto 29.12.2026: one spot per regular car. Open GTA 6 Map points that a second map shows within 25 m, not checked in game yet (outputs/FUNDORTE-Serienautos-Abgleich-2026-12-29.md).
+  'vehicle-spawn-306': [['Where', 'In a driveway in Little Cuba']],
+  'vehicle-spawn-054': [['Where', 'By a sign near the bridge, Buckskin Swamp']],
+  'vehicle-spawn-651': [['Where', 'Inside a building by Ride & Glide, Salton']],
+  'vehicle-spawn-459': [['Where', 'Near the Ulfsstadr Viking Settlement sign, Kelly County']],
+  'vehicle-spawn-493': [['Where', 'Near Mount Waffles, Kelly County'], ['Good to know', 'Missing some body panels']],
+  'vehicle-spawn-609': [['Where', 'Behind a mansion gate, Catalan Key']],
+  'vehicle-spawn-138': [['Where', 'Sabal Circle, Starfish Island']],
+  'vehicle-spawn-218': [['Where', 'In a garage in Moreau'], ['How', 'Get in through the roof, then open the garage from inside']],
+  'vehicle-spawn-139': [['Where', 'In a garage on Arancia Court, Catalan Island']],
+  'vehicle-spawn-135': [['Where', 'Port Gellhorn']],
+  'vehicle-spawn-084': [['Where', 'In a gated mansion driveway, Rialto Islands']],
+  'vehicle-spawn-008': [['Where', 'Port Gellhorn']],
+  'vehicle-spawn-401': [['Where', 'Parking lot at Lewis’s Used Cars, Ambrosia']],
+  'vehicle-spawn-458': [['Where', 'Near Turn 13, Gellhorn International Raceway'], ['Good to know', 'Stripped car']],
+  'vehicle-spawn-294': [['Where', 'In a guarded garage, Gloriana Key']],
+  'vehicle-spawn-157': [['Where', 'In a garage on Mamey Circle, Waning Sands']],
+  'vehicle-spawn-141': [['Where', 'By The Bloom Farm, Mariana County']],
+  'vehicle-spawn-154': [['Where', 'Near Old Fort Road Bridge, Mariana County']],
+  'vehicle-spawn-315': [['Where', 'Maroon Key']],
+  'vehicle-spawn-287': [['Where', 'Outside the hangar at Sherwin Boatworks, Southwind']],
+  'vehicle-spawn-446': [['Where', 'Next to Tactical Outlet Guns, Belville']],
+  'vehicle-spawn-381': [['Where', 'Near Donnie’s Auto Repair, Watson Bay']],
 };
 // Facts of the regular model (Fausto 28.12.2026): only what we have recorded, a missing value stays out.
 // Rating: stock value; left out where the car on the map is a different version than our recorded one.
-const NO_RATING = new Set(['lr-spawn-sultan-trailer']); // off-road version
+const NO_RATING = new Set(['lr-spawn-sultan-trailer', 'vehicle-spawn-459', 'vehicle-spawn-493', 'vehicle-spawn-458']); // off-road version, off-road tires, stripped cars
 const costRow = (id: string): [string, string][] => { const c = (carValues(id) as any)[COST_METRIC]?.value; return c == null ? [] : [[COST_LABEL, money(Number(c))]]; };
 // One builder for every car popup (Fausto 28.12.2026: same rules everywhere, see REGELN.md "Karten-Popups").
 // Order: Tracker + Key Cloner, Cost to register, Sell value, Rating. Tracker line is always there: a missing value must not read as 'none' (Fausto 18.12.).
