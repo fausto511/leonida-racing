@@ -69,8 +69,8 @@ const SPAWN_NOTE: Record<string, [string, string][]> = {
   'lr-spawn-rsx-ajax-gym': [['Where', 'In front of the Ajax Gym, Vice Beach'], ['Spawn', 'Not always there']],
   'lr-spawn-furia-ajax-gym': [['Where', 'In front of the Ajax Gym, Vice Beach'], ['Spawn', 'Not always there']],
   'lr-spawn-furia-ocean-view': [['Where', 'Parking spots in front of the Ocean View Rooftop and Poolside Bars, Ocean Beach'], ['Spawn', 'Not always there']],
-  'lr-spawn-growler-ocean-view': [['Where', 'Parking spots across the street from the Ocean View bars, Ocean Beach'], ['Spawn', 'Seen twice, several at once']],
-  'lr-spawn-comet-s2-ocean-view': [['Where', 'Parking spots across the street from the Ocean View bars, Ocean Beach'], ['Spawn', 'Seen twice, several at once']],
+  'lr-spawn-growler-ocean-view': [['Where', 'Parking spots across the street from the Ocean View bars, Ocean Beach'], ['Spawn', 'Usually several there']],
+  'lr-spawn-comet-s2-ocean-view': [['Where', 'Parking spots across the street from the Ocean View bars, Ocean Beach'], ['Spawn', 'Usually several there']],
   'lr-spawn-vitello-ocean-view': [['Where', 'Parking spots in front of the Ocean View Rooftop and Poolside Bars, Ocean Beach'], ['Spawn', 'Not always there']],
   'lr-spawn-comet-s2-hardtop': [['Where', 'Gellhorn Raceway paddock'], ['To unlock', 'Supercars races'], ['How', 'Reload until the roof is down, then climb in from above'], ['Heads-up', 'An update could stop this']],
 };
@@ -100,7 +100,7 @@ function modelRows(id: string, ref: string): [string, string][] {
   return carRows({ tracker: SPOT_TRACKER[ref] ?? v.tracker, kc: v.keyCloner, reg: numOf(vals, COST_METRIC), sell: typicalSellValue(id), road: rated ? numOf(vals, 'rating_road') : null, off: rated ? numOf(vals, 'rating_offroad') : null });
 }
 function spawnInfo(m: { vehicle_id: string; ref: string }): RaceInfo {
-  return { k: 'Rare spawn', rows: [...(SPAWN_NOTE[m.ref] ?? []), ...modelRows(m.vehicle_id, m.ref)], links: m.vehicle_id ? [['Car page', `${base}cars/vehicles/${m.vehicle_id}/`]] : [] };
+  return { k: 'Car spawn', rows: [...(SPAWN_NOTE[m.ref] ?? []), ...modelRows(m.vehicle_id, m.ref)], links: m.vehicle_id ? [['Car page', `${base}cars/vehicles/${m.vehicle_id}/`]] : [] };
 }
 // Abandoned cars you can take and restore (Fausto 28.12.2026: every spot with 2 sources goes on the map, positions partly from Open GTA 6 Map, he checks them in game later).
 // In the database: category 'spawn', subtype 'abandoned' (no migration needed); here they are a category of their own. Text per marker, keyed by source_ref.
@@ -270,7 +270,7 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
   const { markers: RAW, icons: I, filled: F } = JSON.parse(document.getElementById('lm-data')!.textContent!) as { markers: Row[]; icons: Record<string, string>; filled: Record<string, string> };
   const CATS: { g: string; items: [string, string][] }[] = [
     // Groups (Fausto 18.12.): Core = what drivers need, More places = car-related but less relevant
-    { g: 'Core', items: [['standout', 'Standout vehicles'], ['hidden', 'Hidden variants'], ['abandoned', 'Abandoned cars'], ['spawn', 'Rare spawns'], ['modshop', 'Mod shops'], ['race', 'Races'], ['garage', 'Garages'], ['home', 'Story homes'], ['storage', 'Big House Storage'], ['randy', 'Randy’s requests'], ['moses', 'Moses’ requests'], ['wyman', 'Wyman’s wrecks'], ['rental', 'Vehicle rental']] },
+    { g: 'Core', items: [['standout', 'Standout vehicles'], ['hidden', 'Hidden variants'], ['abandoned', 'Abandoned cars'], ['spawn', 'Car spawns'], ['modshop', 'Mod shops'], ['race', 'Races'], ['garage', 'Garages'], ['home', 'Story homes'], ['storage', 'Big House Storage'], ['randy', 'Randy’s requests'], ['moses', 'Moses’ requests'], ['wyman', 'Wyman’s wrecks'], ['rental', 'Vehicle rental']] },
     { g: 'Unlocks', items: [['mural', '1010 murals'], ['noflusher', 'No Flusher tags'], ['ahol', 'Ahol street art'], ['playlist', 'Unique playlists']] },
     { g: 'Vehicle services', items: [['spray', "Pay 'n' Spray"], ['gas', 'Gas stations'], ['wash', 'Car washes'], ['ev', 'EV chargers']] },
     { g: 'More places', items: [['meet', 'Car meet spots'], ['dealer', 'Showrooms'], ['stunt', 'Stunt jumps'], ['parking', 'Parking garages']] },
