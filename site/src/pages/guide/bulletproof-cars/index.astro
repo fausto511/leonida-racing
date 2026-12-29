@@ -1,7 +1,7 @@
 ---
 // Guide sub-page: the bulletproof cars of GTA VI (Fausto 22.12.2026, SEO: "gta 6 bulletproof cars", trend searches).
 // Protection: seven creator tests compared (vehicle_knowledge, 22.12.); a part counts as bulletproof only where the
-// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (29.12.) + engine (30.12., estimate, shots not counted); roof not tested.
+// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (29.12.) + engine (30.12., estimate, shots not counted) + roof (30.12., no bullet holes inside, no proof; Mateo Roblox and Slag say it doesn't hold).
 // Where/needs/cost: same DB fields as the standout pages (location_text, location_needs, register_cost_gtad).
 // Photos: all four cars have one since 29.12.2026.
 // COPY STATUS: Claude 22.12.2026, pending Fausto's OK.
@@ -30,8 +30,8 @@ const NO: Part = { s: 'no', t: 'Not bulletproof' };
 const CARS: Car[] = [
   { id: 'emancipator-stallion', mapRef: 'standout-vehicle-028', windows: YES, tires: YES, engine: YES, weak: 'Soft top',
     text: "The best protected car you can keep. Every window and the tires are bulletproof, and the engine shrugs off gunfire even with the hood gone. The weak spot is the soft top, so shots from above and behind can still get through. Bulletproof doesn't mean crash-proof, though: it takes a hit better than a regular car, but repeated head-on crashes still damage the engine and can tear off a wheel. The handling is poor too, so it's easy to crash. Performance upgrades don't cost it the protected engine, and the tires stay bulletproof even with the Track Racing Setup." },
-  { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: YES, tires: NO, engine: { s: 'part', t: 'Tougher than most' }, weak: 'Tires, roof',
-    text: "Every window is bulletproof, but the tires aren't: a single shot is enough to flatten one. The engine isn't bulletproof either, but it takes more gunfire than on the Bourbon Windsor or Tsunami Zorrusso. The body is no tougher than a regular car's, so crashes still damage the engine." },
+  { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: YES, tires: NO, engine: { s: 'part', t: 'Tougher than most' }, weak: 'Tires',
+    text: "Every window is bulletproof, but the tires aren't: a single shot is enough to flatten one. The roof seems to hold as well, since shots from above leave no bullet holes inside, but community tests disagree on that. The engine isn't bulletproof, but it takes more gunfire than on the Bourbon Windsor or Tsunami Zorrusso. The body is no tougher than a regular car's, so crashes still damage the engine." },
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: { s: 'ok', t: 'Windshield and sides' }, tires: YES, engine: NO, weak: 'Convertible top, engine',
     text: "The windshield, the side windows and the tires are bulletproof. Keep the side windows up, or only the windshield protects you. The convertible top isn't bulletproof, so even with the roof up, shots from behind and above can get through. Gunfire damages the engine, and the body has no extra protection in a crash. It's a heavy donk that is neither fast nor nimble, so there are better getaway cars." },
   { id: 'tsunami-zorrusso', mapRef: 'standout-vehicle-068', windows: NO, tires: YES, engine: NO, weak: 'Everything but the tires',
