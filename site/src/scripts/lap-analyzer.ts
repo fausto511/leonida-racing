@@ -4,6 +4,13 @@
 import { W, H, RA, readClock, cdFrame, digitDist, tensBox, countdownMask, brightness, offsets, jumps, offsetAt, finishTime, median, type Sample } from './lap-analyzer-core';
 import { REFERENCE_LAPS, DEFAULT_REF, GELLHORN_CHECKPOINTS, type RefKey } from '../data/lap-analyzer';
 import { GELLHORN_SECTORS, TRACK_VIEWBOX, START_LINE } from '../data/gellhorn-sectors';
+import { getSupabase, backendConfigured } from './supabase-client';
+
+/** Anonymous daily counter (Fausto 29.12.2026, privacy policy section 12): only what happened, no video, no lap time. */
+function count(e: 'started' | 'finished' | 'low_res' | 'bad_format' | 'unreadable') {
+  if (!backendConfigured || location.hostname !== 'leonidaracing.com') return;
+  getSupabase().rpc('log_lap_analyzer', { p_event: e }).then(() => {}, () => {});
+}
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
@@ -85,14 +92,14 @@ export function initLapAnalyzer() {
   lapIn.addEventListener('change', () => redraw?.());
   input.addEventListener('change', async () => {
     const f = input.files?.[0]; if (!f) return;
-    picked = true;
+    picked = true; count('started');
     out.hidden = true; out.innerHTML = ''; diagBox.hidden = true; redraw = null;
     const url = URL.createObjectURL(f); work.src = url; player.src = url;
     try {
       await new Promise<void>((res, rej) => { work.onloadedmetadata = () => res(); work.onerror = () => rej(new Error('format')); });
-    } catch { setStatus('This video can’t be opened in your browser. Try an MP4 file.'); return; }
+    } catch { count('bad_format'); setStatus('This video can’t be opened in your browser. Try an MP4 file.'); return; }
     // 720p is required (Fausto 17.12.2026): below that the countdown can't be read reliably and checkpoints go off
-    if (work.videoHeight < 700) { setStatus(`Your video is ${work.videoHeight}p. The Lap Analyzer needs 720p or higher. Use the original recording from your console, not a compressed copy.`); return; }
+    if (work.videoHeight < 700) { count('low_res'); setStatus(`Your video is ${work.videoHeight}p. The Lap Analyzer needs 720p or higher. Use the original recording from your console, not a compressed copy.`); return; }
     const dur = work.duration; const t0 = performance.now();
     diag = { tool: 'lap-analyzer 2026-12-17', ua: navigator.userAgent, video: { w: work.videoWidth, h: work.videoHeight, dur, mb: Math.round(f.size / 1e5) / 10 } };
     (window as any).__laDebug = diag;
@@ -141,7 +148,7 @@ export function initLapAnalyzer() {
       if (lapB - last >= 2.5) gaps.push([last, lapB]);
       const where = off.length < 50 ? ' The race clock at the bottom right couldn’t be read.'
         : gaps.length ? ` The countdown at the top of the screen couldn’t be read ${gaps.slice(0, 3).map(([x, y]) => `from ${mmss(x)} to ${mmss(y)}`).join(', ')} in your video${gaps.length > 3 ? ' and in more places' : ''}.` : '';
-      setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found).${where} Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
+      count('unreadable'); setStatus(`We couldn’t read the race HUD in this video (${J.length} of ${GELLHORN_CHECKPOINTS} checkpoints found).${where} Use the original recording of a Gellhorn Time Trial lap, 720p or higher, with the HUD on.`);
       reading = false; prog.hidden = true; diagBox.hidden = false; return;
     }
     // 3) exact frame of each checkpoint (Gellhorn Labs/sektoren-test/skript/proto.py, tested against a
@@ -316,7 +323,7 @@ export function initLapAnalyzer() {
     const unsureCp = keep.map((c, i) => (c.u ? i : -1)).filter((i) => i >= 0);
     const splits = keep.map((c) => c.s);
     if (splits.some((s) => s === null) || cps.length !== GELLHORN_CHECKPOINTS) {
-      setStatus(`Found ${cps.length} of ${GELLHORN_CHECKPOINTS} checkpoints. Make sure the video shows one full lap from the start line to the finish.`);
+      count('unreadable'); setStatus(`Found ${cps.length} of ${GELLHORN_CHECKPOINTS} checkpoints. Make sure the video shows one full lap from the start line to the finish.`);
       reading = false; prog.hidden = true; diagBox.hidden = false; return;
     }
     const sp = splits as number[];
@@ -336,7 +343,7 @@ export function initLapAnalyzer() {
     const startVideo = offsetAt(off, samples.find((s) => s.clk !== null)!.t) ?? 0;
     reading = false; prog.hidden = true;
     Object.assign(diag, { finish, typed: parseLap(lapIn.value), splits: sp.map(r3), unsure: unsureCp, total: Math.round(performance.now() - t0) });
-    setStatus(`Done in ${Math.round((performance.now() - t0) / 1000)} s.`); diagBox.hidden = false;
+    count('finished'); setStatus(`Done in ${Math.round((performance.now() - t0) / 1000)} s.`); diagBox.hidden = false;
     // reads the typed lap time on every redraw, so it also works when entered after the analysis (Fausto 28.12.2026)
     redraw = () => { const typed = parseLap(lapIn.value); render(sp, finish ?? typed, finish, typed, [startVideo, ...cps], unsureCp); }; redraw();
   });

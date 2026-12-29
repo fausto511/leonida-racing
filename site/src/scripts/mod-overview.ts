@@ -17,6 +17,15 @@ export interface ModOverview {
   at: string;
 }
 
+export interface FeatureUse {
+  garage: { accounts: number; drivers: number; active_7: number; came_back: number; cars: number; median: number; picked: number; sorted: number; weeks: { day: string; n: number }[] };
+  analyzer: { since: string | null; started: number; finished: number; low_res: number; bad_format: number; unreadable: number; weeks: { day: string; n: number }[] };
+}
+/** Garage and Lap Analyzer use (Fausto 29.12.2026), overview page only. null = not available. */
+export async function loadFeatureUse(): Promise<FeatureUse | null> {
+  try { const { data, error } = await getSupabase().rpc('mod_feature_use'); return error ? null : (data as FeatureUse); } catch { return null; }
+}
+
 let p: Promise<ModOverview | null> | null = null;
 /** null = not logged in, not a moderator or no backend. */
 export function loadModOverview(): Promise<ModOverview | null> {

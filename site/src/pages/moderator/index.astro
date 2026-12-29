@@ -57,6 +57,26 @@ import ModeratorShell from '../../components/ModeratorShell.astro';
           </figure>
         </div>
       </section>
+
+      <!-- Are people using it? (Fausto 29.12.2026, DEC-0310) -->
+      <div id="mo-use" hidden>
+        <section class="mo-sec" aria-labelledby="mo-gar-h">
+          <div class="mo-head"><h2 id="mo-gar-h" class="mo-h2">Garage</h2><span class="mo-meta">Totals only, no lists of people</span></div>
+          <div class="mo-kpis" id="mo-gar-kpis"></div>
+          <div class="mo-charts">
+            <figure class="mo-card"><figcaption><b>Garage use per week</b><span>Drivers who added cars · this week is still running</span></figcaption><div id="mo-gar-weeks"></div></figure>
+            <figure class="mo-card"><figcaption><b>How far they go</b><span>Drivers per step</span></figcaption><div id="mo-gar-steps"></div></figure>
+          </div>
+        </section>
+        <section class="mo-sec" aria-labelledby="mo-la-h">
+          <div class="mo-head"><h2 id="mo-la-h" class="mo-h2">Lap Analyzer</h2><span class="mo-meta" id="mo-la-since"></span></div>
+          <div class="mo-kpis" id="mo-la-kpis"></div>
+          <div class="mo-charts">
+            <figure class="mo-card"><figcaption><b>Lap Analyzer per week</b><span>Finished results · this week is still running</span></figcaption><div id="mo-la-weeks"></div></figure>
+            <figure class="mo-card"><figcaption><b>Why it did not work</b><span>Last 30 days</span></figcaption><div id="mo-la-why"></div></figure>
+          </div>
+        </section>
+      </div>
     </div>
   </ModeratorShell>
   </section>
@@ -64,7 +84,7 @@ import ModeratorShell from '../../components/ModeratorShell.astro';
 
 <script>
   import { getSupabase, backendConfigured } from '../../scripts/supabase-client';
-  import { loadModOverview, type ModOverview } from '../../scripts/mod-overview';
+  import { loadModOverview, loadFeatureUse, type ModOverview, type FeatureUse } from '../../scripts/mod-overview';
 
   // Old links (Discord alerts, bot, DB) pointed to /moderator/?run=<id> for Lap Review.
   if (new URLSearchParams(location.search).has('run')) location.replace(`laps/${location.search}`);
@@ -87,6 +107,7 @@ import ModeratorShell from '../../components/ModeratorShell.astro';
       { n: t.tracks, title: 'Tracks to review', text: 'Community tracks submitted for publishing.', where: 'Review · Tracks', href: `${m}tracks/` },
       { n: t.time_reports, title: 'Reported times', text: 'Lap times other drivers have reported.', where: 'Reports · Times', href: `${m}reports/` },
       { n: t.content_reports, title: 'Reported content', text: 'Crews, events or names reported as breaking the rules.', where: 'Reports · Content', href: `${m}content/` },
+      { n: t.map_reports ?? 0, title: 'Reported map markers', text: 'Markers on the map that players reported as wrong.', where: 'Reports · Map markers', href: `${m}map/` },
     ];
     const open = rows.filter((r) => r.n > 0), done = rows.filter((r) => !(r.n > 0));
     return [...open, ...done].map((r) => `<div class="mo-row${r.n > 0 ? ' is-open' : ''}">
@@ -127,6 +148,41 @@ import ModeratorShell from '../../components/ModeratorShell.astro';
       return `<g><rect x="${(X0 + i * slot).toFixed(1)}" y="${YT}" width="${slot.toFixed(1)}" height="${YB - YT}" class="hit"/>${d.n ? `<rect x="${(X0 + i * slot + 2).toFixed(1)}" y="${(YB - h).toFixed(1)}" width="${(slot - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" class="bar"/>` : ''}<title>${dayLabel(d.day)}: ${fmt(d.n)}</title></g>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${axis(max)}${bars}${xLabels(dayLabel(days[0].day), dayLabel(days[days.length - 1].day))}</svg>`;
+  }
+
+  // weekly bars with the number on top and a date under each bar
+  function weekBars(weeks: { day: string; n: number }[], label: string) {
+    const max = niceMax(Math.max(...weeks.map((d) => d.n), 1)), slot = (X1 - X0) / weeks.length, bw = Math.min(slot - 12, 60);
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${label}: ${weeks.map((d) => `${dayLabel(d.day)} ${d.n}`).join(', ')}`)}">${axis(max)}${weeks.map((d, i) => {
+      const h = d.n ? Math.max((d.n / max) * (YB - YT), 2) : 0, c = X0 + (i + 0.5) * slot;
+      return `<g><title>Week of ${dayLabel(d.day)}: ${fmt(d.n)}</title><rect x="${(c - bw / 2).toFixed(1)}" y="${(YB - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" class="bar"/><text x="${c.toFixed(1)}" y="${(YB - h - 6).toFixed(1)}" text-anchor="middle" class="val">${fmt(d.n)}</text><text x="${c.toFixed(1)}" y="${H - 8}" text-anchor="middle">${dayLabel(d.day)}</text></g>`;
+    }).join('')}</svg>`;
+  }
+  const kpis = (rows: [string, number, string][]) => rows.map(([k, v, s]) => `<div class="mo-kpi"><span class="mo-lbl">${k}</span><b>${fmt(v)}</b><span>${s}</span></div>`).join('');
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+
+  function renderUse(u: FeatureUse) {
+    const g = u.garage, a = u.analyzer;
+    $('mo-gar-kpis').innerHTML = kpis([
+      ['Use the garage', g.drivers, `${pct(g.drivers, g.accounts)}% of all accounts`],
+      ['Last 7 days', g.active_7, 'Drivers who added cars'],
+      ['Came back', g.came_back, 'Added cars on more than one day'],
+      ['Cars saved', g.cars, `Half of them have ${fmt(g.median)} or more`],
+    ]);
+    $('mo-gar-weeks').innerHTML = weekBars(g.weeks, 'Drivers who added cars per week');
+    $('mo-gar-steps').innerHTML = hBars([['Have an account', g.accounts], ['Saved a car', g.drivers], ['Came back', g.came_back], ['Picked garages', g.picked], ['Sorted cars in', g.sorted]]);
+    const failed = a.low_res + a.bad_format + a.unreadable;
+    $('mo-la-since').textContent = a.since ? `Counts only, no videos and no names · counted since ${dayLabel(a.since)}` : 'Counts only, no videos and no names';
+    $('mo-la-kpis').innerHTML = kpis([
+      ['Laps started', a.started, 'Last 30 days, without moderators'],
+      ['Finished', a.finished, a.started ? `${pct(a.finished, a.started)}% got a result` : 'Got a result'],
+      ['Stopped early', Math.max(a.started - a.finished - failed, 0), 'Closed the tab or still running'],
+      ['Did not work', failed, 'Reasons below'],
+    ]);
+    const weeks = a.weeks.filter((w, i) => a.since && (a.weeks[i + 1]?.day ?? '9') > a.since);
+    $('mo-la-weeks').innerHTML = weeks.length ? weekBars(weeks, 'Finished Lap Analyzer results per week') : '<div class="mo-empty">No laps counted yet.</div>';
+    $('mo-la-why').innerHTML = hBars([['Below 720p', a.low_res], ['File format', a.bad_format], ['Not readable', a.unreadable]]);
+    $('mo-use').hidden = false;
   }
 
   function hBars(rows: [string, number][]) {
@@ -174,6 +230,7 @@ import ModeratorShell from '../../components/ModeratorShell.astro';
     const ov = await loadModOverview();
     if (!ov) { $('mo-notmod').hidden = false; return; }
     render(ov);
+    loadFeatureUse().then((u) => { if (u) renderUse(u); });
     $('mo-body').hidden = false;
   })();
 </script>
