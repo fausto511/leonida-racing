@@ -42,6 +42,7 @@ ${STATUS}
 - [Gellhorn Time Trial leaderboard](${u('time-attack/gellhorn-international-raceway/')}): Time Attack on the Gellhorn Raceway Time Trial, with the track record and the leaderboard, filterable by vehicle, driver or crew, and by verification level
 - [How It Works](${u('time-attack/how-it-works/')}): how to submit a lap (screenshot or full lap video), review, video verification and the rules
 - [Seasons](${u('time-attack/seasons/')}): two-week Time Attack seasons at Gellhorn, one vehicle class per season, with a class champion
+- [Trophies](${u('trophies/')}): every Leonida Racing trophy and how to earn it, for Gellhorn laps, records, seasons, garage and crew
 - [Lap Analyzer](${u('time-attack/lap-analyzer/')}): compares your Gellhorn Time Trial video sector by sector with a top reference lap, in the browser, nothing is uploaded
 
 ## Community

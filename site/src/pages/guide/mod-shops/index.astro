@@ -75,9 +75,9 @@ finderShops.forEach((x) => { x.logo = logoSrc(x.slug); });
 const tuningLinks: [string, string][] = [['upgrades', 'What upgrades do'], ['elite', 'Elite kit or single parts'], ['special', 'Special upgrades'], ['costs', 'Costs and discounts'], ['watch', 'Watch out'], ['cant', 'Can’t modify your car?'], ['faq', 'FAQ']];
 
 // ---- what upgrades do (our tests 26.11.–09.12.2026) ----
-const upgrades: { u: string; what: string; rating: string; tested?: boolean }[] = [
+const upgrades: { u: string; what: string; rating: string; tested?: boolean; link?: [string, string] }[] = [
   { u: 'Engine (Stage 1–4)', what: 'More Speed and Acceleration. Each stage adds less than the one before, and Stage 4 costs as much as Stages 1–3 together.', rating: 'Up. Stage 4: +104 on a Blista ’85, +29 on a Furia', tested: true },
-  { u: 'Induction (supercharger, turbo, blowers)', what: 'The second-biggest performance gain. The turbo adds a touch more than the supercharger; at Capri Classic, every blower and air filter gives the same.', rating: 'Up: +26 to +55 from stock', tested: true },
+  { u: 'Induction (supercharger, turbo, blowers)', what: 'The second-biggest performance gain. The turbo adds a touch more than the supercharger; at Capri Classic, every blower and air filter gives the same.', rating: 'Up: +26 to +55 from stock', tested: true, link: ['labs/supercharger-vs-turbo/', 'Supercharger vs. turbo test'] },
   { u: 'Transmission (Level 1–3)', what: 'Works differently on every car. On a stock Blista ’85, Level 3 was slightly worse than Level 2; fitted after the engine and turbo, it added 2.1 Speed. Fit it last.', rating: 'From −4 to +70', tested: true },
   { u: 'Nitrous (Boost)', what: 'Every car we checked could take it, even a van without a specialist. The stats panel shows it in blue: a boost while you use it, not a permanent stat. It refills over time.', rating: 'No change', tested: true },
   { u: 'Wheel kits', what: 'The biggest handling change, and some come with their own tires. Lower and racing kits grip more on asphalt, higher kits off-road. Cambered Stance is for looks and costs grip.', rating: 'Track Racing Setup: +34 over Street Racing Setup on a Blista ’85', tested: true },
@@ -196,10 +196,6 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
   description={description}
   section="guide"
   jsonLd={jsonLd}
-  ogImage="images/mod-shops/euroform-automotive-exterior-1920.webp"
-  ogImageWidth={1920}
-  ogImageHeight={1080}
-  ogImageAlt="Euroform Automotive, a black corner building with car murals, in GTA VI."
   breadcrumbs={[{ name: 'Guide', path: 'guide/' }, { name: 'Mod Shops', path }]}
 >
   <PageHead
@@ -332,7 +328,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
           <table class="ms-tbl">
             <caption class="sr-only">What GTA VI upgrades do to stats and road rating</caption>
             <thead><tr><th scope="col">Upgrade</th><th scope="col">What it does</th><th scope="col">Road rating</th></tr></thead>
-            <tbody>{upgrades.map((r) => <tr><th scope="row">{r.u}</th><td>{r.what}</td><td>{r.rating}</td></tr>)}</tbody>
+            <tbody>{upgrades.map((r) => <tr><th scope="row">{r.u}</th><td>{r.what}{r.link && <> <a class="lr-link" href={`${base}${r.link[0]}`}>{r.link[1]}</a></>}</td><td>{r.rating}</td></tr>)}</tbody>
           </table>
         </div>
         <ul class="ms-rules">

@@ -7,6 +7,7 @@ import fontDisplayUrl from '../assets/fonts/archivo-wdth112-latin.woff2?url';
 import fontTextUrl from '../assets/fonts/instrument-sans-latin.woff2?url';
 import ConsentBar from '../components/ConsentBar.astro';
 import Header from '../components/Header.astro';
+import { PAGE_OG, OG_SITE, ogSitePath } from '../data/og-site';
 import LoginErrorDialog from '../components/LoginErrorDialog.astro';
 import Footer from '../components/Footer.astro';
 import CompareBar from '../components/CompareBar.astro';
@@ -44,8 +45,11 @@ const sectionOg: Record<string, { path: string; alt: string }> = {
 }
 const { title, description, section = null, noindex = false, jsonLd = [], breadcrumbs = [], brandSuffix = true } = Astro.props;
 const og = sectionOg[section ?? 'default'] ?? sectionOg.default;
-const ogImage = Astro.props.ogImage ?? og.path;
-const ogImageAlt = Astro.props.ogImageAlt ?? og.alt;
+// every page has its own preview (Fausto 29.12.2026): set on the page, else listed in data/og-site.ts, else the section image
+const pageKey = PAGE_OG[Astro.url.pathname.slice(import.meta.env.BASE_URL.length).replace(/\/?$/, '/')];
+const pageOg = pageKey ? { path: ogSitePath(pageKey), alt: OG_SITE.find((o) => o.key === pageKey)?.alt ?? og.alt } : og;
+const ogImage = Astro.props.ogImage ?? pageOg.path;
+const ogImageAlt = Astro.props.ogImageAlt ?? pageOg.alt;
 const ogImageWidth = Astro.props.ogImageWidth ?? (Astro.props.ogImage ? undefined : 1200);
 const ogImageHeight = Astro.props.ogImageHeight ?? (Astro.props.ogImage ? undefined : 630);
 const base = import.meta.env.BASE_URL;

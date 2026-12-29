@@ -17,6 +17,7 @@ import { vehiclePhotoAlt } from '../../../../../data/vehicle-photo-alt';
 import { SPECIALIST_SHOP, SPECIALIST_SHOP_SLUG } from '../../../../../data/mod-shops';
 import { standoutCopy } from '../../../../../data/standout-copy';
 import { fillCopy, reportCopyChecks } from '../../../../../data/copy-values';
+import { ogCarPath, OG_W, OG_H } from '../../../../../data/og-cars';
 import { firstFit, TITLE_MAX, DESC_MAX } from '../../../../../data/seo-meta';
 import mapData from '../../../../../data/map-markers.generated.json';
 import MapCrop from '../../../../../components/MapCrop.astro';
@@ -211,16 +212,20 @@ const jsonLd: Record<string, unknown>[] = [{
 // ---- FAQ: only questions this page's own data answers ----
 type Faq = { q: string; a: string; link?: [string, string] };
 const speedS = statRows[0];
+const dpRoad = [sv, bv, standoutValuesByTuning.tuned?.[s.id], vehicleValuesByTuning.tuned?.[baseCar.id]].map((v) => num((v as any)?.rating_road)).filter((n) => n != null);
 const faqs: Faq[] = ([
   (loc || area) && { q: `Where do you find ${s.model} in GTA 6?`, a: loc ?? `According to the game's vehicle menu: ${area}.` },
-  speedS.value != null && speedS.stock != null && { q: `Is ${s.model} faster than the normal ${baseCar.model}?`,
+  // tested in Leonida Labs (Fausto 29.12.2026): one question instead of the plain Speed one, link only here
+  s.id === 'deep-pockets-coquette-d10' && dpRoad.length === 4 && { q: `Is the ${s.model} better than the normal ${baseCar.model}?`,
+    a: `Yes. As found, its road rating is ${dpRoad[0]} against ${dpRoad[1]}. Fully upgraded with single parts it keeps a small edge, ${dpRoad[2]} against ${dpRoad[3]}. An Elite kit takes that edge away.`, link: [`${base}labs/deep-pockets-coquette/`, 'Read the full test'] },
+  s.id !== 'deep-pockets-coquette-d10' && speedS.value != null && speedS.stock != null && { q: `Is ${s.model} faster than the normal ${baseCar.model}?`,
     a: speedS.diff! > 0 ? `Yes. ${s.model} has ${speedS.value.toFixed(1)} Speed, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
       : speedS.diff! < 0 ? `No. ${s.model} has ${speedS.value.toFixed(1)} Speed, the stock ${baseCar.model} ${speedS.stock.toFixed(1)}.`
       : `No, both have ${speedS.value.toFixed(1)} Speed.` },
   price != null && { q: `How much does it cost to register ${s.model}?`, a: `Registering ${s.model} costs ${money(price)}, as shown in the in-game scanner.`, link: [`${base}guide/#theft`, 'How registering works'] },
   sell != null && { q: `How much does ${s.model} sell for?`, a: `In our in-game scan, ${s.model} was worth ${money(sell)}.` },
   s.keyCloner != null && { q: `Do you need a Key Cloner for ${s.model}?`,
-    a: `${s.keyCloner ? 'Yes, you need a Key Cloner to steal it' : 'No, you don\'t need a Key Cloner'}.${s.tracker ? ` ${s.tracker === 'None' ? 'It has no tracker' : `It has a ${s.tracker} tracker`}.` : ''}`, link: [`${base}guide/#theft`, 'Trackers and selling'] },
+    a: `${s.keyCloner ? 'Yes, you need a Key Cloner to steal it' : 'No, you don\'t need a Key Cloner'}.${s.tracker ? ` ${s.tracker === 'None' ? 'It has no tracker' : `It has ${/^[AEIOU]/.test(s.tracker) ? 'an' : 'a'} ${s.tracker} tracker`}.` : ''}`, link: [`${base}guide/#theft`, 'Trackers and selling'] },
 ].filter(Boolean) as Faq[]);
 if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
@@ -232,7 +237,10 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
   section="garage"
   noindex={!(loc || area)}
   jsonLd={jsonLd}
-  {...(photo ? { ogImage: `images/vehicles/${s.id}-1280.webp`, ogImageAlt: photoAlt, ogImageWidth: 1280, ogImageHeight: 720 } : {})}
+  ogImage={ogCarPath(`v-${s.id}`)}
+  ogImageAlt={photo ? photoAlt : `${s.model} in GTA 6`}
+  ogImageWidth={OG_W}
+  ogImageHeight={OG_H}
   breadcrumbs={[{ name: 'Cars', path: 'cars/' }, ...(classLink ? [{ name: cls, path: classLink }] : []), { name: baseName, path: `cars/vehicles/${baseCar.id}/` }, { name: s.model, path: pageHref }]}
 >
   <div class="vp" id="vp" data-id={s.id} data-base={baseCar.id} data-standout="1">

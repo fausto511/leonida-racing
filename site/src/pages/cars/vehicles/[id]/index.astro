@@ -270,6 +270,9 @@ type Faq = { q: string; a: string; link?: [string, string] };
 const faqs: Faq[] = vehicle.releaseId ? ([
   speed != null && { q: `What is the top speed of the ${fullName} in GTA 6?`,
     a: `The ${fullName} reaches ${speed.toFixed(1)} mph (${kmhOf(speed)} km/h) in stock form${speedRank != null ? `, #${speedRank} of ${classCars.length} ${cls} cars` : ''}.` },
+  // Leonida Labs test, linked from the FAQ only (Fausto 29.12.2026)
+  (vehicle.id === 'progen-emerus' || vehicle.id === 'truffade-thrax') && { q: 'Which is better in GTA 6, the Emerus or the Thrax?',
+    a: 'It depends on the track. In our tests, the Thrax won on the dragstrip and on top speed. Over a full lap at Gellhorn, the Emerus was 1.285 seconds faster, because it carries more speed through the corners.', link: [`${base}labs/emerus-vs-thrax/`, 'Read the full test'] },
   price != null && { q: `How much does it cost to register the ${fullName}?`,
     a: `Registering the ${fullName} costs ${usdFaq(price)}, as shown in the in-game scanner.`, link: [`${base}guide/#theft`, 'How registering works'] },
   sell != null && vehicle.sellable !== 'no' && { q: `How much does the ${fullName} sell for in GTA 6?`,
@@ -277,7 +280,7 @@ const faqs: Faq[] = vehicle.releaseId ? ([
     a: sellInfo?.rk ? `Randy’s recorded offer for the ${fullName} is ${usdFaq(sell)}. Regular sales can pay less.` : `The highest qualifying regular sell value we have recorded for a stolen ${fullName} is ${usdFaq(sell)}.` },
   vehicle.sellable === 'no' && { q: `Can you sell the ${fullName} in GTA 6?`, a: `No, the ${fullName} can't be sold.` },
   vehicle.tracker && { q: `Does the ${fullName} have a tracker?`,
-    a: `${vehicle.tracker === 'None' ? `No, the ${fullName} has no tracker` : `Yes, the ${fullName} has a ${vehicle.tracker} tracker`}${vehicle.keyCloner ? ', and you need a Key Cloner to steal it' : ''}.`, link: [`${base}guide/#theft`, 'Trackers and selling'] },
+    a: `${vehicle.tracker === 'None' ? `No, the ${fullName} has no tracker` : `Yes, the ${fullName} has ${/^[AEIOU]/.test(vehicle.tracker) ? 'an' : 'a'} ${vehicle.tracker} tracker`}${vehicle.keyCloner ? ', and you need a Key Cloner to steal it' : ''}.`, link: [`${base}guide/#theft`, 'Trackers and selling'] },
   (roadR.value != null || offR.value != null) && { q: `How does the ${fullName} rate on road and off-road?`,
     a: [roadR.value != null ? `Road rating ${Math.round(roadR.value)}${roadR.rank != null ? ` (#${roadR.rank} of ${roadR.n} in ${cls})` : ''}` : '',
         offR.value != null ? `off-road rating ${Math.round(offR.value)}${offR.rank != null ? ` (#${offR.rank} of ${offR.n} in ${cls})` : ''}` : ''].filter(Boolean).join(', ').replace(/^o/, 'O') + ', stock.' },
