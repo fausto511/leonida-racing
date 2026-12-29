@@ -116,4 +116,6 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'vapid-reclaimer-70': "White Vapid Reclaimer '70 pickup with chrome grille and VAPID lettering in a sunlit lot, front three-quarter view",
   // Added 2026-12-25 (Claude, from Fausto's photo):
   'rauls-tempesta': "Lime green Raul's Tempesta standout supercar with black fender flares, hood lights and a roof light bar in front of a warehouse, front three-quarter view",
+  // Added 2026-12-29 (Claude, from Fausto's photo):
+  'gold-rush-tempesta': 'Chrome gold Pegassi Gold Rush Tempesta standout supercar with gold wheels in a green parking lot, front three-quarter view',
 };
