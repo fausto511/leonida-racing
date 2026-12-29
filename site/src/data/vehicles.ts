@@ -150,12 +150,12 @@ type GeneratedStandout = {
 export const standoutOptions: StandoutOption[] = ((generated as { standouts?: GeneratedStandout[] }).standouts ?? [])
   .filter((s) => s.base_vehicle_id)
   .map((s) => {
-    // Era, seats and storage are the base model's unless the standout has its own value (Fausto 08.12.2026).
+    // Era, seats, storage and mod shop specialist are the base model's unless the standout has its own value (Fausto 08.12.2026, specialist 29.12.2026).
     const b = vehicleOptions.find((v) => v.id === s.base_vehicle_id);
     return {
     id: s.vehicle_id, make: s.make, model: s.model, baseId: s.base_vehicle_id as string, set: s.standout_set ?? null,
     logoSlug: s.manufacturer_logo_slug, classes: s.classes, seats: s.seats ?? (b?.seats || null), storage: s.storage ?? b?.storage ?? null, gameType: s.game_type ?? null,
-    era: s.era ?? b?.era ?? null, specialist: s.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null, foundUnlocked: s.found_unlocked ?? null,
+    era: s.era ?? b?.era ?? null, specialist: s.specialist ?? b?.specialist ?? null, tracker: s.tracker ?? null, keyCloner: s.key_cloner_required ?? null, foundUnlocked: s.found_unlocked ?? null,
     photo: Boolean(s.has_photo), locationText: s.location_text ?? null, locationVideoUrl: s.location_video_url ?? null, updatedAt: s.updated_at ?? null, locationArea: s.location_area ?? null,
     locationNeeds: s.location_needs ?? [], locationMap: Boolean(s.has_location_map),
   };
