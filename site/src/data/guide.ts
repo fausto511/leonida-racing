@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-28';
+export const GUIDE_UPDATED = '2026-12-29';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -581,8 +581,9 @@ export const guideSections: GuideSection[] = [
       `Edge’s pursuit adds spike strips laid across the road, and Vice Beach Police has a supercar of its own: Rockstar’s November screenshots show the Pegassi Tempesta in VBPD colors.`,
       `Some Standouts are built to take gunfire, some on the windows, some on the tires, which makes them a good pick for a getaway. Which ones they are, and where each one gives way, is in our <a href="{base}guide/bulletproof-cars/">bulletproof cars guide</a>.`,
     ],
+    cta: { label: 'Compare the bulletproof cars', href: 'guide/bulletproof-cars/' },
     sources: [
-      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 23, 2026: police ignored speeding past them; honking drew their attention.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 23, 2026: police ignored speeding past them; honking drew their attention. December 29, 2026: shooting tests on the four bulletproof Standouts.' },
       { label: 'IGN — GTA 6: The Big Interview', url: IGN_FULL, note: 'October 7, 2026; July demonstration: reporting, recognition, outfit changes, vehicle swaps, splitting up, and escape advice.' },
       { label: 'Edge / GamesRadar — Grand Theft Auto VI exclusive: The state that never sleeps', url: EDGE_GR, note: 'October 29, 2026: spike strips during a police pursuit. Checked October 30, 2026.' },
       { label: 'Hypebeast / HYPEDRIVE — Grand Theft Auto VI real vs in-game cars', url: HYPEBEAST_WCC, note: 'November 2026: in-game screenshot of the Pegassi Tempesta in Vice Beach Police livery, supplied by Rockstar Games.' },
@@ -703,6 +704,7 @@ export const guideSections: GuideSection[] = [
       `<strong>Standouts</strong> are special versions of regular vehicles, with distinctive paint, parts, or a custom build.`,
       `Many Standouts have better stats than the stock version of their base car, because they come with parts already fitted. Andrew Node’s Thrax, for example, arrives with its engine and performance parts fully upgraded.`,
       `Don’t apply a full kit to a Standout: it removes its unique parts for good, and if they raised its rating, it drops to the regular model’s level. Fit single parts instead, and save the game before you change anything. Players report that kits can also remove bulletproof windows and tires.`,
+      `A few Standouts come with bulletproofing, and none of them is protected all round. Our <a href="{base}guide/bulletproof-cars/">bulletproof cars guide</a> shows what stops bullets on each one, where to find it, and what it costs to register.`,
       `Whether a fully upgraded regular car can match its Standout is still open. We’re testing it.`,
       `Not every special car is a Standout. A blacked-out <strong>Invetero Coquette D10</strong> with a DEEPCKTS plate, parked outside a mansion garage on Starfish Island, scans as a regular Coquette D10 but comes with Engine Stage 2 and an induction part the mod shop doesn’t list. In our test it rated 748 as found against 707 for a regular D10, and 815 against 811 fully upgraded with single parts. An Elite kit takes it back to 811, so fit the parts one by one. <a href="{base}labs/deep-pockets-coquette/">Read the full test</a>`,
       `Pause the game, open <strong>Progress → Vehicles</strong>, and select the <strong>Standout</strong> tab. The builds are grouped into themed sets, including Street Racer, Stock Car, and Demolition Derby.`,
@@ -834,6 +836,7 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'How many cars are in GTA VI?', a: '157 across the game’s nine car types, as listed in the in-game vehicle progress menu. Our Cars section focuses on the racing-relevant ones.', aHtml: '157 across the game’s nine car types, as listed in the in-game vehicle progress menu. Our <a href="{base}cars/">Cars section</a> focuses on the racing-relevant ones.' },
   { q: 'What are Standout vehicles in GTA VI?', a: 'Special versions of regular vehicles with distinctive paint, parts, or custom builds. You can find their themed sets under Progress → Vehicles → Standout.' },
   { q: 'Are Standout vehicles better than regular cars in GTA VI?', a: 'Often better than the stock version, because their upgrades come pre-installed. Whether a fully upgraded regular car can match them isn’t settled yet.' },
+  { q: 'Are there bulletproof cars in GTA VI?', a: 'Yes, four Standouts have bulletproof parts: the Emancipator Stallion, Devil’s Rope Gauntlet, Bourbon Windsor and Tsunami Zorrusso. The Emancipator Stallion is the best protected: its windows, tires and engine all stand up to gunfire, and only the soft top doesn’t. Our bulletproof cars guide compares all four.', aHtml: 'Yes, four Standouts have bulletproof parts: the <a href="{base}guide/bulletproof-cars/#emancipator-stallion">Emancipator Stallion</a>, <a href="{base}guide/bulletproof-cars/#devils-rope-gauntlet">Devil’s Rope Gauntlet</a>, <a href="{base}guide/bulletproof-cars/#bourbon-windsor">Bourbon Windsor</a> and <a href="{base}guide/bulletproof-cars/#tsunami-zorrusso">Tsunami Zorrusso</a>. The Emancipator Stallion is the best protected: its windows, tires and engine all stand up to gunfire, and only the soft top doesn’t. Our <a href="{base}guide/bulletproof-cars/">bulletproof cars guide</a> compares all four.' },
   { q: 'How does stealing cars work in GTA VI?', a: 'Rockstar North’s Rob Nelson described a tiered system. Some parked vehicles require tools such as a Slim Jim or key cloner, while occupied vehicles can still be carjacked. A phone scanner can provide information about a vehicle’s security, tracker, value, and registration cost.' },
   { q: 'How do you get the Slim Jim in GTA VI?', a: 'Moses gives you the Slim Jim during the Chapter 2 mission Moses. It opens locked cars quietly, but it does not start cars with keyless ignition.' },
   { q: 'How do you get the key cloner in GTA VI?', a: 'Through the story, during Randy’s job to steal a Zorrusso in Chapter 3. Follow the prompt to install it through your phone’s settings.' },
