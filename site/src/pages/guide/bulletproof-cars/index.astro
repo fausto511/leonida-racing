@@ -21,7 +21,7 @@ const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 type Car = { id: string; mapRef: string; windows: string; tires: string; weak: string; text: string };
 const CARS: Car[] = [
   { id: 'emancipator-stallion', mapRef: 'standout-vehicle-028', windows: 'Bulletproof', tires: 'Bulletproof', weak: 'Soft top',
-    text: "The best protected car you can keep. Every window and the tires are bulletproof, and the engine shrugs off gunfire even with the hood gone. The weak spot is the soft top, so shots from above and behind can still get through. Bulletproof doesn't mean crash-proof, though: it takes a hit better than a regular car, but repeated head-on crashes still damage the engine and can tear off a wheel. The handling is poor too, so it's easy to crash." },
+    text: "The best protected car you can keep. Every window and the tires are bulletproof, and the engine shrugs off gunfire even with the hood gone. The weak spot is the soft top, so shots from above and behind can still get through. Bulletproof doesn't mean crash-proof, though: it takes a hit better than a regular car, but repeated head-on crashes still damage the engine and can tear off a wheel. The handling is poor too, so it's easy to crash. Performance upgrades don't cost it the protected engine, and the tires stay bulletproof even with the Track Racing Setup." },
   { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: 'Stop most gunfire', tires: 'Disputed', weak: 'Roof, damaged doors',
     text: "The windows stop most gunfire, from the police and gangs alike. The tires are a different story, so don't count on them, and heavy crashes still take their toll: once the doors are bent, shots get through." },
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: 'Windshield (roof up)', tires: 'Bulletproof', weak: 'Fabric top, rear window',
@@ -44,7 +44,7 @@ const money = (n: number | null) => (n == null ? '–' : `$${Number(n).toLocaleS
 const faq: { q: string; a: string }[] = [
   { q: 'What is the best bulletproof car in GTA 6?', a: 'The Emancipator Stallion. Its windows, tires and even the engine stand up to gunfire, and only the soft top lets shots through from above and behind. It sits in a garage near Ambrosia that opens with the code 120113 and costs $10,650 to register.' },
   { q: 'Which cars have bulletproof tires in GTA 6?', a: "The Emancipator Stallion, Bourbon Windsor and Tsunami Zorrusso. On the Devil's Rope Gauntlet the tires are disputed, so don't count on them." },
-  { q: 'Does tuning remove bulletproofing?', a: 'Full Kits remove the bulletproofing for good. Wheel kits and window changes can also remove protection, so keep the original parts if you want to preserve it.' },
+  { q: 'Does tuning remove bulletproofing?', a: 'Full Kits remove the bulletproofing for good. Wheel kits and window changes can also remove protection, so keep the original parts if you want to preserve it. The Emancipator Stallion is more forgiving: its engine stays protected with performance upgrades, and its tires stay bulletproof with the Track Racing Setup.' },
 ];
 
 const org = { '@type': 'Organization', name: SITE_NAME, url: new URL(base, Astro.site).href };
