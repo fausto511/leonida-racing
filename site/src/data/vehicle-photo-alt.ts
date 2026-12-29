@@ -118,4 +118,8 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'rauls-tempesta': "Lime green Raul's Tempesta standout supercar with black fender flares, hood lights and a roof light bar in front of a warehouse, front three-quarter view",
   // Added 2026-12-29 (Claude, from Fausto's photo):
   'gold-rush-tempesta': 'Chrome gold Pegassi Gold Rush Tempesta standout supercar with gold wheels in a green parking lot, front three-quarter view',
+  // Fausto 29.12.2026
+  'tsunami-zorrusso': 'Gray-blue GranForma Tsunami Zorrusso standout supercar with light blue racing livery and rear wing in front of an open garage, front three-quarter view',
+  'emancipator-stallion': "Dark blue Classique Emancipator Stallion '68 standout muscle car with a red lower stripe and black soft top at a race track, front three-quarter view",
+  'bourbon-windsor': 'Amber orange Buckingham Bourbon Windsor standout convertible donk with large gold wheels and the top down, front three-quarter view',
 };
