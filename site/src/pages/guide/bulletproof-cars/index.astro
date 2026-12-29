@@ -1,7 +1,7 @@
 ---
 // Guide sub-page: the bulletproof cars of GTA VI (Fausto 22.12.2026, SEO: "gta 6 bulletproof cars", trend searches).
 // Protection: seven creator tests compared (vehicle_knowledge, 22.12.); a part counts as bulletproof only where the
-// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (shots at engine and roof not tested).
+// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (29.12.) + engine (30.12., estimate, shots not counted); roof not tested.
 // Where/needs/cost: same DB fields as the standout pages (location_text, location_needs, register_cost_gtad).
 // Photos: all four cars have one since 29.12.2026.
 // COPY STATUS: Claude 22.12.2026, pending Fausto's OK.
@@ -15,24 +15,23 @@ import { standoutCarById, standoutOptions, carPath, carValues, COST_METRIC } fro
 
 const base = import.meta.env.BASE_URL;
 const PUBLISHED = '2026-12-22';
-const UPDATED = '2026-12-29';
-const updatedLabel = 'December 29, 2026';
+const UPDATED = '2026-12-30';
+const updatedLabel = 'December 30, 2026';
 const path = 'guide/bulletproof-cars/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 
 // Layout 29.12.2026 (Fausto): photo band like the Mod Shops page, overview with the standard car cards, then one card per car.
 // Only shared blocks (tokens.css, DEC-0299); own CSS is the two-column car card.
-// ok = stops bullets, no = doesn't, open = not tested by us
-type Part = { s: 'ok' | 'no' | 'open'; t: string };
+// ok = stops bullets, no = doesn't, part = holds up better than usual, not bulletproof
+type Part = { s: 'ok' | 'no' | 'part'; t: string };
 type Car = { id: string; mapRef: string; windows: Part; tires: Part; engine: Part; weak: string; text: string };
 const YES: Part = { s: 'ok', t: 'Bulletproof' };
 const NO: Part = { s: 'no', t: 'Not bulletproof' };
-const OPEN: Part = { s: 'open', t: 'Not tested yet' };
 const CARS: Car[] = [
   { id: 'emancipator-stallion', mapRef: 'standout-vehicle-028', windows: YES, tires: YES, engine: YES, weak: 'Soft top',
     text: "The best protected car you can keep. Every window and the tires are bulletproof, and the engine shrugs off gunfire even with the hood gone. The weak spot is the soft top, so shots from above and behind can still get through. Bulletproof doesn't mean crash-proof, though: it takes a hit better than a regular car, but repeated head-on crashes still damage the engine and can tear off a wheel. The handling is poor too, so it's easy to crash. Performance upgrades don't cost it the protected engine, and the tires stay bulletproof even with the Track Racing Setup." },
-  { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: YES, tires: NO, engine: OPEN, weak: 'Tires, roof, damaged doors',
-    text: "Every window is bulletproof, but the tires aren't: a single shot is enough to flatten one. The body is no tougher than a regular car's, so crashes damage the engine, and once the doors are bent, shots get through." },
+  { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: YES, tires: NO, engine: { s: 'part', t: 'Tougher than most' }, weak: 'Tires, roof',
+    text: "Every window is bulletproof, but the tires aren't: a single shot is enough to flatten one. The engine isn't bulletproof either, but it takes more gunfire than on the Bourbon Windsor or Tsunami Zorrusso. The body is no tougher than a regular car's, so crashes still damage the engine." },
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: { s: 'ok', t: 'Windshield and sides' }, tires: YES, engine: NO, weak: 'Convertible top, engine',
     text: "The windshield, the side windows and the tires are bulletproof. Keep the side windows up, or only the windshield protects you. The convertible top isn't bulletproof, so even with the roof up, shots from behind and above can get through. Gunfire damages the engine, and the body has no extra protection in a crash. It's a heavy donk that is neither fast nor nimble, so there are better getaway cars." },
   { id: 'tsunami-zorrusso', mapRef: 'standout-vehicle-068', windows: NO, tires: YES, engine: NO, weak: 'Everything but the tires',
@@ -48,7 +47,7 @@ const rows = CARS.map((c) => {
   const cost = carValues(c.id)[COST_METRIC]?.value ?? null;
   return { ...c, car, opt, cost, href: `${base}${carPath(c.id)}` };
 }).filter((r) => r.car && r.opt);
-const tone = { ok: 'is-ok', no: '', open: 'bp-open' };
+const tone = { ok: 'is-ok', no: '', part: 'bp-part' };
 const photo = (id: string, w: number) => `${base}images/vehicles/${id}-${w}.webp`;
 const money = (n: number | null) => (n == null ? '–' : `$${Number(n).toLocaleString('en-US')}`);
 
@@ -58,7 +57,7 @@ const faq: { q: string; a: string }[] = [
   { q: 'Can you buy bulletproof tires in GTA 6?', a: "No. In GTA 5 you could add them at a mod shop, but in GTA 6 no shop sells them. Only the Emancipator Stallion, Bourbon Windsor and Tsunami Zorrusso come with bulletproof tires." },
   { q: 'Which cars have bulletproof tires in GTA 6?', a: "The Emancipator Stallion, Bourbon Windsor and Tsunami Zorrusso. The Devil's Rope Gauntlet has bulletproof windows, but a single shot flattens a tire." },
   { q: 'Is there car armor in GTA 6 like in GTA 5?', a: "No. The armor upgrades from GTA 5 are gone. The closest thing is Strength: bumpers, roll cages, truck-bed cages and bash bars raise it and help in crashes, but they don't make the windows, tires or engine bulletproof." },
-  { q: 'Why do you still get shot in a bulletproof car?', a: "Usually because a window is down. Keep the side windows up: they also go down when you lean out or aim, and then only the windshield protects you. Shots can also get through the soft top of the Emancipator Stallion and Bourbon Windsor, and through bent doors. On the Tsunami Zorrusso, only the tires are bulletproof." },
+  { q: 'Why do you still get shot in a bulletproof car?', a: "Usually because a window is down. Keep the side windows up: they also go down when you lean out or aim, and then only the windshield protects you. Shots can also get through the soft top of the Emancipator Stallion and Bourbon Windsor. On the Tsunami Zorrusso, only the tires are bulletproof." },
   { q: 'Does tuning remove bulletproofing?', a: 'Full Kits remove the bulletproofing for good. Wheel kits and window changes can also remove protection, so keep the original parts if you want to preserve it. The Emancipator Stallion is more forgiving: its engine stays protected with performance upgrades, and its tires stay bulletproof with the Track Racing Setup.' },
 ];
 
@@ -160,7 +159,7 @@ const jsonLd = [
 
   <section class="wrap lr-sec" id="sources" aria-labelledby="src-h">
     <div class="lr-sec-head"><p class="eyebrow">Sources</p><h2 class="lr-h2" id="src-h">How we checked</h2></div>
-    <p class="lr-text">We shot at all four cars ourselves on December 29, 2026. For anything we didn't test, such as spike strips, we compared seven community shooting tests: a part counts as bulletproof here only where they agree, and we say so where they don't. Locations and register costs are the same as on each car's page.</p>
+    <p class="lr-text">We shot at all four cars ourselves on December 29 and 30, 2026. For anything we didn't test, such as spike strips, we compared seven community shooting tests: a part counts as bulletproof here only where they agree, and we say so where they don't. Locations and register costs are the same as on each car's page.</p>
   </section>
 </Base>
 
@@ -171,7 +170,7 @@ const jsonLd = [
   .bp-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
   .bp-table { border: 0; border-radius: 0; }
   .bp-table td { vertical-align: middle; }
-  .bp-open { background: none; box-shadow: inset 0 0 0 1px var(--lr-line-strong); color: var(--lr-muted); }
+  .bp-part { background: none; box-shadow: inset 0 0 0 1px var(--lr-line-strong); color: var(--lr-muted); }
   /* one card per car: two equal columns, photo and map always as tall as the text beside them */
   .bp-car { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bp-media { position: relative; min-height: 300px; background: var(--lr-raised); }
