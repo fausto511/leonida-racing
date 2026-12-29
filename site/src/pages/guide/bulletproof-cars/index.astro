@@ -1,9 +1,9 @@
 ---
 // Guide sub-page: the bulletproof cars of GTA VI (Fausto 22.12.2026, SEO: "gta 6 bulletproof cars", trend searches).
 // Protection: seven creator tests compared (vehicle_knowledge, 22.12.); a part counts as bulletproof only where the
-// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Devil's Rope Gauntlet windows + tires (shots at engine and roof not tested).
+// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (shots at engine and roof not tested).
 // Where/needs/cost: same DB fields as the standout pages (location_text, location_needs, register_cost_gtad).
-// Photos: three of four cars have none yet, CarCard shows its placeholder (Fausto 22.12.: "fotos fehlen").
+// Photos: all four cars have one since 29.12.2026.
 // COPY STATUS: Claude 22.12.2026, pending Fausto's OK.
 import Base from '../../../layouts/Base.astro';
 import CarCard from '../../../components/CarCard.astro';
@@ -27,7 +27,7 @@ const CARS: Car[] = [
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: 'Windshield and sides', tires: 'Bulletproof', weak: 'Convertible top, engine',
     text: "The windshield, the side windows and the tires are bulletproof. Keep the side windows up, or only the windshield protects you. The convertible top isn't bulletproof, so even with the roof up, shots from behind and above can get through. Gunfire damages the engine, and the body has no extra protection in a crash. It's a heavy donk that is neither fast nor nimble, so there are better getaway cars." },
   { id: 'tsunami-zorrusso', mapRef: 'standout-vehicle-068', windows: 'No', tires: 'Bulletproof', weak: 'Everything but the tires',
-    text: "Only its tires are bulletproof: gunfire can't pop them and spike strips barely hurt them. The windows and body give no protection, so it still goes down fast under fire." },
+    text: "Only its tires are bulletproof: gunfire can't pop them and spike strips barely hurt them. The windows and the engine have no protection, so it still goes down fast under fire." },
 ];
 // The number comes from the list above, never typed by hand (Fausto 28.12.2026)
 const title = `GTA 6 Bulletproof Cars: All ${CARS.length} and Where to Find Them`;
@@ -125,7 +125,7 @@ const jsonLd = [
   <section class="wrap gp-sec gp-src" id="sources">
     <p class="eyebrow">Sources</p>
     <h2 class="lr-h2 display">How we checked</h2>
-    <p class="gp-intro">We shot at the Emancipator Stallion, the Devil's Rope Gauntlet and the Bourbon Windsor ourselves on December 29, 2026. For the Tsunami Zorrusso and any part we didn't test, we compared seven community shooting tests: a part counts as bulletproof here only where they agree, and we say so where they don't. Locations and register costs are the same as on each car's page.</p>
+    <p class="gp-intro">We shot at all four cars ourselves on December 29, 2026. For anything we didn't test, such as spike strips, we compared seven community shooting tests: a part counts as bulletproof here only where they agree, and we say so where they don't. Locations and register costs are the same as on each car's page.</p>
   </section>
 </Base>
 
