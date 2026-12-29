@@ -7,13 +7,14 @@
 // COPY STATUS: Claude 22.12.2026, pending Fausto's OK.
 import Base from '../../../layouts/Base.astro';
 import CarCard from '../../../components/CarCard.astro';
+import MapCrop from '../../../components/MapCrop.astro';
 import { SITE_NAME } from '../../../data/site';
 import { standoutCarById, standoutOptions, carPath, carValues, COST_METRIC } from '../../../data/vehicles';
 
 const base = import.meta.env.BASE_URL;
 const PUBLISHED = '2026-12-22';
-const UPDATED = '2026-12-28';
-const updatedLabel = 'December 28, 2026';
+const UPDATED = '2026-12-29';
+const updatedLabel = 'December 29, 2026';
 const path = 'guide/bulletproof-cars/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 
@@ -36,7 +37,7 @@ const rows = CARS.map((c) => {
   const car = standoutCarById[c.id];
   const opt = standoutOptions.find((s) => s.id === c.id);
   const cost = carValues(c.id)[COST_METRIC]?.value ?? null;
-  return { ...c, car, opt, cost, href: `${base}${carPath(c.id)}`, map: `${base}map/?m=${c.mapRef}` };
+  return { ...c, car, opt, cost, href: `${base}${carPath(c.id)}` };
 }).filter((r) => r.car && r.opt);
 const money = (n: number | null) => (n == null ? '–' : `$${Number(n).toLocaleString('en-US')}`);
 
@@ -101,7 +102,8 @@ const jsonLd = [
           </dl>
           {r.opt!.locationText && <><h3 class="gp-h3">Where to find it</h3><p class="gp-intro">{r.opt!.locationText}</p></>}
           {r.opt!.locationNeeds?.length ? <p class="gp-small bp-needs"><b>You need:</b> {r.opt!.locationNeeds.join(' · ')}</p> : null}
-          <p class="gp-small gp-foot"><a href={r.href}>Full {r.car!.model} page →</a> · <a href={r.map}>Show on the map →</a></p>
+          <div class="bp-map"><MapCrop mapRef={r.mapRef} name={r.car!.model} width={760} height={380} /></div>
+          <p class="gp-small gp-foot"><a href={r.href}>Full {r.car!.model} page →</a></p>
         </div>
       </div>
     </section>
@@ -156,6 +158,7 @@ const jsonLd = [
   .bp-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; margin-top: 18px; align-items: start; }
   .bp-first { margin-top: 0; }
   .bp-needs { margin-top: 12px; }
+  .bp-map { margin-top: 16px; max-width: 420px; }
   .gp-src p { max-width: 72ch; }
   .gf-faq { margin-top: 20px; padding: 0; }
   .gf-faq details + details { border-top: 1px solid var(--lr-line); }

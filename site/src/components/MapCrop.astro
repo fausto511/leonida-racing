@@ -1,0 +1,39 @@
+---
+// Map crop (Fausto 19.12.2026, shared component since 29.12.2026): one marker of the Leonida map on our self-hosted GTADB tiles
+// (CC BY 4.0, credited on the crop), built at build time from level-3 tiles (1 px = 1 m), no JS. Click opens /map/ on that marker.
+import { existsSync } from 'node:fs';
+import mapData from '../data/map-markers.generated.json';
+
+interface Props { mapRef: string; name: string; width?: number; height?: number; hidden?: boolean }
+const { mapRef, name, width = 880, height = 560, hidden = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const TILE = 1024;
+const mk = ((mapData as { markers: { x: number; y: number; ref: string }[] }).markers ?? []).find((m) => m.ref === mapRef) ?? null;
+const tiles: { src: string; l: number; t: number }[] = [];
+if (mk) {
+  const x0 = mk.x + 16384 - width / 2, y0 = 16384 - mk.y - height / 2; // level-3 pixel position, same transform as the map page
+  for (let tx = Math.floor(x0 / TILE); tx <= Math.floor((x0 + width - 1) / TILE); tx++)
+    for (let ty = Math.floor(y0 / TILE); ty <= Math.floor((y0 + height - 1) / TILE); ty++)
+      if (existsSync(`public/map/tiles/3/${tx}_${ty}.jpg`)) tiles.push({ src: `${base}map/tiles/3/${tx}_${ty}.jpg`, l: ((tx * TILE - x0) / width) * 100, t: ((ty * TILE - y0) / height) * 100 });
+}
+---
+{tiles.length > 0 && (
+  <a class="mapcrop" href={`${base}map/?m=${encodeURIComponent(mapRef)}`} aria-label={`Open ${name} on the Leonida map`} style={`aspect-ratio:${width} / ${height}`}>
+    {tiles.map((t) => <img src={t.src} alt="" loading="lazy" decoding="async" style={`left:${t.l.toFixed(3)}%;top:${t.t.toFixed(3)}%;width:${(TILE / width * 100).toFixed(3)}%;height:${(TILE / height * 100).toFixed(3)}%`} />)}
+    <span class:list={['mapcrop-pin', { hid: hidden }]} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.000 8.000 L5.600 5.700 Q6.700 4.000 8.300 4.000 L15.700 4.000 Q17.300 4.000 18.400 5.700 L20.000 8.000 L20.400 7.200 L22.200 7.200 Q23.000 7.200 23.000 8.000 Q23.000 8.800 22.200 8.800 L20.800 8.800 L22.000 10.200 Q22.600 10.900 22.600 12.000 L22.600 18.500 Q22.600 19.200 21.900 19.200 L19.700 19.200 Q19.000 19.200 19.000 18.500 L19.000 17.400 L5.000 17.400 L5.000 18.500 Q5.000 19.200 4.300 19.200 L2.100 19.200 Q1.400 19.200 1.400 18.500 L1.400 12.000 Q1.400 10.900 2.000 10.200 L3.200 8.800 L1.800 8.800 Q1.000 8.800 1.000 8.000 Q1.000 7.200 1.800 7.200 L3.600 7.200 ZM5.600 9.300 L7.400 6.400 Q8.000 5.600 9.000 5.600 L15.000 5.600 Q16.000 5.600 16.600 6.400 L18.400 9.300 ZM3.100 11.000 L8.200 12.600 L7.000 13.500 L4.000 12.900 Q3.100 12.700 3.100 11.000 Z M20.900 11.000 L15.800 12.600 L17.000 13.500 L20.000 12.900 Q20.900 12.700 20.900 11.000 ZM9.200 14.200 L14.800 14.200 L14.800 15.800 L9.200 15.800 Z"/></svg></span>
+    <span class="mapcrop-l" aria-hidden="true">Open on the map</span>
+    <span class="mapcrop-attr">Map: GTADB.ORG (CC BY 4.0)</span>
+  </a>
+)}
+
+<style>
+  /* tiles placed in % so it scales with the card; pin = the map's standout marker */
+  .mapcrop { position: relative; display: block; align-self: start; border-radius: 6px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .mapcrop img { position: absolute; display: block; max-width: none; }
+  .mapcrop-pin { position: absolute; left: 50%; top: 50%; z-index: 1; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: #F2CC3A; color: #14141F; border: 1.5px solid rgba(20, 20, 31, .55); box-shadow: 0 2px 6px var(--lr-shadow); display: grid; place-items: center; } /* same yellow plate as on /map/ */
+  .mapcrop-pin.hid { background: #E8DDA8; } /* hidden variant plate, as on /map/ */
+  .mapcrop-pin svg { width: 25px; height: 25px; fill: currentColor; fill-rule: evenodd; }
+  .mapcrop-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: var(--lr-dark-80); color: var(--lr-text); font-size: 13px; font-weight: 600; }
+  .mapcrop:hover .mapcrop-l { text-decoration: underline; text-underline-offset: 3px; }
+  .mapcrop-attr { position: absolute; right: 0; bottom: 0; z-index: 1; padding: 2px 6px; font-size: 11px; color: var(--lr-muted); background: var(--lr-dark-80); border-top-left-radius: 4px; }
+</style>
