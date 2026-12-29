@@ -21,7 +21,7 @@ const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 type Car = { id: string; mapRef: string; windows: string; tires: string; weak: string; text: string };
 const CARS: Car[] = [
   { id: 'emancipator-stallion', mapRef: 'standout-vehicle-028', windows: 'Bulletproof', tires: 'Bulletproof', weak: 'Soft top',
-    text: 'The best protected car you can keep. In our own shooting test, every window and the front and rear tires stopped the bullets. Damage can still knock the hood off, but even then the engine took no harm from a shotgun at close range. The weak spot is the soft top, so shots from above and behind can still get through.' },
+    text: "The best protected car you can keep. In our own shooting test, every window and the front and rear tires stopped the bullets, and even with the hood gone, the engine took no harm from a shotgun at close range. The weak spot is the soft top, so shots from above and behind can still get through. Bulletproof doesn't mean indestructible, though: the engine survived two full-speed crashes, but a few hits later the car lost a front wheel and could no longer be driven. The handling is poor too, so it's easy to crash." },
   { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: 'Stop most gunfire', tires: 'Disputed', weak: 'Roof, damaged doors',
     text: "The windows stop most gunfire, from the police and gangs alike. The tires are a different story, so don't count on them, and heavy crashes still take their toll: once the doors are bent, shots get through." },
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: 'Windshield (roof up)', tires: 'Bulletproof', weak: 'Fabric top, rear window',
