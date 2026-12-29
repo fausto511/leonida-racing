@@ -1,7 +1,7 @@
 ---
 // Guide sub-page: the bulletproof cars of GTA VI (Fausto 22.12.2026, SEO: "gta 6 bulletproof cars", trend searches).
 // Protection: seven creator tests compared (vehicle_knowledge, 22.12.); a part counts as bulletproof only where the
-// tests agree, disputed parts are named as disputed. Not shot at in our own test yet.
+// tests agree, disputed parts are named as disputed. Own shooting test: Emancipator Stallion (Fausto 29.12.2026), others still open.
 // Where/needs/cost: same DB fields as the standout pages (location_text, location_needs, register_cost_gtad).
 // Photos: three of four cars have none yet, CarCard shows its placeholder (Fausto 22.12.: "fotos fehlen").
 // COPY STATUS: Claude 22.12.2026, pending Fausto's OK.
@@ -20,8 +20,8 @@ const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 
 type Car = { id: string; mapRef: string; windows: string; tires: string; weak: string; text: string };
 const CARS: Car[] = [
-  { id: 'emancipator-stallion', mapRef: 'standout-vehicle-028', windows: 'Hold under fire', tires: 'Bulletproof', weak: 'Soft top',
-    text: 'The best protected car you can keep. The windows hold under fire, the tires cannot be shot out and even the engine shrugs off bullets. The weak spot is the soft top, so shots from above and behind can still get through.' },
+  { id: 'emancipator-stallion', mapRef: 'standout-vehicle-028', windows: 'Bulletproof', tires: 'Bulletproof', weak: 'Soft top',
+    text: 'The best protected car you can keep. In our own shooting test, every window, the front and rear tires and the hood stopped the bullets. The weak spot is the soft top, so shots from above and behind can still get through.' },
   { id: 'devils-rope-gauntlet', mapRef: 'standout-vehicle-027', windows: 'Stop most gunfire', tires: 'Disputed', weak: 'Roof, damaged doors',
     text: "The windows stop most gunfire, from the police and gangs alike. The tires are a different story, so don't count on them, and heavy crashes still take their toll: once the doors are bent, shots get through." },
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: 'Windshield (roof up)', tires: 'Bulletproof', weak: 'Fabric top, rear window',
@@ -125,7 +125,7 @@ const jsonLd = [
   <section class="wrap gp-sec gp-src" id="sources">
     <p class="eyebrow">Sources</p>
     <h2 class="lr-h2 display">How we checked</h2>
-    <p class="gp-intro">We compared seven community shooting tests. A part counts as bulletproof here only where the tests agree, and we say so where they don't. We have not run our own shooting test yet. Locations and register costs are the same as on each car's page.</p>
+    <p class="gp-intro">We shot at the Emancipator Stallion ourselves on December 29, 2026. For the other three, we compared seven community shooting tests: a part counts as bulletproof here only where they agree, and we say so where they don't. Locations and register costs are the same as on each car's page.</p>
   </section>
 </Base>
 
