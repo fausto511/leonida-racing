@@ -17,7 +17,7 @@ const r = (name: string, rating: string | undefined, laps: number, drivers: numb
 export const VENUES: Venue[] = [
   {
     id: 'gellhorn', name: 'Gellhorn International Raceway', kind: 'Road course', area: 'South of Port Gellhorn, Kelly County', checked: true,
-    intro: 'The only real race track in Leonida and the home of our Time Attack. Three series on several layouts, own car or rental. Start with the Introduction, a short guided lap.',
+    intro: 'The only real road course in Leonida and the home of our Time Attack. Three series on several layouts, own car or rental. Start with the Introduction, a short guided lap.',
     groups: [
       { name: 'Keep It PG', races: [r('Basic Loop', '500–780', 5, 16, 'race-030'), r('Short Loop', '500–780', 3, 16, 'race-029'), r('Intermediate Loop CCW', '500–780', 3, 16, 'race-028'), r('Long Loop', '500–780', 2, 16, 'race-027'), r('Rallycross Loop', '500–780 off-road', 3, 10, 'race-055')] },
       { name: 'Supercars', races: [r('Basic Loop CCW', '700–999', 5, 16, 'race-038'), r('Intermediate Loop', '700–999', 3, 16, 'race-037'), r('Full Loop', '700–999', 2, 16, 'race-035')] },
