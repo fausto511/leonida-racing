@@ -18,7 +18,7 @@ export const OG_SITE: { key: string; src: string; alt: string; title?: string; k
   { key: 'guide', src: 'public/images/guide/guide-band-1672.webp', alt: 'Night race through Vice City in GTA VI' },
   // One preview per page (Fausto 29.12.2026): the band photo, or what the page opens with.
   { key: 'guide-mod-shops', src: 'public/images/mod-shops/hero-rideout-workshop-1920.webp', alt: 'Car workshop at Rideout Customs in GTA VI' },
-  { key: 'guide-bulletproof-cars', src: 'public/images/vehicles/emancipator-stallion-1920.webp', alt: 'Emancipator Stallion, a bulletproof car in GTA VI' },
+  { key: 'guide-bulletproof-cars', src: 'public/images/guide/bulletproof-gauntlet-1920.webp', alt: 'Bullets hitting the Devil’s Rope Gauntlet, a bulletproof car in GTA VI' },
   { key: 'guide-drifting', src: 'public/images/guide/drifter-elegy-garage-1920.webp', alt: 'Garage behind the Gellhorn drag strip in GTA VI' },
   { key: 'guide-races', src: 'public/images/guide/gellhorn-finish-line-1920.webp', alt: 'Finish line at Gellhorn International Raceway in GTA VI' },
   { key: 'guide-gellhorn', src: 'public/images/guide/gellhorn-park-aerial-1920.webp', alt: 'Aerial view of the Gellhorn Motorsports Park in GTA VI' },
