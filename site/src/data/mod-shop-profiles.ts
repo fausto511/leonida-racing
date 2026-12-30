@@ -78,7 +78,7 @@ export const shopProfiles: ShopProfile[] = [
     fullKit: 'Off-Road Build', wheelKits: ['Moderate Lift Kit', 'All-Terrain Lift Kit', 'Extreme Off-Road Lift Kit'],
     tires: ['Rally', 'All-terrain', 'Extreme', 'Sand', 'Paddle'], paint: BASIC,
     special: ['Snorkels', 'Bull bars and skid plates', 'Bed cages (pickups)', 'Off-road bumpers', 'Camo wraps', 'Coal Roll exhaust', 'Winch (some vehicles)'],
-    notes: { special: 'Coal Roll is locked until you unlock it' } }, // Coal Roll: Fausto 23.12.2026 (Bison 900, locked). Underglow not seen (Bison, recheck pending)
+    notes: { special: 'To unlock Coal Roll, get gold in all six Mud Club Race Challenges' } }, // Coal Roll: Fausto 23.12.2026 (Bison 900, locked). Underglow not seen (Bison, recheck pending)
   { slug: 'one-eyed-willies', logo: 'one-eyed-willies', mapRef: 'vehicle-mod-shop-015', specialistFor: 'Off-Road',
     fullKit: 'none', wheelKits: 'none', notes: { wheelKits: 'For lift kits, go to Wasteland Off-Road', tires: 'No Rally tires here' },
     tires: ['All-terrain', 'Extreme', 'Sand', 'Paddle'], paint: BASIC,
@@ -92,7 +92,7 @@ export const shopProfiles: ShopProfile[] = [
     paint: ['Gloss', 'Solid Metallic', 'Solid Matte'], special: ['Handguards', 'Handlebars', 'Sump guards', 'Frame and engine materials', 'Forks and mudguards', 'Sprockets', 'Wheel covers'],
     notes: { special: 'Handlebars and sump guards only on some bikes' } }, // 23.12.2026: SFB 1000 without, Enduro 72 with handlebars and sump guards
   { slug: 'ledford-motorcycle-workshop', logo: 'ledford-motorcycle', mapRef: 'vehicle-mod-shop-016', specialistFor: 'Choppers',
-    fullKit: 'Classic Build', wheelKits: ['Custom Chopper Setup'], tires: ['Motorbike', 'Vintage', 'Sport'], notes: { tires: 'Sport tires give the higher road rating. The other two have the same stats and a higher off-road rating.' },
+    fullKit: 'Classic Build', wheelKits: ['Custom Chopper Setup'], tires: ['Motorbike', 'Vintage', 'Sport'], notes: { tires: 'Sport tires for a higher road rating, the other two for a higher off-road rating' },
     paint: ['Smooth Gloss', 'Brushed Metal', 'Matte Metallic', 'Premium Metallic'],
     special: ['Handguards', 'Frame and engine materials', 'Forks and mudguards', 'Sprockets', 'Wheel covers'] }, // Fausto in-game 23.12.2026 (Nagasaki SFB 1000)
 ];

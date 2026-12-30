@@ -13,8 +13,8 @@ import { shopProfiles, TAGGED, COMMON_PARTS, PART_ALIASES } from '../../../data/
 import PageHead from '../../../components/PageHead.astro';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-25';
-const updatedLabel = 'December 25, 2026';
+const UPDATED = '2026-12-30';
+const updatedLabel = 'December 30, 2026';
 const path = 'guide/mod-shops/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'GTA 6 Mod Shops: All 14 Locations, Upgrades & What They Do';
@@ -148,7 +148,7 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Do upgrades increase a car’s sell price in GTA 6?', a: 'No. A fully tuned Blista ’85 and Coquette ’64 both sold for exactly what they’re worth untuned.' },
   { q: 'Does nitrous change the rating?', a: 'No. Nitrous shows in blue in the stats panel because it only counts while you use it. The road rating stays the same.' },
   { q: 'What’s the best wheel kit for racing?', a: 'The Track Racing Setup, sold at Euroform Automotive and Whisler Motorsport. On a Blista ’85, it added 0.6 Asphalt Handling and 34 road rating over the Street Racing Setup. Off-road, it’s almost helpless.' },
-  { q: 'How do you unlock underglow in GTA 6?', a: 'Finish in the top 3 in every Hit and Run VC race. Then you can buy it at Vice Auto Customs and Euroform Automotive, for the front, sides, and back.' },
+  { q: 'How do you unlock underglow in GTA 6?', a: 'Finish in the top 3 in every Hit and Run VC race. Then you can buy it at Vice Auto Customs, Euroform Automotive, and Vice Vinyl, for the front, sides, and back.' },
   { q: 'Does GTA+ make mod shops cheaper?', a: 'Yes. With GTA+ boosts turned on, mod shops are 10% cheaper, and you get 10% more when you sell a car.' },
 ];
 
@@ -521,7 +521,7 @@ const icon = (k: keyof typeof I, cls = 'ms-i') => `<svg class="${cls}" viewBox="
     specBtns.forEach((b) => b.classList.remove('is-on'));
     const tiles = p.shops.map((slug) => { const s = shop(slug); return `<a class="ms-tile" href="#${slug}"><img class="ms-logo" src="${s.logo}" alt="" width="48" height="48" /><span class="t"><b>${esc(s.name)}</b><span class="s">${esc(s.county)}</span>${s.u ? '<span class="ms-ue">Ultimate Edition</span>' : ''}</span></a>`; }).join('');
     const n = p.shops.length;
-    show(`<div class="ms-also-h"><h3>${esc(p.n)}</h3><p class="ms-legend">${n === 1 ? 'Sold at one shop' : `Sold at ${n} shops`}${p.k === 'bike' ? ' (motorcycles)' : ''}</p></div><div class="ms-tiles">${tiles}</div><p class="ms-small" style="margin-top:12px">Some parts only fit some cars. Check the shop’s profile below.</p>`);
+    show(`<div class="ms-also-h"><h3>${esc(p.n)}</h3><p class="ms-legend">${n === 1 ? 'Sold at one shop' : `Sold at ${n} shops`}${p.k === 'bike' ? ' (motorcycles)' : ''}</p></div><div class="ms-tiles">${tiles}</div><p class="ms-small" style="margin-top:12px">Some parts only fit certain vehicles. Check the shop’s profile below.</p>`);
   };
   q.addEventListener('input', () => {
     const t = norm(q.value.trim());

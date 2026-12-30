@@ -26,7 +26,7 @@ export const modShops: ModShop[] = [
     photoAlt: 'Coastal Auto Care, a turquoise roadside garage with pennant flags and hand-painted signs, in GTA VI.',
     fullKit: 'Retro Build', wheelKits: ['Raised Suspension Kit', 'Lowered Suspension Kit'],
     only: ['Retro Build for almost any car', 'Retro wheels and steering wheels'],
-    text: 'The first mod shop the story takes you to, in the mission “Just a Scratch.” No car in our database has Retro as its specialist, yet Coastal sells its Retro Build to other cars too, even to an Emerus. With the Ultimate Edition, Jason’s ’70 Ganado gets a free Retro Build here in Chapter 1.' },
+    text: 'The first mod shop the story takes you to, in the mission “Just a Scratch.” Coastal sells its Retro Build for almost any car, even an Emerus. With the Ultimate Edition, Jason’s ’70 Ganado gets a free Retro Build here in Chapter 1.' },
   { slug: 'capri-classic', name: 'Capri Classic', kind: 'car', specialty: 'Muscle cars', specialist: 'Muscle', area: 'Capri, south of Tortoise Lake', county: 'Mariana County', photo: true,
     photoAlt: 'Capri Classic, a long white workshop with a Capri Classic sign and a tow truck out front, in GTA VI.',
     fullKit: 'Muscle Build', wheelKits: ['Classic Muscle Setup', 'Raked Drag Stance'],
