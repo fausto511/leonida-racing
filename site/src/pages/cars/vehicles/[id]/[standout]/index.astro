@@ -174,7 +174,7 @@ const classSub = classTimed < classCars.length ? `${classTimed} of ${classCars.l
 // Location first when we have one (Fausto 21.12.2026): finding and getting the car is what the page is for.
 // Per-car title where the search term matters (Fausto 22.12.2026: Thrax = highest supercar top speed, not fastest overall).
 // bulletproof standouts link to the comparison page (Fausto 22.12.2026)
-const BULLETPROOF = new Set(['emancipator-stallion', 'devils-rope-gauntlet', 'bourbon-windsor', 'tsunami-zorrusso']);
+const BULLETPROOF = new Set(['emancipator-stallion', 'devils-rope-gauntlet', 'bourbon-windsor', 'beast-chino', 'tsunami-zorrusso']);
 // standouts unlocked by a map collectible: button to that map layer (/map/?c=<category>, Fausto 22.12.2026)
 const MAP_TRAIL: Record<string, [string, string]> = { 'andrew-nodes-thrax': ['noflusher', 'Show all 15 No Flusher tags on the map'], '1010-cheetah': ['mural', 'Show all five 1010 murals on the map'] };
 const trail = MAP_TRAIL[s.id];
@@ -432,7 +432,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
           <p class="eyebrow">About</p>
           <h2 class="lr-h2 vsec-title display">{/'s\b|’s\b/.test(s.model) ? s.model : `The ${s.model}`}</h2>
           {standoutCopy[s.id].map((p) => <p class="va-p">{fillCopy(p, s.id, baseCar.id)}</p>)}
-          {BULLETPROOF.has(s.id) && <p class="va-bp"><a href={`${base}guide/bulletproof-cars/`}>All four bulletproof cars compared →</a></p>}
+          {BULLETPROOF.has(s.id) && <p class="va-bp"><a href={`${base}guide/bulletproof-cars/`}>All five bulletproof cars compared →</a></p>}
         </div>
       </section>
     )}

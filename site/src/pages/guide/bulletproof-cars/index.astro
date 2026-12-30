@@ -1,9 +1,10 @@
 ---
 // Guide sub-page: the bulletproof cars of GTA VI (Fausto 22.12.2026, SEO: "gta 6 bulletproof cars", trend searches).
 // Protection: seven creator tests compared (vehicle_knowledge, 22.12.); a part counts as bulletproof only where the
-// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (29.12.) + engine (30.12., estimate, shots not counted) + roof (30.12., no bullet holes inside, no proof; Mateo Roblox and Slag say it doesn't hold).
+// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (29.12.) + engine (30.12., estimate, shots not counted) + roof (30.12., no bullet holes inside, no proof; Mateo Roblox and Slag say it doesn't hold). Beast Chino 30.12.: engine compared with another car (10 shots, hood open); doors likely, not proven.
+// Order (Fausto 30.12.2026): protection plus how well the car drives; Emancipator first, Gauntlet second.
 // Where/needs/cost: same DB fields as the standout pages (location_text, location_needs, register_cost_gtad).
-// Photos: all four cars have one since 29.12.2026.
+// Photos: all five cars have one since 30.12.2026.
 // COPY STATUS: Claude 22.12.2026, pending Fausto's OK.
 import Base from '../../../layouts/Base.astro';
 import PageHead from '../../../components/PageHead.astro';
@@ -34,6 +35,8 @@ const CARS: Car[] = [
     text: "Every window is bulletproof, but the tires aren't: a single shot is enough to flatten one. The roof seems to hold as well, since shots from above leave no bullet holes inside, but community tests disagree on that. The engine isn't bulletproof, but it takes more gunfire than on the Bourbon Windsor or Tsunami Zorrusso. The body is no tougher than a regular car's, so crashes still damage the engine." },
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: { s: 'ok', t: 'Windshield and sides' }, tires: YES, engine: NO, weak: 'Convertible top, engine',
     text: "The windshield, the side windows and the tires are bulletproof. Keep the side windows up, or only the windshield protects you. The convertible top isn't bulletproof, so even with the roof up, shots from behind and above can get through. Gunfire damages the engine, and the body has no extra protection in a crash. It's a heavy donk that is neither fast nor nimble, so there are better getaway cars." },
+  { id: 'beast-chino', mapRef: 'standout-vehicle-306', windows: { s: 'part', t: 'Rear and rear sides' }, tires: YES, engine: { s: 'part', t: 'Tougher than most' }, weak: 'Windshield, front side windows, roof',
+    text: "Best protected from behind. The rear window, the side windows behind the doors and the tires are bulletproof, and the engine takes far more gunfire than a regular car's. The doors seem to hold as well, since we found no bullet holes in them. The front is the problem: the windshield breaks after several hits, and the front side windows and the roof don't stop bullets. The body has no extra protection in a crash. It's also long, slow and handles poorly." },
   { id: 'tsunami-zorrusso', mapRef: 'standout-vehicle-068', windows: NO, tires: YES, engine: NO, weak: 'Everything but the tires',
     text: "Only its tires are bulletproof: gunfire can't pop them and spike strips barely hurt them. The windows and the engine have no protection, so it still goes down fast under fire." },
 ];
@@ -53,11 +56,12 @@ const money = (n: number | null) => (n == null ? '–' : `$${Number(n).toLocaleS
 
 const faq: { q: string; a: string }[] = [
   { q: 'What is the best bulletproof car in GTA 6?', a: "The Emancipator Stallion. Its windows, tires and even the engine stand up to gunfire, and only the soft top lets shots through from above and behind. It sits in a garage near Ambrosia that opens with the code 120113 and costs $10,650 to register. If speed matters more, take the Devil's Rope Gauntlet: it is much faster and cheaper at $8,500, but its tires can be shot out." },
-  { q: 'Can you make any car bulletproof in GTA 6?', a: "No. None of the 14 mod shops sells bulletproof windows, tires or armor. The protection only comes with these four Standouts, so you have to find one and keep its original parts." },
-  { q: 'Can you buy bulletproof tires in GTA 6?', a: "No. In GTA 5 you could add them at a mod shop, but in GTA 6 no shop sells them. Only the Emancipator Stallion, Bourbon Windsor and Tsunami Zorrusso come with bulletproof tires." },
-  { q: 'Which cars have bulletproof tires in GTA 6?', a: "The Emancipator Stallion, Bourbon Windsor and Tsunami Zorrusso. The Devil's Rope Gauntlet has bulletproof windows, but a single shot flattens a tire." },
+  { q: 'Are bulletproof cars good getaway cars in GTA 6?', a: "They have pros and cons. The protection helps when you're being shot at, but apart from the Tsunami Zorrusso, none of them handles well as you find it. Better suspension helps a lot: fully tuned with the Track Racing Setup, the Emancipator Stallion's asphalt handling goes from 3.8 to 6.0, and its tires stay bulletproof." },
+  { q: 'Can you make any car bulletproof in GTA 6?', a: "No. None of the 14 mod shops sells bulletproof windows, tires or armor. The protection only comes with these five Standouts, so you have to find one and keep its original parts." },
+  { q: 'Can you buy bulletproof tires in GTA 6?', a: "No. In GTA 5 you could add them at a mod shop, but in GTA 6 no shop sells them. Only the Emancipator Stallion, Bourbon Windsor, Beast Chino and Tsunami Zorrusso come with bulletproof tires." },
+  { q: 'Which cars have bulletproof tires in GTA 6?', a: "The Emancipator Stallion, Bourbon Windsor, Beast Chino and Tsunami Zorrusso. The Devil's Rope Gauntlet has bulletproof windows, but a single shot flattens a tire." },
   { q: 'Is there car armor in GTA 6 like in GTA 5?', a: "No. The armor upgrades from GTA 5 are gone. The closest thing is Strength: bumpers, roll cages, truck-bed cages and bash bars raise it and help in crashes, but they don't make the windows, tires or engine bulletproof." },
-  { q: 'Why do you still get shot in a bulletproof car?', a: "Usually because a window is down. Keep the side windows up: they also go down when you lean out or aim, and then only the windshield protects you. Shots can also get through the soft top of the Emancipator Stallion and Bourbon Windsor. On the Tsunami Zorrusso, only the tires are bulletproof." },
+  { q: 'Why do you still get shot in a bulletproof car?', a: "Usually because a window is down. Keep the side windows up: they also go down when you lean out or aim, and then only the windshield protects you. Shots can also get through the soft top of the Emancipator Stallion and Bourbon Windsor. On the Beast Chino, shots get through the front side windows, the roof and, after several hits, the windshield. On the Tsunami Zorrusso, only the tires are bulletproof." },
   { q: 'Does tuning remove bulletproofing?', a: 'Full Kits remove the bulletproofing for good. Wheel kits and window changes can also remove protection, so keep the original parts if you want to preserve it. The Emancipator Stallion is more forgiving: its engine stays protected with performance upgrades, and its tires stay bulletproof with the Track Racing Setup.' },
 ];
 
@@ -93,7 +97,7 @@ const jsonLd = [
   <section class="wrap lr-sec bp-over" id="overview" aria-labelledby="over-h">
     <div class="lr-sec-head">
       <h2 class="lr-h2" id="over-h">All {countWord.toLowerCase()} at a glance</h2>
-      <p class="lr-text">What stops bullets on each one, where it gives way and what it costs to register, ranked from best to least protected.</p>
+      <p class="lr-text">What stops bullets on each one, where it gives way and what it costs to register, ranked by protection and how well they drive.</p>
     </div>
     <div class="bp-cards">{rows.map((r) => <CarCard vehicle={r.car!} variant="cars" />)}</div>
     <div class="lr-table lr-table-wrap">
@@ -159,7 +163,7 @@ const jsonLd = [
 
   <section class="wrap lr-sec" id="sources" aria-labelledby="src-h">
     <div class="lr-sec-head"><p class="eyebrow">Sources</p><h2 class="lr-h2" id="src-h">How we checked</h2></div>
-    <p class="lr-text">We shot at all four cars ourselves on December 29 and 30, 2026. For anything we didn't test, such as spike strips, we compared seven community shooting tests: a part counts as bulletproof here only where they agree, and we say so where they don't. Locations and register costs are the same as on each car's page.</p>
+    <p class="lr-text">We shot at all five cars ourselves on December 29 and 30, 2026. For anything we didn't test, such as spike strips, we compared seven community shooting tests: a part counts as bulletproof here only where they agree, and we say so where they don't. Locations and register costs are the same as on each car's page.</p>
   </section>
 </Base>
 
@@ -167,7 +171,7 @@ const jsonLd = [
   .bp-over { padding-top: var(--lr-gap-head); }
   .bp-sec { scroll-margin-top: var(--gh-header-h); }
   /* same grid as the Cars page */
-  .bp-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .bp-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
   .bp-table { border: 0; border-radius: 0; }
   .bp-table td { vertical-align: middle; }
   .bp-part { background: none; box-shadow: inset 0 0 0 1px var(--lr-line-strong); color: var(--lr-muted); }
@@ -179,12 +183,21 @@ const jsonLd = [
   .bp-bd { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
   .bp-bd > .arrow { margin-top: auto; }
   .bp-car > :nth-child(n + 3) { border-top: 1px solid var(--lr-line); }
-  @media (max-width: 1100px) { .bp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* five cars: one row on wide screens, 3 + 2 on tablets, a list on phones (Fausto 30.12.2026) */
+  @media (min-width: 1241px) {
+    .bp-cards :global(.vc-nolap-l) { display: none; }
+    .bp-cards :global(.vc-nolap-s) { display: inline; }
+  }
+  @media (max-width: 1240px) {
+    .bp-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .bp-cards > :global(*) { grid-column: span 2; }
+    .bp-cards > :global(:nth-child(n+4)) { grid-column: span 3; }
+  }
   @media (max-width: 860px) {
     .bp-car { grid-template-columns: minmax(0, 1fr); }
     .bp-car > * + * { border-top: 1px solid var(--lr-line); }
     .bp-media { min-height: 0; aspect-ratio: 16 / 9; }
     .bp-bd { padding: var(--lr-pad-tile); }
   }
-  @media (max-width: 760px) { .bp-cards { grid-template-columns: minmax(0, 1fr); gap: 10px; } .bp-table { min-width: 720px; } }
+  @media (max-width: 760px) { .bp-cards { grid-template-columns: minmax(0, 1fr); gap: 10px; } .bp-cards > :global(*), .bp-cards > :global(:nth-child(n+4)) { grid-column: auto; } .bp-table { min-width: 720px; } }
 </style>

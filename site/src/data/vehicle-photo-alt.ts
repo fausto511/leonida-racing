@@ -122,4 +122,6 @@ export const vehiclePhotoAlt: Record<string, string> = {
   'tsunami-zorrusso': 'Gray-blue GranForma Tsunami Zorrusso standout supercar with light blue racing livery and rear wing in front of an open garage, front three-quarter view',
   'emancipator-stallion': "Dark blue Classique Emancipator Stallion '68 standout muscle car with a red lower stripe and black soft top at a race track, front three-quarter view",
   'bourbon-windsor': 'Amber orange Buckingham Bourbon Windsor standout convertible donk with large gold wheels and the top down, front three-quarter view',
+  // Fausto 30.12.2026
+  'beast-chino': "Black Dundreary Beast Chino '65 standout coupe with chrome bumpers and whitewall tires in a parking lot, front three-quarter view",
 };

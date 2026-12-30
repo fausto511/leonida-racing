@@ -64,7 +64,7 @@ ${STATUS}
 - [Race locations](${u('guide/races/')}): every GTA VI race venue and race for cars and motorcycles, with rating, laps, field size and a map link, plus the solo trials
 - [Mod shops](${u('guide/mod-shops/')}): all GTA VI mod shops, which one a car belongs to, and what upgrades do to stats, rating and price
 - [Drifting](${u('guide/drifting/')}): which cars take the Drift Setup, how to build a drift car and how to hold a slide
-- [Bulletproof cars](${u('guide/bulletproof-cars/')}): the four GTA VI cars with bulletproofing, what stops bullets on each, the weak spots, where to find them and what they cost to register
+- [Bulletproof cars](${u('guide/bulletproof-cars/')}): the five GTA VI cars with bulletproofing, what stops bullets on each, the weak spots, where to find them and what they cost to register
 - [Leonida Labs](${u('labs/')}): controlled GTA VI car tests with method, raw data and limits
 - [Weight reduction test](${u('labs/weight-reduction/')}): Labs Test 001, 15 timed dragstrip runs of a Progen Emerus intact, without doors, and without doors and front fenders; all runs without parts were faster, no overlap
 - [Tuning study](${u('labs/tuning-study/')}): mod-shop upgrades tested on eight cars: Elite kits vs single parts, part prices, engine, turbo, transmission, nitrous, tires and wheel kits
