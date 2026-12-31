@@ -97,8 +97,8 @@ export const LAB_TESTS: LabTest[] = [
     kind: 'Track test',
     date: '2026-12-30',
     published: '2026-12-31',
-    image: 'images/labs/does-weight-matter/hero.webp',
-    imageAlt: 'Jason and Lucia getting into a yellow Emperor Sultan at the Gellhorn dragstrip in GTA VI',
+    image: 'images/labs/does-weight-matter/hero-loading.webp',
+    imageAlt: 'Jason and Lucia carrying loot bags to the open trunk of a yellow Emperor Sultan at the Gellhorn dragstrip in GTA VI',
   },
 ];
 
