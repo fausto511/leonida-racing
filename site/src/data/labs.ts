@@ -87,6 +87,19 @@ export const LAB_TESTS: LabTest[] = [
     image: 'images/labs/supercharger-vs-turbo/hero.webp',
     imageAlt: 'An orange Vapid Lowline on the start line of the Gellhorn dragstrip in GTA VI, with the grandstand behind it',
   },
+  {
+    no: '006',
+    slug: 'does-weight-matter',
+    // tests Fausto 30.12.2026 (T33), report 31.12.2026
+    title: 'Does weight matter? Passenger, loot and fuel',
+    question: 'Does a passenger, a trunk full of loot or a full tank slow your car down in GTA VI?',
+    result: 'A passenger does: on the dragstrip, our stock Sultan was 0.218 s slower with someone in the passenger seat, no matter who it was. Four loot bags, the driver’s weight and the fuel level made no difference we could measure.',
+    kind: 'Track test',
+    date: '2026-12-30',
+    published: '2026-12-31',
+    image: 'images/labs/does-weight-matter/hero.webp',
+    imageAlt: 'Jason and Lucia getting into a yellow Emperor Sultan at the Gellhorn dragstrip in GTA VI',
+  },
 ];
 
 export const LAB_PUBLISHED = LAB_TESTS.filter((t) => !t.draft);

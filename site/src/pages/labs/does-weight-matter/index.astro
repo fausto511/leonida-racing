@@ -1,0 +1,310 @@
+---
+// Leonida Labs Test 006: does weight matter? Passenger, loot bags, fuel (tests Fausto 30.12.2026, report 31.12.2026).
+// Data: Gellhorn Labs/TESTPROTOKOLL-Fahrergewicht-Jason-Lucia-2026-12-29.md (T33). Setup letters here = driven order:
+// A–E as in the protocol, F = control ("Kontrolle"), G = seats swapped (protocol F).
+// Layout copied from Test 005 (supercharger-vs-turbo), same classes and blocks (REGELN 4: template rule).
+// COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
+import Base from '../../../layouts/Base.astro';
+import { LAB_TESTS, fmtDate } from '../../../data/labs';
+const base = import.meta.env.BASE_URL;
+const t = LAB_TESTS.find((x) => x.slug === 'does-weight-matter')!;
+const VIDEO_URL: string = ''; // Leonida Racing test video: add the YouTube link once it is online
+const CSV = `${base}labs/does-weight-matter/leonida-labs-test-006-runs.csv`;
+const CAR = `${base}cars/vehicles/emperor-sultan/`;
+const pageUrl = new URL(`${base}labs/does-weight-matter/`, Astro.site).href;
+
+const avg = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+const f3 = (n: number) => (Math.round((n + 1e-9) * 1000) / 1000).toFixed(3);
+const sgn = (n: number) => `${n < 0 ? '−' : '+'}${f3(Math.abs(n))} s`;
+
+// Runs in seconds from the dragstrip timer, setups in the order they were driven.
+type Setup = { id: string; driver: string; passenger: string; trunk: string; tank: string; runs: number[] };
+const setups: Setup[] = [
+  { id: 'A', driver: 'Jason', passenger: 'Lucia', trunk: '4 bags', tank: 'Full', runs: [14.666, 14.730, 14.701, 14.604, 14.700, 14.734] },
+  { id: 'B', driver: 'Jason', passenger: 'Lucia', trunk: 'Empty', tank: 'Full', runs: [14.634, 14.599, 14.697, 14.699, 14.599, 14.731] },
+  { id: 'C', driver: 'Jason', passenger: '–', trunk: 'Empty', tank: 'Full', runs: [14.395, 14.529, 14.496, 14.398, 14.532, 14.365] },
+  { id: 'D', driver: 'Lucia', passenger: '–', trunk: 'Empty', tank: 'Full', runs: [14.530, 14.531, 14.497, 14.331, 14.398, 14.498] },
+  { id: 'E', driver: 'Lucia', passenger: '–', trunk: 'Empty', tank: 'Almost empty', runs: [14.509, 14.441, 14.440, 14.440, 14.337] },
+  { id: 'F', driver: 'Jason', passenger: 'Lucia', trunk: '4 bags', tank: 'Full', runs: [14.766, 14.765, 14.631, 14.631, 14.798, 14.598] },
+  { id: 'G', driver: 'Lucia', passenger: 'Jason', trunk: 'Empty', tank: 'Full', runs: [14.666, 14.598, 14.532, 14.532, 14.799, 14.732, 14.766, 14.732, 14.599] },
+];
+const extraA = [14.631, 14.531]; // two extra runs of setup A, counted in the totals only
+const S = Object.fromEntries(setups.map((s) => [s.id, s])) as Record<string, Setup>;
+const solo = setups.filter((s) => s.passenger === '–');
+const duo = setups.filter((s) => s.passenger !== '–');
+const soloRuns = solo.flatMap((s) => s.runs);
+const duoRuns = [...duo.flatMap((s) => s.runs), ...extraA];
+const total = soloRuns.length + duoRuns.length;
+const cost = +f3(avg(duoRuns)) - +f3(avg(soloRuns));
+const slowerThanAll = duoRuns.filter((r) => r > Math.max(...soloRuns)).length;
+
+const cmp = (what: string, a: string, b: string) => {
+  const x = S[a].runs, y = S[b].runs;
+  const overlap = Math.min(...x) <= Math.max(...y) && Math.min(...y) <= Math.max(...x);
+  return { what, from: a, to: b, fromAvg: f3(avg(x)), toAvg: f3(avg(y)), diff: sgn(+f3(avg(y)) - +f3(avg(x))), overlap };
+};
+const steps = [
+  cmp('Four loot bags out', 'A', 'B'),
+  cmp('Passenger out', 'B', 'C'),
+  cmp('Lighter driver (Lucia instead of Jason)', 'C', 'D'),
+  cmp('Tank almost empty', 'D', 'E'),
+  cmp('Seats swapped (Lucia drives, Jason rides along)', 'B', 'G'),
+  cmp('Control: first setup again', 'A', 'F'),
+];
+const groups = [
+  { title: 'Driver only', note: 'setups C, D and E', rows: solo, sum: `${soloRuns.length} runs, average ${f3(avg(soloRuns))}` },
+  { title: 'With a passenger', note: 'setups A, B, F and G', rows: duo, sum: `${duoRuns.length} runs, average ${f3(avg(duoRuns))}` },
+];
+const speed = [
+  { k: 'Lucia drives, Jason rides along', v: '112.46' },
+  { k: 'Jason alone', v: '112.38' },
+];
+const conditions = [
+  { k: 'Test date', v: fmtDate(t.date) },
+  { k: 'Game version', v: '01.003.001 (current on the test date)' },
+  { k: 'Platform', v: 'PS5 Pro, story mode' },
+  { k: 'Places', v: 'Gellhorn dragstrip (Dragway Trial), airport runway' },
+  { k: 'Timing', v: 'The game’s dragstrip timer, vehicle menu for top speed' },
+];
+const build = [
+  { k: 'Car', v: 'Emperor Sultan', href: CAR },
+  { k: 'Parts', v: 'Completely stock' },
+  { k: 'Drivetrain', v: 'All-wheel drive' },
+  { k: 'Speed / Acceleration', v: '4.9 / 6.1' },
+  { k: 'Road rating', v: '528' },
+  { k: 'Trunk', v: 'Room for 4 loot bags' },
+];
+const method = [
+  'We used a stock Emperor Sultan because it drives all four wheels. In a rear-wheel-drive car, weight in the trunk could add grip off the line and hide what it costs.',
+  'We changed one thing at a time: first the bags came out, then the passenger, then we swapped the driver, then the fuel.',
+  'Before each setup we loaded the same save, so the car was always in the same shape. Every run started on the line, full throttle on “Go”, no nitro.',
+  'For the almost empty tank we shot a hole in it, let the fuel run out and repaired the car before it was completely dry, without refueling.',
+  'After that we drove the first setup again (F). It came out where it started, so practice at the launch doesn’t explain the gap.',
+  'Character weight comes from the pause menu: Jason 200 lb, Lucia 120 lb in our save.',
+  'Top speed: flat out on the airport runway, full tank, no bags, no nitro, best of three runs each, value from the vehicle menu (“Max speed achieved”). We loaded the save in between, because that value only ever goes up.',
+  'All times come from the game’s own timer. We didn’t record every run: there is video of at least one run in each setup. For the swapped seats that is an extra run (14.613 s), which isn’t in the data.',
+];
+const shows = [
+  `Someone in the passenger seat cost this car ${f3(cost)} s over the quarter mile. ${slowerThanAll} of the ${duoRuns.length} runs with a passenger were slower than every single run without one.`,
+  'Four loot bags, the driver’s weight and the fuel level made no difference we could measure. Those gaps are about 0.03 s or less, while the runs in each setup are more than a tenth apart.',
+  'It didn’t matter who was riding along. Jason weighs 80 lb more than Lucia, and the times were practically the same.',
+  'Top speed was as good as identical with and without a passenger.',
+];
+const notShown = [
+  'Why a passenger costs time. It looks more like a fixed penalty for carrying someone than like real pounds, but that is our best guess. We can’t see what the game does in the background.',
+  'That bags and fuel weigh nothing. A very small effect could still be hiding in the spread of the runs.',
+  'Other cars. We tested one stock sedan; lighter, faster or rear-wheel-drive cars may behave differently.',
+  'More than one passenger, or a full Gellhorn lap.',
+  'A clean top speed comparison for the passenger alone, because the driver was different in the two sets.',
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'TechArticle',
+    headline: 'Does weight matter in GTA 6? Passenger, loot bags and fuel tested', url: pageUrl,
+    datePublished: t.published, dateModified: t.published,
+    author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
+    publisher: { '@type': 'Organization', name: 'Leonida Racing' },
+    image: new URL(`${base}images/labs/does-weight-matter/og.jpg`, Astro.site).href,
+    about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI', alternateName: ['GTA VI', 'GTA 6'] },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'Dataset',
+    name: 'Leonida Labs Test 006: GTA 6 dragstrip runs with and without passenger, loot bags and fuel',
+    description: `${total} timed dragstrip runs of a stock Emperor Sultan in GTA VI in seven setups: with and without a passenger, with and without four loot bags in the trunk, with a full and an almost empty tank.`,
+    url: pageUrl, temporalCoverage: t.date, license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@type': 'Organization', name: 'Leonida Racing' },
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: new URL(CSV, Astro.site).href }],
+  },
+];
+---
+<Base
+  title="Does Weight Matter in GTA 6? Passenger, Loot & Fuel Test"
+  description="Does a passenger, a trunk full of loot or a full tank slow your car down in GTA 6? 46 timed dragstrip runs, top speed, all raw data and limits."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Does weight matter?', path: 'labs/does-weight-matter/' }]}
+  ogImage="images/labs/does-weight-matter/og.jpg"
+  ogImageAlt={t.imageAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  jsonLd={jsonLd}
+>
+  <section class="wr-band lr-band-plain">
+    <div class="wrap lr-band-in wr-band-in">
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Does weight matter?</span></nav>
+      <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
+      <h1 class="display lr-t2">Does weight matter?</h1>
+      <p class="lr-lede">{t.result}</p>
+    </div>
+  </section>
+
+  <div class="wrap wr">
+    <section class="wr-top">
+      {VIDEO_URL ? (
+        <a class="wr-video lr-noext" href={VIDEO_URL} target="_blank" rel="noopener" aria-label="Watch the test video on YouTube">
+          <img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" />
+          <span class="wr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg></span>
+          <span class="wr-play-l" aria-hidden="true">Watch on YouTube</span>
+        </a>
+      ) : (
+        <div class="wr-video"><img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" /></div>
+      )}
+      <dl class="wr-facts card">
+        {conditions.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-q-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
+      <p class="wr-p">In our <a href={`${base}labs/weight-reduction/`}>weight reduction test</a>, a car got quicker when we knocked its doors off. Less weight is the obvious explanation, but that test couldn’t prove it. So this time we went the other way and put weight in: a passenger, four loot bags and a full tank. We drove a stock <a href={CAR}>Emperor Sultan</a> down the dragstrip and took things out one by one.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-v-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-v-h">What changed the time</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-l">
+          <thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Difference</th><th scope="col">Do the runs overlap?</th></tr></thead>
+          <tbody>{steps.map((r) => <tr><th scope="row">{r.what}</th><td class="wr-n">{r.fromAvg} <span class="wr-id">({r.from})</span></td><td class="wr-n">{r.toAvg} <span class="wr-id">({r.to})</span></td><td class:list={['wr-n', { 'wr-w': !r.overlap }]}>{r.diff}</td><td class:list={{ 'wr-w': !r.overlap }}>{r.overlap ? 'Yes, too close to call' : 'No, clear difference'}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="wr-cap">Average times in seconds, letters are the setups below. If the fastest runs of one setup are quicker than the slowest runs of the other, we don’t count a small gap as a difference.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-r-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-r-h">What this means for you</h2>
+      <p class="wr-p">Going for a time on the dragstrip? Drive alone. You don’t need to empty the trunk or burn off fuel first, at least not in a Sultan. For top speed, a passenger made no real difference.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-s-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-s-h">The seven setups</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-l">
+          <thead><tr><th scope="col">Setup</th><th scope="col">Driver</th><th scope="col">Passenger</th><th scope="col">Trunk</th><th scope="col">Tank</th><th scope="col">Average</th><th scope="col">Runs</th></tr></thead>
+          <tbody>{setups.map((s) => <tr><th scope="row">{s.id}</th><td>{s.driver}</td><td>{s.passenger}</td><td>{s.trunk}</td><td>{s.tank}</td><td class="wr-n">{f3(avg(s.runs))}</td><td>{s.runs.length}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="wr-cap">In the order they were driven. F is the first setup again, as a control.</p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-d-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-d-h">All {total} runs</h2>
+      <div class="wr-drag">
+        {groups.map((g) => (
+          <div>
+            <h3 class="wr-h3 wr-h3-t">{g.title} <span class="wr-h3-n">· {g.note}</span></h3>
+            <div class="wr-tbl-wrap">
+              <table class="wr-tbl">
+                <thead><tr><th scope="col">Run</th>{g.rows.map((r) => <th scope="col">{r.id}</th>)}</tr></thead>
+                <tbody>
+                  {Array.from({ length: Math.max(...g.rows.map((r) => r.runs.length)) }, (_, i) => (
+                    <tr><th scope="row">{i + 1}</th>{g.rows.map((r) => <td class:list={{ 'is-best': r.runs[i] === Math.min(...r.runs), 'is-slow': r.runs[i] === Math.max(...r.runs) }}>{r.runs[i] ? f3(r.runs[i]) : ''}</td>)}</tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr><th scope="row">Average</th>{g.rows.map((r) => <td>{f3(avg(r.runs))}</td>)}</tr>
+                  <tr><th scope="row">All</th><td colspan={g.rows.length}>{g.sum}</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="wr-cap">Times in seconds from the dragstrip timer, no nitro. <span class="wr-key is-best">best</span> <span class="wr-key is-slow">slowest</span> of each setup. Two extra runs in setup A (14.631 and 14.531) count toward the 29 runs with a passenger, but not toward the average of A. Equal times are normal: the game’s timer moves in steps.</p>
+      <p class="wr-dl"><a class="btn btn-s" href={CSV} download>Download all runs (CSV)</a></p>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-t-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-t-h">Top speed</h2>
+      <div class="wr-tbl-wrap">
+        <table class="wr-tbl wr-l">
+          <thead><tr><th scope="col">Setup</th><th scope="col">Top speed</th></tr></thead>
+          <tbody>{speed.map((r) => <tr><th scope="row">{r.k}</th><td class="wr-n">{r.v} mph</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="wr-cap">From the vehicle menu (“Max speed achieved”), airport runway, best of three runs each, no nitro.</p>
+    </section>
+
+    <section class="wr-sec wr-two" aria-label="What the test shows and what it doesn't">
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What the test shows</h2>
+        <ul class="wr-ul">{shows.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="lr-h2 lr-h2-s">What it doesn’t show</h2>
+        <ul class="wr-ul is-open">{notShown.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-m-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-m-h">How we tested</h2>
+      <ol class="wr-ol">{method.map((s) => <li>{s}</li>)}</ol>
+      <h3 class="wr-h3">Test car</h3>
+      <dl class="wr-facts card wr-build">{build.map((r: { k: string; v: string; href?: string }) => <div><dt>{r.k}</dt><dd>{r.href ? <a href={r.href}>{r.v}</a> : r.v}</dd></div>)}</dl>
+    </section>
+
+    <section class="wr-sec" aria-labelledby="wr-c-h">
+      <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
+      <p class="wr-cite card">Leonida Labs, Test {t.no}: Does weight matter? Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
+      <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published. If a game update changes the result, we test again and note it here.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wr-band-in.lr-band-in { min-height: 0; padding-bottom: 32px; }
+  .wr { padding-top: var(--lr-gap-head); }
+  .wr > section { max-width: 980px; }
+  .wr-sec { padding-top: var(--lr-gap-sec); }
+  .wr-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+  .wr-video { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--lr-line); background: var(--lr-raised); }
+  .wr-video img { display: block; width: 100%; height: auto; }
+  /* link only, no embed (no YouTube cookies), Fausto 04.12.2026 */
+  .wr-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: var(--lr-dark-80); border: 2px solid var(--lr-text); display: flex; align-items: center; justify-content: center; }
+  .wr-play svg { width: 26px; height: 26px; margin-left: 4px; fill: var(--lr-text); }
+  .wr-play-l { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; border-radius: 6px; background: var(--lr-dark-80); color: var(--lr-text); font-size: 13px; font-weight: 600; }
+  .wr-facts { margin: 0; padding: 4px 18px; }
+  .wr-facts > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 11px 0; }
+  .wr-facts > div + div { border-top: 1px solid var(--lr-line-soft); }
+  .wr-facts dt { font-size: 14px; color: var(--lr-muted); }
+  .wr-facts dd { margin: 0; font-size: 15px; color: var(--lr-text); }
+  .wr-build { margin-top: 12px; max-width: 620px; }
+  .wr-build > div { grid-template-columns: 160px 1fr; }
+  .wr-p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--lr-soft); max-width: 760px; }
+  .wr-p a, .wr-cap a { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
+  .wr-tbl-wrap { margin: 16px 0 0; overflow-x: auto; border: 1px solid var(--lr-line); border-radius: 8px; }
+  .wr-tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .wr-tbl th, .wr-tbl td { padding: 11px 16px; text-align: right; border-top: 1px solid var(--lr-line-soft); white-space: nowrap; }
+  .wr-tbl th:first-child { text-align: left; }
+  .wr-tbl thead th { border-top: 0; color: var(--lr-muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--lr-card); white-space: normal; }
+  .wr-tbl tbody th { font-weight: 600; color: var(--lr-muted); }
+  .wr-tbl td { color: var(--lr-text); }
+  .wr-tbl tfoot th, .wr-tbl tfoot td { border-top: 1px solid var(--lr-line); font-weight: 700; background: var(--lr-card); }
+  .wr-tbl tfoot tr + tr th, .wr-tbl tfoot tr + tr td { font-weight: 600; color: var(--lr-soft); border-top-color: var(--lr-line-soft); }
+  .wr-tbl td.is-best, .wr-key.is-best { color: var(--lr-lime); }
+  .wr-tbl td.is-slow, .wr-key.is-slow { color: var(--lr-coral); }
+  .wr-key { font-weight: 600; }
+  .wr-cap { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--lr-muted); max-width: 760px; }
+  .wr-dl { margin: 16px 0 0; }
+  .wr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .wr-ul, .wr-ol { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .wr-ul li::marker { color: var(--lr-lime); }
+  .wr-ul.is-open li::marker { color: var(--lr-muted); }
+  .wr-ol { max-width: 760px; }
+  .wr-ol li::marker { color: var(--lr-orange); font-weight: 700; }
+  .wr-h3 { margin: 28px 0 0; font-size: 16px; }
+  .wr-h3-n { font-weight: 400; color: var(--lr-muted); }
+  .wr-cite { margin: 14px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.55; color: var(--lr-text); overflow-wrap: anywhere; }
+  @media (max-width: 860px) {
+    .wr-top, .wr-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wr-tbl th, .wr-tbl td { padding: 9px 8px; font-size: 14px; }
+    .wr-tbl thead th { font-size: 11px; letter-spacing: .03em; }
+    .wr-facts > div, .wr-build > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .wr-l td, .wr-l th { text-align: left; white-space: normal; }
+  .wr-tbl td.wr-n { white-space: nowrap; }
+  .wr-id { color: var(--lr-muted); }
+  .wr-w { font-weight: 700; }
+  .wr-drag { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .wr-h3-t { margin-top: 12px; }
+  @media (max-width: 860px) { .wr-drag { grid-template-columns: 1fr; } }
+</style>
