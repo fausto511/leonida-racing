@@ -146,6 +146,7 @@ const jsonLd = [
       <div>
         <h2 class="lr-h2 lr-h2-s">What it doesn’t show</h2>
         <ul class="wr-ul is-open">{notShown.map((s) => <li>{s}</li>)}</ul>
+        <p class="wr-cap">We also tested the other way around and put weight in: a passenger cost our stock Sultan 0.218 s on the dragstrip, while loot bags and fuel made no difference we could measure. See <a href={`${base}labs/does-weight-matter/`}>Does weight matter?</a></p>
       </div>
     </section>
 
@@ -164,7 +165,7 @@ const jsonLd = [
     <section class="wr-sec" aria-labelledby="wr-c-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
       <p class="wr-cite card">Leonida Labs, Test {t.no}: Weight reduction. Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
-      <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published. If a game update changes the result, we test again and note it here.</p>
+      <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published, {fmtDate('2026-12-31')} link to Test 006 added. If a game update changes the result, we test again and note it here.</p>
     </section>
   </div>
 </Base>

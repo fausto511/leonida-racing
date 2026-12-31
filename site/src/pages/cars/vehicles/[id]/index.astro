@@ -273,6 +273,9 @@ const faqs: Faq[] = vehicle.releaseId ? ([
   // Leonida Labs test, linked from the FAQ only (Fausto 29.12.2026)
   (vehicle.id === 'progen-emerus' || vehicle.id === 'truffade-thrax') && { q: 'Which is better in GTA 6, the Emerus or the Thrax?',
     a: 'It depends on the track. In our tests, the Thrax won on the dragstrip and on top speed. Over a full lap at Gellhorn, the Emerus was 1.285 seconds faster, because it carries more speed through the corners.', link: [`${base}labs/emerus-vs-thrax/`, 'Read the full test'] },
+  // Labs Test 006 (Fausto 31.12.2026)
+  vehicle.id === 'emperor-sultan' && { q: 'Does a passenger slow the Emperor Sultan down in GTA 6?',
+    a: 'On the dragstrip, yes. In our test, a stock Sultan was 0.218 seconds slower over the quarter mile with a passenger, no matter who was riding along. Four loot bags in the trunk or a full tank made no difference we could measure.', link: [`${base}labs/does-weight-matter/`, 'Read the full test'] },
   price != null && { q: `How much does it cost to register the ${fullName}?`,
     a: `Registering the ${fullName} costs ${usdFaq(price)}, as shown in the in-game scanner.`, link: [`${base}guide/#theft`, 'How registering works'] },
   sell != null && vehicle.sellable !== 'no' && { q: `How much does the ${fullName} sell for in GTA 6?`,
