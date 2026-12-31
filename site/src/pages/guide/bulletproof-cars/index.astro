@@ -1,7 +1,7 @@
 ---
 // Guide sub-page: the bulletproof cars of GTA VI (Fausto 22.12.2026, SEO: "gta 6 bulletproof cars", trend searches).
 // Protection: seven creator tests compared (vehicle_knowledge, 22.12.); a part counts as bulletproof only where the
-// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (29.12.) + engine (30.12., estimate, shots not counted) + roof (30.12., no bullet holes inside, no proof; Mateo Roblox and Slag say it doesn't hold). Beast Chino 30.12.: engine compared with another car (10 shots, hood open); doors likely, not proven.
+// tests agree, disputed parts are named as disputed. Own shooting tests (Fausto 29.12.2026): Emancipator Stallion; Bourbon Windsor; Tsunami Zorrusso; Devil's Rope Gauntlet windows + tires (29.12.) + engine (30.12., estimate, shots not counted) + roof (30.12., no bullet holes inside, no proof; Mateo Roblox and Slag say it doesn't hold). Beast Chino 30.12.: engine compared with another car (10 shots, hood open); doors checked from inside, no holes and no hits in the interior (31.12.).
 // Order (Fausto 30.12.2026): protection plus how well the car drives; Emancipator first, Gauntlet second.
 // Where/needs/cost: same DB fields as the standout pages (location_text, location_needs, register_cost_gtad).
 // Photos: all five cars have one since 30.12.2026.
@@ -16,8 +16,8 @@ import { standoutCarById, standoutOptions, carPath, carValues, COST_METRIC } fro
 
 const base = import.meta.env.BASE_URL;
 const PUBLISHED = '2026-12-22';
-const UPDATED = '2026-12-30';
-const updatedLabel = 'December 30, 2026';
+const UPDATED = '2026-12-31';
+const updatedLabel = 'December 31, 2026';
 const path = 'guide/bulletproof-cars/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 
@@ -36,7 +36,7 @@ const CARS: Car[] = [
   { id: 'bourbon-windsor', mapRef: 'standout-vehicle-040', windows: { s: 'ok', t: 'Windshield and sides' }, tires: YES, engine: NO, weak: 'Convertible top, engine',
     text: "The windshield, the side windows and the tires are bulletproof. Keep the side windows up, or only the windshield protects you. The convertible top isn't bulletproof, so even with the roof up, shots from behind and above can get through. Gunfire damages the engine, and the body has no extra protection in a crash. It's a heavy donk that is neither fast nor nimble, so there are better getaway cars." },
   { id: 'beast-chino', mapRef: 'standout-vehicle-306', windows: { s: 'part', t: 'Rear and rear sides' }, tires: YES, engine: { s: 'part', t: 'Tougher than most' }, weak: 'Windshield, front side windows, roof',
-    text: "Best protected from behind. The rear window, the side windows behind the doors and the tires are bulletproof, and the engine takes far more gunfire than a regular car's. The doors seem to hold as well, since we found no bullet holes in them. The front is the problem: the windshield breaks after several hits, and the front side windows and the roof don't stop bullets. The body has no extra protection in a crash. It's also long, slow and handles poorly." },
+    text: "Best protected from behind. The rear window, the side windows behind the doors and the tires are bulletproof, and the engine takes far more gunfire than a regular car's. The doors are bulletproof too: in our test, no shot made it through to the interior. The front is the problem: the windshield breaks after several hits, and the front side windows and the roof don't stop bullets. The body has no extra protection in a crash. It's also long, slow and handles poorly." },
   { id: 'tsunami-zorrusso', mapRef: 'standout-vehicle-068', windows: NO, tires: YES, engine: NO, weak: 'Everything but the tires',
     text: "Only its tires are bulletproof: gunfire can't pop them and spike strips barely hurt them. The windows and the engine have no protection, so it still goes down fast under fire." },
 ];
