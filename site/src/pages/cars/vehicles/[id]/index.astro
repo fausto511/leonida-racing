@@ -276,6 +276,11 @@ const faqs: Faq[] = vehicle.releaseId ? ([
   // Labs Test 006 (Fausto 31.12.2026)
   vehicle.id === 'emperor-sultan' && { q: 'Does a passenger slow the Emperor Sultan down in GTA 6?',
     a: 'On the dragstrip, yes. In our test, a stock Sultan was 0.218 seconds slower over the quarter mile with a passenger, no matter who was riding along. Four loot bags in the trunk or a full tank made no difference we could measure.', link: [`${base}labs/does-weight-matter/`, 'Read the full test'] },
+  // Special versions the game does not list as Standouts (Fausto 31.12.2026, sources: Launch-Wissen Q146)
+  vehicle.id === 'declasse-akane' && { q: 'Where is the anime car in GTA 6?',
+    a: `It’s a Declasse Akane with a turquoise and purple anime wrap, parked in the garage of a house off Dolphin Drive in Gambit Bay, on Key Lento. It’s unlocked and has no tracker, so you can just drive it away${price != null ? ` and register it for ${usdFaq(price)}` : ''}. It scans as a regular Akane, not as a Standout.`, link: [`${base}map/?m=lr-anime-akane`, 'Show it on the map'] },
+  vehicle.id === 'benefactor-dubsta' && { q: 'How do you get Dre’Quan’s Dubsta in GTA 6?',
+    a: 'You only get one shot, during Billy’s mission Mall Rats in Chapter 3. Save before you start. After the dirt bike jump over the water, the black widebody Dubsta is just ahead of you in traffic. Steal it, lose the cops and park it in one of your garages, then go back and finish the mission. When you register it, it loses Dre’Quan’s name but keeps the widebody.' },
   price != null && { q: `How much does it cost to register the ${fullName}?`,
     a: `Registering the ${fullName} costs ${usdFaq(price)}, as shown in the in-game scanner.`, link: [`${base}guide/#theft`, 'How registering works'] },
   sell != null && vehicle.sellable !== 'no' && { q: `How much does the ${fullName} sell for in GTA 6?`,
