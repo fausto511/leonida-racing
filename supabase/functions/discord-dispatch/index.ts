@@ -769,13 +769,19 @@ function seasonStartMsg(s: any) {
     components: [row(linkButton("Season leaderboard", SEASONS_URL), linkButton("Submit a lap", SUBMIT_URL), linkButton("Add to your server", INVITE))],
   };
 }
-function seasonEndMsg(s: any, next: any | null) {
+// One line per driver, same look in the reminders and in the end post.
+function seasonRankLine(r: any) {
+  const car = `${r.make} ${r.model}${r.variant_name ? ` (${r.variant_name})` : ""}`;
+  return `${r.rank}. **${esc(r.driver)}** · ${lapTime(r.lap_time_ms)} · ${esc(car)}`;
+}
+// top = places 1 to 3 of the final standings (Fausto 31.12.2026: the end post shows the podium, not only the champion).
+function seasonEndMsg(s: any, next: any | null, top: any[]) {
   const lines: string[] = [];
   const video = safeUrl(s.champion_video_url);
   if (s.champion) {
-    const car = `${s.champion_make} ${s.champion_model}${s.champion_variant_name ? ` (${s.champion_variant_name})` : ""}`;
-    lines.push(`**${esc(s.champion)}** is the Season ${s.season_no} champion.`);
-    lines.push(`**${lapTime(s.champion_lap_ms)}** · ${esc(car)} · ${s.participants} drivers`);
+    lines.push(`**${esc(s.champion)}** is the Season ${s.season_no} champion.`, "");
+    top.forEach((r) => lines.push(seasonRankLine(r)));
+    lines.push("", `${s.participants} drivers`);
   } else {
     lines.push(`${s.participants === 1 ? "Only 1 driver" : `Only ${s.participants} drivers`} this season. It takes 3 for a champion.`);
   }
@@ -795,10 +801,7 @@ function seasonProgressMsg(s: any, kind: "season_mid" | "season_final", top: any
   const n = Number(s.participants ?? top.length) || 0;
   const lines: string[] = [kind === "season_mid" ? "One week in. Current standings:" : "Last chance to get on the board. Current standings:"];
   if (!top.length) lines[0] = "No video-verified laps yet. Be the first.";
-  top.forEach((r) => {
-    const car = `${r.make} ${r.model}${r.variant_name ? ` (${r.variant_name})` : ""}`;
-    lines.push(`${r.rank}. **${esc(r.driver)}** · ${lapTime(r.lap_time_ms)} · ${esc(car)}`);
-  });
+  top.forEach((r) => lines.push(seasonRankLine(r)));
   if (top.length) lines.push("", `${n === 1 ? "1 driver" : `${n} drivers`} so far${n < 3 ? ". It takes 3 for a champion." : "."}`);
   if (kind === "season_final") lines.push("Laps need a video and have to be submitted before the end. Moderators verify within 3 days.");
   lines.push(`Ends <t:${t}:F> (<t:${t}:R>)`);
@@ -828,15 +831,18 @@ async function handleSeasons(): Promise<number> {
       }
       if ((r.kind === "season_mid" || r.kind === "season_final") && s.state !== "live") continue; // season over: no late reminder
       let msg;
-      if (r.kind === "season_start") msg = seasonStartMsg(s);
-      else if (r.kind === "season_mid" || r.kind === "season_final") {
-        const { data: top, error: te } = await db.from("public_ta_season_board").select("rank,driver,lap_time_ms,make,model,variant_name")
+      let top: any[] = [];
+      if (r.kind !== "season_start") { // reminders: live standings, end post: frozen final standings
+        const { data, error: te } = await db.from("public_ta_season_board").select("rank,driver,lap_time_ms,make,model,variant_name")
           .eq("season_no", r.season_no).order("rank").limit(3);
         if (te) throw new Error(`season board: ${te.message}`);
-        msg = seasonProgressMsg(s, r.kind, top ?? []);
-      } else {
+        top = data ?? [];
+      }
+      if (r.kind === "season_start") msg = seasonStartMsg(s);
+      else if (r.kind === "season_mid" || r.kind === "season_final") msg = seasonProgressMsg(s, r.kind, top);
+      else {
         const { data: next } = await db.from("public_ta_seasons").select("season_no,vehicle_class").eq("state", "live").maybeSingle();
-        msg = seasonEndMsg(s, next);
+        msg = seasonEndMsg(s, next, top);
       }
       const { data: feeds } = await db.from("discord_feeds").select("*").eq("source", "gellhorn");
       for (const f of feeds ?? []) {
