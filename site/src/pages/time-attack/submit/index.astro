@@ -977,7 +977,7 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
       show('done');
       try { localStorage.setItem('lr-engaged', '1'); } catch { /* strip save hint on the next visit (Fausto 15.11.) */ }
       successEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      placement(lapTimeMs, vehicleId, carName);
+      placement(lapTimeMs, baseId, v ? `${v.make} ${v.model}` : ''); // the car ranking lists Standouts under the base model (DEC-0256)
       seasonHint(vehicleId, Boolean(videoUrl));
       pollHint();
       $('success-share').hidden = !videoUrl;
@@ -1014,20 +1014,21 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         sb.from('public_leaderboard_ranks').select('driver_id,lap_time_ms').eq('track_id', TRACK).eq('scope', 'overall'),   // one board for PS5 + Xbox (DEC-0288)
         sb.from('public_leaderboard_ranks').select('driver_id,lap_time_ms').eq('track_id', TRACK).eq('scope', 'vehicle').eq('scope_key', vehicle),
       ]);
+      if (all.error || car.error) return; // no place instead of a wrong one
       const me = driver?.driver_id;
       const sec = (d) => `<b>${(d / 1000).toFixed(3)}s</b>`;
       let txt = '';
       const rows = all.data ?? [];
       const mine = rows.find((r) => r.driver_id === me);
       if (!mine || ms < mine.lap_time_ms) {
-        const faster = rows.filter((r) => r.driver_id !== me && r.lap_time_ms < ms).length;
+        const faster = rows.filter((r) => r.driver_id !== me && r.lap_time_ms <= ms).length; // same time: the earlier lap stays ahead
         txt = `Based on current times, this lap would place <b>P${faster + 1}</b> overall at Gellhorn if accepted.`;
         if (mine) txt += ` That would improve your accepted best by ${sec(mine.lap_time_ms - ms)}.`;
       } else {
         const cRows = car.data ?? [];
         const name = esc(carName || 'this car');
         const cMine = cRows.find((r) => r.driver_id === me);
-        const cFaster = cRows.filter((r) => r.driver_id !== me && r.lap_time_ms < ms).length;
+        const cFaster = cRows.filter((r) => r.driver_id !== me && r.lap_time_ms <= ms).length;
         if (cMine && ms >= cMine.lap_time_ms) {
           txt = `Your accepted best in the ${name} is <b>${fmtMs(cMine.lap_time_ms)}</b> (P${cRows.filter((r) => r.lap_time_ms < cMine.lap_time_ms).length + 1} of ${cRows.length} in its ranking).`;
         } else if (!cRows.some((r) => r.driver_id !== me)) {
