@@ -1,5 +1,5 @@
 ---
-// Leonida Labs Test 006: Jason, Lucia or both? Plus loot bags and fuel (title Fausto 31.12.2026, URL stays; tests Fausto 30.12.2026, report 31.12.2026).
+// Leonida Labs Test 006: What slows your car down? Passenger, loot and fuel tested (title Fausto 31.12.2026, URL stays; tests Fausto 30.12.2026, report 31.12.2026).
 // Data: Gellhorn Labs/TESTPROTOKOLL-Fahrergewicht-Jason-Lucia-2026-12-29.md (T33). Setup letters here = driven order:
 // A–E as in the protocol, F = control ("Kontrolle"), G = seats swapped (protocol F).
 // Layout copied from Test 005 (supercharger-vs-turbo), same classes and blocks (REGELN 4: template rule).
@@ -101,7 +101,7 @@ const notShown = [
 const jsonLd = [
   {
     '@context': 'https://schema.org', '@type': 'TechArticle',
-    headline: 'GTA 6: is your car faster with Jason, Lucia or both?', url: pageUrl,
+    headline: 'GTA 6: what slows your car down? Passenger, loot and fuel tested', url: pageUrl,
     datePublished: t.published, dateModified: t.published,
     author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
     publisher: { '@type': 'Organization', name: 'Leonida Racing' },
@@ -110,7 +110,7 @@ const jsonLd = [
   },
   {
     '@context': 'https://schema.org', '@type': 'Dataset',
-    name: 'Leonida Labs Test 006: GTA 6 dragstrip runs with Jason, Lucia and both, loot bags and fuel',
+    name: 'Leonida Labs Test 006: GTA 6 dragstrip runs with and without passenger, loot bags and fuel',
     description: `${total} timed dragstrip runs of a stock Emperor Sultan in GTA VI in seven setups: with and without a passenger, with and without four loot bags in the trunk, with a full and an almost empty tank.`,
     url: pageUrl, temporalCoverage: t.date, license: 'https://creativecommons.org/licenses/by/4.0/',
     creator: { '@type': 'Organization', name: 'Leonida Racing' },
@@ -119,9 +119,9 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="GTA 6: Is Your Car Faster With Jason, Lucia or Both?"
-  description="Does it matter who drives in GTA 6, or if someone rides along? 46 timed dragstrip runs with Jason, Lucia and both, plus loot bags, fuel and top speed."
-  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Jason, Lucia or both', path: 'labs/does-weight-matter/' }]}
+  title="GTA 6: What Slows Your Car Down? Passenger, Loot & Fuel"
+  description="Does a passenger, a trunk full of loot or a full tank slow your car down in GTA 6? 46 timed dragstrip runs, top speed, all raw data and limits."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'What slows your car down?', path: 'labs/does-weight-matter/' }]}
   ogImage="images/labs/does-weight-matter/og.jpg"
   ogImageAlt={t.imageAlt}
   ogImageWidth={1200}
@@ -130,9 +130,9 @@ const jsonLd = [
 >
   <section class="wr-band lr-band-plain">
     <div class="wrap lr-band-in wr-band-in">
-      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Jason, Lucia or both</span></nav>
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">What slows your car down?</span></nav>
       <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
-      <h1 class="display lr-t2">Jason, Lucia or both: who’s faster?</h1>
+      <h1 class="display lr-t2">What slows your car down? Passenger, loot and fuel tested</h1>
       <p class="lr-lede">{t.result}</p>
     </div>
   </section>
@@ -155,7 +155,7 @@ const jsonLd = [
 
     <section class="wr-sec" aria-labelledby="wr-q-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
-      <p class="wr-p">In our <a href={`${base}labs/weight-reduction/`}>weight reduction test</a>, a car got quicker when we knocked its doors off. So what about the people inside? Jason weighs 200 lb in our save, Lucia 120. We wanted to know if it matters who drives, and if it matters whether one or two people are in the car. We tested it on the dragstrip in a stock <a href={CAR}>Emperor Sultan</a>, and checked four loot bags and the fuel level along the way.</p>
+      <p class="wr-p">In our <a href={`${base}labs/weight-reduction/`}>weight reduction test</a>, a car got quicker when we knocked its doors off. So what about the things you put in it? We wanted to know what you can load without getting slower: a passenger, a trunk full of loot or a full tank. We also checked if it matters who drives, because Jason weighs 200 lb in our save and Lucia 120. We tested all of it on the dragstrip in a stock <a href={CAR}>Emperor Sultan</a>.</p>
     </section>
 
     <section class="wr-sec" aria-labelledby="wr-v-h">
@@ -243,7 +243,7 @@ const jsonLd = [
 
     <section class="wr-sec" aria-labelledby="wr-c-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
-      <p class="wr-cite card">Leonida Labs, Test {t.no}: Jason, Lucia or both: who’s faster? Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
+      <p class="wr-cite card">Leonida Labs, Test {t.no}: What slows your car down? Passenger, loot and fuel tested. Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
       <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published. If a game update changes the result, we test again and note it here.</p>
     </section>
   </div>
