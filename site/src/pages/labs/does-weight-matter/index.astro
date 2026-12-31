@@ -1,5 +1,5 @@
 ---
-// Leonida Labs Test 006: does weight matter? Passenger, loot bags, fuel (tests Fausto 30.12.2026, report 31.12.2026).
+// Leonida Labs Test 006: Jason, Lucia or both? Plus loot bags and fuel (title Fausto 31.12.2026, URL stays; tests Fausto 30.12.2026, report 31.12.2026).
 // Data: Gellhorn Labs/TESTPROTOKOLL-Fahrergewicht-Jason-Lucia-2026-12-29.md (T33). Setup letters here = driven order:
 // A–E as in the protocol, F = control ("Kontrolle"), G = seats swapped (protocol F).
 // Layout copied from Test 005 (supercharger-vs-turbo), same classes and blocks (REGELN 4: template rule).
@@ -43,12 +43,12 @@ const cmp = (what: string, a: string, b: string) => {
   const overlap = Math.min(...x) <= Math.max(...y) && Math.min(...y) <= Math.max(...x);
   return { what, from: a, to: b, fromAvg: f3(avg(x)), toAvg: f3(avg(y)), diff: sgn(+f3(avg(y)) - +f3(avg(x))), overlap };
 };
-const steps = [
-  cmp('Four loot bags out', 'A', 'B'),
+const steps = [ // people first (Fausto 31.12.2026)
   cmp('Passenger out', 'B', 'C'),
-  cmp('Lighter driver (Lucia instead of Jason)', 'C', 'D'),
-  cmp('Tank almost empty', 'D', 'E'),
+  cmp('Lucia drives instead of Jason, both alone', 'C', 'D'),
   cmp('Seats swapped (Lucia drives, Jason rides along)', 'B', 'G'),
+  cmp('Four loot bags out', 'A', 'B'),
+  cmp('Tank almost empty', 'D', 'E'),
   cmp('Control: first setup again', 'A', 'F'),
 ];
 const groups = [
@@ -85,9 +85,10 @@ const method = [
   'All times come from the game’s own timer. We didn’t record every run: there is video of at least one run in each setup. For the swapped seats that is an extra run (14.613 s), which isn’t in the data.',
 ];
 const shows = [
-  `Someone in the passenger seat cost this car ${f3(cost)} s over the quarter mile. ${slowerThanAll} of the ${duoRuns.length} runs with a passenger were slower than every single run without one.`,
-  'Four loot bags, the driver’s weight and the fuel level made no difference we could measure. Those gaps are about 0.03 s or less, while the runs in each setup are more than a tenth apart.',
-  'It didn’t matter who was riding along. Jason weighs 80 lb more than Lucia, and the times were practically the same.',
+  `Two people in the car are slower than one. A passenger cost this car ${f3(cost)} s over the quarter mile, and ${slowerThanAll} of the ${duoRuns.length} runs with a passenger were slower than every single run without one.`,
+  'It didn’t matter who was driving. Jason weighs 80 lb more than Lucia, yet alone in the car their averages were about a hundredth apart.',
+  'It didn’t matter who was riding along either. With the seats swapped, the times were practically the same.',
+  'Four loot bags and the fuel level made no difference we could measure. Those gaps are about 0.03 s or less, while the runs in each setup are more than a tenth apart.',
   'Top speed was as good as identical with and without a passenger.',
 ];
 const notShown = [
@@ -100,7 +101,7 @@ const notShown = [
 const jsonLd = [
   {
     '@context': 'https://schema.org', '@type': 'TechArticle',
-    headline: 'Does weight matter in GTA 6? Passenger, loot bags and fuel tested', url: pageUrl,
+    headline: 'GTA 6: is your car faster with Jason, Lucia or both?', url: pageUrl,
     datePublished: t.published, dateModified: t.published,
     author: { '@type': 'Organization', name: 'Leonida Racing', url: new URL(base, Astro.site).href },
     publisher: { '@type': 'Organization', name: 'Leonida Racing' },
@@ -109,7 +110,7 @@ const jsonLd = [
   },
   {
     '@context': 'https://schema.org', '@type': 'Dataset',
-    name: 'Leonida Labs Test 006: GTA 6 dragstrip runs with and without passenger, loot bags and fuel',
+    name: 'Leonida Labs Test 006: GTA 6 dragstrip runs with Jason, Lucia and both, loot bags and fuel',
     description: `${total} timed dragstrip runs of a stock Emperor Sultan in GTA VI in seven setups: with and without a passenger, with and without four loot bags in the trunk, with a full and an almost empty tank.`,
     url: pageUrl, temporalCoverage: t.date, license: 'https://creativecommons.org/licenses/by/4.0/',
     creator: { '@type': 'Organization', name: 'Leonida Racing' },
@@ -118,9 +119,9 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="Does Weight Matter in GTA 6? Passenger, Loot & Fuel Test"
-  description="Does a passenger, a trunk full of loot or a full tank slow your car down in GTA 6? 46 timed dragstrip runs, top speed, all raw data and limits."
-  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Does weight matter?', path: 'labs/does-weight-matter/' }]}
+  title="GTA 6: Is Your Car Faster With Jason, Lucia or Both?"
+  description="Does it matter who drives in GTA 6, or if someone rides along? 46 timed dragstrip runs with Jason, Lucia and both, plus loot bags, fuel and top speed."
+  breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Jason, Lucia or both', path: 'labs/does-weight-matter/' }]}
   ogImage="images/labs/does-weight-matter/og.jpg"
   ogImageAlt={t.imageAlt}
   ogImageWidth={1200}
@@ -129,9 +130,9 @@ const jsonLd = [
 >
   <section class="wr-band lr-band-plain">
     <div class="wrap lr-band-in wr-band-in">
-      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Does weight matter?</span></nav>
+      <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Jason, Lucia or both</span></nav>
       <p class="eyebrow">Labs test {t.no} · {t.kind}</p>
-      <h1 class="display lr-t2">Does weight matter?</h1>
+      <h1 class="display lr-t2">Jason, Lucia or both: who’s faster?</h1>
       <p class="lr-lede">{t.result}</p>
     </div>
   </section>
@@ -154,7 +155,7 @@ const jsonLd = [
 
     <section class="wr-sec" aria-labelledby="wr-q-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-q-h">The question</h2>
-      <p class="wr-p">In our <a href={`${base}labs/weight-reduction/`}>weight reduction test</a>, a car got quicker when we knocked its doors off. Less weight is the obvious explanation, but that test couldn’t prove it. So this time we went the other way and put weight in: a passenger, four loot bags and a full tank. We drove a stock <a href={CAR}>Emperor Sultan</a> down the dragstrip and took things out one by one.</p>
+      <p class="wr-p">In our <a href={`${base}labs/weight-reduction/`}>weight reduction test</a>, a car got quicker when we knocked its doors off. So what about the people inside? Jason weighs 200 lb in our save, Lucia 120. We wanted to know if it matters who drives, and if it matters whether one or two people are in the car. We tested it on the dragstrip in a stock <a href={CAR}>Emperor Sultan</a>, and checked four loot bags and the fuel level along the way.</p>
     </section>
 
     <section class="wr-sec" aria-labelledby="wr-v-h">
@@ -170,7 +171,7 @@ const jsonLd = [
 
     <section class="wr-sec" aria-labelledby="wr-r-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-r-h">What this means for you</h2>
-      <p class="wr-p">Going for a time on the dragstrip? Drive alone. You don’t need to empty the trunk or burn off fuel first, at least not in a Sultan. For top speed, a passenger made no real difference.</p>
+      <p class="wr-p">Going for a time on the dragstrip? Drive alone. Pick Jason or Lucia, whoever you like. You don’t need to empty the trunk or burn off fuel first, at least not in a Sultan. For top speed, a passenger made no real difference.</p>
     </section>
 
     <section class="wr-sec" aria-labelledby="wr-s-h">
@@ -242,7 +243,7 @@ const jsonLd = [
 
     <section class="wr-sec" aria-labelledby="wr-c-h">
       <h2 class="lr-h2 lr-h2-s" id="wr-c-h">Cite this test</h2>
-      <p class="wr-cite card">Leonida Labs, Test {t.no}: Does weight matter? Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
+      <p class="wr-cite card">Leonida Labs, Test {t.no}: Jason, Lucia or both: who’s faster? Leonida Racing, {fmtDate(t.published)}. {pageUrl}</p>
       <p class="wr-cap">Data free to use with credit (CC BY 4.0). Changes to this report: {fmtDate(t.published)} published. If a game update changes the result, we test again and note it here.</p>
     </section>
   </div>

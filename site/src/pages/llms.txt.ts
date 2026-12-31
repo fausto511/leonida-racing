@@ -71,7 +71,7 @@ ${STATUS}
 - [Emerus vs Thrax](${u('labs/emerus-vs-thrax/')}): 24 timed dragstrip runs of a stock and a fully upgraded Progen Emerus and Truffade Thrax
 - [Hidden variants](${u('labs/deep-pockets-coquette/')}): cars that are faster than their regular version without being Standouts, tested on the Deep Pockets Coquette against a regular D10
 - [Supercharger vs turbo](${u('labs/supercharger-vs-turbo/')}): Labs Test 005, 28 timed dragstrip runs of a Vapid Lowline (stock with only one induction part, and fully upgraded), top speed and two Gellhorn laps; turbo lag, the burnout start and where each part is faster
-- [Does weight matter](${u('labs/does-weight-matter/')}): Labs Test 006, 46 timed dragstrip runs of a stock Emperor Sultan with and without a passenger, loot bags and fuel, plus top speed; only the passenger made a measurable difference (0.218 s)
+- [Jason, Lucia or both](${u('labs/does-weight-matter/')}): Labs Test 006, 46 timed dragstrip runs of a stock Emperor Sultan with and without a passenger, loot bags and fuel, plus top speed; only the passenger made a measurable difference (0.218 s)
 
 ## Data
 

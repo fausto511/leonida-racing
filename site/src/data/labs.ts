@@ -91,9 +91,9 @@ export const LAB_TESTS: LabTest[] = [
     no: '006',
     slug: 'does-weight-matter',
     // tests Fausto 30.12.2026 (T33), report 31.12.2026
-    title: 'Does weight matter? Passenger, loot and fuel',
-    question: 'Does a passenger, a trunk full of loot or a full tank slow your car down in GTA VI?',
-    result: 'A passenger does: on the dragstrip, our stock Sultan was 0.218 s slower with someone in the passenger seat, no matter who it was. Four loot bags, the driver’s weight and the fuel level made no difference we could measure.',
+    title: 'Jason, Lucia or both: who’s faster?', // Fausto 31.12.2026
+    question: 'Does it matter who drives in GTA VI, and are you slower with someone in the passenger seat?',
+    result: 'On their own, Jason and Lucia were practically the same. With both in the car, our stock Sultan was 0.218 s slower on the dragstrip, no matter who was driving. Loot bags and fuel made no difference we could measure.',
     kind: 'Track test',
     date: '2026-12-30',
     published: '2026-12-31',
