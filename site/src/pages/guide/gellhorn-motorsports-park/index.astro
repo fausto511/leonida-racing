@@ -22,8 +22,8 @@ import { SITE_NAME } from '../../../data/site';
 
 import { GELLHORN_SERIES } from '../../../data/gellhorn-races';
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-30';
-const updatedLabel = 'December 30, 2026';
+const UPDATED = '2027-01-01';
+const updatedLabel = 'January 1, 2027';
 const path = 'guide/gellhorn-motorsports-park/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'Gellhorn Raceway in GTA 6 — All Races, Rentals & Prizes';
@@ -37,6 +37,7 @@ const facts: [string, string][] = [
   ['Race series', 'Keep It PG, Supercars, Superbikes'],
   ['Races', '11 at the track'],
   ['Layouts', '11, incl. Rallycross'],
+  ['Full Loop', 'About 6.3 miles (10.1\u00a0km)'], // measured on the in-game map, 01.01.2027
   ['Grid', '16 racers (Rallycross: 10)'],
   ['Mod shop', 'Whisler Motorsport'],
 ];
@@ -108,7 +109,7 @@ const realTips: Record<string, string> = {
 };
 
 const sources = [
-  { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Keep It PG races, 16-car fields, own-car entry, and rentals. November 27–28, 2026: helicopter flight and lap; all eight corners matched; race series, buy-ins, rentals, ratings, maximum payouts, and race descriptions read in the paddock; Whisler Motorsport at the park entrance; Gellhorn Dragway sign.' },
+  { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 19, 2026: Keep It PG races, 16-car fields, own-car entry, and rentals. November 27–28, 2026: helicopter flight and lap; all eight corners matched; race series, buy-ins, rentals, ratings, maximum payouts, and race descriptions read in the paddock; Whisler Motorsport at the park entrance; Gellhorn Dragway sign. January 1, 2027: length of the Full Loop measured along the middle of the track on the in-game map, without elevation.' },
   { label: 'PowerPyx — GTA 6 All Unique Race Locations', url: 'https://www.powerpyx.com/gta-6-all-unique-race-locations-racing-activities/', note: 'The introduction race unlocks Keep It PG; 11 races at the track; 20 race wins for Earn Cash, Not Kudos, 30 of 40 for 100%. Checked December 9, 2026.' },
   { label: 'Vice Keys — GTA 6 Gellhorn International Raceway and Keep It PG', url: 'https://getvicekeys.com/guides/gta-6-gellhorn-international-raceway', note: 'Beau’s supervised lap with a one-minute target opens Keep It PG. Checked December 9, 2026.' },
   { label: 'The Games Wiki — GTA 6 Racing', url: 'https://thegameswiki.com/gta6/wiki/racing', note: 'Introduction lap with Beau; placing in Keep It PG opens the rest; each completed race opens the next. Checked December 9, 2026.' },
@@ -302,6 +303,7 @@ const jsonLd = [
   .gp-lead { margin: 0; font-size: 20px; line-height: 1.45; font-weight: 600; }
   .gp-body { margin: 0; font-size: 15px; line-height: 1.65; color: var(--lr-soft); }
   .gp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--lr-line); border: 1px solid var(--lr-line); border-radius: 8px; overflow: hidden; }
+  .gp-facts div:first-child { grid-column: 1 / -1; } /* 7 facts: location gets the full row */
   .gp-facts div { background: var(--lr-card); padding: 12px 14px; }
   .gp-facts dt, .gp-stats dt { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lr-muted); }
   .gp-facts dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
