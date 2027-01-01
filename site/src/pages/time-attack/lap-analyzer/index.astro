@@ -3,6 +3,7 @@
 // Compare a Gellhorn lap video with the reference lap (Fausto 23.12.2026, before: world record) sector by sector. Runs in the browser, nothing is uploaded.
 // COPY: final 28.12.2026 (Codex review + Claude, Fausto, DEC-0212).
 import Base from '../../../layouts/Base.astro';
+import '../../../styles/lap-map.css';
 import { LAP_ANALYZER_INDEXABLE, REFERENCE_LAPS, DEFAULT_REF, refTime } from '../../../data/lap-analyzer';
 const base = import.meta.env.BASE_URL;
 const REFS = Object.entries(REFERENCE_LAPS); const { open, season } = REFERENCE_LAPS;
@@ -71,7 +72,7 @@ const jsonLd = [
       <ol class="la-steps">
         <li><b>Choose your video</b><span>Pick the recording of one full Gellhorn Time Trial lap. Your browser opens it on your device, nothing is uploaded.</span></li>
         <li><b>It reads the HUD</b><span>At every checkpoint the countdown at the top jumps by 10 seconds. The tool finds the frame of each jump and reads the race clock at the bottom right at that moment.</span></li>
-        <li><b>See your sectors</b><span>All 26 sectors next to the reference lap, your gap after each one and the three spots where you lose the most, marked on the track map.</span></li>
+        <li><b>See your sectors</b><span>Your lap on a 3D track map: lime where you’re faster, orange and coral where you’re slower. Click a sector for its times.</span></li>
       </ol>
       <p class="la-p"><b>About the reference laps:</b> under open rules, nitro, removed parts and cutting are allowed. Under season rules (from Season 2 on), they aren’t. If you drive clean, compare with the season lap, or you’ll chase time you can’t get. We use top laps we can measure well, so they aren’t always the current records. They can change at any time.</p>
     </section>
@@ -91,7 +92,9 @@ const jsonLd = [
         <ul>
           <li>Your time at all 25 checkpoints and at the finish.</li>
           <li>Every sector with its place on the track, next to the reference lap, plus your running gap.</li>
-          <li>The three sectors where you lose the most, marked on a track map, with one button that jumps to that spot in your video and one that opens the reference lap on YouTube at the same place.</li>
+          <li>A 3D map of your lap with the three sectors where you lose the most, and a short summary of where the time goes.</li>
+          <li>For each sector: average speed, uphill or downhill, one button that jumps to that spot in your video and one that opens the reference lap on YouTube at the same place.</li>
+          <li>A replay of your lap against the reference on the map. Between checkpoints the positions are estimated.</li>
           <li>A mark on sectors the tool couldn’t read clearly.</li>
         </ul>
       </section>
@@ -149,28 +152,14 @@ const jsonLd = [
   .la-diag[hidden] { display: none; }
   .la-out { display: flex; flex-direction: column; gap: 20px; }
   .la-out :global(.la-sum) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px 24px; }
-  .la-out :global(.la-sum div), .la-out :global(.la-w) { display: flex; flex-direction: column; gap: 4px; }
+  .la-out :global(.la-sum div) { display: flex; flex-direction: column; gap: 4px; }
+  .la-out :global(.la-mapbox) { display: flex; flex-direction: column; gap: 20px; }
   .la-out :global(.la-k) { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); }
   .la-out :global(.la-sum strong) { font-size: 26px; }
   .la-out :global(.la-s) { font-size: 14px; color: var(--lr-soft); }
   .la-out :global(.la-ok), .la-out :global(.la-warn), .la-out :global(.la-note) { margin: 0; font-size: 15px; }
   .la-out :global(.la-warn) { color: var(--lr-orange); }
   .la-out :global(.la-note) { color: var(--lr-soft); }
-  .la-out :global(.la-worst) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .la-out :global(.la-w) { padding: 18px 20px; }
-  .la-out :global(.la-w strong) { font-size: 24px; }
-  .la-out :global(.la-w-n) { font-size: 18px; line-height: 1.3; }
-  .la-out :global(.la-map) { padding: 20px 24px; }
-  .la-out :global(.la-map svg) { display: block; width: 100%; max-height: 420px; }
-  .la-out :global(.la-map polyline), .la-out :global(.la-map line) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .la-out :global(.la-map-n) { margin: 12px 0 0; font-size: 14px; text-align: center; color: var(--lr-soft); }
-  .la-out :global(.la-map-n a) { color: var(--lr-text); text-decoration: underline; text-decoration-color: var(--lr-orange); text-underline-offset: 3px; }
-  .la-out :global(.la-map-t) { stroke: var(--lr-muted); stroke-width: 9; opacity: .55; }
-  .la-out :global(.la-map-s) { stroke: var(--lr-text); stroke-width: 6; }
-  .la-out :global(.la-map-m) { stroke: var(--lr-coral); stroke-width: 17; }
-  .la-out :global(.la-map circle) { fill: var(--lr-coral); stroke: var(--lr-card); stroke-width: 5; }
-  .la-out :global(.la-map text) { fill: var(--lr-card); font: 800 34px var(--gh-font-body); text-anchor: middle; }
-  .la-out :global(.la-btns) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .la-out :global(.is-slow) { color: var(--lr-coral); }
   .la-out :global(.is-fast) { color: var(--lr-lime); }
   .la-out :global(.la-table) { padding: 4px 0; overflow-x: auto; }
@@ -213,15 +202,13 @@ const jsonLd = [
   .la-a :global(a:hover) { color: var(--lr-orange); }
   @media (max-width: 760px) {
     .la-seg { display: flex; width: 100%; } .la-seg button { flex: 1; flex-direction: column; gap: 0; height: 48px; padding: 0 8px; }
-    .la-out :global(.la-sum), .la-out :global(.la-worst) { grid-template-columns: 1fr; }
+    .la-out :global(.la-sum) { grid-template-columns: 1fr; }
     .la-out :global(th), .la-out :global(td) { padding: 8px 8px; }
     .la-out :global(th.la-where), .la-out :global(td.la-where) { display: none; }
     /* phone: the place gets its own line above the numbers */
     .la-out :global(tbody td) { padding-top: 34px; }
     .la-out :global(tbody td:first-child) { position: relative; }
     .la-out :global(.la-where-s) { display: block; position: absolute; top: 9px; left: 8px; white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--lr-text); }
-    .la-out :global(.la-map circle) { r: 36px; } .la-out :global(.la-map text) { font-size: 44px; }
-    .la-out :global(.la-map) { padding: 14px 16px; }
     .la-steps, .la-two { grid-template-columns: 1fr; }
   }
 </style>

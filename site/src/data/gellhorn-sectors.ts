@@ -1,35 +1,34 @@
-// Gellhorn Time Trial: where each of the 26 checkpoint sectors is (Fausto 28.12.2026, names checked by him, DEC-0309).
+// Gellhorn Time Trial: the 26 checkpoint sectors (Fausto 28.12.2026, names checked by him, DEC-0309).
 // Sector n = from checkpoint n-1 (start line for 1) to checkpoint n (finish for 26). Used by the Lap Analyzer.
-// line/mid: middle of the track on the in-game map (1.5 m per pixel, 01.01.2027; Full Loop about 10.1 km), cut at the
-// checkpoints with the HUD progress in a lap video (about 50 m exact).
-export const TRACK_VIEWBOX = '0 0 1000 963';
-export const START_LINE = { x1: 359, y1: 318, x2: 322, y2: 288 };
-export type GellhornSector = { name: string; mid: [number, number]; line: string };
+// from/to: metres along TRACK_POINTS (data/gellhorn-track.ts), about 10 m exact. length: metres as the game counts them, read from
+// two lap videos (01.01.2027, within 3 m of each other), used for the average speed. slope: clear climbs and drops only.
+// corner: at least half of the sector is a bend.
+export type GellhornSector = { name: string; from: number; to: number; length: number; slope: 'up' | 'down' | 'level'; corner: boolean };
 export const GELLHORN_SECTORS: GellhornSector[] = [
-  { name: 'Start', mid: [275, 382.4], line: '340.6,302.9 273.9,383.7 260.7,398.7 255.5,402.8 245.9,404.9 226,403.5 200.5,395.9 182,388.5' },
-  { name: 'Long left-hander', mid: [109.3, 414], line: '182,388.5 151.1,376.3 142.8,375.5 134.7,377.1 124.5,382.7 115.2,392.1 110.1,402.5 109.3,414 111.9,421.9 116.5,428.8 122.4,434.6 130.9,439.8 158.4,446.5 193,450.6' },
-  { name: 'Fast left-hander', mid: [317.7, 454.7], line: '193,450.6 282.8,454.7 341,454.6 357.5,452.9 371.1,446.7 390.5,431 405,415 418.4,394' },
-  { name: 'Long straight', mid: [491.6, 257.8], line: '418.4,394 454.6,328.5 471.6,294.2 502.9,237.3 522.3,193.2 543.4,163.3 571,128' },
-  { name: '130R', mid: [655.5, 35.4], line: '571,128 587.4,109.2 632.8,51.8 642.4,42.6 652.4,36.7 684.2,26.8 715.1,20.8 730,22.5 778.6,33.7' },
-  { name: 'Right-hander into the tunnel', mid: [908, 32.4], line: '778.6,33.7 805.1,36.1 869.8,31.2 886.4,31 924.5,34.6 940.6,38.4 949.1,43.6 957.6,51.5 970.9,68.6 976.9,78.5 979.2,91.5 975.9,117.9' },
-  { name: 'Tunnel exit', mid: [961.7, 225.3], line: '975.9,117.9 972.2,135.9 959.9,180.8 958.1,192.3 959.4,212.2 967,251.4 966.3,262.9 963.8,270.8 959.7,278.1 936,301.2 930.7,309.7 927.1,319' },
-  { name: 'Right-hander after the tunnel', mid: [933.2, 389.5], line: '927.1,319 925.5,327.1 927.3,335.2 931.3,340.5 943.5,351.7 948.2,362.3 947.3,373.8 944.4,379.7 940,384.7 927.1,392.1 905.9,396.2 892.7,395.5 863.3,389.8 851.7,389.4' },
-  { name: 'Right-hander before Karussell', mid: [786.7, 394.9], line: '851.7,389.4 841.9,391.3 834.2,394.4 818.1,406.2 810.5,409.3 799.1,407.5 793.4,404.2 788.8,399.4 786.3,393.3 787,385.1 805.5,349.8 812.7,325.9' },
-  { name: 'Approach to Karussell', mid: [846.9, 236.3], line: '812.7,325.9 821.6,288.7 843,243.7 862.9,213 878.3,183.5 896.7,155.8' },
-  { name: 'Karussell', mid: [883.1, 129.4], line: '896.7,155.8 917.3,129.8 919.8,123.6 919.9,117 915.3,108.3 906.9,103.1 897,102.6 889.7,106.3 884.3,114.6 881.6,142.6 879,150.5 873.4,160.7 854.3,189.9 823.5,215.2' },
-  { name: 'Approach to Corkscrew', mid: [750.9, 267.9], line: '823.5,215.2 778.9,250.1 723.6,287 692.9,303.7 673.3,312.8' },
-  { name: 'Corkscrew', mid: [654.7, 394.6], line: '673.3,312.8 667.8,318.9 666.4,325.3 668.9,333.2 679.7,349.9 680.4,356.4 677.8,364.3 668.9,378.3 659.5,390 631.8,413.9 612.2,434.2 603.1,448.1 595.8,466.7' },
-  { name: 'Fast section after Corkscrew', mid: [584.9, 592.1], line: '595.8,466.7 591.3,482.7 588.8,497.4 588.4,532.4 584.7,582.1 586,605.4 592.8,671.6 593.2,716.5' },
-  { name: 'Knockhill, entry', mid: [565.6, 837], line: '593.2,716.5 593.1,734.8 591.1,749.6 576.4,811.1 570,830 562.2,840.6 537.9,858.2 520.6,876.1 510.6,891.4 496.2,923.2 490.1,931.1' },
-  { name: 'Knockhill, exit', mid: [402.7, 903.8], line: '490.1,931.1 479.9,936.4 465,936.5 422.3,922.8 412,917.5 405.7,909.8 384.6,870.2 378.8,864.2 366.3,856.1 361.1,849.7 357.3,838.7 354.4,818.9' },
-  { name: 'Turn 8, entry', mid: [349.9, 707.6], line: '354.4,818.9 351.7,787.4 349.9,711 351.5,661.1 355.5,613 354.5,604.8 350.8,595.5' },
-  { name: 'Turn 8', mid: [258.6, 570.8], line: '350.8,595.5 343.4,584.5 334.7,574.4 326.1,566.6 318.9,562.4 304.5,558.6 289.6,557.2 278,558.4 268.9,562.4 257.4,571.9 245,585.4 229.7,607.2 224,619.1 222.6,629 224.1,640.5 236.3,667.8' },
-  { name: 'Approach to Parabolica', mid: [295.5, 783.2], line: '236.3,667.8 293.4,778.7 341.9,882.8 345.1,892.2 345.9,900.5' },
-  { name: 'Parabolica', mid: [245.2, 925.1], line: '345.9,900.5 343.9,911.9 338.6,922.2 330.6,930.7 320.6,936.5 306.2,940.6 291.3,941.8 276.5,939.9 262.3,935.3 252,929.9 239.9,921 227.2,910.3 217,899.3 192.1,862 178.6,839 171.5,824' },
-  { name: 'Porsche Curves, first part', mid: [183.1, 688.9], line: '171.5,824 169,811 170.4,794.4 184.1,739.6 187.6,716.6 187.4,704.9 183.6,690.5 176,675.8 145.7,630 138.3,621 129.1,613.9 120.3,609.2 88.2,600.5' },
-  { name: 'Porsche Curves, second part', mid: [22.9, 540.2], line: '88.2,600.5 61.2,592.2 48.6,584.3 32.6,563.1 26.7,551.2 22.9,540.2 20.8,520.4 24.3,499.1 31.2,484 51.3,451.4' },
-  { name: 'Right-hander after Porsche Curves', mid: [89.8, 361], line: '51.3,451.4 57.2,439.5 65.1,403.8 73.7,382.2 96,353.2 108.2,339.6 120.6,331.3 135,327.7 145,327.8 177.9,332.7' },
-  { name: 'Approach to Sunset Bend', mid: [258.4, 263.8], line: '177.9,332.7 187.8,331.8 197.4,329.1 204.6,324.9 210.8,319.4 327.9,181' },
-  { name: 'Sunset Bend', mid: [386.6, 141.8], line: '327.9,181 348.8,155.1 360.5,143.2 370.8,138.2 375.8,137.9 382.2,139.4 389.2,143.8 396.7,152.7 403.3,164.3 409.4,179.7 411.8,189.4 411.9,197.7 410.3,205.8 407,213.5' },
-  { name: 'Finish straight', mid: [375.2, 258.1], line: '407,213.5 371.3,263.5 340.6,302.9' },
+  { name: 'Start', from: 0, to: 367, length: 364, slope: 'level', corner: false },
+  { name: 'Long left-hander', from: 367, to: 753, length: 384, slope: 'level', corner: true },
+  { name: 'Fast left-hander', from: 753, to: 1163, length: 406, slope: 'level', corner: false },
+  { name: 'Long straight', from: 1163, to: 1716, length: 548, slope: 'level', corner: false },
+  { name: '130R', from: 1716, to: 2166, length: 446, slope: 'up', corner: false },
+  { name: 'Right-hander into the tunnel', from: 2166, to: 2664, length: 494, slope: 'level', corner: false },
+  { name: 'Tunnel exit', from: 2664, to: 3011, length: 344, slope: 'level', corner: true },
+  { name: 'Right-hander after the tunnel', from: 3011, to: 3327, length: 314, slope: 'level', corner: true },
+  { name: 'Right-hander before Karussell', from: 3327, to: 3585, length: 256, slope: 'up', corner: true },
+  { name: 'Approach to Karussell', from: 3585, to: 3963, length: 375, slope: 'up', corner: false },
+  { name: 'Karussell', from: 3963, to: 4323, length: 357, slope: 'level', corner: true },
+  { name: 'Approach to Corkscrew', from: 4323, to: 4640, length: 314, slope: 'up', corner: false },
+  { name: 'Corkscrew', from: 4640, to: 4991, length: 349, slope: 'down', corner: true },
+  { name: 'Fast section after Corkscrew', from: 4991, to: 5464, length: 469, slope: 'down', corner: false },
+  { name: 'Knockhill, entry', from: 5464, to: 5894, length: 426, slope: 'down', corner: false },
+  { name: 'Knockhill, exit', from: 5894, to: 6258, length: 360, slope: 'down', corner: true },
+  { name: 'Turn 8, entry', from: 6258, to: 6659, length: 398, slope: 'up', corner: false },
+  { name: 'Turn 8', from: 6659, to: 7070, length: 408, slope: 'level', corner: true },
+  { name: 'Approach to Parabolica', from: 7070, to: 7523, length: 449, slope: 'down', corner: false },
+  { name: 'Parabolica', from: 7523, to: 7975, length: 448, slope: 'level', corner: true },
+  { name: 'Porsche Curves, first part', from: 7975, to: 8452, length: 473, slope: 'level', corner: false },
+  { name: 'Porsche Curves, second part', from: 8452, to: 8840, length: 385, slope: 'level', corner: true },
+  { name: 'Right-hander after Porsche Curves', from: 8840, to: 9193, length: 350, slope: 'level', corner: true },
+  { name: 'Approach to Sunset Bend', from: 9193, to: 9580, length: 383, slope: 'level', corner: false },
+  { name: 'Sunset Bend', from: 9580, to: 9878, length: 296, slope: 'level', corner: true },
+  { name: 'Finish straight', from: 9878, to: 10104, length: 224, slope: 'level', corner: false },
 ];

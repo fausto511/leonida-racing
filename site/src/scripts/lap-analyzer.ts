@@ -3,7 +3,8 @@
 // COPY: all texts are Claude placeholders -> Codex (DEC-0088).
 import { W, H, RA, readClock, cdFrame, digitDist, tensBox, countdownMask, brightness, offsets, jumps, offsetAt, finishTime, median, type Sample } from './lap-analyzer-core';
 import { REFERENCE_LAPS, DEFAULT_REF, GELLHORN_CHECKPOINTS, type RefKey } from '../data/lap-analyzer';
-import { GELLHORN_SECTORS, TRACK_VIEWBOX, START_LINE } from '../data/gellhorn-sectors';
+import { GELLHORN_SECTORS } from '../data/gellhorn-sectors';
+import { mountLapMap } from './lap-map';
 import { getSupabase, backendConfigured } from './supabase-client';
 
 /** Anonymous daily counter (Fausto 29.12.2026, privacy policy section 12): only what happened, no video, no lap time. */
@@ -22,17 +23,6 @@ function parseLap(v: string): number | null {
 }
 
 const where = (n: number) => GELLHORN_SECTORS[n - 1].name;
-/** Track map with the given sectors marked 1, 2, 3 (same order as the cards below it). */
-function trackMap(marked: number[]): string {
-  const line = (n: number) => GELLHORN_SECTORS[n - 1].line;
-  const label = `Track map: ${marked.map((n, i) => `${i + 1}. ${where(n)}`).join(', ')}`;
-  return `<div class="la-map card"><svg viewBox="${TRACK_VIEWBOX}" role="img" aria-label="${label}">
-    <polyline class="la-map-t" points="${GELLHORN_SECTORS.map((s) => s.line).join(' ')}" />
-    <line class="la-map-s" x1="${START_LINE.x1}" y1="${START_LINE.y1}" x2="${START_LINE.x2}" y2="${START_LINE.y2}" />
-    ${marked.map((n) => `<polyline class="la-map-m" points="${line(n)}" />`).join('')}
-    ${marked.map((n, i) => { const [x, y] = GELLHORN_SECTORS[n - 1].mid; return `<circle cx="${x}" cy="${y}" r="28" /><text x="${x}" y="${y}" dy=".36em">${i + 1}</text>`; }).join('')}
-  </svg><p class="la-map-n">Don’t know the corners? <a href="${import.meta.env.BASE_URL}guide/gellhorn-motorsports-park/#corners" class="lr-noext" target="_blank" rel="noopener">See all eight in the Gellhorn guide</a></p></div>`;
-}
 
 export function initLapAnalyzer() {
   const input = $<HTMLInputElement>('la-file');
@@ -54,7 +44,7 @@ export function initLapAnalyzer() {
   const work = document.createElement('video'); work.muted = true; work.preload = 'auto'; work.playsInline = true;
 
   // reference lap switch (Fausto 26.12.2026): changing it redraws the result, the video isn't read again
-  let REF = REFERENCE_LAPS[DEFAULT_REF]; let redraw: (() => void) | null = null;
+  let REF = REFERENCE_LAPS[DEFAULT_REF]; let redraw: (() => void) | null = null; let stopMap: (() => void) | null = null;
   const refBtns = document.querySelectorAll<HTMLButtonElement>('[data-ref]');
   refBtns.forEach((b) => b.addEventListener('click', () => {
     REF = REFERENCE_LAPS[b.dataset.ref as RefKey];
@@ -359,7 +349,6 @@ export function initLapAnalyzer() {
     const rows = sec.map((s, i) => ({ n: i + 1, you: s, wr: REF.sectors[i], d: s - REF.sectors[i], start: starts[i], split: ends[i], end: endVideo(i) }));
     let gap = 0;
     const tr = rows.map((r) => { gap += r.d; return `<tr><td>${r.n}<span class="la-where-s">${where(r.n)}</span></td><td class="la-where">${where(r.n)}</td><td class="tnum la-split">${fmt(r.split)}<span>${r.n < 26 ? `CP ${r.n}` : 'Finish'}</span></td><td class="tnum">${unsureSec.has(r.n) ? '<span class="la-unsure" title="Checkpoint hard to read in this video, may be off by a few tenths">≈</span>' : ''}${r.you.toFixed(3)}</td><td class="tnum">${r.wr.toFixed(3)}</td><td class="tnum la-d ${r.d > 0.05 ? 'is-slow' : r.d < -0.05 ? 'is-fast' : ''}">${sign(r.d)}</td><td class="tnum la-gap">${sign(gap)}</td><td><button type="button" class="la-jump" data-t="${r.end}" title="Jump to just before ${r.n < 26 ? `checkpoint ${r.n}` : 'the finish'}">Watch</button></td></tr>`; }).join('');
-    const worst = [...rows].filter((r) => !unsureSec.has(r.n)).sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 3);
     const yt = (n: number) => `https://www.youtube.com/watch?v=${REF.youtubeId}&t=${Math.max(0, Math.floor(REF.videoStart[n - 1] - 1))}s`;
     const check = finish === null
       ? (typed !== null ? `<p class="la-note">We couldn’t read the finish time, so the last sector uses the lap time you entered.</p>` : `<p class="la-note">We couldn’t read the finish time. Enter your lap time above to see the last sector.</p>`)
@@ -374,18 +363,19 @@ export function initLapAnalyzer() {
       </div>
       ${check}
       ${unsureSec.size ? `<p class="la-note">≈ ${unsureSec.size} sectors are marked as uncertain: a checkpoint was hard to read in your video, so these times can be off by a few tenths.</p>` : ''}
-      ${worst.length ? `<h2 class="lr-h2 lr-h2-s">Where you lose the most</h2>${trackMap(worst.map((r) => r.n))}<div class="la-worst">${worst.map((r, i) => `
-        <div class="la-w card"><span class="la-k">${i + 1} · Sector ${r.n}</span><b class="la-w-n">${where(r.n)}</b><strong class="tnum is-slow">${sign(r.d)} s</strong>
-          <span class="la-s">You ${r.you.toFixed(3)} · Reference ${r.wr.toFixed(3)}</span>
-          <span class="la-btns"><button type="button" class="btn la-jump" data-t="${r.start}">Watch your lap</button><a class="btn btn-ghost" href="${yt(r.n)}" target="_blank" rel="noopener">Watch the reference ↗</a></span></div>`).join('')}</div>` : ''}
+      <h2 class="lr-h2 lr-h2-s">Your lap on the track</h2>
+      <div id="la-map" class="la-mapbox"></div>
+      <p class="lm-help">Don’t know the corners? <a href="${import.meta.env.BASE_URL}guide/gellhorn-motorsports-park/#corners" class="lr-link lr-noext" target="_blank" rel="noopener">See all eight in the Gellhorn guide</a></p>
       <div class="la-player-wrap" id="la-player-slot"></div>
-      <h2 class="lr-h2 lr-h2-s">Sector times</h2>
-      <div class="la-table card"><table><thead><tr><th>Sector</th><th class="la-where">Where</th><th>Split</th><th>You</th><th>Ref.</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`;
+      <details class="lm-all card"><summary>All sector times as a table</summary><div class="la-table"><table><thead><tr><th>Sector</th><th class="la-where">Where</th><th>Split</th><th>You</th><th>Ref.</th><th>Diff</th><th>Gap</th><th></th></tr></thead><tbody>${tr}</tbody></table></div></details>`;
     $('la-player-slot').appendChild(player); player.hidden = false;
     out.hidden = false;
-    out.querySelectorAll<HTMLButtonElement>('.la-jump').forEach((b) => b.addEventListener('click', () => {
-      player.currentTime = Math.max(0, Number(b.dataset.t) - 1); player.play().catch(() => {});
-      player.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }));
+    const watch = (t: number) => { player.currentTime = Math.max(0, t - 1); player.play().catch(() => {}); player.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    out.querySelectorAll<HTMLButtonElement>('.la-jump').forEach((b) => b.addEventListener('click', () => watch(Number(b.dataset.t))));
+    stopMap?.();
+    stopMap = mountLapMap($('la-map'), {
+      rows: REF.sectors.map((ref, i) => ({ n: i + 1, you: rows[i]?.you ?? null, ref, unsure: unsureSec.has(i + 1) })),
+      watchLap: (n) => watch(starts[n - 1]), refUrl: yt,
+    });
   }
 }
