@@ -36,7 +36,7 @@ export const OG_SITE: { key: string; src: string; alt: string; title?: string; k
   { key: 'ta-submit', src: 'src/assets/og/gellhorn.jpg', alt: 'Submit a Gellhorn lap', title: 'Submit a lap', kicker: 'Time Attack' },
   { key: 'ta-lap-analyzer', src: 'src/assets/og/gellhorn.jpg', alt: 'Lap Analyzer for Gellhorn', title: 'Lap Analyzer', kicker: 'Time Attack' },
   { key: 'ta-how-it-works', src: 'src/assets/og/gellhorn.jpg', alt: 'How Time Attack works', title: 'How it works', kicker: 'Time Attack' },
-  { key: 'ta-poll', src: 'src/assets/og/gellhorn.jpg', alt: 'Time Attack poll', title: 'What counts as a record?', kicker: 'Time Attack' },
+  { key: 'ta-poll', src: 'src/assets/og/gellhorn.jpg', alt: 'Time Attack poll', title: 'Track limits: your vote', kicker: 'Time Attack' },
   { key: 'features', src: 'public/images/garage/cars-band-1920.webp', alt: 'Free features at Leonida Racing', title: 'Free garage, laps & crews', kicker: 'Leonida Racing' },
   { key: 'cars-how-we-measure', src: 'public/images/garage/cars-band-1920.webp', alt: 'How we measure cars in GTA VI', title: 'How we measure', kicker: 'GTA 6 Cars' },
   { key: 'cars-manufacturers', src: 'public/images/garage/cars-band-1920.webp', alt: 'GTA VI car manufacturers', title: 'Manufacturers', kicker: 'GTA 6 Cars' },

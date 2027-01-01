@@ -1,14 +1,14 @@
 ---
-// Community poll on official records (Fausto 22.12.2026, DEC-0294). Linked from Discord and from the
-// "Lap submitted" screen only; noindex + not in the sitemap. COPY: Claude placeholder -> Codex.
+// Community poll, round 2: track limits at Sunset Bend (Fausto 01.01.2027). Linked from Discord and from the
+// "Lap submitted" screen only; noindex + not in the sitemap. COPY: see data/record-poll.ts.
 import Base from '../../../layouts/Base.astro';
-import { pollRules, RULE_OPTIONS, pollQuestions, POLL_GOAL } from '../../../data/record-poll';
+import { round1, ROUND1_VOTES, POLL_Q, POLL_GOAL, pollAnswers } from '../../../data/record-poll';
 const base = import.meta.env.BASE_URL;
 const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 ---
 <Base
   title="Time Attack Poll — Leonida Racing"
-  description="Vote on what an official Gellhorn record should allow: nitrous, cutting and missing parts."
+  description="Should Gellhorn laps with a track-limit violation at Sunset Bend show on the leaderboard by default? Vote in round 2."
   section="time-attack"
   noindex={true}
   breadcrumbs={[{ name: 'Time Attack', path: 'time-attack/gellhorn-international-raceway/' }, { name: 'Poll', path: 'time-attack/poll/' }]}
@@ -16,9 +16,9 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
   <section class="lr-band-plain">
     <div class="wrap lr-band-in pl-band-in">
       <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}time-attack/gellhorn-international-raceway/`}>Time Attack</a><span aria-hidden="true">/</span><span aria-current="page">Poll</span></nav>
-      <p class="eyebrow">Your call</p>
-      <h1 class="display lr-t2">What counts as a record?</h1>
-      <p class="lr-lede">Two quick questions before we change anything on the Gellhorn leaderboard. We’re aiming for {POLL_GOAL} votes.</p>
+      <p class="eyebrow">Your call · Round 2</p>
+      <h1 class="display lr-t2">Track limits at Sunset Bend</h1>
+      <p class="lr-lede">Round 1 gave us two clear answers and one tie. Help us settle the last one. We’re aiming for at least {POLL_GOAL} votes.</p>
       <p class="pl-count" id="pl-count" hidden></p>
     </div>
   </section>
@@ -26,35 +26,39 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
   <div class="wrap pl-layout">
     <div class="pl-main" id="pl">
       <form id="pl-form" novalidate>
-        <div class="card pl-q">
-          <div class="pl-qh"><b class="lr-step-n" aria-hidden="true">1</b><div><h2>What should be allowed for an official Gellhorn record?</h2><p>This is about records on the main leaderboard. Whatever wins, no lap gets deleted.</p></div></div>
-          <div class="pl-rules">
-            {pollRules.map((x) => (
-              <div class="pl-rule" role="radiogroup" aria-label={x.t}>
-                <span class="pl-tx"><b>{x.t}</b><small>{x.c}</small></span>
-                <span class="pl-seg">{RULE_OPTIONS.map((o) => <label><input type="radio" name={x.key} value={o.v} /><span>{o.t}</span></label>)}</span>
+        <section class="card pl-q" aria-labelledby="pl-r1">
+          <div class="pl-r1h"><h2 id="pl-r1">Round 1 results</h2><span>{ROUND1_VOTES} votes</span></div>
+          <div class="pl-res">
+            {round1.map((x) => (
+              <div class="pl-re">
+                <div class="pl-re-t"><b>{x.t}</b><span class:list={[{ tie: x.tie }]}>{x.r}</span></div>
+                <div class:list={['pl-bar', { tie: x.tie }]} aria-hidden="true"><i style={`width:${x.pct}%`}></i></div>
+                <p>{x.c}</p>
               </div>
             ))}
           </div>
-        </div>
-        {pollQuestions.map((q, i) => (
-          <fieldset class="card pl-q">
-            <legend class="sr-only">{q.q}</legend>
-            <div class="pl-qh"><b class="lr-step-n" aria-hidden="true">{i + 2}</b><div><h2>{q.q}</h2></div></div>
+        </section>
+        <fieldset class="card pl-q">
+          <legend class="sr-only">{POLL_Q}</legend>
+          <img class="pl-ph" src={`${base}images/guide/gellhorn-corner-08-sunset-bend-1280.webp`} srcset={`${base}images/guide/gellhorn-corner-08-sunset-bend-640.webp 640w, ${base}images/guide/gellhorn-corner-08-sunset-bend-1280.webp 1280w`} sizes="(max-width: 800px) 100vw, 760px" alt="Sunset Bend, the last corner at Gellhorn International Raceway" width="1280" height="720" />
+          <div class="pl-qb">
+            <p class="pl-ex">We only check track limits at Sunset Bend, the last corner. If all four tires leave the track there, it’s a track-limit violation. It doesn’t matter if you cut the inside, go wide on the outside or just brake too late.</p>
+            <h2>{POLL_Q}</h2>
             <div class="pl-opts">
-              {q.options.map((o) => (
-                <label class="pl-opt"><input type="radio" name={q.key} value={o.v} /><span class="pl-dot" aria-hidden="true"></span><span class="pl-tx"><b>{o.t}</b></span></label>
+              {pollAnswers.map((o) => (
+                <label class="pl-opt"><input type="radio" name="answer" value={o.v} /><span class="pl-dot" aria-hidden="true"></span><span class="pl-tx"><b>{o.t}</b></span></label>
               ))}
             </div>
-          </fieldset>
-        ))}
+            <p class="pl-rule60">We’ll only hide them if at least 60% vote for it. Either way, no lap gets deleted.</p>
+          </div>
+        </fieldset>
         <div class="card pl-q">
           <label class="field-label" for="pl-comment">Anything else? <span class="pl-x">(optional)</span></label>
           <textarea id="pl-comment" name="comment" rows="3" maxlength="500"></textarea>
         </div>
         <p class="pl-err" id="pl-err" role="alert" hidden></p>
         <button type="submit" class="btn btn-p pl-send" id="pl-send">Send my vote</button>
-        <p class="pl-note" id="pl-note">One vote per driver. You can change it until the poll closes. Only moderators can see how you voted.</p>
+        <p class="pl-note" id="pl-note">One vote per driver, also if you voted in round 1. You can change it until the poll closes. Only moderators can see how you voted.</p>
       </form>
 
       <div class="card pl-done" id="pl-done" hidden>
@@ -82,22 +86,22 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
   .pl-count { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--lr-orange); }
   .pl-layout { padding-top: 28px; }
   .pl-main { max-width: 760px; margin: 0 auto; min-width: 0; }
+  #pl, #pl-form { scroll-margin-top: 96px; } /* sticky header */
   #pl-form { display: grid; gap: 16px; }
   .pl-q { margin: 0; padding: 22px; min-width: 0; }
-  .pl-qh { display: flex; gap: 14px; align-items: flex-start; }
-  .pl-qh h2 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700; }
-  .pl-qh p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--lr-soft); }
-  .pl-rules { margin-top: 8px; }
-  .pl-rule { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; padding: 14px 0; border-top: 1px solid var(--lr-line-soft); }
-  .pl-rule:first-child { border-top: 0; }
-  .pl-rule:last-child { padding-bottom: 0; }
-  .pl-seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .pl-seg label { position: relative; cursor: pointer; }
-  .pl-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .pl-seg span { display: grid; place-items: center; min-width: 116px; height: var(--lr-field-h); padding: 0 12px; box-sizing: border-box; border: 1px solid var(--lr-line-strong); border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--lr-soft); }
-  .pl-seg label:hover span { border-color: var(--lr-line-hover); }
-  .pl-seg input:checked + span { border-color: var(--lr-orange); background: var(--lr-orange-fill); color: var(--lr-text); }
-  .pl-seg input:focus-visible + span { outline: 2px solid var(--lr-orange); outline-offset: 2px; }
+  .pl-r1h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .pl-r1h h2, .pl-qb h2 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700; }
+  .pl-r1h span { font-size: 14px; color: var(--lr-muted); }
+  .pl-res { display: grid; gap: 18px; margin-top: 16px; }
+  .pl-re-t { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 1.35; }
+  .pl-re-t b { font-weight: 600; } .pl-re-t span { font-weight: 600; color: var(--lr-lime); text-align: right; } .pl-re-t span.tie { color: var(--lr-orange); }
+  .pl-bar { height: 8px; margin: 8px 0; border-radius: 4px; background: var(--lr-line-strong); overflow: hidden; }
+  .pl-bar i { display: block; height: 100%; border-radius: 4px; background: var(--lr-lime); } .pl-bar.tie i { background: var(--lr-orange); }
+  .pl-re p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--lr-soft); }
+  fieldset.pl-q { padding: 0; overflow: hidden; }
+  .pl-ph { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; }
+  .pl-qb { padding: 22px; } .pl-ex { margin: 0 0 18px; font-size: 15px; line-height: 1.55; color: var(--lr-soft); }
+  .pl-rule60 { margin: 16px 0 0; font-size: 14px; line-height: 1.45; color: var(--lr-soft); }
   .pl-opts { display: grid; gap: 8px; margin-top: 16px; }
   .pl-opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--lr-line-strong); border-radius: 6px; cursor: pointer; }
   .pl-opt:hover { border-color: var(--lr-line-hover); }
@@ -120,29 +124,28 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
   .pl-done-i { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: var(--lr-lime-fill); color: var(--lr-lime); }
   .pl-done-a { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
   @media (max-width: 640px) {
-    .pl-rule { flex-direction: column; align-items: stretch; }
-    .pl-seg span { min-width: 0; }
-    .pl-q, .pl-done { padding: 18px 16px; }
+    .pl-q, .pl-done, .pl-qb { padding: 18px 16px; }
         .pl-send, .pl-done-a .btn { width: 100%; justify-content: center; }
   }
 </style>
 
 <script>
   import { getSupabase, backendConfigured } from '../../../scripts/supabase-client';
-  import { pollKeys, POLL_GOAL, POLL_SHOW_FROM, type PollStatus } from '../../../data/record-poll';
+  import { POLL_GOAL, POLL_SHOW_FROM, type PollStatus } from '../../../data/record-poll';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const form = $<HTMLFormElement>('pl-form'), send = $<HTMLButtonElement>('pl-send'), err = $('pl-err'), comment = $<HTMLTextAreaElement>('pl-comment');
-  const DRAFT = 'lr-poll-draft';
+  const DRAFT = 'lr-poll2-draft';
   let me: string | null = null;      // driver_id of the logged-in driver
   let loggedIn = false;
   let closed = false;
 
   const show = (w: 'form' | 'done' | 'closed') => { form.hidden = w !== 'form'; $('pl-done').hidden = w !== 'done'; $('pl-closed').hidden = w !== 'closed'; };
-  const picked = (k: string) => form.querySelector<HTMLInputElement>(`input[name="${k}"]:checked`)?.value ?? null;
-  const read = () => ({ ...Object.fromEntries(pollKeys.map((k) => [k, picked(k)])), comment: comment.value.trim() }) as Record<string, string | null>;
-  const fill = (a: Record<string, string | null>) => {
-    for (const k of pollKeys) { const el = form.querySelector<HTMLInputElement>(`input[name="${k}"][value="${a[k]}"]`); if (el) el.checked = true; }
+  type Vote = { answer: string | null; comment: string };
+  const read = (): Vote => ({ answer: form.querySelector<HTMLInputElement>('input[name="answer"]:checked')?.value ?? null, comment: comment.value.trim() });
+  const fill = (a: Vote) => {
+    const el = form.querySelector<HTMLInputElement>(`input[name="answer"][value="${a.answer}"]`);
+    if (el) el.checked = true;
     comment.value = a.comment ?? '';
   };
   const fail = (t: string) => { err.textContent = t; err.hidden = !t; };
@@ -161,12 +164,12 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
       if (Date.now() - at < 30 * 60e3) await vote(a);   // older draft: only filled in, the driver sends it
       return;
     }
-    const { data: mine } = await sb.from('record_poll_votes').select('rec_nitrous, rec_cutting, rec_missing_parts, own_plan, comment').eq('driver_id', me).maybeSingle();
-    if (mine) { fill(mine); if (!closed) show('done'); }
+    const { data: mine } = await sb.from('track_limit_poll_votes').select('answer, comment').eq('driver_id', me).maybeSingle();
+    if (mine) { fill(mine as Vote); if (!closed) show('done'); }
   }
 
   async function loadStatus() {
-    const { data } = await getSupabase().rpc('record_poll_status').maybeSingle();
+    const { data } = await getSupabase().rpc('track_limit_poll_status').maybeSingle();
     const st = data as PollStatus | null;
     if (!st) return;
     closed = !st.is_open;
@@ -189,7 +192,7 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
     e.preventDefault(); fail('');
     if (closed) { show('closed'); return; }
     const a = read();
-    if (pollKeys.some((k) => !a[k])) { fail('Please answer everything. In question 1, pick one for each rule.'); return; }
+    if (!a.answer) { fail('Please pick an answer first.'); return; }
     if (!backendConfigured) { fail('Voting is unavailable in this preview.'); return; }
     const sb = getSupabase();
     if (!loggedIn) {
@@ -200,12 +203,12 @@ const check = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
     await vote(a);
   });
 
-  async function vote(a: Record<string, string | null>) {
+  async function vote(a: Vote) {
     if (!me) { fail('We couldn’t load your driver account. Please reload the page and try again.'); return; }
     send.disabled = true;
-    const { error } = await getSupabase().from('record_poll_votes').upsert({ driver_id: me, ...a }, { onConflict: 'driver_id' });
+    const { error } = await getSupabase().from('track_limit_poll_votes').upsert({ driver_id: me, ...a }, { onConflict: 'driver_id' });
     send.disabled = false;
-    if (error) { console.error('record_poll_votes', error); fail('Could not save your vote. Please try again.'); return; }
+    if (error) { console.error('track_limit_poll_votes', error); fail('Could not save your vote. Please try again.'); return; }
     loadStatus(); show('done'); $('pl').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 </script>

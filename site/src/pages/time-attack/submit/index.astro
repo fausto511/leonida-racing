@@ -255,9 +255,9 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
         <p id="success-rank" class="sb-done-rank" hidden></p>
         <!-- RS-0118: "counts for Season N" when class + date fit (no own form). COPY: Claude placeholder, Codex review pending. -->
         <p id="success-season" class="sb-done-season" hidden></p>
-        <!-- Record poll (Fausto 22.12.2026, DEC-0294): hidden once closed or already voted. COPY: Claude placeholder -> Codex. -->
+        <!-- Poll round 2, track limits (Fausto 01.01.2027): hidden once closed or already voted in round 2. COPY: Claude, Codex check pending. -->
         <div id="success-poll" class="sb-done-poll" hidden>
-          <p><b>What should count as an official record?</b> Two quick questions, and your vote helps decide.</p>
+          <p><b>One more vote: track limits at Sunset Bend.</b> Round 1 is in, and one question is still open.</p>
           <a class="btn btn-p btn-sm" href={`${base}${POLL_PATH}`}>Vote now</a>
         </div>
         <!-- Support ask after a video lap (Fausto 16.12.2026, DEC-0282). COPY: Claude placeholder -> Codex. -->
@@ -989,15 +989,15 @@ const check = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" strok
     }
   });
 
-  // Record poll: only while it is open and only for drivers who have not voted yet.
+  // Poll round 2: only while it is open and only for drivers who have not voted in this round yet.
   async function pollHint() {
     const el = $('success-poll');
     el.hidden = true;
     if (!driver?.driver_id) return;
     const sb = getSupabase();
     const [st, mine] = await Promise.all([
-      sb.rpc('record_poll_status').maybeSingle(),
-      sb.from('record_poll_votes').select('driver_id').eq('driver_id', driver.driver_id).maybeSingle(),
+      sb.rpc('track_limit_poll_status').maybeSingle(),
+      sb.from('track_limit_poll_votes').select('driver_id').eq('driver_id', driver.driver_id).maybeSingle(),
     ]);
     el.hidden = !st.data?.is_open || Boolean(mine.error || mine.data);
   }
