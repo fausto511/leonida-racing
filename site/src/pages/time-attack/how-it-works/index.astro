@@ -44,13 +44,15 @@ const faq = [
       'A steering wheel, a regular controller, remapped buttons and the game’s own settings are all fine.',
     ],
   },
+  // Track limits: only Sunset Bend, all four tires off = violation, whatever the reason (DEC-0307, Fausto 01.01.2027; replaces the
+  // "only if it makes you faster" part of DEC-0280). Laps judged before that date are not re-checked.
   // Track limits / parts removed / tips: DEC-0280, DEC-0281, DEC-0282 (Fausto 16.12.2026). COPY: Claude placeholder -> Codex.
   // Deliberately not public: how moderators decide when a part is not visible in the video (DEC-0282).
   {
     q: 'What counts as a track-limit violation?',
     a: [
-      'A lap breaks track limits when all four tires leave the track at the same time and that makes you faster. One tire on the asphalt or the curb is enough: the curbs count as track.',
-      'At Gellhorn this is mostly Sunset Bend, the last corner onto the main straight. Cutting it counts. Running wide after braking too late does not, because it costs you time.',
+      'At Gellhorn we only check Sunset Bend, the last corner onto the main straight. If all four tires leave the track there, the lap breaks track limits. It doesn’t matter why: cutting the inside, going wide or braking too late all count. One tire on the asphalt or the curb is enough to stay legal.',
+      'If another spot starts to give a real advantage, we’ll check that too.',
     ],
   },
   {

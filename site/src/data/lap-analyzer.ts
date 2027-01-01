@@ -21,7 +21,7 @@ export const REFERENCE_LAPS: Record<'open' | 'season', ReferenceLap> = {
     videoStart: [3.078, 8.825, 16.2, 22.539, 29.813, 35.669, 42.676, 48.448, 55.255, 60.961, 67.034, 74.207, 79.913, 87.321, 93.86, 100.334, 106.773, 112.813, 119.753, 126.059, 133.3, 140.173, 146.046, 151.385, 157.09, 162.763],
   },
   season: {
-    label: 'Season rules', note: 'No nitro, all parts on, no cutting',
+    label: 'Season rules', note: 'No nitro, all parts on, no track-limit violations',
     driver: 'YtTitanium-xever', lapMs: 168199, car: 'Progen Emerus (Black Widow)', youtubeId: 'LSIOsm-Cq4A', // ±0.07 s, single frames missing in the video
     sectors: [5.923, 7.531, 6.599, 7.607, 6.07, 7.048, 5.837, 6.978, 5.822, 6.394, 7.213, 5.954, 7.793, 6.822, 6.547, 6.531, 6.325, 6.999, 6.508, 7.401, 6.964, 5.959, 5.421, 5.769, 6.529, 3.655],
     videoStart: [3.486, 9.409, 16.917, 23.49, 31.064, 37.087, 44.094, 49.9, 56.84, 62.646, 69.019, 76.193, 82.132, 89.906, 96.697, 103.203, 109.693, 116.016, 122.973, 129.446, 136.82, 143.76, 149.7, 155.105, 160.844, 167.351],
