@@ -17,7 +17,7 @@ import { vehicleOptions } from './vehicles';
 
 /** Date shown as "Last updated" and used as dateModified. Change on every content update. */
 // Bump on EVERY content change to the Guide (visible as "Last updated" + Article dateModified) — Fausto 27.10.2026.
-export const GUIDE_UPDATED = '2026-12-29';
+export const GUIDE_UPDATED = '2027-01-01';
 export const GUIDE_PUBLISHED = '2026-10-03';
 
 export interface GuideSource { label: string; url: string; note: string }
@@ -534,6 +534,7 @@ export const guideSections: GuideSection[] = [
     paragraphs: [
       `You can’t buy a car in GTA VI, but you can make money with one. Every scan in the <strong>WAiNK</strong> app shows two numbers that matter: <strong>Sell Value</strong>, what a buyer pays you for that car, and <strong>Cost to Register</strong>, what it costs to keep it.`,
       `Keeping a car can cost much more than selling it earns. Our Bravado Banshee scan showed a sell value of $6,650 and a registration cost of $24,500. Compare both before deciding which cars to keep.`, // Codex 30.11.2026, approved by Fausto 01.12.,
+      `Registering a car just to sell it for more doesn’t pay off. Our Emancipator Stallion was worth $2,900 before we registered it and $5,350 after, but registering it costs $10,650. Only register the cars you want to keep.`, // Fausto 01.01.2027
       `The cost to register belongs to the model. Every time we scanned the same model, it showed the same cost to register. Each car page on Leonida Racing lists it.`,
       `Sell values can vary between cars of the same model. Body condition made no measurable difference in our scans. Our car pages show the highest qualifying sell value we have recorded, so check the car’s current <strong>WAiNK</strong> scan before selling. For buyers and repairs, see <a href="{base}guide/#theft">Stealing, Scanning, Selling, and Registering Cars</a>.`, // Codex 05.12.2026 (DEC-0267), decided by Fausto 06.12.
       `<strong>RK$</strong> marks Randy’s offer when we have no qualifying regular sell value. A regular sale can pay less.`, // Codex 05.12.2026, decided by Fausto 06.12.
@@ -548,6 +549,7 @@ export const guideSections: GuideSection[] = [
     cta: { label: 'Manage your garages', href: 'account/#garages' },
     sources: [
       { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'November 21–23, 2026: WAiNK scans of 15 cars with sell value, cost to register and body condition; repeat scans of the Itali RSX and Granger 3600LX showed the same cost to register. November 27, 2026: repeat-scan comparison; no measurable body-condition effect on sell value.' },
+      { label: 'Leonida Racing — In-game check (PS5)', url: '', note: 'December 29, 2026: sell value of the Emancipator Stallion before and after registration, without the GTA+ bonus.' },
       { label: 'Leonida Racing — Sell value display', url: '', note: 'The displayed sell value is the highest regular scan worth at least 20% of the cost to register, with a labelled RK$ fallback (Randy’s offer). Rule agreed December 1, 2026.' },
       { label: 'Rockstar Games — GTA+', url: 'https://www.rockstargames.com/VI/gta-plus', note: 'Increased Sell Value: 10% more on owned vehicle sales. Checked November 23, 2026.' },
       { label: 'KeenGamer — 3 Best Cars to Register for Free at Moses’s Garage', url: 'https://www.keengamer.com/articles/guides/gta-6-3-best-cars-to-register-for-free-at-mosess-garage/', note: 'Vapid Dominator as a free-registration pick. Checked December 9, 2026.' },
@@ -858,7 +860,7 @@ export const guideFaq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Does GTA VI have garages?', a: 'Yes. Players begin with storage for three vehicles, and buying garages expands that capacity. You buy garages through the Vice City Real Estate app on your phone. Rockstar has also revealed garage content tied to the ’67 Vapid Dominator Buggy and ’55 Vapid Stanier.', aHtml: 'Yes. Players begin with storage for three vehicles, and buying garages expands that capacity. You buy garages through the Vice City Real Estate app on your phone. Rockstar has also revealed garage content tied to the <a href="{base}cars/vehicles/vapid-dominator-67-buggy/">’67 Vapid Dominator Buggy</a> and <a href="{base}cars/vehicles/vapid-stanier-55/">’55 Vapid Stanier</a>.' },
   // COPY: Claude draft 23.11.2026 -> Codex review
   { q: 'How many cars can you own in GTA VI?', a: 'Up to 22 in the standard game: 20 garage spaces, including four free garages from side content, plus Jason’s and Lucia’s personal vehicles. The pre-order bonus, the Ultimate Edition and GTA+ each add one more space, for up to 25.' },
-  { q: 'Is it better to sell or register a stolen car in GTA VI?', a: 'Sell cars you don’t want to keep. Registering can cost much more than the sell value, so compare both in the WAiNK scan before deciding.' },
+  { q: 'Is it better to sell or register a stolen car in GTA VI?', a: 'Sell it unless you want to keep it. Registering raises the sell value, but not by enough to cover the cost. Our Emancipator Stallion went from $2,900 to $5,350, and registering it costs $10,650.' },
   { q: 'Does condition change a car’s sell value in GTA VI?', a: 'Body condition made no measurable difference in our scans, although sell values varied between cars of the same model. Check the current WAiNK value before selling.' },
   // Fausto 09.12.2026 (GSC queries). COPY: Claude draft -> Codex review.
   { q: 'What is the best car to register for free with Moses in GTA VI?', a: 'A tracker-free car that would otherwise cost a lot to register, ideally a Standout that needs no key cloner, such as the Royal Ruby Emerus at the Vespucci Mansion. Scan it first and steal it before the Moses mission starts, because Standouts stop spawning during it. The free registration can’t be saved for later. Regular picks are the Vapid Dominator and the green Penumbra FF ’97 on Vespucci Island.' },
