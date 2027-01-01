@@ -1,0 +1,1 @@
+alter table public.vehicle_knowledge drop constraint vehicle_knowledge_source_type_check, add constraint vehicle_knowledge_source_type_check check (source_type = any (array['creator'::text,'leonida-racing'::text,'rockstar'::text,'press'::text,'community'::text,'internal'::text]));
