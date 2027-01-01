@@ -54,6 +54,10 @@ const HOMES: Record<string, string> = { 'safehouse-001': 'Chapter 1, until the f
 // Collectibles that unlock vehicles or garages (Fausto 18.12.). Positions: Open GTA 6 Map, unconfirmed. Rewards per guides, not yet checked in game.
 // Rare spawns of regular cars (Fausto 23.12.): off by default, mainly reached from a car page via /map/?m=<ref>.
 const SPAWN_NOTE: Record<string, [string, string][]> = {
+  // Special cars with 2+ sources (Fausto 01.01.2027), sources: Launch-Wissen Q154
+  'vehicle-spawn-361': [['Where', 'South lot of Boone Speedway, on the trailer by a SCOOP container'], ['Spawn', 'Not always there, reload']],
+  'vehicle-spawn-527': [['Where', 'On a trailer in the fenced police lot under the I-97 overpass, Crosstown'], ['Spawn', 'Not always there, reload']],
+  'vehicle-spawn-339': [['Where', 'Behind the yellow shutter at Buddy’s Auto Scrap, next to the white van'], ['Good to know', 'Comes in a No. 7 race livery']],
   'vehicle-spawn-060': [['Where', 'South lot, trailer by a SCOOP container'], ['Spawn', 'Not always there, reload']],
   // Fausto 28.12.2026: regular cars with 2+ sources for the same spot, no standouts (Launch-Wissen Q141). Comet hardtop: he wants people to know how to get it.
   'lr-spawn-emerus-01': [['Where', 'In the same building as the Anarchist Dominator']],
@@ -175,12 +179,14 @@ function standoutInfo(id: string): RaceInfo | null {
 }
 // Hidden variants without a car page (Fausto 21.12.2026): popup text per marker, keyed by source_ref. Public wording, approve with Fausto.
 const HIDDEN_INFO: Record<string, [string, string][]> = {
+  'vehicle-spawn-146': [['Where', 'In a house garage in Waning Sands, through the side door'], ['Good to know', 'Custom look with a SO SALTY license plate']], // Fausto 01.01.2027, Q154
+  'vehicle-spawn-032': [['Where', 'At Stockyard Speedshop'], ['Good to know', 'Slammed truck with a flame livery']],
   'lr-whisler-elegy': [['Where', 'On the lift inside the shop'], ['Spawn', 'Not always there'], ['Heads-up', 'Getting it down is tricky']],
   'lr-anime-akane': [['Where', 'In the garage of a house off Dolphin Drive, Gambit Bay'], ['Good to know', 'Unlocked. If the garage door is down, open it by hand']], // Fausto 31.12.2026
   'lr-paul-walker-penumbra': [['Where', 'In the double garage of a big villa off Neptune Circle, central Vespucci Island, one of the Rialto Islands'], ['How', 'Force the side door and open the shutter. That sets off an alarm, which you can turn off with the switch on the wall next to the shutter. Smash a window or use a Slim Jim, then hotwire it.'], ['Good to know', 'It does not come back once you take it, so wait until you meet Moses in Chapter 2 and register it. Registering changes the HAD YOU license plate.']],
 };
 // Hidden variants that only look different: the regular model's recorded facts and its car page (Fausto 31.12.2026).
-const HIDDEN_CAR: Record<string, string> = { 'lr-anime-akane': 'declasse-akane' };
+const HIDDEN_CAR: Record<string, string> = { 'lr-anime-akane': 'declasse-akane', 'vehicle-spawn-146': 'pfister-comet-s2-cabrio' };
 const hiddenInfo = (ref: string): RaceInfo => ({ k: 'Hidden variant · not a Standout', rows: [...(HIDDEN_INFO[ref] ?? []), ...(HIDDEN_CAR[ref] ? modelRows(HIDDEN_CAR[ref], ref) : [])], links: HIDDEN_CAR[ref] ? [['Car page', `${base}cars/vehicles/${HIDDEN_CAR[ref]}/`]] : [] });
 // Clues that lead to a Standout (Fausto 30.12.2026): a stop on the way, shown with the Standouts. Text per marker, keyed by source_ref.
 const CLUE_INFO: Record<string, RaceInfo> = {
