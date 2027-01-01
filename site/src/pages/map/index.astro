@@ -63,6 +63,7 @@ const SPAWN_NOTE: Record<string, [string, string][]> = {
   'lr-spawn-mamba-gt-trailer': [['Where', 'Trailer near Wasteland Off-Road'], ['How', 'Pull it off with a winch'], ['Spawn', 'Not always there, reload']], // Fausto 31.12.2026, sources: Launch-Wissen Q147
   'lr-spawn-sultan-trailer': [['Where', 'Car trailer east of Port Gellhorn'], ['How', 'Lower the ramp, get in and unhitch it']],
   'lr-spawn-sentinel-85': [['Where', 'Inside the Übermacht showroom']],
+  'lr-spawn-sentinel-85-capri': [['Where', 'Covered parking near the Sweetbay Inn, Capri'], ['Spawn', 'Not always there'], ['Good to know', 'Comes with air suspension']], // Fausto 01.01.2027 (owns it), sources: Launch-Wissen Q151
   'lr-spawn-cypher-dealer': [['Where', 'Around the Übermacht showroom'], ['Spawn', 'Not always there']],
   'lr-spawn-zorrusso-ocean-view': [['Where', 'Parking spots in front of the Ocean View Rooftop and Poolside Bars, Ocean Beach'], ['Spawn', 'Not always there']], // Fausto 29.12.2026, found in game
   'lr-spawn-rsx-ocean-view': [['Where', 'Parking spots in front of the Ocean View Rooftop and Poolside Bars, Ocean Beach'], ['Spawn', 'Not always there']],
@@ -104,7 +105,7 @@ const SPAWN_NOTE: Record<string, [string, string][]> = {
 };
 // Facts of the regular model (Fausto 28.12.2026): only what we have recorded, a missing value stays out.
 // Rating: stock value; left out where the car on the map is a different version than our recorded one.
-const NO_RATING = new Set(['lr-spawn-sultan-trailer', 'vehicle-spawn-459', 'vehicle-spawn-493', 'vehicle-spawn-458', 'lr-anime-akane']); // off-road version, off-road tires, stripped cars, not measured
+const NO_RATING = new Set(['lr-spawn-sultan-trailer', 'vehicle-spawn-459', 'vehicle-spawn-493', 'vehicle-spawn-458', 'lr-anime-akane', 'lr-spawn-sentinel-85-capri']); // off-road version, off-road tires, stripped cars, not measured
 const costRow = (id: string): [string, string][] => { const c = (carValues(id) as any)[COST_METRIC]?.value; return c == null ? [] : [[COST_LABEL, money(Number(c))]]; };
 // One builder for every car popup (Fausto 28.12.2026: same rules everywhere, see REGELN.md "Karten-Popups").
 // Order: Tracker + Key Cloner, Cost to register, Sell value, Rating. Tracker line is always there: a missing value must not read as 'none' (Fausto 18.12.).
@@ -194,7 +195,7 @@ const MEET_INFO: Record<string, [string, string][]> = {
 const REQUEST_CAR: Record<string, string> = { '001': 'declasse-vamos', '002': 'pegassi-tempesta', '003': 'karin-futo', '004': 'canis-crawler-82', '006': 'pegassi-vitello', '007': 'declasse-yosemite-1500', '008': 'ascot-paragon', '009': 'annis-hellion', '010': 'bf-bandito-77', '011': 'pegassi-infernus-classic', '012': 'invetero-coquette-d10', '013': 'granforma-zorrusso', '014': 'bravado-banshee', '015': 'piccia-furia', '016': 'bravado-gauntlet-hellfire', '017': 'benefactor-dubsta', '018': 'sirius-transgressor-67', '020': 'grotti-itali-rsx', '021': 'pfister-growler', '022': 'truffade-thrax', '023': 'declasse-mamba-gt', '024': 'buckingham-windsor-drop', '025': 'buckingham-jubilee', '026': 'pegassi-toros', '027': 'ocelot-jugular', '028': 'gallivanter-baller-st-d' };
 const SHOP_PHOTO: Record<string, string> = { '001': 'rideout-customs', '004': 'whisler-motorsport', '005': 'euroform-automotive', '006': 'coastal-auto-care', '007': 'capri-classic', '008': 'two-wheel-fury', '009': 'vice-auto-customs', '010': 'lowballers-customs', '011': 'vice-vinyl', '012': 'stockyard-speedshop', '013': 'dirt-merchants', '014': 'wasteland-off-road', '015': 'one-eyed-willies', '016': 'ledford-motorcycle-workshop' };
 const PLACE_PHOTO: Record<string, string> = { 'lr-randy-leonida-auto-world': 'map/leonida-auto-world', 'lr-moses-watkins-auto-parts': 'map/watkins-auto-parts' };
-const PHOTO_NOTE: Record<string, string> = { 'lr-spawn-sultan-trailer': 'Stock model' };
+const PHOTO_NOTE: Record<string, string> = { 'lr-spawn-sultan-trailer': 'Stock model', 'lr-spawn-sentinel-85-capri': 'Stock model' };
 function photoOf(m: M): [string, string] | null {
   const no = m.ref.slice(-3);
   const car = m.category === 'request' ? (m.ref.startsWith('vehicle-request-') ? REQUEST_CAR[no] : '') : ['standout', 'hidden', 'spawn'].includes(m.category) ? m.vehicle_id : '';
