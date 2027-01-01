@@ -8,13 +8,14 @@
 // database is NOT shown (partly from GTA V, Fausto 17.12.); the AWD group only lists cars creators confirmed in game.
 // Draft + check: outputs/ENTWURF-Drift-Guide-2026-12-17.md. Photos pending (outputs/FOTO-GESAMTLISTE.md, section 11).
 // COPY STATUS: Claude 17.12.2026, approved by Fausto 17.12.; Codex style review pending (DEC-0088).
+// Section "Without the kit" + "Starting with the brake" (Fausto 01.01.2027): Launch-Wissen Q149, Q150. StevieWunderKid named as the source on purpose.
 import Base from '../../../layouts/Base.astro';
 import { SITE_NAME } from '../../../data/site';
 import { vehicleOptions, carPath, type VehicleOption } from '../../../data/vehicles';
 
 const base = import.meta.env.BASE_URL;
-const UPDATED = '2026-12-28';
-const updatedLabel = 'December 28, 2026';
+const UPDATED = '2027-01-01';
+const updatedLabel = 'January 1, 2027';
 const path = 'guide/drifting/';
 const pageUrl = new URL(`${base}${path}`, Astro.site).href;
 const title = 'GTA 6 Drifting Guide: Drift Setup Cars, Tuning & Technique';
@@ -58,6 +59,24 @@ const build: [string, string][] = [
   ['Tires', 'Grippier tires usually work better than the drift tires the kit comes with. See below.'],
 ];
 
+// Without the Drift Setup: StevieWunderKid's build and picks (Q149), not tested by us.
+const STEVIE_NOKIT = 'https://www.youtube.com/watch?v=nYy2sbtBEiw';
+const noKitBuild: [string, string][] = [
+  ['Cambered Stance', 'At Vice Auto Customs or Euroform Automotive, under Pro Builds → Wheel Kits. It costs grip, and here that’s what you want.'],
+  ['No spoiler', 'It adds rear grip you’re trying to get rid of.'],
+  ['Engine, full upgrade', 'You need the power to keep the rear tires spinning.'],
+  ['Rally tires', 'Sold at Whisler Motorsport. Too loose? Try Vintage. Still too much grip? Get Extreme tires at Wasteland Off-Road.'],
+  ['Transmission', 'Level 1 for parking lots and tight corners, level 3 for faster drifts.'],
+  ['Supercharger, only if you need it', 'For cars that run out of power mid-slide. Muscle cars get theirs at Capri Classic.'],
+];
+const noKitHold: [string, string][] = [
+  ['Feather the throttle', 'There’s less steering angle to save you, so ease on and off the gas instead of holding it down.'],
+  ['Expect the upshift', 'The car surges forward when it changes up. Ease off a little, or it straightens out.'],
+  ['Tap the brakes', 'Quick taps on the brake or handbrake keep the rear loose, especially in muscle cars with soft suspension.'],
+];
+const noKitCars = ['vapid-dominator-65', 'bravado-gauntlet-classic', 'classique-stallion-68', 'albany-buccaneer', 'imponte-phoenix', 'declasse-picador-72', 'vapid-ganado-70', 'albany-v-str', 'karin-intruder']
+  .map((id) => vehicleOptions.find((v) => v.id === id)).filter((v): v is VehicleOption => Boolean(v));
+
 const steps: [string, string][] = [
   ['Turn in and kick it out', 'Lift off the throttle and give the handbrake a quick tap as you turn in. Don’t hold it: that scrubs off a lot of speed. No handbrake? Drift Academy turns in first, then squeezes the throttle until the rear tires let go.'],
   ['Catch it', 'As the rear steps out, countersteer.'],
@@ -67,6 +86,7 @@ const steps: [string, string][] = [
 ];
 
 const advanced: [string, string][] = [
+  ['Starting with the brake', 'Stay on the throttle and give the brake a quick tap as you turn in. The weight shifts forward and the rear steps out. It costs less speed than the handbrake. Don’t hold it, just tap.'],
   ['Brake taps', 'Once you’re sideways, a few light taps on the brake add angle without losing the slide.'],
   ['Forcing a downshift', 'According to popeye, pulling the handbrake with the throttle on and then tapping the brake makes the game shift down. We haven’t found a second source for this yet.'],
   ['A real handbrake', 'With the Drift Setup, the handbrake locks the rear wheels properly, according to BlackPanthaa. Without the kit, it acts more gently.'],
@@ -75,11 +95,12 @@ const advanced: [string, string][] = [
 const videos = [
   { t: 'How to Become a DRIFT KING!', ch: 'Arekkz Gaming', url: 'https://youtu.be/JLHX0vtwRyM', p: 'For beginners: which cars to start with, the basic technique and where to practice.' },
   { t: 'How to Build the BEST Drift Car in GTA 6 – Full ‘Drift Setup’ Tuning Guide', ch: 'StevieWunderKid', url: 'https://www.youtube.com/watch?v=QbTyqyBFNnE', p: 'Tuning step by step: what the kit changes, power, transmission, tires and spoilers.' },
+  { t: 'GTA 6 – How to Build & Drift Cars WITHOUT the Drift Setup!', ch: 'StevieWunderKid', url: STEVIE_NOKIT, p: 'For cars that can’t take the kit: the full build, example cars and how to hold the slide.' },
   { t: 'How to Drift in GTA 6 (Complete Beginner’s Guide)', ch: 'Drift Academy', url: 'https://www.youtube.com/watch?v=f3IJINhYCK4', p: 'The basics in four minutes, with stick and throttle inputs on screen the whole time.' },
 ];
 
 const toc: [string, string][] = [
-  ['cars', 'Drift cars'], ['setup', 'Drift Setup'], ['build', 'Build'], ['tires', 'Tires'],
+  ['cars', 'Drift cars'], ['setup', 'Drift Setup'], ['build', 'Build'], ['tires', 'Tires'], ['no-kit', 'Without the kit'],
   ['technique', 'Technique'], ['practice', 'Where to practice'], ['videos', 'Videos'], ['faq', 'FAQ'],
 ];
 
@@ -90,7 +111,7 @@ const faq: { q: string; a: string; aHtml?: string }[] = [
   { q: 'Where do you get the Drift Setup in GTA 6?', a: 'Only at Vice Auto Customs. Drive a car that can take it into the shop and open Pro Builds → Wheel Kits. If the car can’t take it, the option isn’t listed.' },
   { q: 'What is the best drift car in GTA 6?', a: 'The Feroci ’98 is the most common pick for beginners. Experienced drifters rate rear-wheel-drive cars such as the Futo ’85 and Gauntlet Hellfire highest.' },
   { q: 'Should I use drift tires or track tires for drifting?', a: 'Most players drift better on grippier tires. The Drift Setup comes with drift tires, but players who switched to track, sport or performance tires found the car easier to control at an angle.' },
-  { q: 'Can you drift without the Drift Setup?', a: 'Yes, players drift rear-wheel-drive cars without it, but the kit adds the steering angle for big drifts.' },
+  { q: 'Can you drift without the Drift Setup?', a: 'Yes, with rear-wheel drive. Fit the Cambered Stance and Rally tires, upgrade the engine and leave the spoiler off. The car is harder to hold than one with the Drift Setup, because it has less steering angle.' },
 ];
 
 const sources = [
@@ -98,6 +119,7 @@ const sources = [
   { label: 'StevieWunderKid — ALL Confirmed Drift Setup Cars in GTA 6 (So Far!)', url: 'https://www.youtube.com/watch?v=kIVp5xY_WRg', note: 'Thirteen cars that take the Drift Setup, found by the creator and his community; Vice Auto Customs only. Transcript checked December 4, 2026.' },
   { label: 'StevieWunderKid — How to Build the BEST Drift Car in GTA 6 - Full ‘Drift Setup’ Tuning Guide!', url: 'https://www.youtube.com/watch?v=QbTyqyBFNnE', note: 'What the kit changes, build order, transmission levels, supercharger versus turbo, nitrous, tires and spoilers. Transcript checked December 13, 2026.' },
   { label: 'StevieWunderKid — Ranking ALL 13 Drift Setup Cars in GTA 6', url: 'https://youtu.be/KhwmfqX0p9g', note: 'Ranking of all 13 cars; Feroci as the best beginner car; Coquette, Cypher and Vectre fighting the rev limiter; the Elegy ’90 as all-wheel drive. Transcript checked December 16, 2026.' },
+  { label: 'StevieWunderKid — GTA 6 - How to Build & Drift Cars WITHOUT the Drift Setup!', url: STEVIE_NOKIT, note: 'The build without the kit, his list of cars, and technique: throttle, upshifts, brake and handbrake taps. Transcript checked January 1, 2027.' },
   { label: 'Arekkz Gaming — GTA 6 - How to Become a DRIFT KING! (Best Drift Cars, Tips & Beginner’s Guide)', url: 'https://youtu.be/JLHX0vtwRyM', note: 'Drift tires swapped for sport or performance tires, technique, the Futo as a light learner car, most drift cars being tuners. Transcript checked December 16, 2026.' },
   { label: 'StxnceUK — How Good Is GTA 6’s DRIFT Upgrade?', url: 'https://www.youtube.com/watch?v=qV2CFIpBpl8', note: 'Drift Setup on a stock Futo and a Sentinel ’85, before and after engine, transmission and turbo upgrades. Transcript checked December 4, 2026.' },
   { label: 'SLAPTrain — GTA 6 - DRIFT Tires VS TRACK Tires', url: 'https://youtu.be/mxDeG-ftT7E', note: 'Track tires on a Drift Setup car holding the angle better. Transcript checked December 16, 2026.' },
@@ -107,6 +129,7 @@ const sources = [
   { label: 'Mark Roden — GTA 6 - The 10 BEST Drift Cars So Far!', url: 'https://youtu.be/Pkxk_SAbbYo', note: 'Feroci as the easiest all-rounder; all-wheel-drive cars harder to hold sideways. Transcript checked December 17, 2026.' },
   { label: 'popeye — GTA 6 Drifting Explained: Custom Futo vs. Stock Skyline', url: 'https://youtu.be/ExAGfE6vke4', note: 'Drift tires and camber with the kit, brake taps, forcing a downshift. Transcript checked December 17, 2026.' },
   { label: 'Drift Academy — How to Drift in GTA 6 (Complete Beginner’s Guide)', url: 'https://www.youtube.com/watch?v=f3IJINhYCK4', note: 'Starting a slide with the throttle, ending it, circles as practice, and the price of the Drift Setup on a Growler. Transcript checked December 28, 2026.' },
+  { label: 'DoubleDPanth Gaming — Stop Using the Handbrake to Drift in GTA 6', url: 'https://www.youtube.com/watch?v=p27K-PatXEQ', note: 'Starting a slide with a quick brake tap while staying on the throttle. Transcript checked January 1, 2027.' },
   { label: 'JoyShift — How to make a drift car in GTA 6', url: 'https://www.youtube.com/@joyshift', note: 'Track tires instead of drift tires, power and the rev limiter, longer gears with transmission upgrades, supercharger for throttle response. Transcript checked December 17, 2026.' },
   { label: 'EenGamer — I Tested all 17 Wheel Kits in GTA 6', url: 'https://www.youtube.com/watch?v=5oc35fKqtlQ', note: 'Cars with the Drift Setup also sliding in normal driving. Transcript checked November 26, 2026.' },
 ];
@@ -203,6 +226,26 @@ const jsonLd = [
     <p class="eyebrow">Tires</p>
     <h2 class="lr-h2 display">Drift tires or grippier tires?</h2>
     <p class="gp-intro">The Drift Setup fits drift tires, and the shop shows them with the same Asphalt Handling as track tires, but they don’t drive the same. On the road, many players find them slippery: easy to kick out, hard to control. Most swap to grippier tires such as track, sport or performance tires and find the car easier to hold at an angle and through transitions. <strong>Whisler Motorsport</strong> at Gellhorn sells track tires. If your drifts keep ending in a spin, change the tires first.</p>
+  </section>
+
+  <!-- ===== Without the kit ===== -->
+  <section class="wrap gp-sec" id="no-kit">
+    <p class="eyebrow">Without the kit</p>
+    <h2 class="lr-h2 display">Drifting without the Drift Setup</h2>
+    <p class="gp-intro">Your favorite car can’t take the Drift Setup? If it’s rear-wheel drive, you can still get it sideways. Expect more grip and less steering angle, so a slide is harder to hold. New to drifting? Start with one of the <a href="#cars">Drift Setup cars</a> above. This build comes from <a href={STEVIE_NOKIT} target="_blank" rel="noopener">StevieWunderKid</a>, who tried it on a range of cars.</p>
+    <ol class="dr-steps">
+      {noKitBuild.map(([t, p]) => <li><b>{t}</b><span>{p}</span></li>)}
+    </ol>
+    <p class="gp-intro">Tires work the other way around here. With the Drift Setup, more grip helps. Without it, you want less.</p>
+    <h3 class="gp-h3">StevieWunderKid’s picks</h3>
+    <div class="dr-toc">
+      {noKitCars.map((v) => <a class="chip" href={carHref(v.id)}>{name(v)}</a>)}
+    </div>
+    <p class="gp-intro">The Intruder has more grip than the muscle cars.</p>
+    <h3 class="gp-h3">How to hold it</h3>
+    <ul class="dr-adv">
+      {noKitHold.map(([t, p]) => <li><b>{t}</b><span>{p}</span></li>)}
+    </ul>
   </section>
 
   <!-- ===== Technique ===== -->
