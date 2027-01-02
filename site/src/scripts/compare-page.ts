@@ -15,7 +15,7 @@ import { speedHtml } from '../data/units';
 import { CLOSE_SVG } from '../data/site';
 // check icon instead of the ✓ glyph (DEC-0158)
 const CHECK_SVG = '<svg class="cp-ck" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-import { COMPARE_MAX, FEW_DRIVERS, type LapInfo, alternativesByRating, bestByRating, defaultRatingMode, ratingOf, ALT_MAX_WEAKER, ALT_MAX_PRICE_SHARE, type RatingMode, limited, limitedNote, money, moneyShort, secs, type CmpCar } from '../data/compare';
+import { COMPARE_MAX, FEW_DRIVERS, QM_TIE, type LapInfo, alternativesByRating, bestByRating, defaultRatingMode, ratingOf, ALT_MAX_WEAKER, ALT_MAX_PRICE_SHARE, type RatingMode, limited, limitedNote, money, moneyShort, secs, type CmpCar } from '../data/compare';
 
 const base = import.meta.env.BASE_URL;
 const TRACK = 'gellhorn-international-raceway';
@@ -174,7 +174,7 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
   const nrLong = isLaunched() ? 'Not recorded yet' : 'Coming soon';
   const nrTb = () => isLaunched() ? tb('Not recorded yet', 'Not yet') : tb('Coming soon', 'Soon');
   type Cell = { m: string; s?: string; tba?: boolean; mine?: boolean; v?: number | null; raw?: string; bar?: number };
-  type Row = { label: string; sub?: string; dir?: 'min' | 'max'; cells: (c: CmpCar) => Cell };
+  type Row = { label: string; sub?: string; dir?: 'min' | 'max'; tie?: number; cells: (c: CmpCar) => Cell };
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.3L14.38 9.62L22.08 9.62L15.85 14.15L18.23 21.48L12 16.95L5.77 21.48L8.15 14.15L1.92 9.62L9.62 9.62Z"/></svg>';
   const stars = (n: number) => `<span class="tv-stars">${[1, 2, 3, 4, 5].map((i) => star.replace('<svg', `<svg class="${i <= Math.round(n) ? 'on' : ''}"`)).join('')}</span>`;
   const acqNote: Record<string, string> = { 'pre-order': 'Pre-order bonus', 'ultimate-edition': 'Ultimate Edition exclusive', 'gta-plus': 'GTA+ only' };
@@ -233,13 +233,14 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
     const seg = canTune
       ? `<div class="rmode" role="group" aria-label="Tuning"><button type="button" data-tune="0" aria-pressed="${!tuned}" class="${tuned ? '' : 'on'}">Stock</button><button type="button" data-tune="1" aria-pressed="${tuned}" class="${tuned ? 'on' : ''}">Fully tuned</button></div>`
       : `<span class="tg-note">${list.some((c) => c.standout) ? 'As you find them' : 'Stock'}</span>`;
+    const qmCalc = !tuned && list.some((c) => c.qmCalc);
     const mph = (x: number | null | undefined): Cell => x != null ? { m: speedHtml(Math.round(x)), raw: String(Math.round(x)), v: Math.round(x) } : dash;
-    const qmc = (x: number | null | undefined): Cell => x != null ? { m: `${x.toFixed(2)} s`, v: Math.round(x * 100) } : dash;
+    const qmc = (x: number | null | undefined): Cell => x != null ? { m: `${x.toFixed(qmCalc ? 1 : 2)} s`, v: Math.round(x * 100) } : dash;
     // Same switch as the stats: a view is either all stock or all fully tuned, never both (Fausto 02.01.2027)
     const topOf = (c: CmpCar) => (tuned ? c.speedTuned : c.speed);
     const qmOf = (c: CmpCar) => (tuned ? c.qmTuned : c.qm);
     if (every(topOf)) stats.push({ label: 'Top speed', sub: tuned ? 'Nitrous allowed' : list.some((c) => c.speedCalc) ? 'Calculated' : undefined, dir: 'max', cells: (c) => mph(topOf(c)) });
-    if (every(qmOf)) stats.push({ label: 'Quarter mile', sub: 'No nitrous', dir: 'min', cells: (c) => qmc(qmOf(c)) });
+    if (every(qmOf)) stats.push({ label: 'Quarter mile', sub: qmCalc ? 'Calculated, no nitrous' : 'No nitrous', dir: 'min', tie: QM_TIE * 100, cells: (c) => qmc(qmOf(c)) });
     // Strengths and weaknesses within the class (stock); standouts have none because they come pre-tuned
     const trait = (key: 'plus' | 'minus', ico: string) => (c: CmpCar): Cell => {
       if (!c.profile) return dash;
@@ -298,8 +299,10 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
         if (hideSame && same && !showHidden) { hidden.push(r.label); continue; }
         const nums = cells.map((x) => x.v).filter((x): x is number => x != null);
         const bestV = r.dir && nums.length > 1 && new Set(nums).size > 1 ? (r.dir === 'min' ? Math.min(...nums) : Math.max(...nums)) : null;
+        // too close to call: another car within the row's tolerance of the best value
+        const close = bestV != null && r.tie != null && nums.some((n) => n !== bestV && Math.abs(n - bestV) <= r.tie!);
         const tds = cells.map((x) => {
-          const best = bestV != null && x.v === bestV;
+          const best = bestV != null && !close && x.v === bestV;
           return `<div class="tv${best ? ' is-best' : ''}${x.tba ? ' is-tba' : ''}${x.mine ? ' is-mine' : ''}"><div class="tv-m">${x.m}${best ? '<span class="tv-best">Best</span>' : ''}</div>${x.s != null && (x.s || best) ? `<div class="tv-s">${esc(x.s ?? '')}</div>` : ''}${x.bar != null ? `<div class="tv-bar" aria-hidden="true"><i style="width:${x.bar.toFixed(1)}%"></i></div>` : ''}</div>`;
         }).join('');
         const filler = '<div class="tv tv-empty"></div>'.repeat(Math.max(0, COMPARE_MAX - list.length));

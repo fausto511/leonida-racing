@@ -101,13 +101,14 @@ const soRows = soSets.map((m) => STAT_ROWS.map((r) => {
 const soTuneAt = soSets.length > 1 ? 1 : -1;
 // ---- facts box, same rows and order as regular car pages (Fausto 17.12.2026) ----
 // The standout's own value when we have one, otherwise the base car's (they are the same on almost every standout).
-const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), no nitrous';
+const QM_TIP = 'As you find it: calculated from the regular model. Tuned: one clean run on the Gellhorn Dragway. No nitrous'; // Fausto 02.01.2027
 const SPEED_TIP = 'As you find it: calculated from the regular model. Tuned: highest speed in the vehicle menu after a full-throttle run on the airport runway, nitrous allowed'; // Fausto 02.01.2027
 const soFacts = soSets.map((m) => {
   // The base car's stock top speed only fits a standout with the same Speed value: many come pre-tuned (02.01.2027).
   const sameSpeed = num(m.sv.stat_speed) != null && num(m.sv.stat_speed) === num(m.bv.stat_speed);
   const sp = num(m.sv.top_speed_mph) ?? (m.key !== 'stock' || sameSpeed ? num(m.bv.top_speed_mph) : null);
-  const q0 = num(m.sv.quarter_mile_s) ?? num(m.bv.quarter_mile_s);
+  const sameAcc = sameSpeed && num(m.sv.stat_acceleration) != null && num(m.sv.stat_acceleration) === num(m.bv.stat_acceleration);
+  const q0 = num(m.sv.quarter_mile_s) ?? (m.key !== 'stock' || sameAcc ? num(m.bv.quarter_mile_s) : null);
   return { sp, q: q0 == null ? null : Math.round(q0 * 10) / 10 };
 });
 const soAnySpeed = soFacts.some((f) => f.sp != null);

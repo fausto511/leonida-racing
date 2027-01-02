@@ -7,6 +7,8 @@
 export const COMPARE_MAX = 4;
 /** up to this many drivers a car's lap says little about the car yet */
 export const FEW_DRIVERS = 2;
+/** quarter mile: no "Best" when the next car is this close (s); calculated times are not more exact (Fausto 02.01.2027) */
+export const QM_TIE = 0.2;
 export const ALT_MAX = 3;
 /** Rating-based alternatives (Fausto 24.11.2026, until there are Gellhorn laps):
  *  same class, rating at most this much below your best pick ... */
@@ -32,7 +34,7 @@ export interface CmpCar {
   /** in-game stats (stock, 0-10): speed, acceleration, asphalt / off-road handling (Fausto 27.11.2026) */
   spd?: number | null; acc?: number | null; hAsp?: number | null; hOff?: number | null;
   /** strength, quarter mile (s) stock + fully tuned, top speed fully tuned (speed = stock), Fausto 02.01.2027 */
-  speedCalc?: boolean; str?: number | null; qm?: number | null; qmTuned?: number | null; speedTuned?: number | null;
+  speedCalc?: boolean; qmCalc?: boolean; str?: number | null; qm?: number | null; qmTuned?: number | null; speedTuned?: number | null;
   /** fully tuned stats and ratings; null unless both ratings and all stats are recorded */
   tuned?: TunedStats | null;
   /** trunk space in slots, null = not recorded */

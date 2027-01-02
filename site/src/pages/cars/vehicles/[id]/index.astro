@@ -97,13 +97,17 @@ const sellInfo = sellValueText(vehicle.id);
 const sell = sellInfo?.max ?? null;
 const tunedSpeed = vehicleValuesByTuning.tuned?.[vehicle.id]?.top_speed_mph?.value ?? null;
 const speedRank = speed == null ? null : 1 + classCars.filter((v) => (vehicleValues[v.id]?.top_speed_mph?.value ?? -1) > speed).length;
-// Quarter mile (Fausto 09.12.2026): one clean stock run on the Gellhorn Dragway, shown to two decimals (Fausto 18.12.2026).
+// Quarter mile (Fausto 02.01.2027, DEC-0319): stock is calculated for every car (one decimal), fully tuned is one clean
+// run of ours on the Gellhorn Dragway (two decimals, Fausto 18.12.2026). Never mix the two within a set.
 // Rank among class cars with a time; equal rounded times share a rank. Method only in the tooltip.
 const qm = vals.quarter_mile_s?.value ?? null;
 const qmOf = (id: string) => { const x = vehicleValues[id]?.quarter_mile_s?.value; return x == null ? null : Math.round(x * 100) / 100; };
 const qmTimed = classCars.filter((v) => qmOf(v.id) != null).length;
 const qmRank = qm == null ? null : 1 + classCars.filter((v) => { const t = qmOf(v.id); return t != null && t < Math.round(qm * 100) / 100; }).length;
-const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), no nitrous';
+const QM_TIP = [
+  qm == null ? null : vals.quarter_mile_s?.source_type === 'derived' ? 'Stock: calculated, no nitrous' : 'Stock: one clean run on the Gellhorn Dragway, no nitrous',
+  Object.values(vehicleValuesByTuning).some((m) => m[vehicle.id]?.quarter_mile_s) ? 'Tuned: one clean run on the Gellhorn Dragway, no nitrous' : null,
+].filter(Boolean).join('. ');
 // Stock top speeds are calculated for every car unless we read one in the game (Fausto 02.01.2027, DEC-0316);
 // fully tuned ones are always our own runs, menu value (Fausto 21.12.2026).
 const speedCalc = vals.top_speed_mph?.source_type === 'derived';
@@ -151,7 +155,8 @@ const setFacts = valueSets.map((m, si) => {
   const q = q1(vehicle.id);
   const qn = classCars.filter((v) => q1(v.id) != null).length;
   const qr = q == null ? null : 1 + classCars.filter((v) => { const t = q1(v.id); return t != null && t < q; }).length;
-  return { sp, spN, spRank, q, qn, qr };
+  const qd = m.map[vehicle.id]?.quarter_mile_s?.source_type === 'derived' ? 1 : 2; // decimals
+  return { sp, spN, spRank, q, qn, qr, qd };
 });
 const anySpeed = setFacts.some((f) => f.sp != null);
 const anyQm = setFacts.some((f) => f.q != null);
@@ -163,7 +168,7 @@ const hasStats = statRows.some((r) => r.value != null) || ratingTiles.some((r) =
 // Drive / Seats / Storage come from the info page and show even before any stat is read (Fausto 21.11.2026).
 // Pickups: "6 (4 + 2 in the bed)" -- the bed seats only count when it is empty (DEC-0258).
 const seatsText = !vehicle.seats ? notRecorded : vehicle.seatsCab ? `${vehicle.seats} (${vehicle.seatsCab} + ${vehicle.seats - vehicle.seatsCab} in the bed)` : String(vehicle.seats);
-// Top speed and quarter mile only show when measured (Fausto 09.12.2026), no "Not recorded yet" row.
+// Top speed and quarter mile only show with a value (Fausto 09.12.2026), no "Not recorded yet" row.
 const hasFacts = anySpeed || anyQm || vehicle.drive !== 'n/a' || !!vehicle.seats || vehicle.storage != null;
 const showAvg = statRows.some((r) => r.avg != null);
 const statVals = [...STAT_ROWS.map((r) => r.key), 'rating_road', 'rating_offroad'].map((k) => (vals as any)[k]).filter(Boolean);
@@ -453,7 +458,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           <div class="vst-side">
             <dl class="vst-facts">
               {anySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(Math.round(f.sp))} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
-              {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(2)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
+              {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(f.qd)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt>{vehicle.driveGta6 ? 'Drive' : <span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span>}</dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': vehicle.driftSetup == null }}>{vehicle.driftSetup === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : vehicle.driftSetup === false ? 'Not available' : 'Not found so far'}</dd></div>
               <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>
@@ -474,7 +479,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
         </div>
         <dl class="vst-facts is-solo">
           {anySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(Math.round(f.sp))} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
-          {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(2)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
+          {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(f.qd)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt>{vehicle.driveGta6 ? 'Drive' : <span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span>}</dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': vehicle.driftSetup == null }}>{vehicle.driftSetup === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : vehicle.driftSetup === false ? 'Not available' : 'Not found so far'}</dd></div>
           <div><dt>Seats</dt><dd class:list={{ 'is-tba': !vehicle.seats }}>{seatsText}</dd></div>

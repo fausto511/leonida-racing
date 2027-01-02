@@ -24,7 +24,7 @@ const cars: CmpCar[] = vehicleOptions.map((v) => {
     release: Boolean(v.releaseId), sellable: v.sellable ?? null,
     price: val[COST_METRIC]?.value ?? null, /* cost to register, DEC-0247 */ sell: sellValueText(v.id)?.max ?? null, sellText: sellValueText(v.id) ?? null, speed: val.top_speed_mph?.value ?? null,
     speedCalc: val.top_speed_mph?.source_type === 'derived',
-    speedTuned: vehicleValuesTuned[v.id]?.top_speed_mph?.value ?? null, qm: val.quarter_mile_s?.value ?? null, qmTuned: vehicleValuesTuned[v.id]?.quarter_mile_s?.value ?? null,
+    speedTuned: vehicleValuesTuned[v.id]?.top_speed_mph?.value ?? null, qm: val.quarter_mile_s?.value ?? null, qmCalc: val.quarter_mile_s?.source_type === 'derived', qmTuned: vehicleValuesTuned[v.id]?.quarter_mile_s?.value ?? null,
     str: val.stat_strength?.value ?? null, tuned: tunedOf(v.id), storage: v.storage ?? null, profile: carProfile(v.id),
     road: val.rating_road?.value ?? null, off: val.rating_offroad?.value ?? null,
     spd: val.stat_speed?.value ?? null, acc: val.stat_acceleration?.value ?? null, hAsp: val.stat_handling_asphalt?.value ?? null, hOff: val.stat_handling_offroad?.value ?? null,
