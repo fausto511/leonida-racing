@@ -287,10 +287,10 @@ export function typicalSellValue(id: string): number | null {
 }
 /** Tooltip for the RK$ tag. COPY: Claude placeholder 01.12.2026 (Codex review open). */
 export const RK_TITLE = "RK$: Randy’s offer for this model. No qualifying regular sell value is available. A regular sale can pay less."; // Codex 05.12., Fausto 06.12.2026
-/** Tile/card text: "$1,000" + "Highest recorded value". COPY: Codex 05.12., Fausto 06.12.2026. */
+/** Tile/card text: "$1,000" + "Stolen, not registered". Every base car shows the normal value of an unregistered car (Fausto 02.01.2027, DEC-0315). */
 export function sellValueText(id: string): { main: string; sub: string; max: number; rk: boolean } | null {
   const t = typicalSell(id);
-  return t == null ? null : { main: usd0(t.value), sub: t.rk ? "Randy's offer" : 'Highest recorded value', max: t.value, rk: t.rk };
+  return t == null ? null : { main: usd0(t.value), sub: t.rk ? "Randy's offer" : 'Stolen, not registered', max: t.value, rk: t.rk };
 }
 
 /** Sitemap lastmod per vehicle page (04.11.2026): latest of the vehicle row's

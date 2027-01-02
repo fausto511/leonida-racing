@@ -285,7 +285,7 @@ const faqs: Faq[] = vehicle.releaseId ? ([
     a: `Registering the ${fullName} costs ${usdFaq(price)}, as shown in the in-game scanner.`, link: [`${base}guide/#theft`, 'How registering works'] },
   sell != null && vehicle.sellable !== 'no' && { q: `How much does the ${fullName} sell for in GTA 6?`,
     // COPY: Codex 05.12.2026 (DEC-0267), decided by Fausto 06.12.2026
-    a: sellInfo?.rk ? `Randy’s recorded offer for the ${fullName} is ${usdFaq(sell)}. Regular sales can pay less.` : `The highest qualifying regular sell value we have recorded for a stolen ${fullName} is ${usdFaq(sell)}.` },
+    a: sellInfo?.rk ? `Randy’s recorded offer for the ${fullName} is ${usdFaq(sell)}. Regular sales can pay less.` : `A stolen ${fullName} normally sells for ${usdFaq(sell)} if you haven’t registered it. Your scan can show less.` },
   vehicle.sellable === 'no' && { q: `Can you sell the ${fullName} in GTA 6?`, a: `No, the ${fullName} can't be sold.` },
   vehicle.tracker && { q: `Does the ${fullName} have a tracker?`,
     a: `${vehicle.tracker === 'None' ? `No, the ${fullName} has no tracker` : `Yes, the ${fullName} has ${/^[AEIOU]/.test(vehicle.tracker) ? 'an' : 'a'} ${vehicle.tracker} tracker`}${vehicle.keyCloner ? ', and you need a Key Cloner to steal it' : ''}.`, link: [`${base}guide/#theft`, 'Trackers and selling'] },

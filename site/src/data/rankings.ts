@@ -96,8 +96,8 @@ export const rankings: RankingDef[] = [
       'Compare the Off-road Handling stat shown for stock cars in GTA VI’s vehicle menu, from highest to lowest. Unlike the off-road rating, this is the handling stat alone.'],
     (label, lower, cs) => [cs === 'off-road' ? 'Off-Road Vehicles: Best Off-Road Handling in GTA 6' : `Best Off-Road Handling ${label} in GTA 6`, `GTA 6 ${mid(lower)} ranked by their stock Off-road Handling stat (0–10) from the vehicle menu.`,
       `Compare stock ${mid(lower)} by the Off-road Handling stat shown in GTA VI’s vehicle menu, from highest to lowest.`]),
-  def('most-valuable', 'Most Valuable Cars to Sell in GTA 6', 'GTA 6 cars ranked by what they typically sell for after you steal them, from our in-game scans.',
-    'sell_price_gtad', 'desc', 'Sell value', 'GTA VI cars ranked by their highest qualifying regular sell value, from highest to lowest: what a stolen car usually brings in when you sell it. Every value is read in the game.', vehicleOptions),
+  def('most-valuable', 'Most Valuable Cars to Sell in GTA 6', 'GTA 6 cars ranked by what they normally sell for after you steal them, before you register them.',
+    'sell_price_gtad', 'desc', 'Sell value', 'GTA VI cars ranked by their normal sell value, from highest to lowest: what a stolen car brings in when you sell it without registering it. Your scan can show less.', vehicleOptions),
   // URLs and titles stay (search terms), the value is the in-game cost to register (Fausto 23.11.2026, DEC-0247).
   // COPY: descriptions + intros = Claude placeholders 23.11.2026, Codex review open.
   def('most-expensive', 'Most Expensive Cars in GTA 6', 'GTA 6 has no car dealers: you steal a car and pay to register it. These cars cost the most to register, each value with its source.',

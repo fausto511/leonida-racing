@@ -78,7 +78,7 @@ const bandCar: VehicleOption | null = isLap ? null : topWithPhoto ?? bandVehicle
 const pct = r.scope.length ? Math.round((entries.length / r.scope.length) * 100) : 0;
 const top = entries[0] ?? null;
 const topLabel = isPrice ? (r.slug === 'cheapest' ? 'Lowest cost to register' : 'Highest cost to register') : isLap ? 'Fastest Gellhorn lap' : METRIC_TOP[r.metric] ?? 'Highest value';
-const measuredAs = isPrice ? 'Cost to register, in-game scanner' : isSell ? 'Typical sell value, in-game' : isLap ? 'Fastest Time Attack lap per car' : 'Stock, in-game vehicle menu';
+const measuredAs = isPrice ? 'Cost to register, in-game scanner' : isSell ? 'Normal sell value, not registered' : isLap ? 'Fastest Time Attack lap per car' : 'Stock, in-game vehicle menu';
 
 // ---- loops ----
 const compareIds = entries.slice(0, 4).map((e) => e.vehicle.id);
