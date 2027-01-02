@@ -5,7 +5,7 @@
 // Rules for updates: every finding names its cars and game version; nothing is changed silently
 // (corrections stay visible + change log); new findings only with values read in the game: screenshots, or read out by Fausto in the shop (Fausto 02.01.2027).
 // COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
-// IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = Custom Exhaust preview (green), nitrous section = nitrous preview, kits = Street Racing Build Elite on a Feroci '98 (Vice Auto Customs, Fausto 17.12.; image only, the car was not stock so no values from it), drift section = Drift Setup preview on the same Feroci, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026. New file names on 17.12. so Cloudflare doesn't serve the old placeholders.
+// IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = Custom Exhaust preview (green), nitrous section = nitrous preview (Growler since 02.01.2027), kits = Street Racing Build Elite on a Feroci '98 (Vice Auto Customs, Fausto 17.12.; image only, the car was not stock so no values from it), drift section = Drift Setup preview on the same Feroci, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026. New file names on 17.12. so Cloudflare doesn't serve the old placeholders.
 import Base from '../../../layouts/Base.astro';
 import { LAB_TESTS, fmtDate } from '../../../data/labs';
 const base = import.meta.env.BASE_URL;
@@ -208,7 +208,8 @@ const jsonLd = [{
     <section class="ts-sec" id="nitrous" aria-labelledby="ts-n-h">
       <h2 class="lr-h2 lr-h2-s" id="ts-n-h">Nitrous</h2>
       <p class="ts-p">Nitrous shows its effect in blue in the preview, and neither rating changes. Once fitted, the panel shows the old values again: the boost only works while you use it. Checked on the Blista, Thrax, Emerus, Sultan and Growler. In events with a rating limit, nitrous doesn’t cost you any rating.</p>
-      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/nitrous.webp`} alt="The Nitrous Boost preview on a Progen Emerus at Whisler Motorsport in GTA VI: the stat panel shows +0.2 Acceleration in blue and no change to the rating" width="1280" height="720" loading="lazy" decoding="async" /></figure>
+      <p class="ts-p">On some cars the preview also shows more Asphalt Handling: +1.4 on a fully tuned Growler, +0.8 on a Sultan. We haven’t tested yet whether that helps in corners.</p>
+      <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/nitrous-growler.webp`} alt="The Nitrous Boost preview on a fully tuned Pfister Growler in GTA VI: the stat panel shows +1.0 Speed, +0.4 Acceleration and +1.4 Asphalt Handling in blue, with no change to the road rating of 775" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 
     <section class="ts-sec" id="wheels" aria-labelledby="ts-w-h">
