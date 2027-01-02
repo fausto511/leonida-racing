@@ -461,7 +461,8 @@ export function formatVehicleValueHtml(v: VehicleValue): string {
 
 // Makes without a usable logo yet. Their logo file is a transparent placeholder so
 // tiles never show a broken image; the vehicle page header hides it.
-// GranForma, Reynolds and BF have improved logos since 02.01.2027 (Fausto), traced to SVG.
+// GranForma has a placeholder badge by Fausto since 25.11.2026 (not the original logo). A new logo was tried and taken back on 02.01.2027 (Fausto), same for Pegassi.
+// Reynolds and BF have improved logos since 02.01.2027 (Fausto), traced to SVG.
 // Reynolds added 02.12.2026 (Kit Car from the in-game vehicle menu).
 // Classique has its traced logo since 02.12.2026 (Visual/Logos/.../classique.png).
 // Mer-Can added 06.12.2026 (Blast, Outlaw); placeholder logo, Fausto has none. HVY got its logo the same day (Visual/Logos/.../HVY-GTAO-Logo.webp).
