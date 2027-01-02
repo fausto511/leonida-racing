@@ -4,7 +4,7 @@
 // per-page "is this value there?" variants (Fausto: ratings, stats and costs to register are being
 // filled in for all cars). Numbers are inserted from the database at every build (every 3 h + on
 // push); a value that is still missing is simply left out of the sentence.
-// Top speed: not measured yet, so not in the titles. When it is, add it back to the title here.
+// Top speed: stock values for every car since 02.01.2027, mostly calculated; in the descriptions, not in the titles.
 // COPY STATUS: approved by Fausto 26.11.2026.
 import { vehicleValues, COST_METRIC, type VehicleOption } from './vehicles';
 
@@ -87,7 +87,7 @@ export function collectionDescription(isClass: boolean, name: string, label: str
     .map((v) => ({ v, mph: mphOf(v.id) }))
     .filter((x): x is { v: VehicleOption; mph: number } => x.mph != null)
     .sort((a, b) => b.mph - a.mph)[0];
-  const lead = top ? ` Highest recorded stock top speed: ${top.v.make} ${top.v.model}, ${Math.round(top.mph)} mph.` : '';
+  const lead = top ? ` Highest stock top speed: ${top.v.make} ${top.v.model}, ${Math.round(top.mph)} mph.` : '';
   const body = brand
     ? `Explore ${what} in GTA 6${brand} with in-game stats and ratings.`
     : `Explore ${what} in GTA 6, with real-life inspirations, in-game stats and ratings.`;

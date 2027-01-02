@@ -25,7 +25,7 @@ ${STATUS}
 
 ## Cars
 
-- [Cars](${u('cars/')}): browse GTA VI vehicles by class and manufacturer, with seats, drivetrain (carried over from GTA V), release details, first appearance, and primary real-life inspiration; costs to register, tested top speeds, and lap data ${launched ? 'are added as they are measured' : 'follow after launch'}
+- [Cars](${u('cars/')}): browse GTA VI vehicles by class and manufacturer, with seats, drivetrain (carried over from GTA V), release details, first appearance, and primary real-life inspiration; costs to register, top speeds, and lap data ${launched ? 'are added as they are measured' : 'follow after launch'}
 - [How we measure](${u('cars/how-we-measure/')}): where the car data comes from: cost to register, sell value with body condition, stats and ratings, read in the game on a PS5 with the current game version
 - Standout vehicles: one-off variants of regular cars (custom liveries, often pre-tuned). Each has its own page below its base car, e.g. [Andrew Node's Thrax](${u('cars/vehicles/truffade-thrax/andrew-nodes-thrax/')}), with where to find it, what you need to get it, pre-tuned stats and ratings
 - [Rankings](${u('cars/rankings/fastest/')}): GTA VI cars ranked by speed, acceleration, handling, road rating and off-road rating, overall and per class

@@ -95,6 +95,7 @@ const speed = vals.top_speed_mph?.value ?? null;
 // typical sell value (Fausto 27.11.2026): one value, no body condition
 const sellInfo = sellValueText(vehicle.id);
 const sell = sellInfo?.max ?? null;
+const tunedSpeed = vehicleValuesByTuning.tuned?.[vehicle.id]?.top_speed_mph?.value ?? null;
 const speedRank = speed == null ? null : 1 + classCars.filter((v) => (vehicleValues[v.id]?.top_speed_mph?.value ?? -1) > speed).length;
 // Quarter mile (Fausto 09.12.2026): one clean stock run on the Gellhorn Dragway, shown to two decimals (Fausto 18.12.2026).
 // Rank among class cars with a time; equal rounded times share a rank. Method only in the tooltip.
@@ -103,7 +104,13 @@ const qmOf = (id: string) => { const x = vehicleValues[id]?.quarter_mile_s?.valu
 const qmTimed = classCars.filter((v) => qmOf(v.id) != null).length;
 const qmRank = qm == null ? null : 1 + classCars.filter((v) => { const t = qmOf(v.id); return t != null && t < Math.round(qm * 100) / 100; }).length;
 const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), no nitrous';
-const SPEED_TIP = 'Highest speed in the vehicle menu after a full-throttle run on the airport runway, fully upgraded, nitrous allowed to reach top speed'; // Fausto 21.12.2026: menu value is the standard
+// Stock top speeds are calculated for every car unless we read one in the game (Fausto 02.01.2027, DEC-0316);
+// fully tuned ones are always our own runs, menu value (Fausto 21.12.2026).
+const speedCalc = vals.top_speed_mph?.source_type === 'derived';
+const SPEED_TIP = [
+  speed == null ? null : speedCalc ? 'Stock: calculated. Speedos in the game can read higher' : 'Stock: highest speed in the vehicle menu after a full-throttle run on the airport runway',
+  Object.values(vehicleValuesByTuning).some((m) => m[vehicle.id]?.top_speed_mph) ? 'Tuned: highest speed in the vehicle menu after a full-throttle run on the airport runway, nitrous allowed' : null,
+].filter(Boolean).join('. ');
 
 // ---- In-game stats (Fausto 19.11.2026, DEC-0241): stock values from the game's vehicle menu ----
 // Left: 5 bars (0-10) with the class average as a tick; right: both ratings, Drive, Seats, Storage.
@@ -269,7 +276,7 @@ const prevTitles = vehicle.previousGames ? groupedTitles(vehicle.previousGames).
 type Faq = { q: string; a: string; link?: [string, string] };
 const faqs: Faq[] = vehicle.releaseId ? ([
   speed != null && { q: `What is the top speed of the ${fullName} in GTA 6?`,
-    a: `The ${fullName} reaches ${speed.toFixed(1)} mph (${kmhOf(speed)} km/h) in stock form${speedRank != null ? `, #${speedRank} of ${classCars.length} ${cls} cars` : ''}.` },
+    a: `${speedCalc ? `The calculated top speed of the ${fullName} in stock form is` : `The ${fullName} reaches`} ${Math.round(speed)} mph (${kmhOf(speed)} km/h)${speedCalc ? '' : ' in stock form'}${speedRank != null ? `, #${speedRank} of ${classCars.length} ${cls} cars` : ''}.${tunedSpeed != null ? ` Fully tuned, it reached ${Math.round(tunedSpeed)} mph (${kmhOf(tunedSpeed)} km/h) in our runs.` : ''}` },
   // Leonida Labs test, linked from the FAQ only (Fausto 29.12.2026)
   (vehicle.id === 'progen-emerus' || vehicle.id === 'truffade-thrax') && { q: 'Which is better in GTA 6, the Emerus or the Thrax?',
     a: 'It depends on the track. In our tests, the Thrax won on the dragstrip and on top speed. Over a full lap at Gellhorn, the Emerus was 1.285 seconds faster, because it carries more speed through the corners.', link: [`${base}labs/emerus-vs-thrax/`, 'Read the full test'] },
@@ -445,7 +452,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           </div>
           <div class="vst-side">
             <dl class="vst-facts">
-              {anySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
+              {anySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(Math.round(f.sp))} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
               {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(2)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt>{vehicle.driveGta6 ? 'Drive' : <span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span>}</dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': vehicle.driftSetup == null }}>{vehicle.driftSetup === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : vehicle.driftSetup === false ? 'Not available' : 'Not found so far'}</dd></div>
@@ -466,7 +473,7 @@ if (faqs.length) vehicleJsonLd.push({ '@context': 'https://schema.org', '@type':
           </div>
         </div>
         <dl class="vst-facts is-solo">
-          {anySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(f.sp)} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
+          {anySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.sp != null ? <><Fragment set:html={speedHtml(Math.round(f.sp))} />{f.spRank != null && <span class="vs-cond"> · #{f.spRank} of {f.spN}</span>}</> : '–'}</span>)}</dd></div>}
           {anyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{setFacts.map((f, si) => <span data-m={valueSets[si].key} hidden={si > 0}>{f.q != null ? <>{f.q.toFixed(2)} s{f.qr != null && f.qn > 1 && <span class="vs-cond"> · #{f.qr} of {f.qn}</span>}</> : '–'}</span>)}</dd></div>}
               <div><dt>{vehicle.driveGta6 ? 'Drive' : <span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span>}</dt><dd class:list={{ 'is-tba': vehicle.drive === 'n/a' }}>{vehicle.drive === 'n/a' ? notRecorded : vehicle.drive}</dd></div>
               <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': vehicle.driftSetup == null }}>{vehicle.driftSetup === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : vehicle.driftSetup === false ? 'Not available' : 'Not found so far'}</dd></div>

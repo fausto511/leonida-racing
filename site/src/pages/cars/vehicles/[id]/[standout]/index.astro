@@ -102,9 +102,11 @@ const soTuneAt = soSets.length > 1 ? 1 : -1;
 // ---- facts box, same rows and order as regular car pages (Fausto 17.12.2026) ----
 // The standout's own value when we have one, otherwise the base car's (they are the same on almost every standout).
 const QM_TIP = 'One clean run on the Gellhorn Dragway (quarter mile), no nitrous';
-const SPEED_TIP = 'Highest speed in the vehicle menu after a full-throttle run on the airport runway, fully upgraded, nitrous allowed to reach top speed'; // Fausto 21.12.2026: menu value is the standard
+const SPEED_TIP = 'As you find it: calculated from the regular model. Tuned: highest speed in the vehicle menu after a full-throttle run on the airport runway, nitrous allowed'; // Fausto 02.01.2027
 const soFacts = soSets.map((m) => {
-  const sp = num(m.sv.top_speed_mph) ?? num(m.bv.top_speed_mph);
+  // The base car's stock top speed only fits a standout with the same Speed value: many come pre-tuned (02.01.2027).
+  const sameSpeed = num(m.sv.stat_speed) != null && num(m.sv.stat_speed) === num(m.bv.stat_speed);
+  const sp = num(m.sv.top_speed_mph) ?? (m.key !== 'stock' || sameSpeed ? num(m.bv.top_speed_mph) : null);
   const q0 = num(m.sv.quarter_mile_s) ?? num(m.bv.quarter_mile_s);
   return { sp, q: q0 == null ? null : Math.round(q0 * 10) / 10 };
 });
@@ -386,7 +388,7 @@ if (faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPa
         </div>
         <div class="vst-side">
           <dl class="vst-facts">
-            {soAnySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{soFacts.map((f, si) => <span data-m={soSets[si].key} hidden={si > 0}>{f.sp != null ? <Fragment set:html={speedHtml(f.sp)} /> : '–'}</span>)}</dd></div>}
+            {soAnySpeed && <div><dt><span class="vs-gv" title={SPEED_TIP} tabindex="0">Top speed</span></dt><dd>{soFacts.map((f, si) => <span data-m={soSets[si].key} hidden={si > 0}>{f.sp != null ? <Fragment set:html={speedHtml(Math.round(f.sp))} /> : '–'}</span>)}</dd></div>}
             {soAnyQm && <div><dt><span class="vs-gv" title={QM_TIP} tabindex="0">Quarter mile</span></dt><dd>{soFacts.map((f, si) => <span data-m={soSets[si].key} hidden={si > 0}>{f.q != null ? `${f.q.toFixed(1)} s` : '–'}</span>)}</dd></div>}
             <div><dt>{baseCar.driveGta6 ? 'Drive' : <span class="vs-gv" title="From GTA V, not yet confirmed in GTA VI" tabindex="0">Drive</span>}</dt><dd class:list={{ 'is-tba': !soDrive }}>{soDrive ?? notRecorded}</dd></div>
             <div><dt>Drift Setup</dt><dd class:list={{ 'is-tba': soDrift == null }}>{soDrift === true ? <a class="vst-link" href={`${base}guide/drifting/`}>Available</a> : soDrift === false ? 'Not available' : 'Not found so far'}</dd></div>
