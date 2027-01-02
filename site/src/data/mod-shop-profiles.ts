@@ -8,7 +8,7 @@
 export type Part = string;
 export interface ShopProfile {
   slug: string;              // = modShops[].slug in mod-shop-guide.ts
-  logo: string | null;       // public/images/mod-shops/logos/<file>.webp (no logo for Two Wheel Fury yet)
+  logo: string | null;       // public/images/mod-shops/logos/<file>.webp
   mapRef: string;            // map marker ref, /map/?m=<ref>
   specialistFor: string | null;
   fullKit: string | null | 'none';      // null = not checked yet
@@ -83,7 +83,7 @@ export const shopProfiles: ShopProfile[] = [
     fullKit: 'none', wheelKits: 'none', notes: { wheelKits: 'For lift kits, go to Wasteland Off-Road', tires: 'No Rally tires here' },
     tires: ['All-terrain', 'Extreme', 'Sand', 'Paddle'], paint: BASIC,
     special: ['Bash bars', 'Willie’s Creations livery', 'Snorkels', 'Bull bars and skid plates', 'Bed cages (pickups)'] },
-  { slug: 'two-wheel-fury', logo: null, mapRef: 'vehicle-mod-shop-008', specialistFor: 'Sport bikes',
+  { slug: 'two-wheel-fury', logo: 'two-wheel-fury', mapRef: 'vehicle-mod-shop-008', specialistFor: 'Sport bikes',
     fullKit: 'Racing Build', wheelKits: ['Track Racing Setup'], tires: ['Motorbike', 'Vintage', 'Sport'],
     paint: ['Smooth Gloss', 'Chrome', 'Brushed Metal', 'Flip', 'Pearlescent', 'Satin Metallic', 'Matte Metallic', 'Premium Metallic', 'Solid Matte'],
     special: ['Sprockets', 'Wheel covers'] },
