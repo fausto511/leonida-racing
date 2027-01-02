@@ -533,10 +533,12 @@ const description = 'Interactive GTA 6 map for drivers: standout vehicles, mod s
     groups.forEach((g) => g.clearLayers());
     const byCat = new Map<string, any[]>(); show.forEach((x) => { const a = byCat.get(x.o.c) ?? []; a.push(x.m); byCat.set(x.o.c, a); });
     byCat.forEach((ms, c) => groupFor(c).addLayers(ms));
-    document.getElementById('lm-count')!.textContent = `${n} markers shown`;
+    const count = (k: number) => { document.getElementById('lm-count')!.textContent = `${k} marker${k === 1 ? '' : 's'} shown`; };
+    count(n);
     if (!s) { res.innerHTML = ''; return; }
     const hits = objs.filter((x) => x.n.includes(s) && (extra.checked || !x.o.e));
     const shown = new Set(show); const extraHits = hits.filter((x) => !shown.has(x)); extraHits.forEach((x) => groupFor(x.o.c).addLayer(x.m));
+    count(n + extraHits.length); // search also shows hits from switched-off categories
     res.innerHTML = hits.length ? hits.slice(0, 15).map((x) => `<li><button type="button" data-i="${objs.indexOf(x)}"><span class="lm-b sm c-${x.o.c}">${inner(x.o, false)}</span>${esc(x.o.name)}<small>${esc(LABEL[x.o.c])}</small></button></li>`).join('') : '<li class="lm-none">No match</li>';
     if (hits.length && hits.length <= 40) map.fitBounds(L.latLngBounds(hits.map((x) => x.m.getLatLng())).pad(0.3), { maxZoom: 4 });
   }
