@@ -920,7 +920,7 @@ const subs = [
         <div class="review-box-head"><h3>Automated Checks</h3><span>Decision support only</span></div>
         <div class="checks-grid" id="checks-grid">
           <div class="check-tile"><span>Duplicate</span><strong>Checking…</strong></div>
-          <div class="check-tile"><span>Same time, other driver</span><strong>Checking…</strong></div>
+          <div class="check-tile"><span>Same time and car, other driver</span><strong>Checking…</strong></div>
           <div class="check-tile"><span>Driver PB (this vehicle/track)</span><strong>Checking…</strong></div>
           <div class="check-tile"><span>Site record</span><strong>Checking…</strong></div>
         </div>
@@ -998,7 +998,7 @@ const subs = [
     if (sameLap.runId !== run.run_id || sameLap.state === 'loading') { say('The automated checks are still running. Try again in a moment.', true); return false; }
     if (sameLap.state === 'error') { say('The same-lap check could not run. Reload the page first.', true); return false; }
     if (sameLap.hits.length && !document.getElementById('same-lap-ok')?.checked) {
-      say('Another driver has the same lap time. Compare both laps and tick “not the same lap” first.', true);
+      say('Another driver has the same lap time or the same evidence. Compare both laps and tick “not the same lap” first.', true);
       document.getElementById('same-lap-ok')?.focus();
       return false;
     }
@@ -1018,7 +1018,7 @@ const subs = [
     const rows = sameLap.hits.map((h) => `<li><a href="?run=${encodeURIComponent(h.run_id)}" target="_blank" rel="noopener">${escapeHtml(h.drivers?.display_name ?? 'Unknown driver')}</a>
         · ${escapeHtml([h.vehicles?.make, h.vehicles?.model].filter(Boolean).join(' ') || '—')} · ${formatDate(h.submitted_at)} · ${STATUS_TXT[h.review_status] ?? h.review_status} · <b>${escapeHtml(h.why)}</b></li>`).join('');
     slot.innerHTML = `<div class="same-lap">
-        <p><b>Another driver has the same lap time${sameLap.hits.some((h) => h.why !== 'same time') ? ' or the same evidence' : ''}.</b> Compare both screenshots/videos before you accept or verify: is this really a different lap?</p>
+        <p><b>Another driver has the same lap time in the same car${sameLap.hits.some((h) => h.why !== 'same time') ? ' or the same evidence' : ''}.</b> Compare both screenshots/videos before you accept or verify: is this really a different lap?</p>
         <ul>${rows}</ul>
         <label class="same-lap-ok"><input type="checkbox" id="same-lap-ok" /> I compared them: this is not the same lap.</label>
       </div>`;
@@ -1030,13 +1030,15 @@ const subs = [
     if (!grid) return;
 
     // RS-0156 (Fausto 18.12.2026): same time to the millisecond, or the same screenshot file / video link,
-    // from ANOTHER driver -> Accept needs an explicit "not the same lap" check. Any car (a copied lap may name another car/variant).
+    // from ANOTHER driver -> Accept needs an explicit "not the same lap" check.
+    // Same time only counts in the same car (Fausto 02.01.2027): a Vitello lap can't be a copy of an Emerus lap. Standouts count as
+    // their base car, and a lap without a known car stays in. Same file or same link always counts, whatever car was entered.
     sameLap = { state: 'loading', runId: run.run_id, hits: [] };
     const myEv = run.evidence ?? [];
     const myVideos = myEv.filter((e) => e.type === 'video_link').map((e) => e.storage_reference).filter(Boolean);
     const myShaRes = await sb.from('evidence').select('sha256').eq('run_id', run.run_id).not('sha256', 'is', null);
     const myShas = (myShaRes.data ?? []).map((e) => e.sha256).filter(Boolean);
-    const sameTimeQ = sb.from('runs').select('run_id, driver_id, review_status, submitted_at, drivers(display_name), vehicles(make, model)')
+    const sameTimeQ = sb.from('runs').select('run_id, driver_id, vehicle_id, review_status, submitted_at, drivers(display_name), vehicles(make, model, base_vehicle_id)')
       .eq('track_id', run.track_id).eq('lap_time_ms', run.lap_time_ms).neq('driver_id', run.driver_id);
     const sameEvQ = (myShas.length || myVideos.length)
       ? sb.from('evidence').select('run_id, type, sha256, storage_reference')
@@ -1083,7 +1085,11 @@ const subs = [
       const r = await sb.from('runs').select('run_id, driver_id, review_status, submitted_at, lap_time_ms, drivers(display_name), vehicles(make, model)').in('run_id', evRunIds).neq('driver_id', run.driver_id);
       evHits = (r.data ?? []).map((x) => ({ ...x, why: (sameEvRes.data ?? []).filter((e) => e.run_id === x.run_id).map((e) => (e.type === 'video_link' ? 'same video link' : 'same screenshot file')).join(', ') }));
     }
-    const timeHits = (sameTimeRes.data ?? []).map((x) => ({ ...x, why: 'same time' }));
+    const myCar = allVehicles.find((v) => v.vehicle_id === run.vehicle_id); // car list not loaded -> show every match
+    const myBase = myCar ? myCar.base_vehicle_id ?? myCar.vehicle_id : null;
+    const timeHits = (sameTimeRes.data ?? [])
+      .filter((x) => !x.vehicle_id || !myBase || (x.vehicles?.base_vehicle_id ?? x.vehicle_id) === myBase)
+      .map((x) => ({ ...x, why: 'same time' }));
     const hits = [...timeHits, ...evHits.filter((e) => !timeHits.some((t) => t.run_id === e.run_id))];
     const failed = Boolean(sameTimeRes.error || sameEvRes.error || myShaRes.error);
     sameLap = { state: failed ? 'error' : 'done', runId: run.run_id, hits };
@@ -1111,10 +1117,10 @@ const subs = [
     }
 
     const sameTile = failed
-      ? `<div class="check-tile is-bad"><span>Same time, other driver</span><strong>Check failed</strong></div>`
+      ? `<div class="check-tile is-bad"><span>Same time and car, other driver</span><strong>Check failed</strong></div>`
       : hits.length
-        ? `<div class="check-tile is-bad"><span>Same time, other driver</span><strong>${hits.length} match${hits.length > 1 ? 'es' : ''} – see below</strong></div>`
-        : `<div class="check-tile"><span>Same time, other driver</span><strong>None found</strong></div>`;
+        ? `<div class="check-tile is-bad"><span>Same time and car, other driver</span><strong>${hits.length} match${hits.length > 1 ? 'es' : ''} – see below</strong></div>`
+        : `<div class="check-tile"><span>Same time and car, other driver</span><strong>None found</strong></div>`;
     grid.innerHTML = `${duplicateTile}${sameTile}${pbTile}${recordTile}`;
   }
 
