@@ -67,7 +67,7 @@ ${STATUS}
 - [Bulletproof cars](${u('guide/bulletproof-cars/')}): the five GTA VI cars with bulletproofing, what stops bullets on each, the weak spots, where to find them and what they cost to register
 - [Leonida Labs](${u('labs/')}): controlled GTA VI car tests with method, raw data and limits
 - [Weight reduction test](${u('labs/weight-reduction/')}): Labs Test 001, 15 timed dragstrip runs of a Progen Emerus intact, without doors, and without doors and front fenders; all runs without parts were faster, no overlap
-- [Tuning study](${u('labs/tuning-study/')}): mod-shop upgrades tested on eight cars: Elite kits vs single parts, part prices, engine, turbo, transmission, nitrous, tires and wheel kits
+- [Tuning study](${u('labs/tuning-study/')}): mod-shop upgrades tested on 11 cars: Elite kits vs single parts, part prices, engine, turbo, transmission, nitrous, tires, wheel kits and spoilers
 - [Emerus vs Thrax](${u('labs/emerus-vs-thrax/')}): 24 timed dragstrip runs of a stock and a fully upgraded Progen Emerus and Truffade Thrax
 - [Hidden variants](${u('labs/deep-pockets-coquette/')}): cars that are faster than their regular version without being Standouts, tested on the Deep Pockets Coquette against a regular D10
 - [Supercharger vs turbo](${u('labs/supercharger-vs-turbo/')}): Labs Test 005, 28 timed dragstrip runs of a Vapid Lowline (stock with only one induction part, and fully upgraded), top speed and two Gellhorn laps; turbo lag, the burnout start and where each part is faster

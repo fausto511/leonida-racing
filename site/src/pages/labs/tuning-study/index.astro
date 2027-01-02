@@ -3,7 +3,7 @@
 // Data: Gellhorn Labs/Launch-Wissen-Quellen-2026-11-20.md (Fausto tests 08.–10.12.2026) and
 // ANALYSE-Ratings-Tuning-2026-12-09.md. Only findings read directly in the game, on several cars, with no counter-example.
 // Rules for updates: every finding names its cars and game version; nothing is changed silently
-// (corrections stay visible + change log); new findings only with screenshots.
+// (corrections stay visible + change log); new findings only with values read in the game: screenshots, or read out by Fausto in the shop (Fausto 02.01.2027).
 // COPY STATUS: Claude copy goes live without waiting for Codex (Fausto 10.12.2026); Codex reviews afterwards and may suggest changes.
 // IMAGES: Fausto's Whisler screenshots 16.12.2026 (Emerus, fully upgraded): hero = Custom Exhaust preview (green), nitrous section = nitrous preview, kits = Street Racing Build Elite on a Feroci '98 (Vice Auto Customs, Fausto 17.12.; image only, the car was not stock so no values from it), drift section = Drift Setup preview on the same Feroci, wheel kits = Track Racing Setup. No induction image (Fausto 17.12.: table is enough). Live since 17.12.2026. New file names on 17.12. so Cloudflare doesn't serve the old placeholders.
 import Base from '../../../layouts/Base.astro';
@@ -13,18 +13,20 @@ const t = LAB_TESTS.find((x) => x.slug === 'tuning-study')!;
 const pageUrl = new URL(`${base}labs/tuning-study/`, Astro.site).href;
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-const cars = ['Dinka Blista ’85', 'Grotti Carbonizzare', 'Invetero Coquette ’64', 'Piccia Furia', 'Progen Emerus', 'Truffade Thrax', 'Emperor Sultan', 'Maibatsu Penumbra'];
+const cars = ['Dinka Blista ’85', 'Grotti Carbonizzare', 'Invetero Coquette ’64', 'Piccia Furia', 'Progen Emerus', 'Truffade Thrax', 'Emperor Sultan', 'Maibatsu Penumbra', 'Pfister Growler', 'Karin Feroci ’98', 'Annis Elegy ’90'];
 // each test car links to its vehicle page (Fausto 19.12.2026: every report links the models it tests)
-const carIds = ['dinka-blista-compact', 'grotti-carbonizzare', 'invetero-coquette-64', 'piccia-furia', 'progen-emerus', 'truffade-thrax', 'emperor-sultan', 'maibatsu-penumbra'];
+const carIds = ['dinka-blista-compact', 'grotti-carbonizzare', 'invetero-coquette-64', 'piccia-furia', 'progen-emerus', 'truffade-thrax', 'emperor-sultan', 'maibatsu-penumbra', 'pfister-growler', 'karin-feroci', 'annis-elegy-retro-custom'];
 
 const keyFindings = [
   { a: '#kits', t: 'On a regular car, an Elite kit gives exactly the same stats as its single parts.', c: 'Checked on 4 cars.' },
   { a: '#kits', t: 'The kit isn’t always cheaper. Buying the parts one by one saved up to 18%, on one car it cost 3% more.', c: '4 cars.' },
   { a: '#prices', t: 'Engine, turbo, transmission, nitrous, wheel kit and track tire prices were the same on every car we checked.', c: '2–4 cars per part.' },
-  { a: '#performance', t: 'The same upgrade helps weak cars far more than fast ones.', c: '5 cars.' },
-  { a: '#performance', t: 'Turbo shows the same or better stats than the supercharger.', c: '5 of 5 cars.' },
-  { a: '#nitrous', t: 'Nitrous never counts toward the road or off-road rating.', c: '3 cars.' },
-  { a: '#wheels', t: 'After the same wheel kit, different cars end up with almost the same off-road handling.', c: '3 cars.' },
+  { a: '#performance', t: 'The same upgrade helps weak cars far more than fast ones.', c: '6 cars.' },
+  { a: '#performance', t: 'Turbo shows the same or better stats than the supercharger.', c: '7 of 7 cars.' },
+  { a: '#nitrous', t: 'Nitrous never counts toward the road or off-road rating.', c: '5 cars.' },
+  { a: '#wheels', t: 'After the same wheel kit, different cars end up with almost the same off-road handling.', c: '6 cars.' },
+  { a: '#drift', t: 'With the Drift Setup, every car ends up with the same Asphalt Handling.', c: '4 cars.' },
+  { a: '#spoilers', t: 'With the Track Racing Setup fitted, a spoiler added no Asphalt Handling and cost a little rating.', c: '2 cars.' },
   { a: '#panel', t: 'The stat panel hides decimals: the same shown change can move the rating by different amounts.', c: '2 cars.' },
 ];
 
@@ -57,6 +59,7 @@ const fixedPrices = [
 ];
 const stage4 = [
   { car: 'Dinka Blista ’85', from: '4.5 / 4.7', d: '+1.5 / +1.8', r: 104 },
+  { car: 'Emperor Sultan', from: '4.9 / 6.1', d: '+0.7 / +1.4', r: 67 },
   { car: 'Invetero Coquette ’64', from: '5.9 / 5.7', d: '+0.8 / +0.8', r: 50 },
   { car: 'Piccia Furia', from: '7.8 / 8.2', d: '+0.7 / +0.4', r: 29 },
   { car: 'Progen Emerus', from: '8.3 / 8.3', d: '+0.3 / +0.1', r: 15 },
@@ -64,15 +67,17 @@ const stage4 = [
 ];
 const induction = [
   { car: 'Dinka Blista ’85', sc: '+0.8 / +0.9 · +51', tu: '+0.8 / +1.0 · +55' },
+  { car: 'Emperor Sultan', sc: '0 / +0.9 · +34', tu: '0 / +1.0 · +37' },
+  { car: 'Pfister Growler†', sc: '0 / +0.5 · +19', tu: '0 / +0.8 · +31' },
   { car: 'Piccia Furia', sc: '+0.6 / +0.4 · +26', tu: '+0.7 / +0.4 · +28' },
   { car: 'Grotti Carbonizzare*', sc: '+0.4 / +0.2 · +18', tu: '+0.4 / +0.3 · +22' },
   { car: 'Truffade Thrax', sc: '+0.3 / +0.2 · +12', tu: '+0.3 / +0.2 · +13' },
   { car: 'Progen Emerus', sc: '+0.3 / +0.1 · +12', tu: '+0.3 / +0.1 · +13' },
 ];
 const offroad = [
-  { kit: 'Track Racing Setup', v: 'Carbonizzare 1.8 · Thrax 2.0 · Emerus 1.8' },
+  { kit: 'Track Racing Setup', v: 'Carbonizzare 1.8 · Thrax 2.0 · Emerus 1.8 · Sultan 1.7 · Growler 1.7' },
   { kit: 'Dropped Stance', v: 'Blista 2.8 · Thrax 2.9 · Emerus 2.8' },
-  { kit: 'Street Racing Setup', v: 'Blista 2.8 · Thrax 2.9 · Emerus 2.8' },
+  { kit: 'Street Racing Setup', v: 'Blista 2.8 · Thrax 2.9 · Emerus 2.8 · Sultan 2.9 · Growler 2.9 · Elegy ’90 2.9' },
   { kit: 'Cambered Stance', v: 'Blista 3.1 · Thrax 3.4 · Emerus 3.1' },
 ];
 const stillTesting = [
@@ -82,6 +87,7 @@ const stillTesting = [
   'Which cars can take the Drift Setup, and whether drivetrain decides it.',
 ];
 const changes = [
+  { d: '2027-01-02', t: 'Sultan and Growler tested part by part, with spoilers, Street and Track Racing Setup compared. Drift Setup values for the Sultan, Growler, Feroci ’98 and Elegy ’90 added.' },
   { d: '2026-12-10', t: 'First version: tests on 8 cars from December 8 to 10, 2026.' },
 ];
 const jsonLd = [{
@@ -96,7 +102,7 @@ const jsonLd = [{
 ---
 <Base
   title="GTA 6 Tuning Study: What Every Upgrade Really Does"
-  description="Tested in GTA 6 mod shops on 8 cars: Elite kits vs. single parts, part prices, engine, turbo, transmission, nitrous, tires and wheel kits."
+  description="Tested in GTA 6 mod shops on 11 cars: Elite kits vs. single parts, part prices, engine, turbo, transmission, nitrous, tires and wheel kits."
   breadcrumbs={[{ name: 'Labs', path: 'labs/' }, { name: 'Tuning study', path: 'labs/tuning-study/' }]}
   ogImage="images/labs/tuning-study-og-v2.jpg"
   ogImageAlt={t.imageAlt}
@@ -110,7 +116,7 @@ const jsonLd = [{
       <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}labs/`}>Labs</a><span aria-hidden="true">/</span><span aria-current="page">Tuning study</span></nav>
       <p class="eyebrow">Labs study {t.no} · {t.kind} · Ongoing</p>
       <h1 class="display lr-t2">Tuning study</h1>
-      <p class="lr-lede">What engine, turbo, transmission, nitrous, tires, wheel kits and Pro Build kits really change, and what they cost. Read in GTA VI mod shops on 8 cars. We add cars after every test night.</p>
+      <p class="lr-lede">What engine, turbo, transmission, nitrous, tires, wheel kits and Pro Build kits really change, and what they cost. Read in GTA VI mod shops on 11 cars. We add cars after every test night.</p>
     </div>
   </section>
 
@@ -120,8 +126,8 @@ const jsonLd = [{
         <img src={`${base}${t.image}`} alt={t.imageAlt} width="1280" height="720" decoding="async" />
       </figure>
       <dl class="ts-facts card">
-        <div><dt>Tested</dt><dd>December 8 to 10, 2026</dd></div>
-        <div><dt>Game version</dt><dd>01.003.000 and 01.003.001 (no vehicle changes between them)</dd></div>
+        <div><dt>Tested</dt><dd>December 8 to 25, 2026, and January 2, 2027</dd></div>
+        <div><dt>Game version</dt><dd>01.003.000 and 01.003.001 (no vehicle changes between them) for December 8 to 10; not recorded for the later tests</dd></div>
         <div><dt>Platform</dt><dd>PS5 Pro, story mode</dd></div>
         <div><dt>Method</dt><dd>Mod shop preview, all five stats and both ratings; key builds installed to confirm</dd></div>
         <div><dt>Cars</dt><dd>{cars.map((c, i) => <>{i > 0 && ', '}<a href={`${base}cars/vehicles/${carIds[i]}/`}>{c}</a></>)}</dd></div>
@@ -192,30 +198,36 @@ const jsonLd = [{
           <tbody>{induction.map((r) => <tr><th scope="row">{r.car}</th><td>{r.sc}</td><td>{r.tu}</td></tr>)}</tbody>
         </table>
       </div>
-      <p class="ts-cap">From stock, except * Carbonizzare: with Engine Stage 4, Track Racing Setup, spoiler and exhaust already fitted. Some muscle cars use visible blowers and air filters instead; on the Coquette ’64 all of them show the same values.</p>
+      <p class="ts-cap">From stock, except * Carbonizzare: with Engine Stage 4, Track Racing Setup, spoiler and exhaust already fitted, and † Growler: with Engine Stage 4, Transmission Level 3 and Track Racing Setup. On a fully tuned Sultan, switching from turbo to supercharger cost 0.6 speed, 0.3 acceleration and 26 points of road rating. Some muscle cars use visible blowers and air filters instead; on the Coquette ’64 all of them show the same values.</p>
       <h3 class="ts-h3">Transmission Level 3 needs power</h3>
-      <p class="ts-p">On a stock engine, Transmission Level 3 lowered speed by 0.1 on the Blista, the Coquette ’64 and the Emerus. With Engine Stage 4 and a turbo fitted, the same Level 3 added 2.1 speed on the Blista. Fit the engine first, then judge the transmission.</p>
+      <p class="ts-p">On a stock engine, Transmission Level 3 lowered speed by 0.1 on the Blista, the Coquette ’64 and the Emerus, and the Sultan gained just 3 points of road rating. With Engine Stage 4 and a turbo fitted, the same Level 3 added 2.1 speed on the Blista. On the Sultan, a turbo and the Track Racing Setup were enough: Level 3 then added 1.9 speed and 45 points. Fit the power parts first, then judge the transmission.</p>
+      <h3 class="ts-h3">The engine can raise Asphalt Handling too</h3>
+      <p class="ts-p">With the Track Racing Setup fitted, Engine Stage 4 took our Growler from 6.8 to 7.2 Asphalt Handling and added 103 points of road rating. On the Sultan, no engine stage, turbo or transmission changed Asphalt Handling. We don’t know yet why the two differ.</p>
     </section>
 
     <section class="ts-sec" id="nitrous" aria-labelledby="ts-n-h">
       <h2 class="lr-h2 lr-h2-s" id="ts-n-h">Nitrous</h2>
-      <p class="ts-p">Nitrous shows its effect in blue in the preview, and neither rating changes. Once fitted, the panel shows the old values again: the boost only works while you use it. Checked on the Blista, Thrax and Emerus. In events with a rating limit, nitrous doesn’t cost you any rating.</p>
+      <p class="ts-p">Nitrous shows its effect in blue in the preview, and neither rating changes. Once fitted, the panel shows the old values again: the boost only works while you use it. Checked on the Blista, Thrax, Emerus, Sultan and Growler. In events with a rating limit, nitrous doesn’t cost you any rating.</p>
       <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/nitrous.webp`} alt="The Nitrous Boost preview on a Progen Emerus at Whisler Motorsport in GTA VI: the stat panel shows +0.2 Acceleration in blue and no change to the rating" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 
     <section class="ts-sec" id="wheels" aria-labelledby="ts-w-h">
-      <h2 class="lr-h2 lr-h2-s" id="ts-w-h">Tires and wheel kits</h2>
+      <h2 class="lr-h2 lr-h2-s" id="ts-w-h">Tires, wheel kits and spoilers</h2>
       <ul class="ts-ul">
         <li><strong>Track tires:</strong> Hawx, Chepalle and Rimbalzo show identical values. The brand is a look, not a stat. Checked on the Blista, Furia and Thrax.</li>
         <li><strong>Sport and Performance tires</strong> show identical values (Blista, Thrax, Emerus).</li>
-        <li><strong>Track Racing Setup</strong> fits Rimbalzo race tires automatically (Carbonizzare, Thrax).</li>
+        <li><strong>Track Racing Setup</strong> fits Rimbalzo race tires automatically (Carbonizzare, Thrax, Sultan).</li>
         <li><strong>Off-road handling depends on the kit, not the car.</strong> After the same wheel kit, different cars land at almost the same value:</li>
       </ul>
       <dl class="ts-facts card ts-wide">{offroad.map((r) => <div><dt>{r.kit}</dt><dd>{r.v}</dd></div>)}</dl>
-      <p class="ts-cap">Off-road handling after the wheel kit, starting from stock (Carbonizzare with a spoiler and exhaust fitted, which don’t change off-road handling).</p>
+      <p class="ts-cap">Off-road handling after the wheel kit, starting from stock. The Carbonizzare had a spoiler and exhaust fitted, and the Sultan was fully tuned for the Street Racing Setup.</p>
+      <h3 class="ts-h3">Street or Track Racing Setup?</h3>
+      <p class="ts-p">On the Sultan and the Growler, both setups show the same Asphalt Handling: 5.9 and 6.8. The Track Racing Setup rated 7 points higher on a fully tuned Sultan and 5 points higher on a stock Growler. The Street Racing Setup keeps more off-road handling, 2.9 against 1.7. Other cars do gain grip: on a Blista ’85 with power upgrades, the Track Racing Setup added 0.6 Asphalt Handling and 34 points. Compare both previews before you pay $9,000 instead of $3,000.</p>
       <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/wheel-kits-trs.webp`} alt="The Track Racing Setup wheel kit fitted to a Progen Emerus at Whisler Motorsport in GTA VI, with its stat panel" width="1280" height="720" loading="lazy" decoding="async" /></figure>
-      <h3 class="ts-h3">Drift Setup</h3>
-      <p class="ts-p">The Drift Setup wheel kit is only sold at Vice Auto Customs, and not for every car. We found it for the Sultan. The Blista ’85 and the Penumbra, both front-wheel drive, didn’t get it.</p>
+      <h3 class="ts-h3" id="spoilers">Spoilers</h3>
+      <p class="ts-p">With the Track Racing Setup fitted, none of the five spoilers we tried on a fully tuned Sultan added Asphalt Handling. Each cost 2 or 3 points of road rating. With the stock suspension, the same spoilers did help: +0.1 or +0.2 Asphalt Handling, and 3 to 5 points. On a stock Growler, all five spoilers lowered speed by 0.1 and the rating by 2 or 3 points, and the one we tried with the Track Racing Setup did the same. These are panel values. We haven’t tested what a spoiler does on track.</p>
+      <h3 class="ts-h3" id="drift">Drift Setup</h3>
+      <p class="ts-p">The Drift Setup wheel kit is only sold at Vice Auto Customs, and not for every car. We found it for the Sultan. The Blista ’85 and the Penumbra, both front-wheel drive, didn’t get it. Every car we previewed it on dropped to 2.4 Asphalt Handling, however well it gripped before: the Feroci ’98 from 4.1, the Elegy ’90 from 4.8, a fully tuned Sultan from 5.9 and a fully tuned Growler from 7.2. The Growler’s road rating fell from 775 to 519.</p>
       <figure class="ts-fig ts-fig-s"><img src={`${base}images/labs/tuning-study/drift-setup-feroci.webp`} alt="The Drift Setup wheel kit previewed on a Karin Feroci ’98 at Vice Auto Customs in GTA VI: the stat panel shows every handling stat and both ratings going down" width="1280" height="720" loading="lazy" decoding="async" /></figure>
     </section>
 

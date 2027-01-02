@@ -42,7 +42,7 @@ export const LAB_TESTS: LabTest[] = [
     kind: 'Panel test',
     date: '2026-12-08',
     published: '2026-12-10',
-    updated: '2026-12-28', // 28.12.2026: turbo vs. supercharger note + link to Test 005
+    updated: '2027-01-02', // 02.01.2027: Sultan and Growler part by part, spoilers, Drift Setup
     ongoing: true,
     // draft removed 17.12.2026 (Fausto): live with Whisler screenshots
     image: 'images/labs/tuning-study/hero-exhaust.webp',
