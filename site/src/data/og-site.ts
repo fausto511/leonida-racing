@@ -34,7 +34,7 @@ export const OG_SITE: { key: string; src: string; alt: string; title?: string; k
   { key: 'map', src: 'src/assets/og/map.jpg', alt: 'Interactive map of Leonida in GTA VI with cars, mod shops and races', title: 'GTA 6 Map', kicker: 'Leonida Racing' },
   { key: 'labs', src: 'public/images/labs/supercharger-vs-turbo/hero.webp', alt: 'Leonida Labs: GTA VI car tests', title: 'GTA 6 Car Tests', kicker: 'Leonida Labs' },
   { key: 'ta-submit', src: 'src/assets/og/gellhorn.jpg', alt: 'Submit a Gellhorn lap', title: 'Submit a lap', kicker: 'Time Attack' },
-  { key: 'ta-lap-analyzer', src: 'src/assets/og/gellhorn.jpg', alt: 'Lap Analyzer for Gellhorn', title: 'Lap Analyzer', kicker: 'Time Attack' },
+  { key: 'ta-lap-analyzer', src: 'public/images/gellhorn-corkscrew-1920.webp', alt: 'Corkscrew corner at Gellhorn International Raceway in GTA VI', title: 'Lap Analyzer', kicker: 'Time Attack' },
   { key: 'ta-how-it-works', src: 'src/assets/og/gellhorn.jpg', alt: 'How Time Attack works', title: 'How it works', kicker: 'Time Attack' },
   { key: 'ta-poll', src: 'src/assets/og/gellhorn.jpg', alt: 'Time Attack poll', title: 'Track limits: your vote', kicker: 'Time Attack' },
   { key: 'features', src: 'public/images/garage/cars-band-1920.webp', alt: 'Free features at Leonida Racing', title: 'Free garage, laps & crews', kicker: 'Leonida Racing' },

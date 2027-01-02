@@ -3,6 +3,7 @@
 // Compare a Gellhorn lap video with the reference lap (Fausto 23.12.2026, before: world record) sector by sector. Runs in the browser, nothing is uploaded.
 // COPY: final 28.12.2026 (Codex review + Claude, Fausto, DEC-0212).
 import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
 import '../../../styles/lap-map.css';
 import { LAP_ANALYZER_INDEXABLE, REFERENCE_LAPS, DEFAULT_REF, refTime } from '../../../data/lap-analyzer';
 const base = import.meta.env.BASE_URL;
@@ -29,16 +30,14 @@ const jsonLd = [
   jsonLd={jsonLd}
   breadcrumbs={[{ name: 'Time Attack', path: 'time-attack/gellhorn-international-raceway/' }, { name: 'Lap Analyzer', path: 'time-attack/lap-analyzer/' }]}
 >
-  <section class="lr-band-plain">
-    <div class="wrap lr-band-in">
-      <div>
-        <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}time-attack/gellhorn-international-raceway/`}>Time Attack</a><span aria-hidden="true">/</span><span aria-current="page">Lap Analyzer</span></nav>
-        <p class="eyebrow">Gellhorn International Raceway</p>
-        <h1 class="display lr-t2">Lap Analyzer</h1>
-        <p class="lr-lede">Pick the video of your Gellhorn lap and see all 26 sectors against a top lap: open rules or season rules, you choose. Find the corners where you lose time and watch how the reference lap does it.</p>
-      </div>
-    </div>
-  </section>
+  <PageHead
+    crumbs={[{ name: 'Time Attack', href: `${base}time-attack/gellhorn-international-raceway/` }, { name: 'Lap Analyzer' }]}
+    eyebrow="Gellhorn International Raceway"
+    title="Lap Analyzer"
+    lede="Pick the video of your Gellhorn lap and see all 26 sectors against a top lap: open rules or season rules, you choose. Find the corners where you lose time and watch how the reference lap does it."
+    image={`${base}images/gellhorn-corkscrew`}
+    imagePosition="50% 44%"
+  />
 
   <div class="wrap la">
     <div class="la-in card">
