@@ -465,4 +465,4 @@ export function formatVehicleValueHtml(v: VehicleValue): string {
 // Reynolds added 02.12.2026 (Kit Car from the in-game vehicle menu).
 // Classique has its traced logo since 02.12.2026 (Visual/Logos/.../classique.png).
 // Mer-Can added 06.12.2026 (Blast, Outlaw); placeholder logo, Fausto has none. HVY got its logo the same day (Visual/Logos/.../HVY-GTAO-Logo.webp).
-export const MAKES_WITHOUT_LOGO = new Set(['sirius', 'ascot', 'mer-can']); // piccia + reynolds got real logos (Fausto 04.12.2026)
+export const MAKES_WITHOUT_LOGO = new Set(['ascot', 'mer-can']); // piccia + reynolds got real logos (Fausto 04.12.2026), sirius 02.01.2027
