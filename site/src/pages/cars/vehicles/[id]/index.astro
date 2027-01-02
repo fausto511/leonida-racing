@@ -108,7 +108,7 @@ const QM_TIP = [
   qm == null ? null : vals.quarter_mile_s?.source_type === 'derived' ? 'Stock: calculated, no nitrous' : 'Stock: one clean run on the Gellhorn Dragway, no nitrous',
   Object.values(vehicleValuesByTuning).some((m) => m[vehicle.id]?.quarter_mile_s) ? 'Tuned: one clean run on the Gellhorn Dragway, no nitrous' : null,
 ].filter(Boolean).join('. ');
-// Stock top speeds are calculated for every car unless we read one in the game (Fausto 02.01.2027, DEC-0316);
+// Stock top speeds are calculated for every car, never mixed with measured ones (Fausto 02.01.2027, DEC-0316);
 // fully tuned ones are always our own runs, menu value (Fausto 21.12.2026).
 const speedCalc = vals.top_speed_mph?.source_type === 'derived';
 const SPEED_TIP = [
