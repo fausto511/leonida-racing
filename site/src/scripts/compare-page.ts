@@ -11,11 +11,11 @@ import { bubble, hideBubble } from './bubble';
 import { LEADERBOARD_PLATFORM } from '../data/platforms';
 import { isLaunched } from '../data/launch';
 import { lapTime } from '../data/leaderboard';
-import { speedHtml, speedText, currentUnits } from '../data/units';
-import { CLOSE_SVG, STAR_SVG } from '../data/site';
+import { speedHtml } from '../data/units';
+import { CLOSE_SVG } from '../data/site';
 // check icon instead of the ✓ glyph (DEC-0158)
 const CHECK_SVG = '<svg class="cp-ck" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-import { COMPARE_MAX, verdict, alternativesByRating, bestByRating, defaultRatingMode, ratingOf, ALT_MAX_WEAKER, ALT_MAX_PRICE_SHARE, type RatingMode, alternatives, limited, limitedNote, money, moneyShort, secs, ALT_MAX_SLOWER_MS, ALT_MIN_CHEAPER, VALUE_MAX_SLOWER_MS, VALUE_MIN_CHEAPER, type CmpCar } from '../data/compare';
+import { COMPARE_MAX, FEW_DRIVERS, type LapInfo, alternativesByRating, bestByRating, defaultRatingMode, ratingOf, ALT_MAX_WEAKER, ALT_MAX_PRICE_SHARE, type RatingMode, limited, limitedNote, money, moneyShort, secs, type CmpCar } from '../data/compare';
 
 const base = import.meta.env.BASE_URL;
 const TRACK = 'gellhorn-international-raceway';
@@ -48,6 +48,7 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
   let hideSame = false;
   let showHidden = false;
   let slotOpen = false;
+  let tunedOn = false; // stats: stock or fully tuned (Fausto 02.01.2027)
   const cars = () => ids.map((id) => byId.get(id)!);
   function save() {
     setSelectedList(ids, ids.length && isSo(ids[0]) ? 'standout' : 'car');
@@ -71,6 +72,20 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
   // false = not loaded (yet or failed): show a dash, not an invitation (Fausto 14.11.)
   const ok = { best: false, own: false, cnt: false };
   const ratings = new Map<string, { avg: number; count: number }>();
+  // Laps of the chosen cars: fastest lap and number of drivers (page_compare_cars, 02.01.2027)
+  const lapCache = new Map<string, { laps: Map<string, LapInfo> }>();
+  const lapFailed = new Set<string>();
+  const lapKey = () => [...ids].sort().join(',');
+  const lapData = () => lapCache.get(lapKey()) ?? null;
+  async function loadLaps() {
+    const key = lapKey();
+    if (!backendConfigured || !key || lapCache.has(key) || lapFailed.has(key)) return;
+    try {
+      const d = await cachedRpc<{ cars: LapInfo[] }>(getSupabase(), `cmpc:${key}`, 'page_compare_cars', { p_track: TRACK, p_platform: LEADERBOARD_PLATFORM, p_vehicles: key.split(',') });
+      lapCache.set(key, { laps: new Map((d?.cars ?? []).map((c) => [c.vehicle_id, c])) });
+    } catch { lapFailed.add(key); }
+    if (key === lapKey()) renderTable();
+  }
 
   // ---- strip ----------------------------------------------------------------------
   const houseIco = '<svg class="g1" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></svg><svg class="g2" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg>';
@@ -94,8 +109,6 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
   }
   function suggestions(): { label: string; list: CmpCar[] } {
     const list = cars();
-    const alts = alternatives(list, POOL()).map((a) => a.car);
-    if (alts.length) return { label: 'Cheaper alternatives', list: alts };
     const cls = list[0]?.cls ?? null;
     const pool = POOL().filter((c) => c.release && !ids.includes(c.id) && (!cls || c.classes.includes(cls)))
       .sort((a, b) => Number(b.photo) - Number(a.photo) || a.model.localeCompare(b.model));
@@ -155,42 +168,12 @@ function init(root: HTMLElement, ALL: CmpCar[]) {
     q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = res.querySelector<HTMLElement>('[data-add]'); if (b) { e.preventDefault(); add(b.dataset.add!, q); } } });
   }
 
-  // ---- our take -----------------------------------------------------------------------
-  function renderTake() {
-    const list = cars();
-    const box = $('cp-take');
-    if (list.length < 2) { box.innerHTML = ''; return; }
-    const v = verdict(list, (mph) => speedText(Math.round(mph), currentUnits()));
-    const rules = `<div class="tk-rules" id="tk-rules" hidden><b>How we judge</b><ul>
-<li>Only our stock Gellhorn reference lap and the in-game cost to register count. Community laps depend on the driver, so they never decide.</li>
-<li>Best value: a car that is at most ${(VALUE_MAX_SLOWER_MS / 1000).toFixed(1)} s slower than the fastest pick and at least ${Math.round(VALUE_MIN_CHEAPER * 100)} % cheaper. Faster and cheaper at once is a clear pick.</li>
-<li>Edition, bonus and GTA+ cars count like any other car. We only mark how you get them.</li>
-<li>Top speed is its own category and doesn't decide the value.</li></ul></div>`;
-    if (!v) {
-      const miss = list.map((c) => {
-        const m = [c.price == null ? 'cost to register' : '', c.ref == null ? 'reference lap' : ''].filter(Boolean);
-        return `<span>${esc(c.model)}: ${m.length ? m.map((x) => `<em>${x}</em>`).join(' · ') : 'ready'}</span>`;
-      }).join('');
-      box.innerHTML = `<p class="cp-eb">Our take</p><div class="lock"><div class="lock-m"><h3>Our verdict unlocks with costs to register and lap times</h3><p>We pick the best value, the fastest and the top speed as soon as the cost to register and our Gellhorn reference lap are known for at least two of these cars.</p><div class="lock-miss">${miss}</div></div><button type="button" class="btn btn-s" data-how>How we judge</button></div>${rules}`;
-      return;
-    }
-    const card = (eb: string, x: { car: CmpCar; text: string } | null, link: [string, string], best = false) => x
-      ? `<div class="tk-c${best ? ' is-best' : ''}"><span class="tk-eb">${best ? STAR_SVG + ' ' : ''}${eb}</span><p class="tk-n">${esc(x.car.make)} ${esc(x.car.model)}</p><p class="tk-t">${esc(x.text)}</p><a class="tk-a" href="${link[1]}">${link[0]} →</a></div>`
-      : `<div class="tk-c"><span class="tk-eb">${eb}</span><p class="tk-t">${eb === 'Best value' ? esc(v.valueNote ?? 'Not enough data yet.') : 'Not enough data yet.'}</p></div>`;
-    const sp = v.speed?.car;
-    box.innerHTML = `<p class="cp-eb">Our take</p><div class="tk">
-${card('Best value', v.value, ['Cheapest cars ranking', `${base}cars/rankings/cheapest/`], Boolean(v.value))}
-${card('Fastest at Gellhorn', v.fastest, ['Gellhorn leaderboard', `${base}time-attack/gellhorn-international-raceway/`])}
-${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars ranking', sp ? `${base}cars/rankings/fastest/${classSlug(sp.cls)}/` : `${base}cars/rankings/fastest/`])}
-</div><div class="tk-foot"><span>Based on our stock Gellhorn reference lap and the in-game cost to register.${new Set(list.map((c) => c.cls)).size > 1 ? ' Different classes – they only meet on the overall leaderboard.' : ''}</span><button type="button" class="tk-how" data-how>How we judge →</button></div>${rules}`;
-  }
-
   // ---- table ---------------------------------------------------------------------------
   const tb = (long: string, short: string) => `<span class="tl">${long}</span><span class="ts">${short}</span>`;
   // missing values (Fausto 18.11.): "Coming soon" before launch, "Not recorded yet" after
   const nrLong = isLaunched() ? 'Not recorded yet' : 'Coming soon';
   const nrTb = () => isLaunched() ? tb('Not recorded yet', 'Not yet') : tb('Coming soon', 'Soon');
-  type Cell = { m: string; s?: string; tba?: boolean; mine?: boolean; v?: number | null; raw?: string };
+  type Cell = { m: string; s?: string; tba?: boolean; mine?: boolean; v?: number | null; raw?: string; bar?: number };
   type Row = { label: string; sub?: string; dir?: 'min' | 'max'; cells: (c: CmpCar) => Cell };
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.3L14.38 9.62L22.08 9.62L15.85 14.15L18.23 21.48L12 16.95L5.77 21.48L8.15 14.15L1.92 9.62L9.62 9.62Z"/></svg>';
   const stars = (n: number) => `<span class="tv-stars">${[1, 2, 3, 4, 5].map((i) => star.replace('<svg', `<svg class="${i <= Math.round(n) ? 'on' : ''}"`)).join('')}</span>`;
@@ -202,52 +185,84 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
     // Count regular cars only: standout laps already count for their base car (Fausto 05.12.2026, Vitello showed #5 instead of #2).
     return 1 + ALL.filter((o) => !o.standout && o.classes.includes(c.cls) && (community.get(o.id) ?? Infinity) < t).length;
   };
-  function groups(): { h: string; rows: Row[] }[] {
+  const dash: Cell = { m: '—', raw: 'na', tba: true };
+  /** rows with measured values: only when every chosen car has one (Fausto 02.01.2027) */
+  const every = (get: (c: CmpCar) => number | null | undefined) => cars().every((c) => get(c) != null);
+  const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>';
+  function groups(): { h: string; rows: Row[]; right?: string }[] {
     const list = cars();
-    const refs = list.map((c) => c.ref).filter((x): x is number => x != null);
-    const minRef = refs.length ? Math.min(...refs) : null;
-    const prices = list.map((c) => c.price).filter((x): x is number => x != null);
-    const minPrice = prices.length ? Math.min(...prices) : null;
-    const cheapest = list.find((c) => c.price === minPrice);
+    const d = lapData();
+    const lapOf = (c: CmpCar) => d?.laps.get(c.id)?.best_ms ?? community.get(c.id) ?? null;
+    const times = list.map(lapOf).filter((x): x is number => x != null);
+    const minLap = times.length ? Math.min(...times) : null;
     const open = Date.now() >= RATINGS_OPEN_AT;
-    // In-game ratings + stats first: every car has them, laps and top speed are still rare (Fausto 27.11.2026).
-    // Labels as on the vehicle page; ▲-style highlight via dir 'max'.
-    const num = (x: number | null | undefined, dec: number): Cell => (x != null ? { m: dec ? x.toFixed(dec) : String(Math.round(x)), v: x } : { m: nrTb(), raw: 'mal', tba: true });
-    const perf: Row[] = [
-      { label: 'Road rating', sub: 'In-game, stock', dir: 'max', cells: (c) => num(c.road, 0) },
-      { label: 'Off-road rating', sub: 'In-game, stock', dir: 'max', cells: (c) => num(c.off, 0) },
-      { label: 'Speed', sub: 'In-game stat, 0–10', dir: 'max', cells: (c) => num(c.spd, 1) },
-      { label: 'Acceleration', sub: 'In-game stat, 0–10', dir: 'max', cells: (c) => num(c.acc, 1) },
-      { label: 'Asphalt handling', sub: 'In-game stat, 0–10', dir: 'max', cells: (c) => num(c.hAsp, 1) },
-      { label: 'Off-road handling', sub: 'In-game stat, 0–10', dir: 'max', cells: (c) => num(c.hOff, 1) },
-      { label: 'Gellhorn reference lap', sub: 'Stock · our test driver', dir: 'min', cells: (c) => c.ref != null
-        ? { m: lapTime(c.ref), s: c.ref === minRef ? (refs.length > 1 ? 'Fastest' : '') : `+${secs(c.ref - minRef!)}`, v: c.ref }
-        : { m: nrTb(), raw: 'mal', tba: true } },
-      { label: 'Best community lap', sub: 'Fastest driver in this car', dir: 'min', cells: (c) => {
-        const t = community.get(c.id);
-        if (t == null && !ok.best) return { m: '—', raw: 'na' };
+    const gel: Row[] = [
+      { label: 'Gellhorn lap', sub: 'Fastest lap in this car', dir: 'min', cells: (c) => {
+        const t = lapOf(c);
+        if (t == null && !d && !ok.best) return { m: '—', raw: 'na' };
         if (t == null) return { m: `<a class="tv-link" href="${base}time-attack/submit/">${tb('Set the first time →', 'Set a time')}</a>`, raw: 'none' };
         const r = classRank(c);
-        return { m: lapTime(t), s: r ? `#${r} in ${c.cls}` : '', v: t };
+        return { m: lapTime(t), s: [t > minLap! ? `+${secs(t - minLap!)}` : '', r ? `#${r} in ${c.cls}` : ''].filter(Boolean).join(' · '), v: t };
       } },
+      ...((d && times.length) || (!d && backendConfigured && !lapFailed.has(lapKey())) ? [
+        { label: 'Drivers', sub: 'With a lap in this car', cells: (c: CmpCar): Cell => { const n = d?.laps.get(c.id)?.drivers; return n ? { m: String(n), s: n <= FEW_DRIVERS ? 'Few laps yet' : undefined } : dash; } },
+      ] as Row[] : []),
       ...(me ? [{ label: 'Your best lap', cells: (c: CmpCar): Cell => {
         const x = mine.get(c.id);
         if (!x && !ok.own) return { m: '—', raw: 'na' };
         return x ? { m: lapTime(x.ms), s: `#${x.rank} in this car`, mine: true } : { m: `<a class="tv-link" href="${base}time-attack/submit/">Set a time →</a>`, raw: 'none' };
       } } as Row] : []),
-      { label: 'Top speed', sub: 'Stock', dir: 'max', cells: (c) => c.speed != null ? { m: speedHtml(Math.round(c.speed)), raw: String(Math.round(c.speed)), v: c.speed } : { m: nrTb(), raw: 'mal', tba: true } },
     ];
+    // Stats as bars; fully tuned only when every chosen car has the full set (Fausto 02.01.2027)
+    const canTune = list.every((c) => c.tuned);
+    const tuned = canTune && tunedOn;
+    const stat = (label: string, max: number, dec: number, get: (c: CmpCar) => number | null | undefined): Row => ({ label, dir: 'max', cells: (c) => {
+      const x = get(c);
+      return x != null ? { m: dec ? x.toFixed(dec) : String(Math.round(x)), v: x, bar: Math.min(100, x / max * 100) } : { m: nrTb(), raw: 'mal', tba: true };
+    } });
+    const stats: Row[] = [
+      stat('Road rating', 1000, 0, (c) => tuned ? c.tuned!.road : c.road),
+      stat('Off-road rating', 1000, 0, (c) => tuned ? c.tuned!.off : c.off),
+      stat('Speed', 10, 1, (c) => tuned ? c.tuned!.spd : c.spd),
+      stat('Acceleration', 10, 1, (c) => tuned ? c.tuned!.acc : c.acc),
+      stat('Asphalt handling', 10, 1, (c) => tuned ? c.tuned!.hAsp : c.hAsp),
+      stat('Off-road handling', 10, 1, (c) => tuned ? c.tuned!.hOff : c.hOff),
+      stat('Strength', 10, 1, (c) => tuned ? c.tuned!.str : c.str),
+    ];
+    const seg = canTune
+      ? `<div class="rmode" role="group" aria-label="Tuning"><button type="button" data-tune="0" aria-pressed="${!tuned}" class="${tuned ? '' : 'on'}">Stock</button><button type="button" data-tune="1" aria-pressed="${tuned}" class="${tuned ? 'on' : ''}">Fully tuned</button></div>`
+      : `<span class="tg-note">${list.some((c) => c.standout) ? 'As you find them' : 'Stock'}</span>`;
+    const mph = (x: number | null | undefined): Cell => x != null ? { m: speedHtml(Math.round(x)), raw: String(Math.round(x)), v: Math.round(x) } : dash;
+    const qmc = (x: number | null | undefined): Cell => x != null ? { m: `${x.toFixed(2)} s`, v: Math.round(x * 100) } : dash;
+    // Same switch as the stats: a view is either all stock or all fully tuned, never both (Fausto 02.01.2027)
+    const topOf = (c: CmpCar) => (tuned ? c.speedTuned : c.speed);
+    const qmOf = (c: CmpCar) => (tuned ? c.qmTuned : c.qm);
+    if (every(topOf)) stats.push({ label: 'Top speed', sub: tuned ? 'Nitrous allowed' : list.some((c) => c.speedCalc) ? 'Calculated' : undefined, dir: 'max', cells: (c) => mph(topOf(c)) });
+    if (every(qmOf)) stats.push({ label: 'Quarter mile', sub: 'No nitrous', dir: 'min', cells: (c) => qmc(qmOf(c)) });
+    // Strengths and weaknesses within the class (stock); standouts have none because they come pre-tuned
+    const trait = (key: 'plus' | 'minus', ico: string) => (c: CmpCar): Cell => {
+      if (!c.profile) return dash;
+      const l = c.profile[key];
+      return l.length ? { m: `<ul class="tv-pm is-${key}${list.length > 3 ? ' is-tight' : ''}">${l.map((x) => `<li>${ico}${esc(x)}</li>`).join('')}</ul>`, raw: l.join() } : { m: 'None stand out', tba: true };
+    };
+    const pm: Row[] = list.some((c) => c.profile) ? [
+      { label: 'Strengths', sub: 'For its class, stock', cells: trait('plus', PLUS) },
+      { label: 'Weaknesses', sub: 'For its class, stock', cells: trait('minus', MINUS) },
+    ] : [];
     const price: Row[] = [
       { label: 'Cost to register', dir: 'min', cells: (c) => c.price != null
-        ? { m: money(c.price), s: [c.price === minPrice ? (prices.length > 1 ? 'Cheapest' : '') : cheapest ? `+${moneyShort(c.price - minPrice!)} vs ${cheapest.model}` : '', limited(c) ? (acqNote[c.acq!] ?? '') : ''].filter(Boolean).join('\u2002·\u2002'), v: c.price }
+        ? { m: money(c.price), v: c.price }
         : { m: nrTb(), raw: 'na', tba: true } },
-      { label: 'Sell value', sub: 'Stolen, not registered', dir: 'max', cells: (c) => c.sellable === 'no' ? { m: "Can't be sold" }
-        : c.sellText ? { m: esc(c.sellText.main), s: esc(c.sellText.sub), v: c.sellText.max } : { m: nrLong, tba: true } },
+      { label: 'Sell value', sub: list.some((c) => c.standout) ? undefined : 'Stolen, not registered', dir: 'max', cells: (c) => c.sellable === 'no' ? { m: "Can't be sold" }
+        : c.sellText ? { m: esc(c.sellText.main), v: c.sellText.max } : { m: nrLong, tba: true } },
     ];
     const car: Row[] = [
-      { label: 'Class', cells: (c) => ({ m: esc(c.classes.join(' / ')) }) },
+      // the tiles already say "All Super"; the row only helps when the classes differ
+      ...(new Set(list.map((c) => c.classes.join())).size > 1 ? [{ label: 'Class', cells: (c: CmpCar): Cell => ({ m: esc(c.classes.join(' / ')) }) }] : []),
       { label: 'Drive', sub: 'From GTA V, not confirmed', cells: (c) => ({ m: esc(c.drive) }) },
       { label: 'Seats', cells: (c) => ({ m: String(c.seats) }) },
+      ...(list.some((c) => c.storage != null) ? [{ label: 'Storage', sub: 'One bag of loot per slot', cells: (c: CmpCar): Cell => c.storage == null ? dash : { m: c.storage === 0 ? 'None' : `${c.storage} ${c.storage === 1 ? 'slot' : 'slots'}` } }] : []),
       // Regular cars: which game edition has them (Fausto 05.12.2026: "Where to get" was unclear).
       // Standouts (compared only with standouts): where to find them. Texts = Claude placeholders -> Codex.
       list.some((c) => c.standout)
@@ -267,7 +282,7 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
         return n ? { m: `${n} ${n === 1 ? 'driver' : 'drivers'}` } : { m: `<a class="tv-quiet" href="${vhref(c)}">${tb('Be the first →', 'Be the first')}</a>`, raw: 'none' };
       } },
     ];
-    return [{ h: 'Performance', rows: perf }, { h: 'Cost', rows: price }, { h: 'The car', rows: car }, { h: 'Community', rows: comm }];
+    return [{ h: 'Stats and performance', rows: stats, right: seg }, { h: 'At Gellhorn', rows: gel }, { h: 'Strengths and weaknesses', rows: pm }, { h: 'Cost', rows: price }, { h: 'The car', rows: car }, { h: 'Community', rows: comm }];
   }
   function renderTable() {
     const list = cars();
@@ -285,13 +300,13 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
         const bestV = r.dir && nums.length > 1 && new Set(nums).size > 1 ? (r.dir === 'min' ? Math.min(...nums) : Math.max(...nums)) : null;
         const tds = cells.map((x) => {
           const best = bestV != null && x.v === bestV;
-          return `<div class="tv${best ? ' is-best' : ''}${x.tba ? ' is-tba' : ''}${x.mine ? ' is-mine' : ''}"><div class="tv-m">${x.m}${best ? '<span class="tv-best">Best</span>' : ''}</div>${x.s != null && (x.s || best) ? `<div class="tv-s">${esc(x.s ?? '')}</div>` : ''}</div>`;
+          return `<div class="tv${best ? ' is-best' : ''}${x.tba ? ' is-tba' : ''}${x.mine ? ' is-mine' : ''}"><div class="tv-m">${x.m}${best ? '<span class="tv-best">Best</span>' : ''}</div>${x.s != null && (x.s || best) ? `<div class="tv-s">${esc(x.s ?? '')}</div>` : ''}${x.bar != null ? `<div class="tv-bar" aria-hidden="true"><i style="width:${x.bar.toFixed(1)}%"></i></div>` : ''}</div>`;
         }).join('');
         const filler = '<div class="tv tv-empty"></div>'.repeat(Math.max(0, COMPARE_MAX - list.length));
         rows += `<div class="cp-grid tr"><div class="tr-l">${r.label}${r.sub ? `<small>${r.sub}</small>` : ''}</div>${tds}${filler}</div>`;
       }
       if (g.h === 'The car' && hidden.length && hideSame) rows += `<div class="tr-hid">${hidden.length} identical ${hidden.length === 1 ? 'row' : 'rows'} hidden: ${esc(hidden.join(', '))} <button type="button" data-show-hidden>Show</button></div>`;
-      if (rows) html += `<div class="tg"><p class="tg-h">${g.h}</p>${rows}</div>`;
+      if (rows) html += `<div class="tg"><div class="tg-h"><h2>${g.h}</h2>${g.right ?? ''}</div>${rows}</div>`;
     }
     if (hideSame && hidden.length && !html.includes('tr-hid')) html += `<div class="tr-hid">${hidden.length} identical ${hidden.length === 1 ? 'row' : 'rows'} hidden: ${esc(hidden.join(', '))} <button type="button" data-show-hidden>Show</button></div>`;
     box.innerHTML = html;
@@ -325,7 +340,7 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
     }).join('');
     const ticksX = [0, 1, 2, 3, 4].map((i) => `<text x="${L + i * (W - L - R) / 4}" y="${H - B + 16}" text-anchor="middle" fill="#9C9CAB" font-size="11">${moneyShort(x0 + i * (x1 - x0) / 4)}</text>`).join('');
     const ticksY = [0, 1, 2, 3].map((i) => `<text x="${L - 6}" y="${T + i * (H - T - B) / 3 + 4}" text-anchor="end" fill="#9C9CAB" font-size="11">${Math.round(y1 - i * (y1 - y0) / 3)}</text>`).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Value map: cost to register against ${MODE_LABEL[m].toLowerCase()}">${grid}<text x="${L + 6}" y="${T + 12}" fill="#D9F58E" font-size="11">↖ better value: higher rating, lower cost</text>${dots}${ticksX}${ticksY}<text x="${(W + L) / 2}" y="${H - 2}" text-anchor="middle" fill="#9C9CAB" font-size="11">Cost to register →</text></svg>`;
+    return `<svg viewBox="0 0 ${W + 10} ${H}" role="img" aria-label="Value map: cost to register against ${MODE_LABEL[m].toLowerCase()}">${grid}<text x="${L + 14}" y="${H - B - 9}" fill="#D9F58E" font-size="11">↖ better value: higher rating, lower cost</text>${dots}${ticksX}${ticksY}<text x="${(W + L) / 2}" y="${H - 2}" text-anchor="middle" fill="#9C9CAB" font-size="11">Cost to register →</text></svg>`;
   }
   function renderBottom() {
     const list = cars();
@@ -350,11 +365,11 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
   }
 
   // units switch in the footer (DEC-0197): the sentence in "Our take" is plain text, so redraw
-  document.addEventListener('lr-units', () => renderTake());
 
   function render() {
-    renderStrip(); renderTake(); renderTable(); renderBottom();
+    renderStrip(); renderTable(); renderBottom();
     ($('cp-body') as HTMLElement).hidden = ids.length === 0;
+    void loadLaps();
   }
 
   // ---- events ----------------------------------------------------------------------
@@ -378,8 +393,8 @@ ${card('Top speed', v.speed, [sp ? `Fastest ${sp.cls} ranking` : 'Fastest cars r
     if (t.closest('[data-show-hidden]')) { showHidden = true; renderTable(); return; }
     const rmb = t.closest<HTMLElement>('[data-rmode]');
     if (rmb) { rmodePicked = rmb.dataset.rmode as RatingMode; renderBottom(); return; }
-    const how = t.closest<HTMLElement>('[data-how]');
-    if (how) { const r = document.getElementById('tk-rules'); if (r) r.hidden = !r.hidden; return; }
+    const tn = t.closest<HTMLElement>('[data-tune]');
+    if (tn) { tunedOn = tn.dataset.tune === '1'; renderTable(); document.querySelector<HTMLElement>(`[data-tune="${tn.dataset.tune}"]`)?.focus(); return; }
     const lb = t.closest<HTMLElement>('[data-login]');
     if (lb) { getSupabase().auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.href, scopes: 'identify email guilds.join' } }); return; }
     const g = t.closest<HTMLButtonElement>('[data-gar]');

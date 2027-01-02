@@ -5,17 +5,27 @@
 // noindex: any combination of cars would be thin content (handoff).
 // COPY STATUS: all texts are Claude placeholders from the mockup -> Codex (DEC-0088).
 import Base from '../../../layouts/Base.astro';
-import { vehicleOptions, vehicleValues, COST_METRIC, sellValueText, standoutCars, standoutPages, standoutValues, carSellText, carPath } from '../../../data/vehicles';
-import type { CmpCar } from '../../../data/compare';
+import { vehicleOptions, vehicleValues, vehicleValuesTuned, COST_METRIC, sellValueText, standoutCars, standoutPages, standoutValues, carSellText, carPath } from '../../../data/vehicles';
+import { carProfile } from '../../../data/car-profile';
+import type { CmpCar, TunedStats } from '../../../data/compare';
 
 const base = import.meta.env.BASE_URL;
+// Fully tuned set: only complete ones, so the switch never shows gaps (Fausto 02.01.2027)
+function tunedOf(id: string): TunedStats | null {
+  const t = vehicleValuesTuned[id] ?? {};
+  const x = { road: t.rating_road?.value, off: t.rating_offroad?.value, spd: t.stat_speed?.value, acc: t.stat_acceleration?.value, hAsp: t.stat_handling_asphalt?.value, hOff: t.stat_handling_offroad?.value, str: t.stat_strength?.value };
+  return Object.values(x).every((n) => n != null) ? (x as TunedStats) : null;
+}
 const cars: CmpCar[] = vehicleOptions.map((v) => {
   const val = vehicleValues[v.id] ?? {};
   return {
     id: v.id, make: v.make, model: v.model, logo: v.logoSlug, cls: v.classes[0], classes: v.classes,
     drive: v.drive, seats: v.seats, acq: v.acquisition ?? null, photo: Boolean(v.photo), based: v.realLifeInspiration ?? null,
     release: Boolean(v.releaseId), sellable: v.sellable ?? null,
-    price: val[COST_METRIC]?.value ?? null, /* cost to register, DEC-0247 */ sell: sellValueText(v.id)?.max ?? null, sellText: sellValueText(v.id) ?? null, speed: val.top_speed_mph?.value ?? null, ref: val.gellhorn_reference_lap_ms?.value ?? null,
+    price: val[COST_METRIC]?.value ?? null, /* cost to register, DEC-0247 */ sell: sellValueText(v.id)?.max ?? null, sellText: sellValueText(v.id) ?? null, speed: val.top_speed_mph?.value ?? null,
+    speedCalc: val.top_speed_mph?.source_type === 'derived',
+    speedTuned: vehicleValuesTuned[v.id]?.top_speed_mph?.value ?? null, qm: val.quarter_mile_s?.value ?? null, qmTuned: vehicleValuesTuned[v.id]?.quarter_mile_s?.value ?? null,
+    str: val.stat_strength?.value ?? null, tuned: tunedOf(v.id), storage: v.storage ?? null, profile: carProfile(v.id),
     road: val.rating_road?.value ?? null, off: val.rating_offroad?.value ?? null,
     spd: val.stat_speed?.value ?? null, acc: val.stat_acceleration?.value ?? null, hAsp: val.stat_handling_asphalt?.value ?? null, hOff: val.stat_handling_offroad?.value ?? null,
   };
@@ -30,9 +40,10 @@ for (const v of standoutCars) {
   cars.push({
     id: v.id, make: v.make, model: v.model, logo: v.logoSlug, cls: v.classes[0], classes: v.classes,
     drive: v.drive, seats: v.seats, acq: null, photo: Boolean(v.photo), based: baseCar?.realLifeInspiration ?? null,
+    storage: page?.storage ?? baseCar?.storage ?? null,
     where: page?.locationArea ?? page?.locationText ?? null,
     release: Boolean(v.releaseId), sellable: null,
-    price: val[COST_METRIC]?.value ?? null, sell: st?.max ?? null, sellText: st, speed: null, ref: null,
+    price: val[COST_METRIC]?.value ?? null, sell: st?.max ?? null, sellText: st, speed: null, str: val.stat_strength?.value ?? null,
     road: val.rating_road?.value ?? null, off: val.rating_offroad?.value ?? null,
     spd: val.stat_speed?.value ?? null, acc: val.stat_acceleration?.value ?? null, hAsp: val.stat_handling_asphalt?.value ?? null, hOff: val.stat_handling_offroad?.value ?? null,
     standout: true, href: carPath(v.id),
@@ -42,7 +53,7 @@ const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
 ---
 <Base
   title="Compare cars"
-  description="Compare up to four GTA VI cars side by side: cost to register, top speed, Gellhorn lap times, ratings and more."
+  description="Compare up to four GTA VI cars side by side: stats, top speed, Gellhorn lap times, cost to register and more."
   section="garage"
   noindex={true}
   breadcrumbs={[{ name: 'Cars', path: 'cars/' }, { name: 'Compare', path: 'cars/compare/' }]}
@@ -53,7 +64,7 @@ const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
         <nav class="lr-crumb" aria-label="Breadcrumb"><a href={`${base}cars/`}>Cars</a><span aria-hidden="true">/</span><span aria-current="page">Compare</span></nav>
         <p class="eyebrow">GTA VI Vehicle Database</p>
         <h1 class="display lr-t2">Compare cars</h1>
-        <p class="cp-sub">Up to four cars side by side: costs to register, lap times and our take on which one is worth it.</p>
+        <p class="cp-sub">Up to four cars side by side: stats, top speed, Gellhorn laps and costs.</p>
       </div>
       <button type="button" class="btn btn-s cp-share" id="cp-share" aria-label="Share comparison"><Fragment set:html={shareIco} /><span>Share comparison</span></button>
     </div></section>
@@ -73,7 +84,6 @@ const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
     <div class="cp-mini" id="cp-mini" hidden><div class="wrap"><div class="cp-grid" id="cp-mini-row"></div></div></div>
 
     <div id="cp-body">
-      <section class="wrap cp-sec" id="cp-take"></section>
       <section class="wrap cp-sec" id="cp-table"></section>
       <section class="wrap cp-sec cp-bottom" id="cp-bottom"></section>
       <section class="wrap cp-endw"><button type="button" class="btn btn-s cp-end" id="cp-clear-end">Clear all</button></section>
@@ -167,32 +177,26 @@ const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
   /* ---- sections ---- */
   .cp-sec { padding-top: 36px; }
   .cp :global(.cp-eb) { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--lr-line); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-soft); }
-  .cp :global(.tk) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .cp :global(.tk-c) { display: flex; flex-direction: column; gap: 6px; padding: 18px 18px; border: 1px solid var(--lr-line-strong); border-radius: 8px; background: var(--lr-card); }
-  .cp :global(.tk-c.is-best) { border-color: var(--lr-pink-border); box-shadow: inset 3px 0 0 var(--lr-pink); background: linear-gradient(160deg, rgba(242,75,157,.12), var(--lr-card) 60%), var(--lr-card); }
-  .cp :global(.tk-eb) { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lr-orange); }
-  .cp :global(.tk-c.is-best .tk-eb) { color: var(--lr-pink); }
-  .cp :global(.tk-n) { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.2; }
-  .cp :global(.tk-t) { margin: 0; font-size: 15px; line-height: 1.45; color: var(--lr-soft); }
-  .cp :global(.tk-a) { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 600; color: var(--lr-orange); text-decoration: none; }
-  .cp :global(.tk-c.is-best .tk-a) { color: var(--lr-pink); }
-  .cp :global(.tk-foot) { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 13px; color: var(--lr-muted); }
-  .cp :global(.tk-how) { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--lr-orange); cursor: pointer; }
-  .cp :global(.tk-rules) { margin: 10px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--lr-card); font-size: 14px; line-height: 1.55; color: var(--lr-soft); }
-  .cp :global(.tk-rules[hidden]) { display: none; }
-  .cp :global(.tk-rules ul) { margin: 6px 0 0; padding-left: 18px; }
   .cp :global(.lock) { display: flex; align-items: center; gap: 24px; padding: 22px 22px; border: 1px dashed var(--lr-line-hover); border-radius: 8px; }
   .cp :global(.lock-m) { flex: 1; min-width: 0; }
   .cp :global(.lock h3) { margin: 0; font-size: var(--lr-h3); font-weight: 700; }
   .cp :global(.lock p) { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--lr-soft); }
-  .cp :global(.lock-miss) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .cp :global(.lock-miss span) { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--lr-raised); font-size: 13px; color: var(--lr-soft); }
-  .cp :global(.lock-miss em) { font-style: normal; color: var(--lr-coral); }
 
   /* ---- table ---- */
-  .cp :global(.tg) { margin-top: 18px; }
+  .cp :global(.tg) { margin-top: 32px; }
   .cp :global(.tg:first-child) { margin-top: 0; }
-  .cp :global(.tg-h) { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lr-line); font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--lr-soft); }
+  .cp :global(.tg-h) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; min-height: 44px; border-bottom: 1px solid var(--lr-line); }
+  .cp :global(.tg-h h2) { margin: 0; font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--lr-soft); }
+  .cp :global(.tg-h .rmode) { margin-bottom: 8px; }
+  .cp :global(.tg-note) { font-size: 13px; color: var(--lr-muted); }
+  .cp :global(.tv-bar) { height: 6px; margin-top: 9px; border-radius: 3px; background: var(--lr-raised); overflow: hidden; }
+  .cp :global(.tv-bar i) { display: block; height: 100%; border-radius: 3px; background: var(--lr-soft); }
+  .cp :global(.tv.is-best .tv-bar i) { background: var(--lr-pink); }
+  /* strengths and weaknesses */
+  .cp :global(.tv-pm) { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 15px; font-weight: 400; line-height: 1.35; }
+  .cp :global(.tv-pm li) { display: flex; align-items: flex-start; gap: 7px; }
+  .cp :global(.tv-pm svg) { flex: none; width: 14px; height: 14px; margin-top: 3px; fill: none; stroke: var(--lr-lime); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .cp :global(.tv-pm.is-minus svg) { stroke: var(--lr-muted); }
   .cp :global(.tr) { padding: 14px 0; border-bottom: 1px solid var(--lr-line); align-items: start; }
   .cp :global(.tr-l) { font-size: 15px; color: var(--lr-text); }
   .cp :global(.tr-l small) { display: block; margin-top: 2px; font-size: 12px; color: var(--lr-muted); }
@@ -218,9 +222,9 @@ const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
   .cp-bottom :global(.lock) { flex-direction: column; align-items: flex-start; }
   /* Road / Off-road switch for alternatives + value map (Fausto 24.11.2026) */
   .cp-bottom :global(.cp-bot-h) { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; margin-bottom: -8px; }
-  .cp-bottom :global(.rmode) { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--lr-white-hover); border: 1px solid var(--lr-line); }
-  .cp-bottom :global(.rmode button) { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--lr-soft); cursor: pointer; }
-  .cp-bottom :global(.rmode button.on) { background: var(--lr-raised); color: var(--lr-text); }
+  .cp :global(.rmode) { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--lr-white-hover); border: 1px solid var(--lr-line); }
+  .cp :global(.rmode button) { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--lr-soft); cursor: pointer; }
+  .cp :global(.rmode button.on) { background: var(--lr-white-active); color: var(--lr-text); }
   .cp-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-bottom: 72px; }
   .cp :global(.al) { display: flex; flex-direction: column; gap: 10px; }
   .cp :global(.al-r) { display: flex; align-items: center; gap: 16px; padding: 12px; border: 1px solid var(--lr-line-strong); border-radius: 8px; background: var(--lr-card); }
@@ -275,10 +279,19 @@ const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
     .cp :global(.cm img), .cp :global(.cm .cm-ph) { width: 36px; height: 20px; }
     .cp :global(.cm .cm-ph img.cm-logo) { width: 14px; height: 14px; }
     .cp :global(.cm-l) { display: none; }
-    .cp :global(.tk) { grid-template-columns: 1fr; gap: 10px; }
+    .cp :global(.tv-pm) { font-size: 14px; }
+    .cp :global(.tv-pm li) { gap: 5px; }
+    /* four cars on a phone: room for the whole word */
+    .cp :global(.tv-pm.is-tight) { font-size: 12.5px; }
+    .cp :global(.tv-pm.is-tight li) { gap: 3px; overflow-wrap: normal; }
+    .cp :global(.tv-pm.is-tight svg) { width: 11px; height: 11px; }
+    .cp :global(.tg-h .rmode) { width: 100%; }
+    .cp :global(.tg-h .rmode button) { flex: 1; height: 40px; }
+    .cp :global(.tv-s) { font-size: 12px; }
+    .cp :global(.tv-stars) { gap: 1px; max-width: 100%; }
+    .cp :global(.tv-stars svg) { flex: 0 1 16px; min-width: 0; }
+    .cp :global(.tv-m) { overflow-wrap: anywhere; }
     .cp :global(.lock) { flex-direction: column; align-items: stretch; gap: 14px; padding: 18px 16px; }
-    .cp :global(.lock-miss) { flex-direction: column; gap: 4px; }
-    .cp :global(.lock-miss span) { height: auto; padding: 0; background: none; }
     .cp :global(.tr) { padding: 12px 0; row-gap: 4px; }
     .cp :global(.tr-l) { grid-column: 1 / -1; font-size: 14px; }
     .cp :global(.tr-l small) { display: inline; margin-left: 4px; }
@@ -287,7 +300,7 @@ const shareIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circl
     .cp :global(.tv .ts) { display: inline; }
     .cp :global(.tv-m) { gap: 4px; }
     .cp :global(.tv-best) { display: none; }
-    .cp :global(.tv.is-best .tv-s::before) { content: 'Best'; color: var(--lr-pink); font-weight: 700; margin-right: 4px; }
+    .cp :global(.tv.is-best .tv-s::before) { content: 'Best '; color: var(--lr-pink); font-weight: 700; }
     .cp :global(.tv.is-best .tv-s:empty::before) { margin-right: 0; }
     .cp :global(.tv.is-best .tv-s:empty) { display: block; }
     .cp-bottom { grid-template-columns: 1fr; padding-bottom: 24px; }
